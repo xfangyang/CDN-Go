@@ -109,6 +109,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/schema"
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
+	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
+	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -4544,6 +4547,177 @@ func init() {
 	secretrotationDescID := secretrotationMixinFields0[0].Descriptor()
 	// secretrotation.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	secretrotation.IDValidator = secretrotationDescID.Validators[0].(func(uint64) error)
+	siteMixin := schema.Site{}.Mixin()
+	siteMixinFields0 := siteMixin[0].Fields()
+	_ = siteMixinFields0
+	siteMixinFields1 := siteMixin[1].Fields()
+	_ = siteMixinFields1
+	siteFields := schema.Site{}.Fields()
+	_ = siteFields
+	// siteDescCreatedAt is the schema descriptor for created_at field.
+	siteDescCreatedAt := siteMixinFields1[0].Descriptor()
+	// site.DefaultCreatedAt holds the default value on creation for the created_at field.
+	site.DefaultCreatedAt = siteDescCreatedAt.Default.(func() time.Time)
+	// siteDescUpdatedAt is the schema descriptor for updated_at field.
+	siteDescUpdatedAt := siteMixinFields1[1].Descriptor()
+	// site.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	site.DefaultUpdatedAt = siteDescUpdatedAt.Default.(func() time.Time)
+	// site.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	site.UpdateDefaultUpdatedAt = siteDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// siteDescUserID is the schema descriptor for user_id field.
+	siteDescUserID := siteFields[0].Descriptor()
+	// site.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	site.UserIDValidator = siteDescUserID.Validators[0].(func(uint64) error)
+	// siteDescUserPackageID is the schema descriptor for user_package_id field.
+	siteDescUserPackageID := siteFields[1].Descriptor()
+	// site.UserPackageIDValidator is a validator for the "user_package_id" field. It is called by the builders before save.
+	site.UserPackageIDValidator = siteDescUserPackageID.Validators[0].(func(uint64) error)
+	// siteDescGroupID is the schema descriptor for group_id field.
+	siteDescGroupID := siteFields[2].Descriptor()
+	// site.GroupIDValidator is a validator for the "group_id" field. It is called by the builders before save.
+	site.GroupIDValidator = siteDescGroupID.Validators[0].(func(uint64) error)
+	// siteDescDisableReasons is the schema descriptor for disable_reasons field.
+	siteDescDisableReasons := siteFields[4].Descriptor()
+	// site.DefaultDisableReasons holds the default value on creation for the disable_reasons field.
+	site.DefaultDisableReasons = siteDescDisableReasons.Default.([]string)
+	// siteDescHTTPEnabled is the schema descriptor for http_enabled field.
+	siteDescHTTPEnabled := siteFields[5].Descriptor()
+	// site.DefaultHTTPEnabled holds the default value on creation for the http_enabled field.
+	site.DefaultHTTPEnabled = siteDescHTTPEnabled.Default.(bool)
+	// siteDescHTTPPorts is the schema descriptor for http_ports field.
+	siteDescHTTPPorts := siteFields[6].Descriptor()
+	// site.DefaultHTTPPorts holds the default value on creation for the http_ports field.
+	site.DefaultHTTPPorts = siteDescHTTPPorts.Default.([]int)
+	// siteDescHTTPSEnabled is the schema descriptor for https_enabled field.
+	siteDescHTTPSEnabled := siteFields[7].Descriptor()
+	// site.DefaultHTTPSEnabled holds the default value on creation for the https_enabled field.
+	site.DefaultHTTPSEnabled = siteDescHTTPSEnabled.Default.(bool)
+	// siteDescHTTPSPorts is the schema descriptor for https_ports field.
+	siteDescHTTPSPorts := siteFields[8].Descriptor()
+	// site.DefaultHTTPSPorts holds the default value on creation for the https_ports field.
+	site.DefaultHTTPSPorts = siteDescHTTPSPorts.Default.([]int)
+	// siteDescCertificateID is the schema descriptor for certificate_id field.
+	siteDescCertificateID := siteFields[9].Descriptor()
+	// site.DefaultCertificateID holds the default value on creation for the certificate_id field.
+	site.DefaultCertificateID = siteDescCertificateID.Default.(uint64)
+	// siteDescL2ConfigID is the schema descriptor for l2_config_id field.
+	siteDescL2ConfigID := siteFields[10].Descriptor()
+	// site.DefaultL2ConfigID holds the default value on creation for the l2_config_id field.
+	site.DefaultL2ConfigID = siteDescL2ConfigID.Default.(uint64)
+	// siteDescSettings is the schema descriptor for settings field.
+	siteDescSettings := siteFields[11].Descriptor()
+	// site.DefaultSettings holds the default value on creation for the settings field.
+	site.DefaultSettings = siteDescSettings.Default.(json.RawMessage)
+	// siteDescSettingsSchemaVersion is the schema descriptor for settings_schema_version field.
+	siteDescSettingsSchemaVersion := siteFields[12].Descriptor()
+	// site.DefaultSettingsSchemaVersion holds the default value on creation for the settings_schema_version field.
+	site.DefaultSettingsSchemaVersion = siteDescSettingsSchemaVersion.Default.(uint32)
+	// siteDescRemark is the schema descriptor for remark field.
+	siteDescRemark := siteFields[13].Descriptor()
+	// site.DefaultRemark holds the default value on creation for the remark field.
+	site.DefaultRemark = siteDescRemark.Default.(string)
+	// site.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	site.RemarkValidator = siteDescRemark.Validators[0].(func(string) error)
+	// siteDescRevision is the schema descriptor for revision field.
+	siteDescRevision := siteFields[14].Descriptor()
+	// site.DefaultRevision holds the default value on creation for the revision field.
+	site.DefaultRevision = siteDescRevision.Default.(uint64)
+	// site.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	site.RevisionValidator = siteDescRevision.Validators[0].(func(uint64) error)
+	// siteDescID is the schema descriptor for id field.
+	siteDescID := siteMixinFields0[0].Descriptor()
+	// site.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	site.IDValidator = siteDescID.Validators[0].(func(uint64) error)
+	sitedomainMixin := schema.SiteDomain{}.Mixin()
+	sitedomainMixinFields0 := sitedomainMixin[0].Fields()
+	_ = sitedomainMixinFields0
+	sitedomainMixinFields1 := sitedomainMixin[1].Fields()
+	_ = sitedomainMixinFields1
+	sitedomainFields := schema.SiteDomain{}.Fields()
+	_ = sitedomainFields
+	// sitedomainDescCreatedAt is the schema descriptor for created_at field.
+	sitedomainDescCreatedAt := sitedomainMixinFields1[0].Descriptor()
+	// sitedomain.DefaultCreatedAt holds the default value on creation for the created_at field.
+	sitedomain.DefaultCreatedAt = sitedomainDescCreatedAt.Default.(func() time.Time)
+	// sitedomainDescUpdatedAt is the schema descriptor for updated_at field.
+	sitedomainDescUpdatedAt := sitedomainMixinFields1[1].Descriptor()
+	// sitedomain.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	sitedomain.DefaultUpdatedAt = sitedomainDescUpdatedAt.Default.(func() time.Time)
+	// sitedomain.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	sitedomain.UpdateDefaultUpdatedAt = sitedomainDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// sitedomainDescSiteID is the schema descriptor for site_id field.
+	sitedomainDescSiteID := sitedomainFields[0].Descriptor()
+	// sitedomain.SiteIDValidator is a validator for the "site_id" field. It is called by the builders before save.
+	sitedomain.SiteIDValidator = sitedomainDescSiteID.Validators[0].(func(uint64) error)
+	// sitedomainDescDomain is the schema descriptor for domain field.
+	sitedomainDescDomain := sitedomainFields[1].Descriptor()
+	// sitedomain.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
+	sitedomain.DomainValidator = func() func(string) error {
+		validators := sitedomainDescDomain.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(domain string) error {
+			for _, fn := range fns {
+				if err := fn(domain); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// sitedomainDescIsWildcard is the schema descriptor for is_wildcard field.
+	sitedomainDescIsWildcard := sitedomainFields[2].Descriptor()
+	// sitedomain.DefaultIsWildcard holds the default value on creation for the is_wildcard field.
+	sitedomain.DefaultIsWildcard = sitedomainDescIsWildcard.Default.(bool)
+	// sitedomainDescID is the schema descriptor for id field.
+	sitedomainDescID := sitedomainMixinFields0[0].Descriptor()
+	// sitedomain.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	sitedomain.IDValidator = sitedomainDescID.Validators[0].(func(uint64) error)
+	sitegroupMixin := schema.SiteGroup{}.Mixin()
+	sitegroupMixinFields0 := sitegroupMixin[0].Fields()
+	_ = sitegroupMixinFields0
+	sitegroupMixinFields1 := sitegroupMixin[1].Fields()
+	_ = sitegroupMixinFields1
+	sitegroupFields := schema.SiteGroup{}.Fields()
+	_ = sitegroupFields
+	// sitegroupDescCreatedAt is the schema descriptor for created_at field.
+	sitegroupDescCreatedAt := sitegroupMixinFields1[0].Descriptor()
+	// sitegroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	sitegroup.DefaultCreatedAt = sitegroupDescCreatedAt.Default.(func() time.Time)
+	// sitegroupDescUpdatedAt is the schema descriptor for updated_at field.
+	sitegroupDescUpdatedAt := sitegroupMixinFields1[1].Descriptor()
+	// sitegroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	sitegroup.DefaultUpdatedAt = sitegroupDescUpdatedAt.Default.(func() time.Time)
+	// sitegroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	sitegroup.UpdateDefaultUpdatedAt = sitegroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// sitegroupDescUserID is the schema descriptor for user_id field.
+	sitegroupDescUserID := sitegroupFields[0].Descriptor()
+	// sitegroup.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	sitegroup.UserIDValidator = sitegroupDescUserID.Validators[0].(func(uint64) error)
+	// sitegroupDescName is the schema descriptor for name field.
+	sitegroupDescName := sitegroupFields[1].Descriptor()
+	// sitegroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	sitegroup.NameValidator = func() func(string) error {
+		validators := sitegroupDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// sitegroupDescID is the schema descriptor for id field.
+	sitegroupDescID := sitegroupMixinFields0[0].Descriptor()
+	// sitegroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	sitegroup.IDValidator = sitegroupDescID.Validators[0].(func(uint64) error)
 	sysconfigMixin := schema.SysConfig{}.Mixin()
 	sysconfigMixinFields0 := sysconfigMixin[0].Fields()
 	_ = sysconfigMixinFields0

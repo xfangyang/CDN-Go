@@ -4660,6 +4660,128 @@ var (
 		Columns:    CdnSecretRotationColumns,
 		PrimaryKey: []*schema.Column{CdnSecretRotationColumns[0]},
 	}
+	// CdnSiteColumns holds the columns for the "cdn_site" table.
+	CdnSiteColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"ENABLED", "DISABLED"}, Default: "ENABLED"},
+		{Name: "disable_reasons", Type: field.TypeJSON},
+		{Name: "http_enabled", Type: field.TypeBool, Default: true},
+		{Name: "http_ports", Type: field.TypeJSON},
+		{Name: "https_enabled", Type: field.TypeBool, Default: false},
+		{Name: "https_ports", Type: field.TypeJSON},
+		{Name: "certificate_id", Type: field.TypeUint64, Default: 0},
+		{Name: "l2_config_id", Type: field.TypeUint64, Default: 0},
+		{Name: "settings", Type: field.TypeJSON},
+		{Name: "settings_schema_version", Type: field.TypeUint32, Default: 1},
+		{Name: "remark", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_package_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "group_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnSiteTable holds the schema information for the "cdn_site" table.
+	CdnSiteTable = &schema.Table{
+		Name:       "cdn_site",
+		Columns:    CdnSiteColumns,
+		PrimaryKey: []*schema.Column{CdnSiteColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_site_cdn_user_package_user_package",
+				Columns:    []*schema.Column{CdnSiteColumns[17]},
+				RefColumns: []*schema.Column{CdnUserPackageColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_site_cdn_site_group_group",
+				Columns:    []*schema.Column{CdnSiteColumns[18]},
+				RefColumns: []*schema.Column{CdnSiteGroupColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "site_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSiteColumns[3], CdnSiteColumns[0]},
+			},
+			{
+				Name:    "site_user_package_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSiteColumns[17]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at IS NULL",
+				},
+			},
+			{
+				Name:    "site_group_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSiteColumns[18]},
+			},
+		},
+	}
+	// CdnSiteDomainColumns holds the columns for the "cdn_site_domain" table.
+	CdnSiteDomainColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "domain", Type: field.TypeString, Size: 253},
+		{Name: "is_wildcard", Type: field.TypeBool, Default: false},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "site_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnSiteDomainTable holds the schema information for the "cdn_site_domain" table.
+	CdnSiteDomainTable = &schema.Table{
+		Name:       "cdn_site_domain",
+		Columns:    CdnSiteDomainColumns,
+		PrimaryKey: []*schema.Column{CdnSiteDomainColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_site_domain_cdn_site_domains",
+				Columns:    []*schema.Column{CdnSiteDomainColumns[6]},
+				RefColumns: []*schema.Column{CdnSiteColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "sitedomain_domain",
+				Unique:  true,
+				Columns: []*schema.Column{CdnSiteDomainColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at IS NULL",
+				},
+			},
+			{
+				Name:    "sitedomain_site_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSiteDomainColumns[6]},
+			},
+		},
+	}
+	// CdnSiteGroupColumns holds the columns for the "cdn_site_group" table.
+	CdnSiteGroupColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "name", Type: field.TypeString, Size: 64},
+	}
+	// CdnSiteGroupTable holds the schema information for the "cdn_site_group" table.
+	CdnSiteGroupTable = &schema.Table{
+		Name:       "cdn_site_group",
+		Columns:    CdnSiteGroupColumns,
+		PrimaryKey: []*schema.Column{CdnSiteGroupColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "sitegroup_user_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnSiteGroupColumns[3], CdnSiteGroupColumns[4]},
+			},
+		},
+	}
 	// SysConfigsColumns holds the columns for the "sys_configs" table.
 	SysConfigsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -5841,6 +5963,9 @@ var (
 		CdnRootDomainTable,
 		CdnScopedSettingTable,
 		CdnSecretRotationTable,
+		CdnSiteTable,
+		CdnSiteDomainTable,
+		CdnSiteGroupTable,
 		SysConfigsTable,
 		CdnSystemTaskTable,
 		CdnTelemetryDocumentTable,
@@ -6450,6 +6575,22 @@ func init() {
 	CdnSecretRotationTable.Annotation.Checks = map[string]string{
 		"cdn_secret_rotation_revision_positive": "revision > 0",
 		"cdn_secret_rotation_singleton":         "id = 1",
+	}
+	CdnSiteTable.ForeignKeys[0].RefTable = CdnUserPackageTable
+	CdnSiteTable.ForeignKeys[1].RefTable = CdnSiteGroupTable
+	CdnSiteTable.Annotation = &entsql.Annotation{
+		Table: "cdn_site",
+	}
+	CdnSiteTable.Annotation.Checks = map[string]string{
+		"cdn_site_deleted_at_disabled": "deleted_at IS NULL OR status = 'DISABLED'",
+		"cdn_site_revision_positive":   "revision > 0 AND settings_schema_version > 0",
+	}
+	CdnSiteDomainTable.ForeignKeys[0].RefTable = CdnSiteTable
+	CdnSiteDomainTable.Annotation = &entsql.Annotation{
+		Table: "cdn_site_domain",
+	}
+	CdnSiteGroupTable.Annotation = &entsql.Annotation{
+		Table: "cdn_site_group",
 	}
 	SysConfigsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_configs",

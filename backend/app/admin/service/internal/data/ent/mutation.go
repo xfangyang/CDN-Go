@@ -112,6 +112,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rootdomain"
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
+	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
+	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -258,6 +261,9 @@ const (
 	TypeRootDomain               = "RootDomain"
 	TypeScopedSetting            = "ScopedSetting"
 	TypeSecretRotation           = "SecretRotation"
+	TypeSite                     = "Site"
+	TypeSiteDomain               = "SiteDomain"
+	TypeSiteGroup                = "SiteGroup"
 	TypeSysConfig                = "SysConfig"
 	TypeSystemTask               = "SystemTask"
 	TypeTelemetryDocument        = "TelemetryDocument"
@@ -128527,6 +128533,2925 @@ func (m *SecretRotationMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *SecretRotationMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown SecretRotation edge %s", name)
+}
+
+// SiteMutation represents an operation that mutates the Site nodes in the graph.
+type SiteMutation struct {
+	config
+	op                         Op
+	typ                        string
+	id                         *uint64
+	created_at                 *time.Time
+	updated_at                 *time.Time
+	user_id                    *uint64
+	adduser_id                 *int64
+	status                     *site.Status
+	disable_reasons            *[]string
+	appenddisable_reasons      []string
+	http_enabled               *bool
+	http_ports                 *[]int
+	appendhttp_ports           []int
+	https_enabled              *bool
+	https_ports                *[]int
+	appendhttps_ports          []int
+	certificate_id             *uint64
+	addcertificate_id          *int64
+	l2_config_id               *uint64
+	addl2_config_id            *int64
+	settings                   *json.RawMessage
+	appendsettings             json.RawMessage
+	settings_schema_version    *uint32
+	addsettings_schema_version *int32
+	remark                     *string
+	revision                   *uint64
+	addrevision                *int64
+	deleted_at                 *time.Time
+	clearedFields              map[string]struct{}
+	user_package               *uint64
+	cleareduser_package        bool
+	group                      *uint64
+	clearedgroup               bool
+	domains                    map[uint64]struct{}
+	removeddomains             map[uint64]struct{}
+	cleareddomains             bool
+	done                       bool
+	oldValue                   func(context.Context) (*Site, error)
+	predicates                 []predicate.Site
+}
+
+var _ ent.Mutation = (*SiteMutation)(nil)
+
+// siteOption allows management of the mutation configuration using functional options.
+type siteOption func(*SiteMutation)
+
+// newSiteMutation creates new mutation for the Site entity.
+func newSiteMutation(c config, op Op, opts ...siteOption) *SiteMutation {
+	m := &SiteMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSite,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSiteID sets the ID field of the mutation.
+func withSiteID(id uint64) siteOption {
+	return func(m *SiteMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Site
+		)
+		m.oldValue = func(ctx context.Context) (*Site, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Site.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSite sets the old Site of the mutation.
+func withSite(node *Site) siteOption {
+	return func(m *SiteMutation) {
+		m.oldValue = func(context.Context) (*Site, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SiteMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SiteMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Site entities.
+func (m *SiteMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SiteMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SiteMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Site.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SiteMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SiteMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SiteMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SiteMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SiteMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SiteMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *SiteMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *SiteMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *SiteMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *SiteMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *SiteMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetUserPackageID sets the "user_package_id" field.
+func (m *SiteMutation) SetUserPackageID(u uint64) {
+	m.user_package = &u
+}
+
+// UserPackageID returns the value of the "user_package_id" field in the mutation.
+func (m *SiteMutation) UserPackageID() (r uint64, exists bool) {
+	v := m.user_package
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPackageID returns the old "user_package_id" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldUserPackageID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPackageID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPackageID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPackageID: %w", err)
+	}
+	return oldValue.UserPackageID, nil
+}
+
+// ResetUserPackageID resets all changes to the "user_package_id" field.
+func (m *SiteMutation) ResetUserPackageID() {
+	m.user_package = nil
+}
+
+// SetGroupID sets the "group_id" field.
+func (m *SiteMutation) SetGroupID(u uint64) {
+	m.group = &u
+}
+
+// GroupID returns the value of the "group_id" field in the mutation.
+func (m *SiteMutation) GroupID() (r uint64, exists bool) {
+	v := m.group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupID returns the old "group_id" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldGroupID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupID: %w", err)
+	}
+	return oldValue.GroupID, nil
+}
+
+// ClearGroupID clears the value of the "group_id" field.
+func (m *SiteMutation) ClearGroupID() {
+	m.group = nil
+	m.clearedFields[site.FieldGroupID] = struct{}{}
+}
+
+// GroupIDCleared returns if the "group_id" field was cleared in this mutation.
+func (m *SiteMutation) GroupIDCleared() bool {
+	_, ok := m.clearedFields[site.FieldGroupID]
+	return ok
+}
+
+// ResetGroupID resets all changes to the "group_id" field.
+func (m *SiteMutation) ResetGroupID() {
+	m.group = nil
+	delete(m.clearedFields, site.FieldGroupID)
+}
+
+// SetStatus sets the "status" field.
+func (m *SiteMutation) SetStatus(s site.Status) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *SiteMutation) Status() (r site.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldStatus(ctx context.Context) (v site.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *SiteMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetDisableReasons sets the "disable_reasons" field.
+func (m *SiteMutation) SetDisableReasons(s []string) {
+	m.disable_reasons = &s
+	m.appenddisable_reasons = nil
+}
+
+// DisableReasons returns the value of the "disable_reasons" field in the mutation.
+func (m *SiteMutation) DisableReasons() (r []string, exists bool) {
+	v := m.disable_reasons
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisableReasons returns the old "disable_reasons" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldDisableReasons(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisableReasons is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisableReasons requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisableReasons: %w", err)
+	}
+	return oldValue.DisableReasons, nil
+}
+
+// AppendDisableReasons adds s to the "disable_reasons" field.
+func (m *SiteMutation) AppendDisableReasons(s []string) {
+	m.appenddisable_reasons = append(m.appenddisable_reasons, s...)
+}
+
+// AppendedDisableReasons returns the list of values that were appended to the "disable_reasons" field in this mutation.
+func (m *SiteMutation) AppendedDisableReasons() ([]string, bool) {
+	if len(m.appenddisable_reasons) == 0 {
+		return nil, false
+	}
+	return m.appenddisable_reasons, true
+}
+
+// ResetDisableReasons resets all changes to the "disable_reasons" field.
+func (m *SiteMutation) ResetDisableReasons() {
+	m.disable_reasons = nil
+	m.appenddisable_reasons = nil
+}
+
+// SetHTTPEnabled sets the "http_enabled" field.
+func (m *SiteMutation) SetHTTPEnabled(b bool) {
+	m.http_enabled = &b
+}
+
+// HTTPEnabled returns the value of the "http_enabled" field in the mutation.
+func (m *SiteMutation) HTTPEnabled() (r bool, exists bool) {
+	v := m.http_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHTTPEnabled returns the old "http_enabled" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldHTTPEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHTTPEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHTTPEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHTTPEnabled: %w", err)
+	}
+	return oldValue.HTTPEnabled, nil
+}
+
+// ResetHTTPEnabled resets all changes to the "http_enabled" field.
+func (m *SiteMutation) ResetHTTPEnabled() {
+	m.http_enabled = nil
+}
+
+// SetHTTPPorts sets the "http_ports" field.
+func (m *SiteMutation) SetHTTPPorts(i []int) {
+	m.http_ports = &i
+	m.appendhttp_ports = nil
+}
+
+// HTTPPorts returns the value of the "http_ports" field in the mutation.
+func (m *SiteMutation) HTTPPorts() (r []int, exists bool) {
+	v := m.http_ports
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHTTPPorts returns the old "http_ports" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldHTTPPorts(ctx context.Context) (v []int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHTTPPorts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHTTPPorts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHTTPPorts: %w", err)
+	}
+	return oldValue.HTTPPorts, nil
+}
+
+// AppendHTTPPorts adds i to the "http_ports" field.
+func (m *SiteMutation) AppendHTTPPorts(i []int) {
+	m.appendhttp_ports = append(m.appendhttp_ports, i...)
+}
+
+// AppendedHTTPPorts returns the list of values that were appended to the "http_ports" field in this mutation.
+func (m *SiteMutation) AppendedHTTPPorts() ([]int, bool) {
+	if len(m.appendhttp_ports) == 0 {
+		return nil, false
+	}
+	return m.appendhttp_ports, true
+}
+
+// ResetHTTPPorts resets all changes to the "http_ports" field.
+func (m *SiteMutation) ResetHTTPPorts() {
+	m.http_ports = nil
+	m.appendhttp_ports = nil
+}
+
+// SetHTTPSEnabled sets the "https_enabled" field.
+func (m *SiteMutation) SetHTTPSEnabled(b bool) {
+	m.https_enabled = &b
+}
+
+// HTTPSEnabled returns the value of the "https_enabled" field in the mutation.
+func (m *SiteMutation) HTTPSEnabled() (r bool, exists bool) {
+	v := m.https_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHTTPSEnabled returns the old "https_enabled" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldHTTPSEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHTTPSEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHTTPSEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHTTPSEnabled: %w", err)
+	}
+	return oldValue.HTTPSEnabled, nil
+}
+
+// ResetHTTPSEnabled resets all changes to the "https_enabled" field.
+func (m *SiteMutation) ResetHTTPSEnabled() {
+	m.https_enabled = nil
+}
+
+// SetHTTPSPorts sets the "https_ports" field.
+func (m *SiteMutation) SetHTTPSPorts(i []int) {
+	m.https_ports = &i
+	m.appendhttps_ports = nil
+}
+
+// HTTPSPorts returns the value of the "https_ports" field in the mutation.
+func (m *SiteMutation) HTTPSPorts() (r []int, exists bool) {
+	v := m.https_ports
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHTTPSPorts returns the old "https_ports" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldHTTPSPorts(ctx context.Context) (v []int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHTTPSPorts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHTTPSPorts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHTTPSPorts: %w", err)
+	}
+	return oldValue.HTTPSPorts, nil
+}
+
+// AppendHTTPSPorts adds i to the "https_ports" field.
+func (m *SiteMutation) AppendHTTPSPorts(i []int) {
+	m.appendhttps_ports = append(m.appendhttps_ports, i...)
+}
+
+// AppendedHTTPSPorts returns the list of values that were appended to the "https_ports" field in this mutation.
+func (m *SiteMutation) AppendedHTTPSPorts() ([]int, bool) {
+	if len(m.appendhttps_ports) == 0 {
+		return nil, false
+	}
+	return m.appendhttps_ports, true
+}
+
+// ResetHTTPSPorts resets all changes to the "https_ports" field.
+func (m *SiteMutation) ResetHTTPSPorts() {
+	m.https_ports = nil
+	m.appendhttps_ports = nil
+}
+
+// SetCertificateID sets the "certificate_id" field.
+func (m *SiteMutation) SetCertificateID(u uint64) {
+	m.certificate_id = &u
+	m.addcertificate_id = nil
+}
+
+// CertificateID returns the value of the "certificate_id" field in the mutation.
+func (m *SiteMutation) CertificateID() (r uint64, exists bool) {
+	v := m.certificate_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCertificateID returns the old "certificate_id" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldCertificateID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCertificateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCertificateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCertificateID: %w", err)
+	}
+	return oldValue.CertificateID, nil
+}
+
+// AddCertificateID adds u to the "certificate_id" field.
+func (m *SiteMutation) AddCertificateID(u int64) {
+	if m.addcertificate_id != nil {
+		*m.addcertificate_id += u
+	} else {
+		m.addcertificate_id = &u
+	}
+}
+
+// AddedCertificateID returns the value that was added to the "certificate_id" field in this mutation.
+func (m *SiteMutation) AddedCertificateID() (r int64, exists bool) {
+	v := m.addcertificate_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCertificateID resets all changes to the "certificate_id" field.
+func (m *SiteMutation) ResetCertificateID() {
+	m.certificate_id = nil
+	m.addcertificate_id = nil
+}
+
+// SetL2ConfigID sets the "l2_config_id" field.
+func (m *SiteMutation) SetL2ConfigID(u uint64) {
+	m.l2_config_id = &u
+	m.addl2_config_id = nil
+}
+
+// L2ConfigID returns the value of the "l2_config_id" field in the mutation.
+func (m *SiteMutation) L2ConfigID() (r uint64, exists bool) {
+	v := m.l2_config_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldL2ConfigID returns the old "l2_config_id" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldL2ConfigID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldL2ConfigID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldL2ConfigID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldL2ConfigID: %w", err)
+	}
+	return oldValue.L2ConfigID, nil
+}
+
+// AddL2ConfigID adds u to the "l2_config_id" field.
+func (m *SiteMutation) AddL2ConfigID(u int64) {
+	if m.addl2_config_id != nil {
+		*m.addl2_config_id += u
+	} else {
+		m.addl2_config_id = &u
+	}
+}
+
+// AddedL2ConfigID returns the value that was added to the "l2_config_id" field in this mutation.
+func (m *SiteMutation) AddedL2ConfigID() (r int64, exists bool) {
+	v := m.addl2_config_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetL2ConfigID resets all changes to the "l2_config_id" field.
+func (m *SiteMutation) ResetL2ConfigID() {
+	m.l2_config_id = nil
+	m.addl2_config_id = nil
+}
+
+// SetSettings sets the "settings" field.
+func (m *SiteMutation) SetSettings(jm json.RawMessage) {
+	m.settings = &jm
+	m.appendsettings = nil
+}
+
+// Settings returns the value of the "settings" field in the mutation.
+func (m *SiteMutation) Settings() (r json.RawMessage, exists bool) {
+	v := m.settings
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSettings returns the old "settings" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldSettings(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSettings is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSettings requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettings: %w", err)
+	}
+	return oldValue.Settings, nil
+}
+
+// AppendSettings adds jm to the "settings" field.
+func (m *SiteMutation) AppendSettings(jm json.RawMessage) {
+	m.appendsettings = append(m.appendsettings, jm...)
+}
+
+// AppendedSettings returns the list of values that were appended to the "settings" field in this mutation.
+func (m *SiteMutation) AppendedSettings() (json.RawMessage, bool) {
+	if len(m.appendsettings) == 0 {
+		return nil, false
+	}
+	return m.appendsettings, true
+}
+
+// ResetSettings resets all changes to the "settings" field.
+func (m *SiteMutation) ResetSettings() {
+	m.settings = nil
+	m.appendsettings = nil
+}
+
+// SetSettingsSchemaVersion sets the "settings_schema_version" field.
+func (m *SiteMutation) SetSettingsSchemaVersion(u uint32) {
+	m.settings_schema_version = &u
+	m.addsettings_schema_version = nil
+}
+
+// SettingsSchemaVersion returns the value of the "settings_schema_version" field in the mutation.
+func (m *SiteMutation) SettingsSchemaVersion() (r uint32, exists bool) {
+	v := m.settings_schema_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSettingsSchemaVersion returns the old "settings_schema_version" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldSettingsSchemaVersion(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSettingsSchemaVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSettingsSchemaVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettingsSchemaVersion: %w", err)
+	}
+	return oldValue.SettingsSchemaVersion, nil
+}
+
+// AddSettingsSchemaVersion adds u to the "settings_schema_version" field.
+func (m *SiteMutation) AddSettingsSchemaVersion(u int32) {
+	if m.addsettings_schema_version != nil {
+		*m.addsettings_schema_version += u
+	} else {
+		m.addsettings_schema_version = &u
+	}
+}
+
+// AddedSettingsSchemaVersion returns the value that was added to the "settings_schema_version" field in this mutation.
+func (m *SiteMutation) AddedSettingsSchemaVersion() (r int32, exists bool) {
+	v := m.addsettings_schema_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSettingsSchemaVersion resets all changes to the "settings_schema_version" field.
+func (m *SiteMutation) ResetSettingsSchemaVersion() {
+	m.settings_schema_version = nil
+	m.addsettings_schema_version = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *SiteMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *SiteMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *SiteMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *SiteMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *SiteMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *SiteMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *SiteMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *SiteMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *SiteMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *SiteMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *SiteMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[site.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *SiteMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[site.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *SiteMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, site.FieldDeletedAt)
+}
+
+// ClearUserPackage clears the "user_package" edge to the UserPackage entity.
+func (m *SiteMutation) ClearUserPackage() {
+	m.cleareduser_package = true
+	m.clearedFields[site.FieldUserPackageID] = struct{}{}
+}
+
+// UserPackageCleared reports if the "user_package" edge to the UserPackage entity was cleared.
+func (m *SiteMutation) UserPackageCleared() bool {
+	return m.cleareduser_package
+}
+
+// UserPackageIDs returns the "user_package" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserPackageID instead. It exists only for internal usage by the builders.
+func (m *SiteMutation) UserPackageIDs() (ids []uint64) {
+	if id := m.user_package; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUserPackage resets all changes to the "user_package" edge.
+func (m *SiteMutation) ResetUserPackage() {
+	m.user_package = nil
+	m.cleareduser_package = false
+}
+
+// ClearGroup clears the "group" edge to the SiteGroup entity.
+func (m *SiteMutation) ClearGroup() {
+	m.clearedgroup = true
+	m.clearedFields[site.FieldGroupID] = struct{}{}
+}
+
+// GroupCleared reports if the "group" edge to the SiteGroup entity was cleared.
+func (m *SiteMutation) GroupCleared() bool {
+	return m.GroupIDCleared() || m.clearedgroup
+}
+
+// GroupIDs returns the "group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// GroupID instead. It exists only for internal usage by the builders.
+func (m *SiteMutation) GroupIDs() (ids []uint64) {
+	if id := m.group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetGroup resets all changes to the "group" edge.
+func (m *SiteMutation) ResetGroup() {
+	m.group = nil
+	m.clearedgroup = false
+}
+
+// AddDomainIDs adds the "domains" edge to the SiteDomain entity by ids.
+func (m *SiteMutation) AddDomainIDs(ids ...uint64) {
+	if m.domains == nil {
+		m.domains = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.domains[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDomains clears the "domains" edge to the SiteDomain entity.
+func (m *SiteMutation) ClearDomains() {
+	m.cleareddomains = true
+}
+
+// DomainsCleared reports if the "domains" edge to the SiteDomain entity was cleared.
+func (m *SiteMutation) DomainsCleared() bool {
+	return m.cleareddomains
+}
+
+// RemoveDomainIDs removes the "domains" edge to the SiteDomain entity by IDs.
+func (m *SiteMutation) RemoveDomainIDs(ids ...uint64) {
+	if m.removeddomains == nil {
+		m.removeddomains = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.domains, ids[i])
+		m.removeddomains[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDomains returns the removed IDs of the "domains" edge to the SiteDomain entity.
+func (m *SiteMutation) RemovedDomainsIDs() (ids []uint64) {
+	for id := range m.removeddomains {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DomainsIDs returns the "domains" edge IDs in the mutation.
+func (m *SiteMutation) DomainsIDs() (ids []uint64) {
+	for id := range m.domains {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDomains resets all changes to the "domains" edge.
+func (m *SiteMutation) ResetDomains() {
+	m.domains = nil
+	m.cleareddomains = false
+	m.removeddomains = nil
+}
+
+// Where appends a list predicates to the SiteMutation builder.
+func (m *SiteMutation) Where(ps ...predicate.Site) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SiteMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SiteMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Site, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SiteMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SiteMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Site).
+func (m *SiteMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SiteMutation) Fields() []string {
+	fields := make([]string, 0, 18)
+	if m.created_at != nil {
+		fields = append(fields, site.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, site.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, site.FieldUserID)
+	}
+	if m.user_package != nil {
+		fields = append(fields, site.FieldUserPackageID)
+	}
+	if m.group != nil {
+		fields = append(fields, site.FieldGroupID)
+	}
+	if m.status != nil {
+		fields = append(fields, site.FieldStatus)
+	}
+	if m.disable_reasons != nil {
+		fields = append(fields, site.FieldDisableReasons)
+	}
+	if m.http_enabled != nil {
+		fields = append(fields, site.FieldHTTPEnabled)
+	}
+	if m.http_ports != nil {
+		fields = append(fields, site.FieldHTTPPorts)
+	}
+	if m.https_enabled != nil {
+		fields = append(fields, site.FieldHTTPSEnabled)
+	}
+	if m.https_ports != nil {
+		fields = append(fields, site.FieldHTTPSPorts)
+	}
+	if m.certificate_id != nil {
+		fields = append(fields, site.FieldCertificateID)
+	}
+	if m.l2_config_id != nil {
+		fields = append(fields, site.FieldL2ConfigID)
+	}
+	if m.settings != nil {
+		fields = append(fields, site.FieldSettings)
+	}
+	if m.settings_schema_version != nil {
+		fields = append(fields, site.FieldSettingsSchemaVersion)
+	}
+	if m.remark != nil {
+		fields = append(fields, site.FieldRemark)
+	}
+	if m.revision != nil {
+		fields = append(fields, site.FieldRevision)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, site.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SiteMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case site.FieldCreatedAt:
+		return m.CreatedAt()
+	case site.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case site.FieldUserID:
+		return m.UserID()
+	case site.FieldUserPackageID:
+		return m.UserPackageID()
+	case site.FieldGroupID:
+		return m.GroupID()
+	case site.FieldStatus:
+		return m.Status()
+	case site.FieldDisableReasons:
+		return m.DisableReasons()
+	case site.FieldHTTPEnabled:
+		return m.HTTPEnabled()
+	case site.FieldHTTPPorts:
+		return m.HTTPPorts()
+	case site.FieldHTTPSEnabled:
+		return m.HTTPSEnabled()
+	case site.FieldHTTPSPorts:
+		return m.HTTPSPorts()
+	case site.FieldCertificateID:
+		return m.CertificateID()
+	case site.FieldL2ConfigID:
+		return m.L2ConfigID()
+	case site.FieldSettings:
+		return m.Settings()
+	case site.FieldSettingsSchemaVersion:
+		return m.SettingsSchemaVersion()
+	case site.FieldRemark:
+		return m.Remark()
+	case site.FieldRevision:
+		return m.Revision()
+	case site.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SiteMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case site.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case site.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case site.FieldUserID:
+		return m.OldUserID(ctx)
+	case site.FieldUserPackageID:
+		return m.OldUserPackageID(ctx)
+	case site.FieldGroupID:
+		return m.OldGroupID(ctx)
+	case site.FieldStatus:
+		return m.OldStatus(ctx)
+	case site.FieldDisableReasons:
+		return m.OldDisableReasons(ctx)
+	case site.FieldHTTPEnabled:
+		return m.OldHTTPEnabled(ctx)
+	case site.FieldHTTPPorts:
+		return m.OldHTTPPorts(ctx)
+	case site.FieldHTTPSEnabled:
+		return m.OldHTTPSEnabled(ctx)
+	case site.FieldHTTPSPorts:
+		return m.OldHTTPSPorts(ctx)
+	case site.FieldCertificateID:
+		return m.OldCertificateID(ctx)
+	case site.FieldL2ConfigID:
+		return m.OldL2ConfigID(ctx)
+	case site.FieldSettings:
+		return m.OldSettings(ctx)
+	case site.FieldSettingsSchemaVersion:
+		return m.OldSettingsSchemaVersion(ctx)
+	case site.FieldRemark:
+		return m.OldRemark(ctx)
+	case site.FieldRevision:
+		return m.OldRevision(ctx)
+	case site.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Site field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SiteMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case site.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case site.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case site.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case site.FieldUserPackageID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPackageID(v)
+		return nil
+	case site.FieldGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupID(v)
+		return nil
+	case site.FieldStatus:
+		v, ok := value.(site.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case site.FieldDisableReasons:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisableReasons(v)
+		return nil
+	case site.FieldHTTPEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHTTPEnabled(v)
+		return nil
+	case site.FieldHTTPPorts:
+		v, ok := value.([]int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHTTPPorts(v)
+		return nil
+	case site.FieldHTTPSEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHTTPSEnabled(v)
+		return nil
+	case site.FieldHTTPSPorts:
+		v, ok := value.([]int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHTTPSPorts(v)
+		return nil
+	case site.FieldCertificateID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCertificateID(v)
+		return nil
+	case site.FieldL2ConfigID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetL2ConfigID(v)
+		return nil
+	case site.FieldSettings:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettings(v)
+		return nil
+	case site.FieldSettingsSchemaVersion:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettingsSchemaVersion(v)
+		return nil
+	case site.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case site.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case site.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Site field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SiteMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, site.FieldUserID)
+	}
+	if m.addcertificate_id != nil {
+		fields = append(fields, site.FieldCertificateID)
+	}
+	if m.addl2_config_id != nil {
+		fields = append(fields, site.FieldL2ConfigID)
+	}
+	if m.addsettings_schema_version != nil {
+		fields = append(fields, site.FieldSettingsSchemaVersion)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, site.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SiteMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case site.FieldUserID:
+		return m.AddedUserID()
+	case site.FieldCertificateID:
+		return m.AddedCertificateID()
+	case site.FieldL2ConfigID:
+		return m.AddedL2ConfigID()
+	case site.FieldSettingsSchemaVersion:
+		return m.AddedSettingsSchemaVersion()
+	case site.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SiteMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case site.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case site.FieldCertificateID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCertificateID(v)
+		return nil
+	case site.FieldL2ConfigID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddL2ConfigID(v)
+		return nil
+	case site.FieldSettingsSchemaVersion:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSettingsSchemaVersion(v)
+		return nil
+	case site.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Site numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SiteMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(site.FieldGroupID) {
+		fields = append(fields, site.FieldGroupID)
+	}
+	if m.FieldCleared(site.FieldDeletedAt) {
+		fields = append(fields, site.FieldDeletedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SiteMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SiteMutation) ClearField(name string) error {
+	switch name {
+	case site.FieldGroupID:
+		m.ClearGroupID()
+		return nil
+	case site.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Site nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SiteMutation) ResetField(name string) error {
+	switch name {
+	case site.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case site.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case site.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case site.FieldUserPackageID:
+		m.ResetUserPackageID()
+		return nil
+	case site.FieldGroupID:
+		m.ResetGroupID()
+		return nil
+	case site.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case site.FieldDisableReasons:
+		m.ResetDisableReasons()
+		return nil
+	case site.FieldHTTPEnabled:
+		m.ResetHTTPEnabled()
+		return nil
+	case site.FieldHTTPPorts:
+		m.ResetHTTPPorts()
+		return nil
+	case site.FieldHTTPSEnabled:
+		m.ResetHTTPSEnabled()
+		return nil
+	case site.FieldHTTPSPorts:
+		m.ResetHTTPSPorts()
+		return nil
+	case site.FieldCertificateID:
+		m.ResetCertificateID()
+		return nil
+	case site.FieldL2ConfigID:
+		m.ResetL2ConfigID()
+		return nil
+	case site.FieldSettings:
+		m.ResetSettings()
+		return nil
+	case site.FieldSettingsSchemaVersion:
+		m.ResetSettingsSchemaVersion()
+		return nil
+	case site.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case site.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case site.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Site field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SiteMutation) AddedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.user_package != nil {
+		edges = append(edges, site.EdgeUserPackage)
+	}
+	if m.group != nil {
+		edges = append(edges, site.EdgeGroup)
+	}
+	if m.domains != nil {
+		edges = append(edges, site.EdgeDomains)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SiteMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case site.EdgeUserPackage:
+		if id := m.user_package; id != nil {
+			return []ent.Value{*id}
+		}
+	case site.EdgeGroup:
+		if id := m.group; id != nil {
+			return []ent.Value{*id}
+		}
+	case site.EdgeDomains:
+		ids := make([]ent.Value, 0, len(m.domains))
+		for id := range m.domains {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SiteMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.removeddomains != nil {
+		edges = append(edges, site.EdgeDomains)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SiteMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case site.EdgeDomains:
+		ids := make([]ent.Value, 0, len(m.removeddomains))
+		for id := range m.removeddomains {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SiteMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.cleareduser_package {
+		edges = append(edges, site.EdgeUserPackage)
+	}
+	if m.clearedgroup {
+		edges = append(edges, site.EdgeGroup)
+	}
+	if m.cleareddomains {
+		edges = append(edges, site.EdgeDomains)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SiteMutation) EdgeCleared(name string) bool {
+	switch name {
+	case site.EdgeUserPackage:
+		return m.cleareduser_package
+	case site.EdgeGroup:
+		return m.clearedgroup
+	case site.EdgeDomains:
+		return m.cleareddomains
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SiteMutation) ClearEdge(name string) error {
+	switch name {
+	case site.EdgeUserPackage:
+		m.ClearUserPackage()
+		return nil
+	case site.EdgeGroup:
+		m.ClearGroup()
+		return nil
+	}
+	return fmt.Errorf("unknown Site unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SiteMutation) ResetEdge(name string) error {
+	switch name {
+	case site.EdgeUserPackage:
+		m.ResetUserPackage()
+		return nil
+	case site.EdgeGroup:
+		m.ResetGroup()
+		return nil
+	case site.EdgeDomains:
+		m.ResetDomains()
+		return nil
+	}
+	return fmt.Errorf("unknown Site edge %s", name)
+}
+
+// SiteDomainMutation represents an operation that mutates the SiteDomain nodes in the graph.
+type SiteDomainMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	domain        *string
+	is_wildcard   *bool
+	deleted_at    *time.Time
+	clearedFields map[string]struct{}
+	site          *uint64
+	clearedsite   bool
+	done          bool
+	oldValue      func(context.Context) (*SiteDomain, error)
+	predicates    []predicate.SiteDomain
+}
+
+var _ ent.Mutation = (*SiteDomainMutation)(nil)
+
+// sitedomainOption allows management of the mutation configuration using functional options.
+type sitedomainOption func(*SiteDomainMutation)
+
+// newSiteDomainMutation creates new mutation for the SiteDomain entity.
+func newSiteDomainMutation(c config, op Op, opts ...sitedomainOption) *SiteDomainMutation {
+	m := &SiteDomainMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSiteDomain,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSiteDomainID sets the ID field of the mutation.
+func withSiteDomainID(id uint64) sitedomainOption {
+	return func(m *SiteDomainMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SiteDomain
+		)
+		m.oldValue = func(ctx context.Context) (*SiteDomain, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SiteDomain.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSiteDomain sets the old SiteDomain of the mutation.
+func withSiteDomain(node *SiteDomain) sitedomainOption {
+	return func(m *SiteDomainMutation) {
+		m.oldValue = func(context.Context) (*SiteDomain, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SiteDomainMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SiteDomainMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SiteDomain entities.
+func (m *SiteDomainMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SiteDomainMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SiteDomainMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SiteDomain.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SiteDomainMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SiteDomainMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SiteDomain entity.
+// If the SiteDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteDomainMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SiteDomainMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SiteDomainMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SiteDomainMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SiteDomain entity.
+// If the SiteDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteDomainMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SiteDomainMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetSiteID sets the "site_id" field.
+func (m *SiteDomainMutation) SetSiteID(u uint64) {
+	m.site = &u
+}
+
+// SiteID returns the value of the "site_id" field in the mutation.
+func (m *SiteDomainMutation) SiteID() (r uint64, exists bool) {
+	v := m.site
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSiteID returns the old "site_id" field's value of the SiteDomain entity.
+// If the SiteDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteDomainMutation) OldSiteID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSiteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSiteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSiteID: %w", err)
+	}
+	return oldValue.SiteID, nil
+}
+
+// ResetSiteID resets all changes to the "site_id" field.
+func (m *SiteDomainMutation) ResetSiteID() {
+	m.site = nil
+}
+
+// SetDomain sets the "domain" field.
+func (m *SiteDomainMutation) SetDomain(s string) {
+	m.domain = &s
+}
+
+// Domain returns the value of the "domain" field in the mutation.
+func (m *SiteDomainMutation) Domain() (r string, exists bool) {
+	v := m.domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDomain returns the old "domain" field's value of the SiteDomain entity.
+// If the SiteDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteDomainMutation) OldDomain(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDomain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDomain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomain: %w", err)
+	}
+	return oldValue.Domain, nil
+}
+
+// ResetDomain resets all changes to the "domain" field.
+func (m *SiteDomainMutation) ResetDomain() {
+	m.domain = nil
+}
+
+// SetIsWildcard sets the "is_wildcard" field.
+func (m *SiteDomainMutation) SetIsWildcard(b bool) {
+	m.is_wildcard = &b
+}
+
+// IsWildcard returns the value of the "is_wildcard" field in the mutation.
+func (m *SiteDomainMutation) IsWildcard() (r bool, exists bool) {
+	v := m.is_wildcard
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsWildcard returns the old "is_wildcard" field's value of the SiteDomain entity.
+// If the SiteDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteDomainMutation) OldIsWildcard(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsWildcard is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsWildcard requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsWildcard: %w", err)
+	}
+	return oldValue.IsWildcard, nil
+}
+
+// ResetIsWildcard resets all changes to the "is_wildcard" field.
+func (m *SiteDomainMutation) ResetIsWildcard() {
+	m.is_wildcard = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *SiteDomainMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *SiteDomainMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the SiteDomain entity.
+// If the SiteDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteDomainMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *SiteDomainMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[sitedomain.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *SiteDomainMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[sitedomain.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *SiteDomainMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, sitedomain.FieldDeletedAt)
+}
+
+// ClearSite clears the "site" edge to the Site entity.
+func (m *SiteDomainMutation) ClearSite() {
+	m.clearedsite = true
+	m.clearedFields[sitedomain.FieldSiteID] = struct{}{}
+}
+
+// SiteCleared reports if the "site" edge to the Site entity was cleared.
+func (m *SiteDomainMutation) SiteCleared() bool {
+	return m.clearedsite
+}
+
+// SiteIDs returns the "site" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SiteID instead. It exists only for internal usage by the builders.
+func (m *SiteDomainMutation) SiteIDs() (ids []uint64) {
+	if id := m.site; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSite resets all changes to the "site" edge.
+func (m *SiteDomainMutation) ResetSite() {
+	m.site = nil
+	m.clearedsite = false
+}
+
+// Where appends a list predicates to the SiteDomainMutation builder.
+func (m *SiteDomainMutation) Where(ps ...predicate.SiteDomain) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SiteDomainMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SiteDomainMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SiteDomain, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SiteDomainMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SiteDomainMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SiteDomain).
+func (m *SiteDomainMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SiteDomainMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, sitedomain.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, sitedomain.FieldUpdatedAt)
+	}
+	if m.site != nil {
+		fields = append(fields, sitedomain.FieldSiteID)
+	}
+	if m.domain != nil {
+		fields = append(fields, sitedomain.FieldDomain)
+	}
+	if m.is_wildcard != nil {
+		fields = append(fields, sitedomain.FieldIsWildcard)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, sitedomain.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SiteDomainMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case sitedomain.FieldCreatedAt:
+		return m.CreatedAt()
+	case sitedomain.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case sitedomain.FieldSiteID:
+		return m.SiteID()
+	case sitedomain.FieldDomain:
+		return m.Domain()
+	case sitedomain.FieldIsWildcard:
+		return m.IsWildcard()
+	case sitedomain.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SiteDomainMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case sitedomain.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case sitedomain.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case sitedomain.FieldSiteID:
+		return m.OldSiteID(ctx)
+	case sitedomain.FieldDomain:
+		return m.OldDomain(ctx)
+	case sitedomain.FieldIsWildcard:
+		return m.OldIsWildcard(ctx)
+	case sitedomain.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown SiteDomain field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SiteDomainMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case sitedomain.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case sitedomain.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case sitedomain.FieldSiteID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSiteID(v)
+		return nil
+	case sitedomain.FieldDomain:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomain(v)
+		return nil
+	case sitedomain.FieldIsWildcard:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsWildcard(v)
+		return nil
+	case sitedomain.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SiteDomain field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SiteDomainMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SiteDomainMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SiteDomainMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown SiteDomain numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SiteDomainMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(sitedomain.FieldDeletedAt) {
+		fields = append(fields, sitedomain.FieldDeletedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SiteDomainMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SiteDomainMutation) ClearField(name string) error {
+	switch name {
+	case sitedomain.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown SiteDomain nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SiteDomainMutation) ResetField(name string) error {
+	switch name {
+	case sitedomain.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case sitedomain.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case sitedomain.FieldSiteID:
+		m.ResetSiteID()
+		return nil
+	case sitedomain.FieldDomain:
+		m.ResetDomain()
+		return nil
+	case sitedomain.FieldIsWildcard:
+		m.ResetIsWildcard()
+		return nil
+	case sitedomain.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown SiteDomain field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SiteDomainMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.site != nil {
+		edges = append(edges, sitedomain.EdgeSite)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SiteDomainMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case sitedomain.EdgeSite:
+		if id := m.site; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SiteDomainMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SiteDomainMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SiteDomainMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedsite {
+		edges = append(edges, sitedomain.EdgeSite)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SiteDomainMutation) EdgeCleared(name string) bool {
+	switch name {
+	case sitedomain.EdgeSite:
+		return m.clearedsite
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SiteDomainMutation) ClearEdge(name string) error {
+	switch name {
+	case sitedomain.EdgeSite:
+		m.ClearSite()
+		return nil
+	}
+	return fmt.Errorf("unknown SiteDomain unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SiteDomainMutation) ResetEdge(name string) error {
+	switch name {
+	case sitedomain.EdgeSite:
+		m.ResetSite()
+		return nil
+	}
+	return fmt.Errorf("unknown SiteDomain edge %s", name)
+}
+
+// SiteGroupMutation represents an operation that mutates the SiteGroup nodes in the graph.
+type SiteGroupMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_id       *uint64
+	adduser_id    *int64
+	name          *string
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*SiteGroup, error)
+	predicates    []predicate.SiteGroup
+}
+
+var _ ent.Mutation = (*SiteGroupMutation)(nil)
+
+// sitegroupOption allows management of the mutation configuration using functional options.
+type sitegroupOption func(*SiteGroupMutation)
+
+// newSiteGroupMutation creates new mutation for the SiteGroup entity.
+func newSiteGroupMutation(c config, op Op, opts ...sitegroupOption) *SiteGroupMutation {
+	m := &SiteGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSiteGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSiteGroupID sets the ID field of the mutation.
+func withSiteGroupID(id uint64) sitegroupOption {
+	return func(m *SiteGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SiteGroup
+		)
+		m.oldValue = func(ctx context.Context) (*SiteGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SiteGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSiteGroup sets the old SiteGroup of the mutation.
+func withSiteGroup(node *SiteGroup) sitegroupOption {
+	return func(m *SiteGroupMutation) {
+		m.oldValue = func(context.Context) (*SiteGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SiteGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SiteGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SiteGroup entities.
+func (m *SiteGroupMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SiteGroupMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SiteGroupMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SiteGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SiteGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SiteGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SiteGroup entity.
+// If the SiteGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SiteGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SiteGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SiteGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SiteGroup entity.
+// If the SiteGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SiteGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *SiteGroupMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *SiteGroupMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the SiteGroup entity.
+// If the SiteGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteGroupMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *SiteGroupMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *SiteGroupMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *SiteGroupMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *SiteGroupMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *SiteGroupMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the SiteGroup entity.
+// If the SiteGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteGroupMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *SiteGroupMutation) ResetName() {
+	m.name = nil
+}
+
+// Where appends a list predicates to the SiteGroupMutation builder.
+func (m *SiteGroupMutation) Where(ps ...predicate.SiteGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SiteGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SiteGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SiteGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SiteGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SiteGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SiteGroup).
+func (m *SiteGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SiteGroupMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.created_at != nil {
+		fields = append(fields, sitegroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, sitegroup.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, sitegroup.FieldUserID)
+	}
+	if m.name != nil {
+		fields = append(fields, sitegroup.FieldName)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SiteGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case sitegroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case sitegroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case sitegroup.FieldUserID:
+		return m.UserID()
+	case sitegroup.FieldName:
+		return m.Name()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SiteGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case sitegroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case sitegroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case sitegroup.FieldUserID:
+		return m.OldUserID(ctx)
+	case sitegroup.FieldName:
+		return m.OldName(ctx)
+	}
+	return nil, fmt.Errorf("unknown SiteGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SiteGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case sitegroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case sitegroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case sitegroup.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case sitegroup.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SiteGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SiteGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, sitegroup.FieldUserID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SiteGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case sitegroup.FieldUserID:
+		return m.AddedUserID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SiteGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case sitegroup.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SiteGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SiteGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SiteGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SiteGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown SiteGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SiteGroupMutation) ResetField(name string) error {
+	switch name {
+	case sitegroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case sitegroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case sitegroup.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case sitegroup.FieldName:
+		m.ResetName()
+		return nil
+	}
+	return fmt.Errorf("unknown SiteGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SiteGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SiteGroupMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SiteGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SiteGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SiteGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SiteGroupMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SiteGroupMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown SiteGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SiteGroupMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown SiteGroup edge %s", name)
 }
 
 // SysConfigMutation represents an operation that mutates the SysConfig nodes in the graph.

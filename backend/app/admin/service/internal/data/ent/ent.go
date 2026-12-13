@@ -107,6 +107,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rootdomain"
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
+	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
+	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -300,6 +303,9 @@ func checkColumn(t, c string) error {
 			rootdomain.Table:               rootdomain.ValidColumn,
 			scopedsetting.Table:            scopedsetting.ValidColumn,
 			secretrotation.Table:           secretrotation.ValidColumn,
+			site.Table:                     site.ValidColumn,
+			sitedomain.Table:               sitedomain.ValidColumn,
+			sitegroup.Table:                sitegroup.ValidColumn,
 			sysconfig.Table:                sysconfig.ValidColumn,
 			systemtask.Table:               systemtask.ValidColumn,
 			telemetrydocument.Table:        telemetrydocument.ValidColumn,

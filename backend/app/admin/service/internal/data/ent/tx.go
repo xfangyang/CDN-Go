@@ -222,6 +222,12 @@ type Tx struct {
 	ScopedSetting *ScopedSettingClient
 	// SecretRotation is the client for interacting with the SecretRotation builders.
 	SecretRotation *SecretRotationClient
+	// Site is the client for interacting with the Site builders.
+	Site *SiteClient
+	// SiteDomain is the client for interacting with the SiteDomain builders.
+	SiteDomain *SiteDomainClient
+	// SiteGroup is the client for interacting with the SiteGroup builders.
+	SiteGroup *SiteGroupClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
 	// SystemTask is the client for interacting with the SystemTask builders.
@@ -497,6 +503,9 @@ func (tx *Tx) init() {
 	tx.RootDomain = NewRootDomainClient(tx.config)
 	tx.ScopedSetting = NewScopedSettingClient(tx.config)
 	tx.SecretRotation = NewSecretRotationClient(tx.config)
+	tx.Site = NewSiteClient(tx.config)
+	tx.SiteDomain = NewSiteDomainClient(tx.config)
+	tx.SiteGroup = NewSiteGroupClient(tx.config)
 	tx.SysConfig = NewSysConfigClient(tx.config)
 	tx.SystemTask = NewSystemTaskClient(tx.config)
 	tx.TelemetryDocument = NewTelemetryDocumentClient(tx.config)
