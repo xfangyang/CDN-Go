@@ -264,7 +264,16 @@ test('M2-05 user log page has empty, loading and retry states', async ({
   page,
 }) => {
   await login(page, 'user', 'm205-logs-b');
+  // Let the grid finish its first (login log) query before switching kinds;
+  // a reload during that query does not always show a second loading mask.
+  const initial = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname === '/api/user/v1/logs/login' &&
+      r.request().method() === 'GET',
+  );
   await page.getByTestId('nav-logs').click();
+  expect(await responseStatus(initial)).toBe(200);
+  await expect(page.locator('.vxe-loading:visible')).toHaveCount(0);
   let release = () => {};
   const hold = new Promise<void>((resolve) => {
     release = resolve;
