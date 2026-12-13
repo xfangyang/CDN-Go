@@ -162,8 +162,25 @@ function M.validate(value, id, hostname)
     end
     for _, site in ipairs(value.sites) do
         keys(site.origin, { address = true, protocol = true, http_port = true, https_port = true,
-            host_mode = true, fixed_host = true })
+            host_mode = true, fixed_host = true, servers = true, load_method = true })
         local origin = site.origin
+        -- M6-slice S4: optional weighted pool; the Go signer enforces the rest.
+        if present(origin.servers) then
+            assert(type(origin.servers) == 'table' and #origin.servers > 0
+                and (origin.load_method == 'ROUND_ROBIN' or origin.load_method == 'IP_HASH'), 'ORIGIN_POOL_INVALID')
+            local seen, primary = {}, nil
+            for _, server in ipairs(origin.servers) do
+                keys(server, { address = true, weight = true, backup = true })
+                assert(endpoint(server.address, hostname) and not seen[server.address]
+                    and integer(server.weight, 100) and type(server.backup) == 'boolean'
+                    and not (server.backup and origin.load_method == 'IP_HASH'), 'ORIGIN_POOL_INVALID')
+                seen[server.address] = true
+                if not server.backup and not primary then primary = server.address end
+            end
+            assert(primary == origin.address, 'ORIGIN_POOL_INVALID')
+        else
+            assert(not present(origin.load_method), 'ORIGIN_POOL_INVALID')
+        end
         assert(endpoint(origin.address, hostname) and integer(origin.http_port, 65535)
             and integer(origin.https_port, 65535) and ({ HTTP = true, HTTPS = true,
                 FOLLOW_SCHEME = true, FOLLOW_SCHEME_PORT = true })[origin.protocol], 'ORIGIN_INVALID')

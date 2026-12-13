@@ -32,7 +32,8 @@ type l2RuntimePolicy struct {
 }
 type originUpstream struct {
 	Port    int
-	Address string
+	IPHash  bool
+	Servers []string // "address:port weight=N [backup]"
 }
 type proxyLocation struct {
 	Index int
@@ -127,8 +128,7 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 		}
 		slices.Sort(ports)
 		for _, port := range slices.Compact(ports) {
-			value.Origins = append(value.Origins, originUpstream{Port: port,
-				Address: net.JoinHostPort(site.Origin.Address, strconv.Itoa(port))})
+			value.Origins = append(value.Origins, originPool(site.Origin, port))
 		}
 		for i, rule := range site.Cache.Rules {
 			value.Locations = append(value.Locations, proxyLocation{Index: i + 1, TTL: rule.TTLSeconds})
@@ -156,4 +156,21 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 		}
 	}
 	return nil
+}
+
+// originPool renders the M4 single address or the M6 weighted pool. / M6-slice S4
+func originPool(origin configbundle.OriginPolicy, port int) originUpstream {
+	out := originUpstream{Port: port, IPHash: origin.LoadMethod == "IP_HASH"}
+	if len(origin.Servers) == 0 {
+		out.Servers = []string{net.JoinHostPort(origin.Address, strconv.Itoa(port))}
+		return out
+	}
+	for _, server := range origin.Servers {
+		line := net.JoinHostPort(server.Address, strconv.Itoa(port)) + " weight=" + strconv.Itoa(server.Weight)
+		if server.Backup {
+			line += " backup"
+		}
+		out.Servers = append(out.Servers, line)
+	}
+	return out
 }

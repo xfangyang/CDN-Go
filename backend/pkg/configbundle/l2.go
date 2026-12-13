@@ -59,6 +59,18 @@ type OriginPolicy struct {
 	HTTPSPort int    `json:"https_port"`
 	HostMode  string `json:"host_mode"`
 	FixedHost string `json:"fixed_host"`
+	// Servers and LoadMethod form the M6 origin pool. Empty keeps the M4
+	// single-address bytes; non-empty requires OriginPoolCapability. / M6-slice S4
+	Servers    []OriginServer `json:"servers,omitempty"`
+	LoadMethod string         `json:"load_method,omitempty"`
+}
+
+// OriginServer is one pool member. Backup members only receive traffic when
+// every primary member is down, so IP_HASH (no backups in Nginx) rejects them.
+type OriginServer struct {
+	Address string `json:"address"`
+	Weight  int    `json:"weight"`
+	Backup  bool   `json:"backup"`
 }
 type CertificatePolicy struct {
 	ID             string `json:"id"`
@@ -82,6 +94,9 @@ func (v OriginPolicy) Validate() error {
 	default:
 		return ErrInvalid
 	}
+	if err := v.validatePool(); err != nil {
+		return err
+	}
 	switch v.HostMode {
 	case "REQUEST_HOST", "REQUEST_HOST_PORT":
 		if v.FixedHost != "" {
@@ -97,6 +112,40 @@ func (v OriginPolicy) Validate() error {
 	}
 	return nil
 }
+
+func (v OriginPolicy) validatePool() error {
+	if len(v.Servers) == 0 {
+		if v.LoadMethod != "" {
+			return ErrInvalid
+		}
+		return nil
+	}
+	if len(v.Servers) > 64 || (v.LoadMethod != "ROUND_ROBIN" && v.LoadMethod != "IP_HASH") {
+		return ErrInvalid
+	}
+	seen, primary, domains := map[string]bool{}, "", 0
+	for _, server := range v.Servers {
+		if !validAddress(server.Address) || seen[server.Address] || server.Weight < 1 || server.Weight > 100 ||
+			(server.Backup && v.LoadMethod == "IP_HASH") {
+			return ErrInvalid
+		}
+		seen[server.Address] = true
+		if _, err := netip.ParseAddr(server.Address); err != nil {
+			domains++
+		}
+		if !server.Backup && primary == "" {
+			primary = server.Address
+		}
+	}
+	// One domain or only IPv4 addresses; Address names the first primary.
+	if primary == "" || primary != v.Address || (domains > 0 && len(v.Servers) != 1) {
+		return ErrInvalid
+	}
+	return nil
+}
+
+// UsesOriginPool reports whether a site needs OriginPoolCapability.
+func (v HTTPSitePolicy) UsesOriginPool() bool { return len(v.Origin.Servers) > 0 }
 
 func ParseV2Site(raw []byte) (HTTPSitePolicy, error) {
 	var out HTTPSitePolicy
@@ -249,15 +298,27 @@ func RequiredCapabilities(b Bundle) []string {
 	if b.SchemaVersion != L2SchemaVersion {
 		return []string{}
 	}
+	out := []string{L2Capability}
+	limit, pool := false, false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
+			Origin                 struct {
+				Servers []json.RawMessage `json:"servers"`
+			} `json:"origin"`
 		}
 		// Encode validates the complete site before publication. Here only the
-		// feature field is needed for the capability check.
-		if json.Unmarshal(raw, &site) == nil && site.PackageConnectionLimit > 0 {
-			return []string{L2Capability, PackageConnectionLimitCapability}
+		// feature fields are needed for the capability check.
+		if json.Unmarshal(raw, &site) == nil {
+			limit = limit || site.PackageConnectionLimit > 0
+			pool = pool || len(site.Origin.Servers) > 0
 		}
 	}
-	return []string{L2Capability}
+	if limit {
+		out = append(out, PackageConnectionLimitCapability)
+	}
+	if pool {
+		out = append(out, OriginPoolCapability)
+	}
+	return out
 }
