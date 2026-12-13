@@ -145,7 +145,8 @@ type Certificate struct {
 	UserId *uint64         `protobuf:"varint,2,opt,name=user_id,json=userId,proto3,oneof" json:"user_id,omitempty"`
 	Name   *string         `protobuf:"bytes,3,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	Type   CertificateType `protobuf:"varint,4,opt,name=type,proto3,enum=cdn.service.v1.CertificateType" json:"type,omitempty"`
-	// From the leaf SAN, normalised. Output only.
+	// From the leaf SAN, normalised. Input for ACME types (whitespace-separated
+	// names are also accepted), output otherwise.
 	Domains     []string               `protobuf:"bytes,5,rep,name=domains,proto3" json:"domains,omitempty"`
 	Status      CertificateStatus      `protobuf:"varint,6,opt,name=status,proto3,enum=cdn.service.v1.CertificateStatus" json:"status,omitempty"`
 	NotBefore   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=not_before,json=notBefore,proto3" json:"not_before,omitempty"`
@@ -157,8 +158,12 @@ type Certificate struct {
 	CertificatePem *string `protobuf:"bytes,12,opt,name=certificate_pem,json=certificatePem,proto3,oneof" json:"certificate_pem,omitempty"`
 	PrivateKeyPem  *string `protobuf:"bytes,13,opt,name=private_key_pem,json=privateKeyPem,proto3,oneof" json:"private_key_pem,omitempty"`
 	// Number of live websites using this certificate. Output only.
-	SiteCount     uint32                 `protobuf:"varint,14,opt,name=site_count,json=siteCount,proto3" json:"site_count,omitempty"`
-	Revision      uint64                 `protobuf:"varint,15,opt,name=revision,proto3" json:"revision,omitempty"`
+	SiteCount uint32 `protobuf:"varint,14,opt,name=site_count,json=siteCount,proto3" json:"site_count,omitempty"`
+	Revision  uint64 `protobuf:"varint,15,opt,name=revision,proto3" json:"revision,omitempty"`
+	// Last ACME failure, without remote bodies or secrets. Output only.
+	LastError string `protobuf:"bytes,16,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
+	// ACME only: empty selects HTTP-01 through the CDN nodes. / R-CERT-03
+	DnsApiRef     *string                `protobuf:"bytes,17,opt,name=dns_api_ref,json=dnsApiRef,proto3,oneof" json:"dns_api_ref,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -300,6 +305,20 @@ func (x *Certificate) GetRevision() uint64 {
 	return 0
 }
 
+func (x *Certificate) GetLastError() string {
+	if x != nil {
+		return x.LastError
+	}
+	return ""
+}
+
+func (x *Certificate) GetDnsApiRef() string {
+	if x != nil && x.DnsApiRef != nil {
+		return *x.DnsApiRef
+	}
+	return ""
+}
+
 func (x *Certificate) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
@@ -366,6 +385,58 @@ func (x *ListCertificatesResponse) GetTotal() uint64 {
 	return 0
 }
 
+type IssueCertificateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Revision      uint64                 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IssueCertificateRequest) Reset() {
+	*x = IssueCertificateRequest{}
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueCertificateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueCertificateRequest) ProtoMessage() {}
+
+func (x *IssueCertificateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueCertificateRequest.ProtoReflect.Descriptor instead.
+func (*IssueCertificateRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *IssueCertificateRequest) GetId() uint64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *IssueCertificateRequest) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
 type GetCertificateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -375,7 +446,7 @@ type GetCertificateRequest struct {
 
 func (x *GetCertificateRequest) Reset() {
 	*x = GetCertificateRequest{}
-	mi := &file_cdn_service_v1_certificate_proto_msgTypes[2]
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -387,7 +458,7 @@ func (x *GetCertificateRequest) String() string {
 func (*GetCertificateRequest) ProtoMessage() {}
 
 func (x *GetCertificateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_certificate_proto_msgTypes[2]
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -400,7 +471,7 @@ func (x *GetCertificateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCertificateRequest.ProtoReflect.Descriptor instead.
 func (*GetCertificateRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{2}
+	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetCertificateRequest) GetId() uint64 {
@@ -419,7 +490,7 @@ type CreateCertificateRequest struct {
 
 func (x *CreateCertificateRequest) Reset() {
 	*x = CreateCertificateRequest{}
-	mi := &file_cdn_service_v1_certificate_proto_msgTypes[3]
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -431,7 +502,7 @@ func (x *CreateCertificateRequest) String() string {
 func (*CreateCertificateRequest) ProtoMessage() {}
 
 func (x *CreateCertificateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_certificate_proto_msgTypes[3]
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -444,7 +515,7 @@ func (x *CreateCertificateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCertificateRequest.ProtoReflect.Descriptor instead.
 func (*CreateCertificateRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{3}
+	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CreateCertificateRequest) GetData() *Certificate {
@@ -467,7 +538,7 @@ type UpdateCertificateRequest struct {
 
 func (x *UpdateCertificateRequest) Reset() {
 	*x = UpdateCertificateRequest{}
-	mi := &file_cdn_service_v1_certificate_proto_msgTypes[4]
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -479,7 +550,7 @@ func (x *UpdateCertificateRequest) String() string {
 func (*UpdateCertificateRequest) ProtoMessage() {}
 
 func (x *UpdateCertificateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_certificate_proto_msgTypes[4]
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -492,7 +563,7 @@ func (x *UpdateCertificateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCertificateRequest.ProtoReflect.Descriptor instead.
 func (*UpdateCertificateRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{4}
+	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *UpdateCertificateRequest) GetId() uint64 {
@@ -533,7 +604,7 @@ type DeleteCertificateRequest struct {
 
 func (x *DeleteCertificateRequest) Reset() {
 	*x = DeleteCertificateRequest{}
-	mi := &file_cdn_service_v1_certificate_proto_msgTypes[5]
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -545,7 +616,7 @@ func (x *DeleteCertificateRequest) String() string {
 func (*DeleteCertificateRequest) ProtoMessage() {}
 
 func (x *DeleteCertificateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_certificate_proto_msgTypes[5]
+	mi := &file_cdn_service_v1_certificate_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -558,7 +629,7 @@ func (x *DeleteCertificateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCertificateRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCertificateRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{5}
+	return file_cdn_service_v1_certificate_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DeleteCertificateRequest) GetId() uint64 {
@@ -579,7 +650,7 @@ var File_cdn_service_v1_certificate_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_certificate_proto_rawDesc = "" +
 	"\n" +
-	" cdn/service/v1/certificate.proto\x12\x0ecdn.service.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\xf6\x05\n" +
+	" cdn/service/v1/certificate.proto\x12\x0ecdn.service.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\xca\x06\n" +
 	"\vCertificate\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1c\n" +
 	"\auser_id\x18\x02 \x01(\x04H\x00R\x06userId\x88\x01\x01\x12\x17\n" +
@@ -599,7 +670,10 @@ const file_cdn_service_v1_certificate_proto_rawDesc = "" +
 	"\x0fprivate_key_pem\x18\r \x01(\tH\x03R\rprivateKeyPem\x88\x01\x01\x12\x1d\n" +
 	"\n" +
 	"site_count\x18\x0e \x01(\rR\tsiteCount\x12\x1a\n" +
-	"\brevision\x18\x0f \x01(\x04R\brevision\x12:\n" +
+	"\brevision\x18\x0f \x01(\x04R\brevision\x12\x1d\n" +
+	"\n" +
+	"last_error\x18\x10 \x01(\tR\tlastError\x12#\n" +
+	"\vdns_api_ref\x18\x11 \x01(\tH\x04R\tdnsApiRef\x88\x01\x01\x12:\n" +
 	"\n" +
 	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12:\n" +
 	"\n" +
@@ -608,10 +682,14 @@ const file_cdn_service_v1_certificate_proto_rawDesc = "" +
 	"\b_user_idB\a\n" +
 	"\x05_nameB\x12\n" +
 	"\x10_certificate_pemB\x12\n" +
-	"\x10_private_key_pem\"c\n" +
+	"\x10_private_key_pemB\x0e\n" +
+	"\f_dns_api_ref\"c\n" +
 	"\x18ListCertificatesResponse\x121\n" +
 	"\x05items\x18\x01 \x03(\v2\x1b.cdn.service.v1.CertificateR\x05items\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x04R\x05total\"'\n" +
+	"\x05total\x18\x02 \x01(\x04R\x05total\"E\n" +
+	"\x17IssueCertificateRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\x04R\brevision\"'\n" +
 	"\x15GetCertificateRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\"K\n" +
 	"\x18CreateCertificateRequest\x12/\n" +
@@ -637,19 +715,21 @@ const file_cdn_service_v1_certificate_proto_rawDesc = "" +
 	"\x18CERTIFICATE_STATUS_VALID\x10\x03\x12\x1f\n" +
 	"\x1bCERTIFICATE_STATUS_EXPIRING\x10\x04\x12\x1e\n" +
 	"\x1aCERTIFICATE_STATUS_EXPIRED\x10\x05\x12\x1d\n" +
-	"\x19CERTIFICATE_STATUS_FAILED\x10\x062\xa4\x03\n" +
+	"\x19CERTIFICATE_STATUS_FAILED\x10\x062\xf5\x03\n" +
 	"\x12CertificateService\x12M\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a(.cdn.service.v1.ListCertificatesResponse\"\x00\x12K\n" +
 	"\x03Get\x12%.cdn.service.v1.GetCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"\x00\x12Q\n" +
 	"\x06Create\x12(.cdn.service.v1.CreateCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"\x00\x12Q\n" +
 	"\x06Update\x12(.cdn.service.v1.UpdateCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"\x00\x12L\n" +
-	"\x06Delete\x12(.cdn.service.v1.DeleteCertificateRequest\x1a\x16.google.protobuf.Empty\"\x002\xa6\x03\n" +
+	"\x06Delete\x12(.cdn.service.v1.DeleteCertificateRequest\x1a\x16.google.protobuf.Empty\"\x00\x12O\n" +
+	"\x05Issue\x12'.cdn.service.v1.IssueCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"\x002\xf7\x03\n" +
 	"\x14MyCertificateService\x12M\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a(.cdn.service.v1.ListCertificatesResponse\"\x00\x12K\n" +
 	"\x03Get\x12%.cdn.service.v1.GetCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"\x00\x12Q\n" +
 	"\x06Create\x12(.cdn.service.v1.CreateCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"\x00\x12Q\n" +
 	"\x06Update\x12(.cdn.service.v1.UpdateCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"\x00\x12L\n" +
-	"\x06Delete\x12(.cdn.service.v1.DeleteCertificateRequest\x1a\x16.google.protobuf.Empty\"\x00B\xac\x01\n" +
+	"\x06Delete\x12(.cdn.service.v1.DeleteCertificateRequest\x1a\x16.google.protobuf.Empty\"\x00\x12O\n" +
+	"\x05Issue\x12'.cdn.service.v1.IssueCertificateRequest\x1a\x1b.cdn.service.v1.Certificate\"\x00B\xac\x01\n" +
 	"\x12com.cdn.service.v1B\x10CertificateProtoP\x01Z*cdn-go/api/gen/go/cdn/service/v1;servicev1\xa2\x02\x03CSX\xaa\x02\x0eCdn.Service.V1\xca\x02\x0eCdn\\Service\\V1\xe2\x02\x1aCdn\\Service\\V1\\GPBMetadata\xea\x02\x10Cdn::Service::V1b\x06proto3"
 
 var (
@@ -665,54 +745,59 @@ func file_cdn_service_v1_certificate_proto_rawDescGZIP() []byte {
 }
 
 var file_cdn_service_v1_certificate_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_cdn_service_v1_certificate_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_cdn_service_v1_certificate_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_cdn_service_v1_certificate_proto_goTypes = []any{
 	(CertificateType)(0),             // 0: cdn.service.v1.CertificateType
 	(CertificateStatus)(0),           // 1: cdn.service.v1.CertificateStatus
 	(*Certificate)(nil),              // 2: cdn.service.v1.Certificate
 	(*ListCertificatesResponse)(nil), // 3: cdn.service.v1.ListCertificatesResponse
-	(*GetCertificateRequest)(nil),    // 4: cdn.service.v1.GetCertificateRequest
-	(*CreateCertificateRequest)(nil), // 5: cdn.service.v1.CreateCertificateRequest
-	(*UpdateCertificateRequest)(nil), // 6: cdn.service.v1.UpdateCertificateRequest
-	(*DeleteCertificateRequest)(nil), // 7: cdn.service.v1.DeleteCertificateRequest
-	(*timestamppb.Timestamp)(nil),    // 8: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),    // 9: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),         // 10: pagination.PagingRequest
-	(*emptypb.Empty)(nil),            // 11: google.protobuf.Empty
+	(*IssueCertificateRequest)(nil),  // 4: cdn.service.v1.IssueCertificateRequest
+	(*GetCertificateRequest)(nil),    // 5: cdn.service.v1.GetCertificateRequest
+	(*CreateCertificateRequest)(nil), // 6: cdn.service.v1.CreateCertificateRequest
+	(*UpdateCertificateRequest)(nil), // 7: cdn.service.v1.UpdateCertificateRequest
+	(*DeleteCertificateRequest)(nil), // 8: cdn.service.v1.DeleteCertificateRequest
+	(*timestamppb.Timestamp)(nil),    // 9: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),    // 10: google.protobuf.FieldMask
+	(*v1.PagingRequest)(nil),         // 11: pagination.PagingRequest
+	(*emptypb.Empty)(nil),            // 12: google.protobuf.Empty
 }
 var file_cdn_service_v1_certificate_proto_depIdxs = []int32{
 	0,  // 0: cdn.service.v1.Certificate.type:type_name -> cdn.service.v1.CertificateType
 	1,  // 1: cdn.service.v1.Certificate.status:type_name -> cdn.service.v1.CertificateStatus
-	8,  // 2: cdn.service.v1.Certificate.not_before:type_name -> google.protobuf.Timestamp
-	8,  // 3: cdn.service.v1.Certificate.not_after:type_name -> google.protobuf.Timestamp
-	8,  // 4: cdn.service.v1.Certificate.created_at:type_name -> google.protobuf.Timestamp
-	8,  // 5: cdn.service.v1.Certificate.updated_at:type_name -> google.protobuf.Timestamp
+	9,  // 2: cdn.service.v1.Certificate.not_before:type_name -> google.protobuf.Timestamp
+	9,  // 3: cdn.service.v1.Certificate.not_after:type_name -> google.protobuf.Timestamp
+	9,  // 4: cdn.service.v1.Certificate.created_at:type_name -> google.protobuf.Timestamp
+	9,  // 5: cdn.service.v1.Certificate.updated_at:type_name -> google.protobuf.Timestamp
 	2,  // 6: cdn.service.v1.ListCertificatesResponse.items:type_name -> cdn.service.v1.Certificate
 	2,  // 7: cdn.service.v1.CreateCertificateRequest.data:type_name -> cdn.service.v1.Certificate
 	2,  // 8: cdn.service.v1.UpdateCertificateRequest.data:type_name -> cdn.service.v1.Certificate
-	9,  // 9: cdn.service.v1.UpdateCertificateRequest.update_mask:type_name -> google.protobuf.FieldMask
-	10, // 10: cdn.service.v1.CertificateService.List:input_type -> pagination.PagingRequest
-	4,  // 11: cdn.service.v1.CertificateService.Get:input_type -> cdn.service.v1.GetCertificateRequest
-	5,  // 12: cdn.service.v1.CertificateService.Create:input_type -> cdn.service.v1.CreateCertificateRequest
-	6,  // 13: cdn.service.v1.CertificateService.Update:input_type -> cdn.service.v1.UpdateCertificateRequest
-	7,  // 14: cdn.service.v1.CertificateService.Delete:input_type -> cdn.service.v1.DeleteCertificateRequest
-	10, // 15: cdn.service.v1.MyCertificateService.List:input_type -> pagination.PagingRequest
-	4,  // 16: cdn.service.v1.MyCertificateService.Get:input_type -> cdn.service.v1.GetCertificateRequest
-	5,  // 17: cdn.service.v1.MyCertificateService.Create:input_type -> cdn.service.v1.CreateCertificateRequest
-	6,  // 18: cdn.service.v1.MyCertificateService.Update:input_type -> cdn.service.v1.UpdateCertificateRequest
-	7,  // 19: cdn.service.v1.MyCertificateService.Delete:input_type -> cdn.service.v1.DeleteCertificateRequest
-	3,  // 20: cdn.service.v1.CertificateService.List:output_type -> cdn.service.v1.ListCertificatesResponse
-	2,  // 21: cdn.service.v1.CertificateService.Get:output_type -> cdn.service.v1.Certificate
-	2,  // 22: cdn.service.v1.CertificateService.Create:output_type -> cdn.service.v1.Certificate
-	2,  // 23: cdn.service.v1.CertificateService.Update:output_type -> cdn.service.v1.Certificate
-	11, // 24: cdn.service.v1.CertificateService.Delete:output_type -> google.protobuf.Empty
-	3,  // 25: cdn.service.v1.MyCertificateService.List:output_type -> cdn.service.v1.ListCertificatesResponse
-	2,  // 26: cdn.service.v1.MyCertificateService.Get:output_type -> cdn.service.v1.Certificate
-	2,  // 27: cdn.service.v1.MyCertificateService.Create:output_type -> cdn.service.v1.Certificate
-	2,  // 28: cdn.service.v1.MyCertificateService.Update:output_type -> cdn.service.v1.Certificate
-	11, // 29: cdn.service.v1.MyCertificateService.Delete:output_type -> google.protobuf.Empty
-	20, // [20:30] is the sub-list for method output_type
-	10, // [10:20] is the sub-list for method input_type
+	10, // 9: cdn.service.v1.UpdateCertificateRequest.update_mask:type_name -> google.protobuf.FieldMask
+	11, // 10: cdn.service.v1.CertificateService.List:input_type -> pagination.PagingRequest
+	5,  // 11: cdn.service.v1.CertificateService.Get:input_type -> cdn.service.v1.GetCertificateRequest
+	6,  // 12: cdn.service.v1.CertificateService.Create:input_type -> cdn.service.v1.CreateCertificateRequest
+	7,  // 13: cdn.service.v1.CertificateService.Update:input_type -> cdn.service.v1.UpdateCertificateRequest
+	8,  // 14: cdn.service.v1.CertificateService.Delete:input_type -> cdn.service.v1.DeleteCertificateRequest
+	4,  // 15: cdn.service.v1.CertificateService.Issue:input_type -> cdn.service.v1.IssueCertificateRequest
+	11, // 16: cdn.service.v1.MyCertificateService.List:input_type -> pagination.PagingRequest
+	5,  // 17: cdn.service.v1.MyCertificateService.Get:input_type -> cdn.service.v1.GetCertificateRequest
+	6,  // 18: cdn.service.v1.MyCertificateService.Create:input_type -> cdn.service.v1.CreateCertificateRequest
+	7,  // 19: cdn.service.v1.MyCertificateService.Update:input_type -> cdn.service.v1.UpdateCertificateRequest
+	8,  // 20: cdn.service.v1.MyCertificateService.Delete:input_type -> cdn.service.v1.DeleteCertificateRequest
+	4,  // 21: cdn.service.v1.MyCertificateService.Issue:input_type -> cdn.service.v1.IssueCertificateRequest
+	3,  // 22: cdn.service.v1.CertificateService.List:output_type -> cdn.service.v1.ListCertificatesResponse
+	2,  // 23: cdn.service.v1.CertificateService.Get:output_type -> cdn.service.v1.Certificate
+	2,  // 24: cdn.service.v1.CertificateService.Create:output_type -> cdn.service.v1.Certificate
+	2,  // 25: cdn.service.v1.CertificateService.Update:output_type -> cdn.service.v1.Certificate
+	12, // 26: cdn.service.v1.CertificateService.Delete:output_type -> google.protobuf.Empty
+	2,  // 27: cdn.service.v1.CertificateService.Issue:output_type -> cdn.service.v1.Certificate
+	3,  // 28: cdn.service.v1.MyCertificateService.List:output_type -> cdn.service.v1.ListCertificatesResponse
+	2,  // 29: cdn.service.v1.MyCertificateService.Get:output_type -> cdn.service.v1.Certificate
+	2,  // 30: cdn.service.v1.MyCertificateService.Create:output_type -> cdn.service.v1.Certificate
+	2,  // 31: cdn.service.v1.MyCertificateService.Update:output_type -> cdn.service.v1.Certificate
+	12, // 32: cdn.service.v1.MyCertificateService.Delete:output_type -> google.protobuf.Empty
+	2,  // 33: cdn.service.v1.MyCertificateService.Issue:output_type -> cdn.service.v1.Certificate
+	22, // [22:34] is the sub-list for method output_type
+	10, // [10:22] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
 	10, // [10:10] is the sub-list for extension extendee
 	0,  // [0:10] is the sub-list for field type_name
@@ -730,7 +815,7 @@ func file_cdn_service_v1_certificate_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_certificate_proto_rawDesc), len(file_cdn_service_v1_certificate_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

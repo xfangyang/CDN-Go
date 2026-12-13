@@ -30,6 +30,7 @@ func initializeSystemSettings(ctx context.Context, tx *ent.Tx) error {
 	defaults := map[string]map[string]any{
 		"site":      {"name": "CDN-Go", "timeZone": "Asia/Shanghai", "logo": "", "adminDomain": "", "userDomain": ""},
 		"retention": {}, "sms": {"provider": "", "sender": ""}, "notification": {"templates": map[string]any{}}, "misc": {"arrearsStopEnabled": false},
+		"acme": {"email": "", "zerosslEabKid": ""},
 	}
 	for section, values := range defaults {
 		if err := tx.CDNSetting.CreateBulk(tx.CDNSetting.Create().SetSection(section).SetKey("default").SetValueJSON(values)).OnConflictColumns(cdnsetting.FieldSection, cdnsetting.FieldKey).DoNothing().Exec(ctx); err != nil {
@@ -108,7 +109,7 @@ func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSett
 			}
 		}
 	}
-	if !slices.Contains(biz.SystemSections, req.Section) || (req.Secret != nil && req.Section != "mail" && req.Section != "sms") || (req.Secret != nil && len(*req.Secret) > 32768) {
+	if !slices.Contains(biz.SystemSections, req.Section) || (req.Secret != nil && req.Section != "mail" && !slices.Contains(biz.SecretSections, req.Section)) || (req.Secret != nil && len(*req.Secret) > 32768) {
 		return nil, biz.CustomerError("INVALID_SETTING_SECTION")
 	}
 	if req.Section == "user" {
@@ -157,10 +158,10 @@ func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSett
 			fields[key] = true
 		}
 	}
-	if req.Secret != nil && (req.Section != "sms" || !fields["secret"]) {
+	if req.Secret != nil && (!slices.Contains(biz.SecretSections, req.Section) || !fields["secret"]) {
 		return nil, biz.CustomerError("INVALID_SETTING_FIELD")
 	}
-	if fields["secret"] && (req.Section != "sms" || req.Secret == nil) {
+	if fields["secret"] && (!slices.Contains(biz.SecretSections, req.Section) || req.Secret == nil) {
 		return nil, biz.CustomerError("INVALID_SETTING_FIELD")
 	}
 	for key := range values {
@@ -217,7 +218,7 @@ func (r *SystemRepo) UpdateSection(ctx context.Context, req *pb.UpdateSystemSett
 			if *req.Secret == "" {
 				update.ClearSecretCiphertext()
 			} else {
-				sealed, e := r.secrets.Seal("master:settings:sms:secret", []byte(*req.Secret))
+				sealed, e := r.secrets.Seal("master:settings:"+req.Section+":secret", []byte(*req.Secret))
 				if e != nil {
 					return e
 				}

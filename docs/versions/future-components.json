@@ -27,9 +27,9 @@
       },
       "go_minimum": "1.26.0",
       "target_platform": "source; target linux/amd64, development darwin/arm64; not built/integrated",
-      "status": "selected_for_later_integration_not_linked",
+      "status": "linked_in_backend",
       "first_use_milestone": "M6-06",
-      "notes": "ACME/DNS-01 SDK; no pre-existing project version is replaced. Go 1.26.4 satisfies v5.5.2 minimum; no DNS writes or ACME integration performed.",
+      "notes": "Linked in backend/pkg/acmeclient for M6-06 ACME issuance (HTTP-01 through CDN nodes). No real CA or DNS writes run in tests.",
       "release_published_at": "2026-09-23T11:41:29Z"
     },
     {

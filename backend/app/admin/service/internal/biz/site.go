@@ -40,6 +40,8 @@ func SiteError(reason string) error {
 		return kerrors.BadRequest("SITE_"+reason, "批量添加格式应为 domain=a.com,b.com|ip=192.0.2.1，每行一个网站，最多 100 行")
 	case "BATCH_SKIPPED":
 		return kerrors.BadRequest("SITE_"+reason, "前面的行失败，此行未处理")
+	case "CERTIFICATE_NOT_READY":
+		return kerrors.BadRequest("SITE_"+reason, "证书尚未签发成功，暂不能用于网站")
 	case "WEBSOCKET_NOT_ALLOWED":
 		return kerrors.Forbidden("SITE_"+reason, "当前套餐不支持 WebSocket")
 	case "INVALID_REDIRECT":

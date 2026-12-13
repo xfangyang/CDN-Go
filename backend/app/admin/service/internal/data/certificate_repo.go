@@ -84,7 +84,7 @@ func (r *CertificateRepo) dto(ctx context.Context, c *ent.Client, row *ent.Certi
 		Type:    pb.CertificateType(pb.CertificateType_value["CERTIFICATE_TYPE_"+string(row.Type)]),
 		Domains: append([]string{}, row.Domains...), Status: certificateStatus(row, r.nodes().Now()),
 		Issuer: row.Issuer, Fingerprint: row.Fingerprint, AutoRenew: row.AutoRenew, SiteCount: uint32(count),
-		Revision: row.Revision, CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt)}
+		Revision: row.Revision, LastError: row.LastError, CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt)}
 	if row.NotBefore != nil {
 		out.NotBefore = timestamppb.New(*row.NotBefore)
 	}
@@ -211,12 +211,15 @@ func (r *CertificateRepo) Create(ctx context.Context, ownerScope uint32, d *pb.C
 	if d == nil || d.GetId() != 0 || d.GetRevision() != 0 {
 		return nil, biz.CertificateError("INVALID_REQUEST")
 	}
-	if d.GetType() != pb.CertificateType_CERTIFICATE_TYPE_UNSPECIFIED && d.GetType() != pb.CertificateType_CERTIFICATE_TYPE_UPLOAD {
-		return nil, biz.CertificateError("UNSUPPORTED_TYPE") // ACME issuance is M6-06.
-	}
 	owner := uint64(ownerScope)
 	if ownerScope == 0 {
 		owner = d.GetUserId()
+	}
+	if kind, ok := acmeTypeFromPB(d.GetType()); ok {
+		return r.createACME(ctx, owner, kind, d)
+	}
+	if d.GetType() != pb.CertificateType_CERTIFICATE_TYPE_UNSPECIFIED && d.GetType() != pb.CertificateType_CERTIFICATE_TYPE_UPLOAD {
+		return nil, biz.CertificateError("UNSUPPORTED_TYPE")
 	}
 	name, err := certificateName(d.GetName())
 	if err != nil {

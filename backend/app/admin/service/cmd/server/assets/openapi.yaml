@@ -1197,6 +1197,30 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/certificates/{id}/issue:
+        post:
+            tags:
+                - CertificateService
+            operationId: CertificateService_Issue
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/IssueCertificateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Certificate'
     /api/admin/v1/configs:
         get:
             tags:
@@ -12983,6 +13007,30 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/certificates/{id}/issue:
+        post:
+            tags:
+                - MyCertificateService
+            operationId: MyCertificateService_Issue
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/IssueCertificateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Certificate'
     /api/user/v1/forgot-password:
         post:
             tags:
@@ -16049,7 +16097,9 @@ components:
                     type: array
                     items:
                         type: string
-                    description: From the leaf SAN, normalised. Output only.
+                    description: |-
+                        From the leaf SAN, normalised. Input for ACME types (whitespace-separated
+                         names are also accepted), output otherwise.
                 status:
                     enum:
                         - CERTIFICATE_STATUS_UNSPECIFIED
@@ -16084,6 +16134,12 @@ components:
                     format: uint32
                 revision:
                     type: string
+                lastError:
+                    type: string
+                    description: Last ACME failure, without remote bodies or secrets. Output only.
+                dnsApiRef:
+                    type: string
+                    description: 'ACME only: empty selects HTTP-01 through the CDN nodes. / R-CERT-03'
                 createdAt:
                     type: string
                     format: date-time
@@ -17948,6 +18004,13 @@ components:
                     description: 删除时间
                     format: date-time
             description: 站内信消息用户接收信息
+        IssueCertificateRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         IssueInstallTokenRequest:
             type: object
             properties:

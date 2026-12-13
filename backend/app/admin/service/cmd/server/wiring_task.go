@@ -88,6 +88,12 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	acme := data.NewCertificateACME(data.NewCertificateRepo(dnsRepo.PackageDNS), systemRepo,
+		&data.NodeTaskRepo{Agents: data.NewNodeAgentRepo(nodes, infra.secrets, nil), System: systemRepo, Wakeup: &data.AgentWakeup{Client: infra.redis}})
+	if err = runner.Registry.Register(biz.CertificateIssueTask, acme.ExecuteIssue); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	esClient, err := esx.FromEnvironment()
 	if err != nil {
 		cleanup()

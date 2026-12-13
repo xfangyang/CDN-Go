@@ -11,6 +11,7 @@ import (
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/certificatematerial"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
@@ -341,6 +342,15 @@ func checkSiteCertificate(ctx context.Context, c *ent.Client, certID, owner uint
 		if !biz.CertificateCovers(cert.Domains, d) {
 			return biz.SiteError("CERTIFICATE_MISMATCH")
 		}
+	}
+	// An ACME certificate is usable once its first issuance stored material.
+	ready, err := c.CertificateMaterial.Query().Where(certificatematerial.CertificateIDEQ(certID),
+		certificatematerial.SlotEQ(certificatematerial.SlotACTIVE)).Exist(ctx)
+	if err != nil {
+		return err
+	}
+	if !ready {
+		return biz.SiteError("CERTIFICATE_NOT_READY")
 	}
 	return nil
 }

@@ -129,6 +129,11 @@ func ownedSites(ctx context.Context, c *ent.Client, owner uint64, targets []biz.
 // siteNodes lists the enabled nodes that carry the site: its package's line
 // nodes and, when it caches through L2, the L2 members. / R-CACHE-03
 func (r *CacheTaskRepo) siteNodes(ctx context.Context, c *ent.Client, row *ent.Site, now time.Time) ([]uint64, error) {
+	return siteServingNodes(ctx, c, row, now)
+}
+
+// siteServingNodes is shared with ACME HTTP-01, which must reach the same nodes.
+func siteServingNodes(ctx context.Context, c *ent.Client, row *ent.Site, now time.Time) ([]uint64, error) {
 	pkg, err := readUserPackage(ctx, c, row.UserPackageID, uint32(row.UserID))
 	if err != nil {
 		return nil, err

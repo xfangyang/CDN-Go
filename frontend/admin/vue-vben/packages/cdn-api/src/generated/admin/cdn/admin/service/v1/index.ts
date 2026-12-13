@@ -701,6 +701,9 @@ export interface CertificateService {
   Delete(
     request: cdnservicev1_DeleteCertificateRequest,
   ): Promise<wellKnownEmpty>;
+  Issue(
+    request: cdnservicev1_IssueCertificateRequest,
+  ): Promise<cdnservicev1_Certificate>;
 }
 
 export function createCertificateServiceClient(
@@ -820,6 +823,19 @@ export function createCertificateServiceClient(
         method: 'Delete',
       }) as Promise<wellKnownEmpty>;
     },
+    Issue(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/certificates/${request.id}/issue`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'CertificateService',
+        method: 'Issue',
+      }) as Promise<cdnservicev1_Certificate>;
+    },
   };
 }
 export type cdnservicev1_ListCertificatesResponse = {
@@ -832,11 +848,16 @@ export type cdnservicev1_Certificate = {
   // Input only: PEM chain (leaf first) and private key. / R-CERT-02
   certificatePem?: string;
   createdAt: undefined | wellKnownTimestamp;
-  // From the leaf SAN, normalised. Output only.
+  // ACME only: empty selects HTTP-01 through the CDN nodes. / R-CERT-03
+  dnsApiRef?: string;
+  // From the leaf SAN, normalised. Input for ACME types (whitespace-separated
+  // names are also accepted), output otherwise.
   domains: string[] | undefined;
   fingerprint: string | undefined;
   id: string | undefined;
   issuer: string | undefined;
+  // Last ACME failure, without remote bodies or secrets. Output only.
+  lastError: string | undefined;
   name?: string;
   notAfter: undefined | wellKnownTimestamp;
   notBefore: undefined | wellKnownTimestamp;
@@ -881,6 +902,11 @@ export type cdnservicev1_UpdateCertificateRequest = {
 };
 
 export type cdnservicev1_DeleteCertificateRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_IssueCertificateRequest = {
   id: string | undefined;
   revision: string | undefined;
 };

@@ -27,6 +27,7 @@ const (
 	CertificateService_Create_FullMethodName = "/cdn.admin.service.v1.CertificateService/Create"
 	CertificateService_Update_FullMethodName = "/cdn.admin.service.v1.CertificateService/Update"
 	CertificateService_Delete_FullMethodName = "/cdn.admin.service.v1.CertificateService/Delete"
+	CertificateService_Issue_FullMethodName  = "/cdn.admin.service.v1.CertificateService/Issue"
 )
 
 // CertificateServiceClient is the client API for CertificateService service.
@@ -38,6 +39,7 @@ type CertificateServiceClient interface {
 	Create(ctx context.Context, in *v11.CreateCertificateRequest, opts ...grpc.CallOption) (*v11.Certificate, error)
 	Update(ctx context.Context, in *v11.UpdateCertificateRequest, opts ...grpc.CallOption) (*v11.Certificate, error)
 	Delete(ctx context.Context, in *v11.DeleteCertificateRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	Issue(ctx context.Context, in *v11.IssueCertificateRequest, opts ...grpc.CallOption) (*v11.Certificate, error)
 }
 
 type certificateServiceClient struct {
@@ -98,6 +100,16 @@ func (c *certificateServiceClient) Delete(ctx context.Context, in *v11.DeleteCer
 	return out, nil
 }
 
+func (c *certificateServiceClient) Issue(ctx context.Context, in *v11.IssueCertificateRequest, opts ...grpc.CallOption) (*v11.Certificate, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.Certificate)
+	err := c.cc.Invoke(ctx, CertificateService_Issue_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CertificateServiceServer is the server API for CertificateService service.
 // All implementations must embed UnimplementedCertificateServiceServer
 // for forward compatibility.
@@ -107,6 +119,7 @@ type CertificateServiceServer interface {
 	Create(context.Context, *v11.CreateCertificateRequest) (*v11.Certificate, error)
 	Update(context.Context, *v11.UpdateCertificateRequest) (*v11.Certificate, error)
 	Delete(context.Context, *v11.DeleteCertificateRequest) (*emptypb.Empty, error)
+	Issue(context.Context, *v11.IssueCertificateRequest) (*v11.Certificate, error)
 	mustEmbedUnimplementedCertificateServiceServer()
 }
 
@@ -131,6 +144,9 @@ func (UnimplementedCertificateServiceServer) Update(context.Context, *v11.Update
 }
 func (UnimplementedCertificateServiceServer) Delete(context.Context, *v11.DeleteCertificateRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
+}
+func (UnimplementedCertificateServiceServer) Issue(context.Context, *v11.IssueCertificateRequest) (*v11.Certificate, error) {
+	return nil, status.Error(codes.Unimplemented, "method Issue not implemented")
 }
 func (UnimplementedCertificateServiceServer) mustEmbedUnimplementedCertificateServiceServer() {}
 func (UnimplementedCertificateServiceServer) testEmbeddedByValue()                            {}
@@ -243,6 +259,24 @@ func _CertificateService_Delete_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CertificateService_Issue_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.IssueCertificateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CertificateServiceServer).Issue(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CertificateService_Issue_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CertificateServiceServer).Issue(ctx, req.(*v11.IssueCertificateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CertificateService_ServiceDesc is the grpc.ServiceDesc for CertificateService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -269,6 +303,10 @@ var CertificateService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Delete",
 			Handler:    _CertificateService_Delete_Handler,
+		},
+		{
+			MethodName: "Issue",
+			Handler:    _CertificateService_Issue_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
