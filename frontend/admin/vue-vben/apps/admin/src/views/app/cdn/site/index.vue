@@ -9,6 +9,7 @@ import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  batchCreateCdnSites,
   deleteCdnSite,
   fetchCdnSites,
   PaginationQuery,
@@ -17,9 +18,11 @@ import {
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
+import SiteBatch from './site-batch.vue';
 import SiteDrawer from './site-drawer.vue';
 
 const error = ref('');
+const batchOpen = ref(false);
 const gridOptions: VxeGridProps<CdnSite> = {
   height: 'auto',
   rowConfig: { keyField: 'id' },
@@ -134,6 +137,14 @@ const enabled = (row: CdnSite) => row.status === 'SITE_STATUS_ENABLED';
         >
           {{ $t('site.create') }}
         </a-button>
+        <a-button
+          v-access:code="['cdn:site:manage']"
+          class="ml-2"
+          data-testid="site-batch-open"
+          @click="batchOpen = true"
+        >
+          {{ $t('site.batchCreate') }}
+        </a-button>
       </template>
       <template #domains="{ row }">
         <span>{{ row.domains?.[0] }}</span>
@@ -182,5 +193,12 @@ const enabled = (row: CdnSite) => row.status === 'SITE_STATUS_ENABLED';
       </template>
     </Grid>
     <Drawer />
+    <SiteBatch
+      v-model:open="batchOpen"
+      admin
+      :groups="[]"
+      :submit="batchCreateCdnSites"
+      @done="grid.reload()"
+    />
   </Page>
 </template>

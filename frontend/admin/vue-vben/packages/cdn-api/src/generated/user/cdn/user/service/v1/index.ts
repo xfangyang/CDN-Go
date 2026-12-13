@@ -2657,6 +2657,21 @@ export interface MySiteService {
   Delete(
     request: cdnservicev1_DeleteSiteRequest,
   ): Promise<wellKnownEmpty>;
+  BatchCreate(
+    request: cdnservicev1_BatchCreateSitesRequest,
+  ): Promise<cdnservicev1_BatchCreateSitesResponse>;
+  ListGroups(
+    request: cdnservicev1_ListSiteGroupsRequest,
+  ): Promise<cdnservicev1_ListSiteGroupsResponse>;
+  CreateGroup(
+    request: cdnservicev1_CreateSiteGroupRequest,
+  ): Promise<cdnservicev1_SiteGroup>;
+  UpdateGroup(
+    request: cdnservicev1_UpdateSiteGroupRequest,
+  ): Promise<cdnservicev1_SiteGroup>;
+  DeleteGroup(
+    request: cdnservicev1_DeleteSiteGroupRequest,
+  ): Promise<wellKnownEmpty>;
 }
 
 export function createMySiteServiceClient(
@@ -2800,6 +2815,66 @@ export function createMySiteServiceClient(
       return transport.unary(path, 'POST', body, {
         service: 'MySiteService',
         method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+    BatchCreate(request) {
+      const path = `/api/user/v1/sites/batch`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MySiteService',
+        method: 'BatchCreate',
+      }) as Promise<cdnservicev1_BatchCreateSitesResponse>;
+    },
+    ListGroups(request) {
+      const path = `/api/user/v1/site-groups`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MySiteService',
+        method: 'ListGroups',
+      }) as Promise<cdnservicev1_ListSiteGroupsResponse>;
+    },
+    CreateGroup(request) {
+      const path = `/api/user/v1/site-groups`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MySiteService',
+        method: 'CreateGroup',
+      }) as Promise<cdnservicev1_SiteGroup>;
+    },
+    UpdateGroup(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/site-groups/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MySiteService',
+        method: 'UpdateGroup',
+      }) as Promise<cdnservicev1_SiteGroup>;
+    },
+    DeleteGroup(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/site-groups/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MySiteService',
+        method: 'DeleteGroup',
       }) as Promise<wellKnownEmpty>;
     },
   };
@@ -3006,6 +3081,64 @@ export type cdnservicev1_ChangeSiteStatusRequest = {
 export type cdnservicev1_DeleteSiteRequest = {
   id: string | undefined;
   revision: string | undefined;
+};
+
+// 批量添加: one site per line, "domain=a.com,b.com|ip=192.0.2.1[:80]". / §9.9, M6-02
+export type cdnservicev1_BatchCreateSitesRequest = {
+  // false stops at the first failed line; true reports it and continues.
+  continueOnError: boolean | undefined;
+  groupId?: string;
+  lines: string | undefined;
+  // Admin portal: the owner.
+  userId?: string;
+  userPackageId: string | undefined;
+};
+
+export type cdnservicev1_BatchCreateSitesResponse = {
+  created: number | undefined;
+  failed: number | undefined;
+  results: cdnservicev1_BatchCreateSiteResult[] | undefined;
+};
+
+export type cdnservicev1_BatchCreateSiteResult = {
+  domains: string[] | undefined;
+  // 1-based line in the request, blank and # lines included.
+  line: number | undefined;
+  message: string | undefined;
+  // Empty on success; SITE_BATCH_SKIPPED for lines not attempted.
+  reason: string | undefined;
+  siteId?: string;
+};
+
+export type cdnservicev1_ListSiteGroupsRequest = {
+  // Admin portal filter; 0 lists every user's groups.
+  userId?: string;
+};
+
+export type cdnservicev1_ListSiteGroupsResponse = {
+  items: cdnservicev1_SiteGroup[] | undefined;
+};
+
+// 分组管理: a user's own labels. / §9.9, M6-05
+export type cdnservicev1_SiteGroup = {
+  id: string | undefined;
+  name: string | undefined;
+  siteCount: string | undefined;
+  // Admin portal: the owner. Ignored in the user portal.
+  userId?: string;
+};
+
+export type cdnservicev1_CreateSiteGroupRequest = {
+  data: cdnservicev1_SiteGroup | undefined;
+};
+
+export type cdnservicev1_UpdateSiteGroupRequest = {
+  id: string | undefined;
+  name: string | undefined;
+};
+
+export type cdnservicev1_DeleteSiteGroupRequest = {
+  id: string | undefined;
 };
 
 export interface MyUserPackageService {

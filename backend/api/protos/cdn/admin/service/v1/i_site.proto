@@ -28,4 +28,19 @@ service SiteService {
   rpc Delete(cdn.service.v1.DeleteSiteRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {post: "/api/admin/v1/sites/{id}/delete" body: "*"};
   }
+  rpc BatchCreate(cdn.service.v1.BatchCreateSitesRequest) returns (cdn.service.v1.BatchCreateSitesResponse) {
+    option (google.api.http) = {post: "/api/admin/v1/sites/batch" body: "*"};
+  }
+  rpc ListGroups(cdn.service.v1.ListSiteGroupsRequest) returns (cdn.service.v1.ListSiteGroupsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/site-groups"};
+  }
+  rpc CreateGroup(cdn.service.v1.CreateSiteGroupRequest) returns (cdn.service.v1.SiteGroup) {
+    option (google.api.http) = {post: "/api/admin/v1/site-groups" body: "*"};
+  }
+  rpc UpdateGroup(cdn.service.v1.UpdateSiteGroupRequest) returns (cdn.service.v1.SiteGroup) {
+    option (google.api.http) = {put: "/api/admin/v1/site-groups/{id}" body: "*"};
+  }
+  rpc DeleteGroup(cdn.service.v1.DeleteSiteGroupRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/admin/v1/site-groups/{id}/delete" body: "*"};
+  }
 }

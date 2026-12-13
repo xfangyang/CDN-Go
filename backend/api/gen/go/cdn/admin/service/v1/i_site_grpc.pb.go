@@ -22,13 +22,18 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	SiteService_List_FullMethodName    = "/cdn.admin.service.v1.SiteService/List"
-	SiteService_Get_FullMethodName     = "/cdn.admin.service.v1.SiteService/Get"
-	SiteService_Create_FullMethodName  = "/cdn.admin.service.v1.SiteService/Create"
-	SiteService_Update_FullMethodName  = "/cdn.admin.service.v1.SiteService/Update"
-	SiteService_Enable_FullMethodName  = "/cdn.admin.service.v1.SiteService/Enable"
-	SiteService_Disable_FullMethodName = "/cdn.admin.service.v1.SiteService/Disable"
-	SiteService_Delete_FullMethodName  = "/cdn.admin.service.v1.SiteService/Delete"
+	SiteService_List_FullMethodName        = "/cdn.admin.service.v1.SiteService/List"
+	SiteService_Get_FullMethodName         = "/cdn.admin.service.v1.SiteService/Get"
+	SiteService_Create_FullMethodName      = "/cdn.admin.service.v1.SiteService/Create"
+	SiteService_Update_FullMethodName      = "/cdn.admin.service.v1.SiteService/Update"
+	SiteService_Enable_FullMethodName      = "/cdn.admin.service.v1.SiteService/Enable"
+	SiteService_Disable_FullMethodName     = "/cdn.admin.service.v1.SiteService/Disable"
+	SiteService_Delete_FullMethodName      = "/cdn.admin.service.v1.SiteService/Delete"
+	SiteService_BatchCreate_FullMethodName = "/cdn.admin.service.v1.SiteService/BatchCreate"
+	SiteService_ListGroups_FullMethodName  = "/cdn.admin.service.v1.SiteService/ListGroups"
+	SiteService_CreateGroup_FullMethodName = "/cdn.admin.service.v1.SiteService/CreateGroup"
+	SiteService_UpdateGroup_FullMethodName = "/cdn.admin.service.v1.SiteService/UpdateGroup"
+	SiteService_DeleteGroup_FullMethodName = "/cdn.admin.service.v1.SiteService/DeleteGroup"
 )
 
 // SiteServiceClient is the client API for SiteService service.
@@ -42,6 +47,11 @@ type SiteServiceClient interface {
 	Enable(ctx context.Context, in *v11.ChangeSiteStatusRequest, opts ...grpc.CallOption) (*v11.Site, error)
 	Disable(ctx context.Context, in *v11.ChangeSiteStatusRequest, opts ...grpc.CallOption) (*v11.Site, error)
 	Delete(ctx context.Context, in *v11.DeleteSiteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchCreate(ctx context.Context, in *v11.BatchCreateSitesRequest, opts ...grpc.CallOption) (*v11.BatchCreateSitesResponse, error)
+	ListGroups(ctx context.Context, in *v11.ListSiteGroupsRequest, opts ...grpc.CallOption) (*v11.ListSiteGroupsResponse, error)
+	CreateGroup(ctx context.Context, in *v11.CreateSiteGroupRequest, opts ...grpc.CallOption) (*v11.SiteGroup, error)
+	UpdateGroup(ctx context.Context, in *v11.UpdateSiteGroupRequest, opts ...grpc.CallOption) (*v11.SiteGroup, error)
+	DeleteGroup(ctx context.Context, in *v11.DeleteSiteGroupRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type siteServiceClient struct {
@@ -122,6 +132,56 @@ func (c *siteServiceClient) Delete(ctx context.Context, in *v11.DeleteSiteReques
 	return out, nil
 }
 
+func (c *siteServiceClient) BatchCreate(ctx context.Context, in *v11.BatchCreateSitesRequest, opts ...grpc.CallOption) (*v11.BatchCreateSitesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.BatchCreateSitesResponse)
+	err := c.cc.Invoke(ctx, SiteService_BatchCreate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *siteServiceClient) ListGroups(ctx context.Context, in *v11.ListSiteGroupsRequest, opts ...grpc.CallOption) (*v11.ListSiteGroupsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.ListSiteGroupsResponse)
+	err := c.cc.Invoke(ctx, SiteService_ListGroups_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *siteServiceClient) CreateGroup(ctx context.Context, in *v11.CreateSiteGroupRequest, opts ...grpc.CallOption) (*v11.SiteGroup, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.SiteGroup)
+	err := c.cc.Invoke(ctx, SiteService_CreateGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *siteServiceClient) UpdateGroup(ctx context.Context, in *v11.UpdateSiteGroupRequest, opts ...grpc.CallOption) (*v11.SiteGroup, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.SiteGroup)
+	err := c.cc.Invoke(ctx, SiteService_UpdateGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *siteServiceClient) DeleteGroup(ctx context.Context, in *v11.DeleteSiteGroupRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, SiteService_DeleteGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SiteServiceServer is the server API for SiteService service.
 // All implementations must embed UnimplementedSiteServiceServer
 // for forward compatibility.
@@ -133,6 +193,11 @@ type SiteServiceServer interface {
 	Enable(context.Context, *v11.ChangeSiteStatusRequest) (*v11.Site, error)
 	Disable(context.Context, *v11.ChangeSiteStatusRequest) (*v11.Site, error)
 	Delete(context.Context, *v11.DeleteSiteRequest) (*emptypb.Empty, error)
+	BatchCreate(context.Context, *v11.BatchCreateSitesRequest) (*v11.BatchCreateSitesResponse, error)
+	ListGroups(context.Context, *v11.ListSiteGroupsRequest) (*v11.ListSiteGroupsResponse, error)
+	CreateGroup(context.Context, *v11.CreateSiteGroupRequest) (*v11.SiteGroup, error)
+	UpdateGroup(context.Context, *v11.UpdateSiteGroupRequest) (*v11.SiteGroup, error)
+	DeleteGroup(context.Context, *v11.DeleteSiteGroupRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedSiteServiceServer()
 }
 
@@ -163,6 +228,21 @@ func (UnimplementedSiteServiceServer) Disable(context.Context, *v11.ChangeSiteSt
 }
 func (UnimplementedSiteServiceServer) Delete(context.Context, *v11.DeleteSiteRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
+}
+func (UnimplementedSiteServiceServer) BatchCreate(context.Context, *v11.BatchCreateSitesRequest) (*v11.BatchCreateSitesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchCreate not implemented")
+}
+func (UnimplementedSiteServiceServer) ListGroups(context.Context, *v11.ListSiteGroupsRequest) (*v11.ListSiteGroupsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGroups not implemented")
+}
+func (UnimplementedSiteServiceServer) CreateGroup(context.Context, *v11.CreateSiteGroupRequest) (*v11.SiteGroup, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGroup not implemented")
+}
+func (UnimplementedSiteServiceServer) UpdateGroup(context.Context, *v11.UpdateSiteGroupRequest) (*v11.SiteGroup, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateGroup not implemented")
+}
+func (UnimplementedSiteServiceServer) DeleteGroup(context.Context, *v11.DeleteSiteGroupRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteGroup not implemented")
 }
 func (UnimplementedSiteServiceServer) mustEmbedUnimplementedSiteServiceServer() {}
 func (UnimplementedSiteServiceServer) testEmbeddedByValue()                     {}
@@ -311,6 +391,96 @@ func _SiteService_Delete_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SiteService_BatchCreate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.BatchCreateSitesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).BatchCreate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_BatchCreate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).BatchCreate(ctx, req.(*v11.BatchCreateSitesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SiteService_ListGroups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.ListSiteGroupsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).ListGroups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_ListGroups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).ListGroups(ctx, req.(*v11.ListSiteGroupsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SiteService_CreateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.CreateSiteGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).CreateGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_CreateGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).CreateGroup(ctx, req.(*v11.CreateSiteGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SiteService_UpdateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.UpdateSiteGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).UpdateGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_UpdateGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).UpdateGroup(ctx, req.(*v11.UpdateSiteGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SiteService_DeleteGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.DeleteSiteGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).DeleteGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_DeleteGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).DeleteGroup(ctx, req.(*v11.DeleteSiteGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SiteService_ServiceDesc is the grpc.ServiceDesc for SiteService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -345,6 +515,26 @@ var SiteService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Delete",
 			Handler:    _SiteService_Delete_Handler,
+		},
+		{
+			MethodName: "BatchCreate",
+			Handler:    _SiteService_BatchCreate_Handler,
+		},
+		{
+			MethodName: "ListGroups",
+			Handler:    _SiteService_ListGroups_Handler,
+		},
+		{
+			MethodName: "CreateGroup",
+			Handler:    _SiteService_CreateGroup_Handler,
+		},
+		{
+			MethodName: "UpdateGroup",
+			Handler:    _SiteService_UpdateGroup_Handler,
+		},
+		{
+			MethodName: "DeleteGroup",
+			Handler:    _SiteService_DeleteGroup_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -5,17 +5,30 @@ import { ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { mySiteApi, useMySites } from '#/api';
+import { fetchMySiteChoices, mySiteApi, useMySites } from '#/api';
 import { $t } from '#/locales';
 
 import PackageListState from '../packages/package-list-state.vue';
 import PackagePages from '../packages/package-pages.vue';
+import SiteBatch from './site-batch.vue';
 import SiteDrawer from './site-drawer.vue';
+import SiteGroups from './site-groups.vue';
 
 const page = ref(1);
 const pageSize = 20;
 const sites = useMySites(page, pageSize);
 const error = ref('');
+const batchOpen = ref(false);
+const groupsOpen = ref(false);
+type Option = { label: string; value: string };
+const groupOptions = ref<Option[]>([]);
+const packageOptions = ref<Option[]>([]);
+async function openBatch() {
+  const choices = await fetchMySiteChoices();
+  groupOptions.value = choices.groups;
+  packageOptions.value = choices.packages;
+  batchOpen.value = true;
+}
 const [Drawer, drawer] = useVbenDrawer({
   connectedComponent: SiteDrawer,
   onOpenChange(open) {
@@ -55,6 +68,12 @@ async function run(action: () => Promise<unknown>) {
       <a-space class="mb-4" wrap>
         <a-button type="primary" data-testid="user-site-create" @click="edit()">
           {{ $t('site.create') }}
+        </a-button>
+        <a-button data-testid="user-site-batch" @click="openBatch()">
+          {{ $t('site.batchCreate') }}
+        </a-button>
+        <a-button data-testid="user-site-groups" @click="groupsOpen = true">
+          {{ $t('site.groups') }}
         </a-button>
         <a-button :loading="sites.isFetching.value" @click="sites.refetch()">
           {{ $t('site.refresh') }}
@@ -139,5 +158,13 @@ async function run(action: () => Promise<unknown>) {
       />
     </a-card>
     <Drawer />
+    <SiteBatch
+      v-model:open="batchOpen"
+      :groups="groupOptions"
+      :packages="packageOptions"
+      :submit="mySiteApi.batchCreate"
+      @done="sites.refetch()"
+    />
+    <SiteGroups v-model:open="groupsOpen" @changed="sites.refetch()" />
   </Page>
 </template>

@@ -22,22 +22,32 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationSiteServiceBatchCreate = "/cdn.admin.service.v1.SiteService/BatchCreate"
 const OperationSiteServiceCreate = "/cdn.admin.service.v1.SiteService/Create"
+const OperationSiteServiceCreateGroup = "/cdn.admin.service.v1.SiteService/CreateGroup"
 const OperationSiteServiceDelete = "/cdn.admin.service.v1.SiteService/Delete"
+const OperationSiteServiceDeleteGroup = "/cdn.admin.service.v1.SiteService/DeleteGroup"
 const OperationSiteServiceDisable = "/cdn.admin.service.v1.SiteService/Disable"
 const OperationSiteServiceEnable = "/cdn.admin.service.v1.SiteService/Enable"
 const OperationSiteServiceGet = "/cdn.admin.service.v1.SiteService/Get"
 const OperationSiteServiceList = "/cdn.admin.service.v1.SiteService/List"
+const OperationSiteServiceListGroups = "/cdn.admin.service.v1.SiteService/ListGroups"
 const OperationSiteServiceUpdate = "/cdn.admin.service.v1.SiteService/Update"
+const OperationSiteServiceUpdateGroup = "/cdn.admin.service.v1.SiteService/UpdateGroup"
 
 type SiteServiceHTTPServer interface {
+	BatchCreate(context.Context, *v11.BatchCreateSitesRequest) (*v11.BatchCreateSitesResponse, error)
 	Create(context.Context, *v11.CreateSiteRequest) (*v11.Site, error)
+	CreateGroup(context.Context, *v11.CreateSiteGroupRequest) (*v11.SiteGroup, error)
 	Delete(context.Context, *v11.DeleteSiteRequest) (*emptypb.Empty, error)
+	DeleteGroup(context.Context, *v11.DeleteSiteGroupRequest) (*emptypb.Empty, error)
 	Disable(context.Context, *v11.ChangeSiteStatusRequest) (*v11.Site, error)
 	Enable(context.Context, *v11.ChangeSiteStatusRequest) (*v11.Site, error)
 	Get(context.Context, *v11.GetSiteRequest) (*v11.Site, error)
 	List(context.Context, *v1.PagingRequest) (*v11.ListSitesResponse, error)
+	ListGroups(context.Context, *v11.ListSiteGroupsRequest) (*v11.ListSiteGroupsResponse, error)
 	Update(context.Context, *v11.UpdateSiteRequest) (*v11.Site, error)
+	UpdateGroup(context.Context, *v11.UpdateSiteGroupRequest) (*v11.SiteGroup, error)
 }
 
 func RegisterSiteServiceHTTPServer(s *http.Server, srv SiteServiceHTTPServer) {
@@ -49,6 +59,11 @@ func RegisterSiteServiceHTTPServer(s *http.Server, srv SiteServiceHTTPServer) {
 	r.POST("/api/admin/v1/sites/{id}/enable", _SiteService_Enable3_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/sites/{id}/disable", _SiteService_Disable3_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/sites/{id}/delete", _SiteService_Delete11_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/sites/batch", _SiteService_BatchCreate0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/site-groups", _SiteService_ListGroups0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/site-groups", _SiteService_CreateGroup0_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/site-groups/{id}", _SiteService_UpdateGroup0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/site-groups/{id}/delete", _SiteService_DeleteGroup0_HTTP_Handler(srv))
 }
 
 func _SiteService_List27_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
@@ -214,14 +229,132 @@ func _SiteService_Delete11_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http
 	}
 }
 
+func _SiteService_BatchCreate0_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.BatchCreateSitesRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSiteServiceBatchCreate)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.BatchCreate(ctx, req.(*v11.BatchCreateSitesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.BatchCreateSitesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SiteService_ListGroups0_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ListSiteGroupsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSiteServiceListGroups)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListGroups(ctx, req.(*v11.ListSiteGroupsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ListSiteGroupsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SiteService_CreateGroup0_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.CreateSiteGroupRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSiteServiceCreateGroup)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateGroup(ctx, req.(*v11.CreateSiteGroupRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.SiteGroup)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SiteService_UpdateGroup0_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.UpdateSiteGroupRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSiteServiceUpdateGroup)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateGroup(ctx, req.(*v11.UpdateSiteGroupRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.SiteGroup)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SiteService_DeleteGroup0_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.DeleteSiteGroupRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSiteServiceDeleteGroup)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteGroup(ctx, req.(*v11.DeleteSiteGroupRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
 type SiteServiceHTTPClient interface {
+	BatchCreate(ctx context.Context, req *v11.BatchCreateSitesRequest, opts ...http.CallOption) (rsp *v11.BatchCreateSitesResponse, err error)
 	Create(ctx context.Context, req *v11.CreateSiteRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
+	CreateGroup(ctx context.Context, req *v11.CreateSiteGroupRequest, opts ...http.CallOption) (rsp *v11.SiteGroup, err error)
 	Delete(ctx context.Context, req *v11.DeleteSiteRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	DeleteGroup(ctx context.Context, req *v11.DeleteSiteGroupRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	Disable(ctx context.Context, req *v11.ChangeSiteStatusRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
 	Enable(ctx context.Context, req *v11.ChangeSiteStatusRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
 	Get(ctx context.Context, req *v11.GetSiteRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListSitesResponse, err error)
+	ListGroups(ctx context.Context, req *v11.ListSiteGroupsRequest, opts ...http.CallOption) (rsp *v11.ListSiteGroupsResponse, err error)
 	Update(ctx context.Context, req *v11.UpdateSiteRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
+	UpdateGroup(ctx context.Context, req *v11.UpdateSiteGroupRequest, opts ...http.CallOption) (rsp *v11.SiteGroup, err error)
 }
 
 type SiteServiceHTTPClientImpl struct {
@@ -230,6 +363,19 @@ type SiteServiceHTTPClientImpl struct {
 
 func NewSiteServiceHTTPClient(client *http.Client) SiteServiceHTTPClient {
 	return &SiteServiceHTTPClientImpl{client}
+}
+
+func (c *SiteServiceHTTPClientImpl) BatchCreate(ctx context.Context, in *v11.BatchCreateSitesRequest, opts ...http.CallOption) (*v11.BatchCreateSitesResponse, error) {
+	var out v11.BatchCreateSitesResponse
+	pattern := "/api/admin/v1/sites/batch"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationSiteServiceBatchCreate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (c *SiteServiceHTTPClientImpl) Create(ctx context.Context, in *v11.CreateSiteRequest, opts ...http.CallOption) (*v11.Site, error) {
@@ -245,11 +391,37 @@ func (c *SiteServiceHTTPClientImpl) Create(ctx context.Context, in *v11.CreateSi
 	return &out, nil
 }
 
+func (c *SiteServiceHTTPClientImpl) CreateGroup(ctx context.Context, in *v11.CreateSiteGroupRequest, opts ...http.CallOption) (*v11.SiteGroup, error) {
+	var out v11.SiteGroup
+	pattern := "/api/admin/v1/site-groups"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationSiteServiceCreateGroup))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *SiteServiceHTTPClientImpl) Delete(ctx context.Context, in *v11.DeleteSiteRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/api/admin/v1/sites/{id}/delete"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationSiteServiceDelete))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SiteServiceHTTPClientImpl) DeleteGroup(ctx context.Context, in *v11.DeleteSiteGroupRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/api/admin/v1/site-groups/{id}/delete"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationSiteServiceDeleteGroup))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -310,11 +482,37 @@ func (c *SiteServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingReque
 	return &out, nil
 }
 
+func (c *SiteServiceHTTPClientImpl) ListGroups(ctx context.Context, in *v11.ListSiteGroupsRequest, opts ...http.CallOption) (*v11.ListSiteGroupsResponse, error) {
+	var out v11.ListSiteGroupsResponse
+	pattern := "/api/admin/v1/site-groups"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationSiteServiceListGroups))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *SiteServiceHTTPClientImpl) Update(ctx context.Context, in *v11.UpdateSiteRequest, opts ...http.CallOption) (*v11.Site, error) {
 	var out v11.Site
 	pattern := "/api/admin/v1/sites/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationSiteServiceUpdate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SiteServiceHTTPClientImpl) UpdateGroup(ctx context.Context, in *v11.UpdateSiteGroupRequest, opts ...http.CallOption) (*v11.SiteGroup, error) {
+	var out v11.SiteGroup
+	pattern := "/api/admin/v1/site-groups/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationSiteServiceUpdateGroup))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {

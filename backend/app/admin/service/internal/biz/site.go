@@ -30,6 +30,16 @@ func SiteError(reason string) error {
 		return kerrors.Forbidden("SITE_"+reason, "套餐的非标端口数量已达上限")
 	case "PORT_NOT_ALLOWED":
 		return kerrors.BadRequest("SITE_"+reason, "端口不在允许范围内，或已被禁用")
+	case "GROUP_NOT_FOUND":
+		return kerrors.NotFound("SITE_"+reason, "分组不存在")
+	case "GROUP_TAKEN":
+		return kerrors.Conflict("SITE_"+reason, "已有同名分组")
+	case "INVALID_GROUP":
+		return kerrors.BadRequest("SITE_"+reason, "分组名称不能为空，且不超过 64 个字符")
+	case "INVALID_BATCH":
+		return kerrors.BadRequest("SITE_"+reason, "批量添加格式应为 domain=a.com,b.com|ip=192.0.2.1，每行一个网站，最多 100 行")
+	case "BATCH_SKIPPED":
+		return kerrors.BadRequest("SITE_"+reason, "前面的行失败，此行未处理")
 	case "WEBSOCKET_NOT_ALLOWED":
 		return kerrors.Forbidden("SITE_"+reason, "当前套餐不支持 WebSocket")
 	case "INVALID_REDIRECT":

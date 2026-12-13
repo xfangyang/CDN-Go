@@ -1,6 +1,7 @@
 package biz
 
 import (
+	"strings"
 	"testing"
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
@@ -62,5 +63,24 @@ func TestM604SiteRootDomain(t *testing.T) {
 		if got := SiteRootDomain(in); got != want {
 			t.Fatal(in, got, want)
 		}
+	}
+}
+
+// M6-02 批量添加: one site per line, unreadable lines are reported by number.
+func TestM602ParseSiteBatch(t *testing.T) {
+	lines, err := ParseSiteBatch("# TEST ONLY\ndomain=a.test,b.test|ip=192.0.2.1\n\n domain = c.test | ip = 192.0.2.2:8080, 192.0.2.3 \ndomain=d.test\nip=192.0.2.4|domain=e.test\nfoo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 5 || lines[0].Line != 2 || len(lines[0].Domains) != 2 || lines[0].Err != nil ||
+		lines[1].Line != 4 || len(lines[1].Origins) != 2 || lines[1].Origins[0] != "192.0.2.2:8080" || lines[1].Err != nil ||
+		lines[2].Err == nil || lines[3].Err != nil || lines[3].Domains[0] != "e.test" || lines[4].Err == nil {
+		t.Fatalf("%+v", lines)
+	}
+	if _, err := ParseSiteBatch(" \n# only comments"); kerrors.Reason(err) != "SITE_INVALID_BATCH" {
+		t.Fatal("empty batch", err)
+	}
+	if _, err := ParseSiteBatch(strings.Repeat("domain=a.test|ip=192.0.2.1\n", MaxSiteBatchLines+1)); err == nil {
+		t.Fatal("over-long batch")
 	}
 }

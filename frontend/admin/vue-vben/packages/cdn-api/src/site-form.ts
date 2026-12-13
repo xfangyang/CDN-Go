@@ -22,6 +22,8 @@ export type SiteFormValues = {
   domains: string;
   fixedHost: string;
   forceHttps: boolean;
+  /** Site group ID; empty for none. */
+  groupId: string;
   hostMode: SiteOriginHostMode;
   /** Hotlink protection: Referer hosts, one per line or space separated. */
   hotlinkAllowEmpty: boolean;
@@ -85,6 +87,7 @@ export const emptySiteForm = (): SiteFormValues => ({
   domains: '',
   fixedHost: '',
   forceHttps: false,
+  groupId: '',
   hostMode: 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST',
   hotlinkAllowEmpty: true,
   hotlinkDomains: '',
@@ -165,9 +168,25 @@ function parseCacheRules(text: string, previous: SiteCacheRule[]) {
   });
 }
 
-function parseOrigins(text: string): SiteOriginServer[] {
+/**
+ * Origin lines are "address[:port] [weight] [backup|offline]". The API keeps
+ * one origin HTTP port for the pool, so every written port must agree.
+ */
+function parseOrigins(
+  text: string,
+  previousPort?: number,
+): { port?: number; servers: SiteOriginServer[] } {
+  let port: number | undefined;
   const servers = lines(text).map((line, index): SiteOriginServer => {
-    const [address, ...rest] = words(line);
+    const [written, ...rest] = words(line);
+    const match = /^(.+):(\d{1,5})$/.exec(written ?? '');
+    const address = match ? match[1] : written;
+    if (match) {
+      const value = Number(match[2]);
+      if (value < 1 || value > 65_535 || (port !== undefined && port !== value))
+        throw new SiteFormError('origins', index + 1);
+      port = value;
+    }
     let weight = 1;
     let role: SiteOriginRole = 'SITE_ORIGIN_ROLE_ONLINE';
     for (const part of rest) {
@@ -181,14 +200,15 @@ function parseOrigins(text: string): SiteOriginServer[] {
     return { address, role, weight };
   });
   if (servers.length === 0) throw new SiteFormError('origins');
-  return servers;
+  return { port: port ?? previousPort, servers };
 }
 
-function formatOrigins(servers: SiteOriginServer[] = []) {
+function formatOrigins(servers: SiteOriginServer[] = [], port?: number) {
+  const suffix = port && port !== 80 ? `:${port}` : '';
   return servers
     .map((s) => {
       const role = Object.entries(roles).find(([, v]) => v === s.role)?.[0];
-      const parts = [s.address];
+      const parts = [`${s.address}${suffix}`];
       if ((s.weight ?? 1) !== 1) parts.push(String(s.weight));
       if (role && role !== 'online') parts.push(role);
       return parts.join(' ');
@@ -306,6 +326,7 @@ export function siteToForm(site: Site): SiteFormValues {
     domains: (site.domains ?? []).join('\n'),
     fixedHost: origin?.fixedHost ?? '',
     forceHttps: !!site.https?.forceHttps,
+    groupId: site.groupId && site.groupId !== '0' ? site.groupId : '',
     hostMode: origin?.hostMode ?? 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST',
     hotlinkAllowEmpty: advanced?.hotlink?.allowEmpty ?? true,
     hotlinkDomains: (advanced?.hotlink?.domains ?? []).join('\n'),
@@ -317,7 +338,7 @@ export function siteToForm(site: Site): SiteFormValues {
     httpsEnabled: !!site.httpsEnabled,
     httpsPorts: (site.httpsPorts ?? []).join(' ') || '443',
     loadMethod: origin?.loadMethod ?? 'SITE_LOAD_METHOD_ROUND_ROBIN',
-    origins: formatOrigins(origin?.servers),
+    origins: formatOrigins(origin?.servers, origin?.httpPort),
     page50x: page('50x'),
     page404: page('404'),
     protocol: origin?.protocol ?? 'SITE_ORIGIN_PROTOCOL_HTTP',
@@ -336,6 +357,7 @@ export function siteToForm(site: Site): SiteFormValues {
 
 /** Builds the request body; throws SiteFormError on unreadable input. */
 export function formToSite(values: SiteFormValues, previous?: Site): Site {
+  const pool = parseOrigins(values.origins, previous?.origin?.httpPort);
   const domains = words(values.domains);
   if (domains.length === 0) throw new SiteFormError('domains');
   const redirect = values.redirectPort.trim();
@@ -347,6 +369,8 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
     createdAt: undefined,
     disableReasons: undefined,
     domains,
+    groupId:
+      (values.groupId ?? '').trim() || (previous?.groupId ? '0' : undefined),
     httpEnabled: values.httpEnabled,
     httpPorts: values.httpEnabled
       ? parsePorts(values.httpPorts, 'httpPorts')
@@ -371,12 +395,12 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
           ? values.fixedHost.trim()
           : '',
       hostMode: values.hostMode,
-      // Default origin ports have no field in the form yet; keep them.
-      httpPort: previous?.origin?.httpPort,
+      // The HTTP origin port comes from "address:port"; HTTPS keeps its value.
+      httpPort: pool.port,
       httpsPort: previous?.origin?.httpsPort,
       loadMethod: values.loadMethod,
       protocol: values.protocol,
-      servers: parseOrigins(values.origins),
+      servers: pool.servers,
     },
     remark: values.remark,
     revision: previous?.revision,
@@ -402,6 +426,7 @@ export function siteUpdatePaths(next: Site, previous: Site): string[] {
     'certificateId',
     'https',
     'advanced',
+    'groupId',
     'remark',
   ];
   const same =

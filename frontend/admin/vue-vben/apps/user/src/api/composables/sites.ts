@@ -75,11 +75,16 @@ export function useMyCertificates(page: Ref<number>, pageSize: number) {
 
 /** Options for the site editor: every own certificate and package. */
 export async function fetchMySiteChoices() {
-  const [certificates, packages] = await Promise.all([
+  const [certificates, packages, groups] = await Promise.all([
     userApi.myCertificateService.List(listQuery(1, 100)),
     userApi.myUserPackageService.List(listQuery(1, 100)),
+    userApi.mySiteService.ListGroups({}),
   ]);
   return {
+    groups: (groups.items ?? []).map((row) => ({
+      label: row.name ?? row.id ?? '',
+      value: row.id ?? '',
+    })),
     certificates: (certificates.items ?? []).map((row) => ({
       label: `${row.name || row.id} (${(row.domains ?? []).join(', ')})`,
       value: row.id ?? '',
@@ -92,6 +97,20 @@ export async function fetchMySiteChoices() {
 }
 
 export const mySiteApi = {
+  batchCreate: (request: {
+    continueOnError: boolean;
+    groupId?: string;
+    lines: string;
+    userPackageId: string;
+  }) => userApi.mySiteService.BatchCreate(request),
+  createGroup: (name: string) =>
+    userApi.mySiteService.CreateGroup({
+      data: { id: undefined, name, siteCount: undefined },
+    }),
+  listGroups: () => userApi.mySiteService.ListGroups({}),
+  removeGroup: (id: string) => userApi.mySiteService.DeleteGroup({ id }),
+  renameGroup: (id: string, name: string) =>
+    userApi.mySiteService.UpdateGroup({ id, name }),
   create: (data: MySite) => userApi.mySiteService.Create({ data }),
   get: (id: string) => userApi.mySiteService.Get({ id }),
   remove: (row: MySite) =>
