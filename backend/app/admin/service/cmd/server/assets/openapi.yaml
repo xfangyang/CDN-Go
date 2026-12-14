@@ -1197,6 +1197,30 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/certificates/{id}/issue:
+        post:
+            tags:
+                - CertificateService
+            operationId: CertificateService_Issue
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/IssueCertificateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Certificate'
     /api/admin/v1/configs:
         get:
             tags:
@@ -12983,6 +13007,186 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/certificates/{id}/issue:
+        post:
+            tags:
+                - MyCertificateService
+            operationId: MyCertificateService_Issue
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/IssueCertificateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Certificate'
+    /api/user/v1/dns-apis:
+        get:
+            tags:
+                - MyDNSAPIService
+            operationId: MyDNSAPIService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListUserDNSAPIsResponse'
+        post:
+            tags:
+                - MyDNSAPIService
+            operationId: MyDNSAPIService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateUserDNSAPIRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserDNSAPI'
+    /api/user/v1/dns-apis/{id}:
+        get:
+            tags:
+                - MyDNSAPIService
+            operationId: MyDNSAPIService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserDNSAPI'
+        put:
+            tags:
+                - MyDNSAPIService
+            operationId: MyDNSAPIService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateUserDNSAPIRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserDNSAPI'
+    /api/user/v1/dns-apis/{id}/delete:
+        post:
+            tags:
+                - MyDNSAPIService
+            operationId: MyDNSAPIService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteUserDNSAPIRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/user/v1/forgot-password:
         post:
             tags:
@@ -16049,7 +16253,9 @@ components:
                     type: array
                     items:
                         type: string
-                    description: From the leaf SAN, normalised. Output only.
+                    description: |-
+                        From the leaf SAN, normalised. Input for ACME types (whitespace-separated
+                         names are also accepted), output otherwise.
                 status:
                     enum:
                         - CERTIFICATE_STATUS_UNSPECIFIED
@@ -16084,6 +16290,12 @@ components:
                     format: uint32
                 revision:
                     type: string
+                lastError:
+                    type: string
+                    description: Last ACME failure, without remote bodies or secrets. Output only.
+                dnsApiRef:
+                    type: string
+                    description: 'ACME only: empty selects HTTP-01 through the CDN nodes. / R-CERT-03'
                 createdAt:
                     type: string
                     format: date-time
@@ -16689,6 +16901,11 @@ components:
             properties:
                 data:
                     $ref: '#/components/schemas/UpgradePack'
+        CreateUserDNSAPIRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/UserDNSAPI'
         CreateUserGroupRequest:
             type: object
             properties:
@@ -17082,6 +17299,13 @@ components:
                 id:
                     type: string
         DeleteSiteRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+        DeleteUserDNSAPIRequest:
             type: object
             properties:
                 id:
@@ -17948,6 +18172,13 @@ components:
                     description: 删除时间
                     format: date-time
             description: 站内信消息用户接收信息
+        IssueCertificateRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
         IssueInstallTokenRequest:
             type: object
             properties:
@@ -19126,6 +19357,15 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/UpgradePack'
+                total:
+                    type: string
+        ListUserDNSAPIsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UserDNSAPI'
                 total:
                     type: string
         ListUserGroupsResponse:
@@ -24145,6 +24385,18 @@ components:
                     format: field-mask
                 revision:
                     type: string
+        UpdateUserDNSAPIRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/UserDNSAPI'
+                updateMask:
+                    type: string
+                    format: field-mask
+                revision:
+                    type: string
         UpdateUserGroupRequest:
             type: object
             properties:
@@ -24424,6 +24676,31 @@ components:
                     description: 删除时间
                     format: date-time
             description: 用户
+        UserDNSAPI:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                provider:
+                    type: string
+                credentialsJson:
+                    type: string
+                credentialsSet:
+                    type: boolean
+                credentialsLastFour:
+                    type: object
+                    additionalProperties:
+                        type: string
+                revision:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         UserExistsResponse:
             type: object
             properties:
@@ -24922,6 +25199,7 @@ tags:
     - name: MonitorTargetService
     - name: MyCacheTaskService
     - name: MyCertificateService
+    - name: MyDNSAPIService
     - name: MyFinanceService
     - name: MyPackageChangeService
     - name: MyPackagePurchaseService

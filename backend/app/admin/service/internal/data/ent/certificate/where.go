@@ -120,6 +120,21 @@ func Revision(v uint64) predicate.Certificate {
 	return predicate.Certificate(sql.FieldEQ(FieldRevision, v))
 }
 
+// CandidateSince applies equality check predicate on the "candidate_since" field. It's identical to CandidateSinceEQ.
+func CandidateSince(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldEQ(FieldCandidateSince, v))
+}
+
+// RenewRetryAt applies equality check predicate on the "renew_retry_at" field. It's identical to RenewRetryAtEQ.
+func RenewRetryAt(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldEQ(FieldRenewRetryAt, v))
+}
+
+// ExpiryNotifiedFor applies equality check predicate on the "expiry_notified_for" field. It's identical to ExpiryNotifiedForEQ.
+func ExpiryNotifiedFor(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldEQ(FieldExpiryNotifiedFor, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Certificate {
 	return predicate.Certificate(sql.FieldEQ(FieldCreatedAt, v))
@@ -763,6 +778,166 @@ func RevisionLT(v uint64) predicate.Certificate {
 // RevisionLTE applies the LTE predicate on the "revision" field.
 func RevisionLTE(v uint64) predicate.Certificate {
 	return predicate.Certificate(sql.FieldLTE(FieldRevision, v))
+}
+
+// CandidateTargetsIsNil applies the IsNil predicate on the "candidate_targets" field.
+func CandidateTargetsIsNil() predicate.Certificate {
+	return predicate.Certificate(sql.FieldIsNull(FieldCandidateTargets))
+}
+
+// CandidateTargetsNotNil applies the NotNil predicate on the "candidate_targets" field.
+func CandidateTargetsNotNil() predicate.Certificate {
+	return predicate.Certificate(sql.FieldNotNull(FieldCandidateTargets))
+}
+
+// CandidateSinceEQ applies the EQ predicate on the "candidate_since" field.
+func CandidateSinceEQ(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldEQ(FieldCandidateSince, v))
+}
+
+// CandidateSinceNEQ applies the NEQ predicate on the "candidate_since" field.
+func CandidateSinceNEQ(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldNEQ(FieldCandidateSince, v))
+}
+
+// CandidateSinceIn applies the In predicate on the "candidate_since" field.
+func CandidateSinceIn(vs ...time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldIn(FieldCandidateSince, vs...))
+}
+
+// CandidateSinceNotIn applies the NotIn predicate on the "candidate_since" field.
+func CandidateSinceNotIn(vs ...time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldNotIn(FieldCandidateSince, vs...))
+}
+
+// CandidateSinceGT applies the GT predicate on the "candidate_since" field.
+func CandidateSinceGT(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldGT(FieldCandidateSince, v))
+}
+
+// CandidateSinceGTE applies the GTE predicate on the "candidate_since" field.
+func CandidateSinceGTE(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldGTE(FieldCandidateSince, v))
+}
+
+// CandidateSinceLT applies the LT predicate on the "candidate_since" field.
+func CandidateSinceLT(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldLT(FieldCandidateSince, v))
+}
+
+// CandidateSinceLTE applies the LTE predicate on the "candidate_since" field.
+func CandidateSinceLTE(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldLTE(FieldCandidateSince, v))
+}
+
+// CandidateSinceIsNil applies the IsNil predicate on the "candidate_since" field.
+func CandidateSinceIsNil() predicate.Certificate {
+	return predicate.Certificate(sql.FieldIsNull(FieldCandidateSince))
+}
+
+// CandidateSinceNotNil applies the NotNil predicate on the "candidate_since" field.
+func CandidateSinceNotNil() predicate.Certificate {
+	return predicate.Certificate(sql.FieldNotNull(FieldCandidateSince))
+}
+
+// RenewRetryAtEQ applies the EQ predicate on the "renew_retry_at" field.
+func RenewRetryAtEQ(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldEQ(FieldRenewRetryAt, v))
+}
+
+// RenewRetryAtNEQ applies the NEQ predicate on the "renew_retry_at" field.
+func RenewRetryAtNEQ(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldNEQ(FieldRenewRetryAt, v))
+}
+
+// RenewRetryAtIn applies the In predicate on the "renew_retry_at" field.
+func RenewRetryAtIn(vs ...time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldIn(FieldRenewRetryAt, vs...))
+}
+
+// RenewRetryAtNotIn applies the NotIn predicate on the "renew_retry_at" field.
+func RenewRetryAtNotIn(vs ...time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldNotIn(FieldRenewRetryAt, vs...))
+}
+
+// RenewRetryAtGT applies the GT predicate on the "renew_retry_at" field.
+func RenewRetryAtGT(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldGT(FieldRenewRetryAt, v))
+}
+
+// RenewRetryAtGTE applies the GTE predicate on the "renew_retry_at" field.
+func RenewRetryAtGTE(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldGTE(FieldRenewRetryAt, v))
+}
+
+// RenewRetryAtLT applies the LT predicate on the "renew_retry_at" field.
+func RenewRetryAtLT(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldLT(FieldRenewRetryAt, v))
+}
+
+// RenewRetryAtLTE applies the LTE predicate on the "renew_retry_at" field.
+func RenewRetryAtLTE(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldLTE(FieldRenewRetryAt, v))
+}
+
+// RenewRetryAtIsNil applies the IsNil predicate on the "renew_retry_at" field.
+func RenewRetryAtIsNil() predicate.Certificate {
+	return predicate.Certificate(sql.FieldIsNull(FieldRenewRetryAt))
+}
+
+// RenewRetryAtNotNil applies the NotNil predicate on the "renew_retry_at" field.
+func RenewRetryAtNotNil() predicate.Certificate {
+	return predicate.Certificate(sql.FieldNotNull(FieldRenewRetryAt))
+}
+
+// ExpiryNotifiedForEQ applies the EQ predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForEQ(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldEQ(FieldExpiryNotifiedFor, v))
+}
+
+// ExpiryNotifiedForNEQ applies the NEQ predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForNEQ(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldNEQ(FieldExpiryNotifiedFor, v))
+}
+
+// ExpiryNotifiedForIn applies the In predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForIn(vs ...time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldIn(FieldExpiryNotifiedFor, vs...))
+}
+
+// ExpiryNotifiedForNotIn applies the NotIn predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForNotIn(vs ...time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldNotIn(FieldExpiryNotifiedFor, vs...))
+}
+
+// ExpiryNotifiedForGT applies the GT predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForGT(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldGT(FieldExpiryNotifiedFor, v))
+}
+
+// ExpiryNotifiedForGTE applies the GTE predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForGTE(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldGTE(FieldExpiryNotifiedFor, v))
+}
+
+// ExpiryNotifiedForLT applies the LT predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForLT(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldLT(FieldExpiryNotifiedFor, v))
+}
+
+// ExpiryNotifiedForLTE applies the LTE predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForLTE(v time.Time) predicate.Certificate {
+	return predicate.Certificate(sql.FieldLTE(FieldExpiryNotifiedFor, v))
+}
+
+// ExpiryNotifiedForIsNil applies the IsNil predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForIsNil() predicate.Certificate {
+	return predicate.Certificate(sql.FieldIsNull(FieldExpiryNotifiedFor))
+}
+
+// ExpiryNotifiedForNotNil applies the NotNil predicate on the "expiry_notified_for" field.
+func ExpiryNotifiedForNotNil() predicate.Certificate {
+	return predicate.Certificate(sql.FieldNotNull(FieldExpiryNotifiedFor))
 }
 
 // HasMaterials applies the HasEdge predicate on the "materials" edge.

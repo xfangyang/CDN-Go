@@ -3,6 +3,7 @@ export * from './composables/account';
 export * from './composables/account-log';
 export * from './composables/auth';
 export * from './composables/cache-tasks';
+export * from './composables/dns-apis';
 export * from './composables/finance';
 export * from './composables/license';
 export * from './composables/overview';

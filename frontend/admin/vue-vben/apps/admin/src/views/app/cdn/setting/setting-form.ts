@@ -10,8 +10,11 @@ export const systemSectionKeys: Record<string, string[]> = {
     'minuteStatsDays',
   ],
   sms: ['provider', 'sender'],
+  acme: ['email', 'zerosslEabKid'],
   misc: ['arrearsStopEnabled', 'attackQpsThreshold'],
 };
+// Sections that store one write-only secret (the ACME one is the ZeroSSL EAB HMAC).
+export const secretSections = new Set(['acme', 'sms']);
 export function systemFormValues(
   section: string,
   values: Record<string, unknown>,

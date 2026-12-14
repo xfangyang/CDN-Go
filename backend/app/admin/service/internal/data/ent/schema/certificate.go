@@ -38,6 +38,14 @@ func (Certificate) Fields() []ent.Field {
 		field.Bool("site_bound_auto").Default(false),
 		field.String("last_error").MaxLen(512).Default(""),
 		field.Uint64("revision").Positive().Default(1),
+		// R-CERT-05: a renewed CANDIDATE waits for these node/config
+		// generations before it becomes ACTIVE.
+		field.JSON("candidate_targets", map[string]uint64{}).Optional(),
+		field.Time("candidate_since").SchemaType(packageUsageTimestamp).Optional().Nillable(),
+		// Automatic renewal pauses until then after a failed or rolled-back run.
+		field.Time("renew_retry_at").SchemaType(packageUsageTimestamp).Optional().Nillable(),
+		// R-CERT-06: the not_after already announced by CERT_EXPIRY.
+		field.Time("expiry_notified_for").SchemaType(packageUsageTimestamp).Optional().Nillable(),
 	}
 }
 func (Certificate) Edges() []ent.Edge {

@@ -464,6 +464,10 @@ var (
 		{Name: "site_bound_auto", Type: field.TypeBool, Default: false},
 		{Name: "last_error", Type: field.TypeString, Size: 512, Default: ""},
 		{Name: "revision", Type: field.TypeUint64, Default: 1},
+		{Name: "candidate_targets", Type: field.TypeJSON, Nullable: true},
+		{Name: "candidate_since", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "renew_retry_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "expiry_notified_for", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
 	}
 	// CdnCertificateTable holds the schema information for the "cdn_certificate" table.
 	CdnCertificateTable = &schema.Table{
@@ -5398,6 +5402,30 @@ var (
 			},
 		},
 	}
+	// CdnUserDNSAPIColumns holds the columns for the "cdn_user_dns_api" table.
+	CdnUserDNSAPIColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "provider", Type: field.TypeString, Size: 40},
+		{Name: "credentials_ciphertext", Type: field.TypeString},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnUserDNSAPITable holds the schema information for the "cdn_user_dns_api" table.
+	CdnUserDNSAPITable = &schema.Table{
+		Name:       "cdn_user_dns_api",
+		Columns:    CdnUserDNSAPIColumns,
+		PrimaryKey: []*schema.Column{CdnUserDNSAPIColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userdnsapi_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUserDNSAPIColumns[3], CdnUserDNSAPIColumns[0]},
+			},
+		},
+	}
 	// CdnUserGroupColumns holds the columns for the "cdn_user_group" table.
 	CdnUserGroupColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -6116,6 +6144,7 @@ var (
 		CdnUsagePackageMinuteTable,
 		SysUsersTable,
 		SysUserCredentialsTable,
+		CdnUserDNSAPITable,
 		CdnUserGroupTable,
 		SysUserMfaFactorsTable,
 		SysUserOrgUnitsTable,
@@ -6830,6 +6859,12 @@ func init() {
 		Table:     "sys_user_credentials",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
+	}
+	CdnUserDNSAPITable.Annotation = &entsql.Annotation{
+		Table: "cdn_user_dns_api",
+	}
+	CdnUserDNSAPITable.Annotation.Checks = map[string]string{
+		"cdn_user_dns_api_revision_positive": "revision > 0",
 	}
 	CdnUserGroupTable.Annotation = &entsql.Annotation{
 		Table: "cdn_user_group",

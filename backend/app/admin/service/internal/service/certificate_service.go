@@ -97,3 +97,20 @@ func (s *MyCertificateService) Delete(ctx context.Context, q *pb.DeleteCertifica
 	}
 	return &emptypb.Empty{}, s.Repo.Delete(ctx, owner, q.GetId(), q.GetRevision())
 }
+
+// Issue re-runs ACME issuance. / §13
+func (s *CertificateService) Issue(ctx context.Context, q *pb.IssueCertificateRequest) (*pb.Certificate, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return s.Repo.Issue(ctx, 0, q.GetId(), q.GetRevision())
+}
+
+// Issue re-runs ACME issuance for the caller's certificate. / §13
+func (s *MyCertificateService) Issue(ctx context.Context, q *pb.IssueCertificateRequest) (*pb.Certificate, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.Issue(ctx, owner, q.GetId(), q.GetRevision())
+}

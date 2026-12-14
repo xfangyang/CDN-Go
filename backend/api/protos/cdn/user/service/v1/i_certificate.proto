@@ -22,4 +22,7 @@ service MyCertificateService {
   rpc Delete(cdn.service.v1.DeleteCertificateRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {post: "/api/user/v1/certificates/{id}/delete" body: "*"};
   }
+  rpc Issue(cdn.service.v1.IssueCertificateRequest) returns (cdn.service.v1.Certificate) {
+    option (google.api.http) = {post: "/api/user/v1/certificates/{id}/issue" body: "*"};
+  }
 }

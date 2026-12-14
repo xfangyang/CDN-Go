@@ -122,3 +122,24 @@ func TestS6CertificateCovers(t *testing.T) {
 	require.True(t, CertificateCovers(sans, "*.example.test"))
 	require.False(t, CertificateCovers([]string{"*.example.test"}, "*.a.example.test"))
 }
+
+// R-CERT-07: the most generous package in term applies; 0 or no package
+// means unlimited.
+func TestRCERT07CertificateLimit(t *testing.T) {
+	for _, c := range []struct {
+		in      []uint32
+		limit   uint32
+		limited bool
+	}{
+		{nil, 0, false},
+		{[]uint32{0}, 0, false},
+		{[]uint32{5, 0}, 0, false},
+		{[]uint32{5}, 5, true},
+		{[]uint32{5, 20, 3}, 20, true},
+	} {
+		limit, limited := CertificateLimit(c.in)
+		if limit != c.limit || limited != c.limited {
+			t.Fatalf("CertificateLimit(%v) = %d,%v want %d,%v", c.in, limit, limited, c.limit, c.limited)
+		}
+	}
+}

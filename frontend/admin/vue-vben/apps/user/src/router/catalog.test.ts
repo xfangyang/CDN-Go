@@ -4,7 +4,7 @@ import { userMenus, userPageCatalog, userPageMeta } from './catalog';
 
 it('m2-07 R-AUTH-08 accepts only exact registered user portal pages and permission points', () => {
   const items = userPageCatalog.map((item) => ({ ...item }));
-  expect(userMenus(items, 'user')).toHaveLength(16);
+  expect(userMenus(items, 'user')).toHaveLength(17);
   expect(userMenus(items, 'admin')).toEqual([]);
   expect(
     userMenus(
@@ -89,4 +89,11 @@ it('m6-slice S7 lists site and certificate pages for their own view grants', () 
       'user',
     ),
   ).toEqual([]);
+});
+
+it('m6-06 lists the DNS API page under the certificate view grant', () => {
+  expect(userPageMeta('my-dns-apis')).toMatchObject({
+    permission: 'cdn:my-certificate:view',
+    title: 'dnsApi.title',
+  });
 });

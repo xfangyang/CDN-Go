@@ -14,6 +14,8 @@ service CertificateService {
   rpc Create(CreateCertificateRequest) returns (Certificate) {}
   rpc Update(UpdateCertificateRequest) returns (Certificate) {}
   rpc Delete(DeleteCertificateRequest) returns (google.protobuf.Empty) {}
+  // Re-run ACME issuance for a failed or expired ACME certificate. / §13
+  rpc Issue(IssueCertificateRequest) returns (Certificate) {}
 }
 
 service MyCertificateService {
@@ -22,6 +24,8 @@ service MyCertificateService {
   rpc Create(CreateCertificateRequest) returns (Certificate) {}
   rpc Update(UpdateCertificateRequest) returns (Certificate) {}
   rpc Delete(DeleteCertificateRequest) returns (google.protobuf.Empty) {}
+  // Re-run ACME issuance for a failed or expired ACME certificate. / §13
+  rpc Issue(IssueCertificateRequest) returns (Certificate) {}
 }
 
 enum CertificateType {
@@ -47,7 +51,8 @@ message Certificate {
   optional uint64 user_id = 2 [json_name = "userId"];
   optional string name = 3;
   CertificateType type = 4;
-  // From the leaf SAN, normalised. Output only.
+  // From the leaf SAN, normalised. Input for ACME types (whitespace-separated
+  // names are also accepted), output otherwise.
   repeated string domains = 5;
   CertificateStatus status = 6;
   google.protobuf.Timestamp not_before = 7 [json_name = "notBefore"];
@@ -61,6 +66,10 @@ message Certificate {
   // Number of live websites using this certificate. Output only.
   uint32 site_count = 14 [json_name = "siteCount"];
   uint64 revision = 15;
+  // Last ACME failure, without remote bodies or secrets. Output only.
+  string last_error = 16 [json_name = "lastError"];
+  // ACME only: empty selects HTTP-01 through the CDN nodes. / R-CERT-03
+  optional string dns_api_ref = 17 [json_name = "dnsApiRef"];
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
 }
@@ -68,6 +77,10 @@ message Certificate {
 message ListCertificatesResponse {
   repeated Certificate items = 1;
   uint64 total = 2;
+}
+message IssueCertificateRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
 }
 message GetCertificateRequest {
   uint64 id = 1;

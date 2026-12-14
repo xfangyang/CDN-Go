@@ -25,6 +25,7 @@ const _ = http.SupportPackageIsVersion1
 const OperationCertificateServiceCreate = "/cdn.admin.service.v1.CertificateService/Create"
 const OperationCertificateServiceDelete = "/cdn.admin.service.v1.CertificateService/Delete"
 const OperationCertificateServiceGet = "/cdn.admin.service.v1.CertificateService/Get"
+const OperationCertificateServiceIssue = "/cdn.admin.service.v1.CertificateService/Issue"
 const OperationCertificateServiceList = "/cdn.admin.service.v1.CertificateService/List"
 const OperationCertificateServiceUpdate = "/cdn.admin.service.v1.CertificateService/Update"
 
@@ -32,6 +33,7 @@ type CertificateServiceHTTPServer interface {
 	Create(context.Context, *v11.CreateCertificateRequest) (*v11.Certificate, error)
 	Delete(context.Context, *v11.DeleteCertificateRequest) (*emptypb.Empty, error)
 	Get(context.Context, *v11.GetCertificateRequest) (*v11.Certificate, error)
+	Issue(context.Context, *v11.IssueCertificateRequest) (*v11.Certificate, error)
 	List(context.Context, *v1.PagingRequest) (*v11.ListCertificatesResponse, error)
 	Update(context.Context, *v11.UpdateCertificateRequest) (*v11.Certificate, error)
 }
@@ -43,6 +45,7 @@ func RegisterCertificateServiceHTTPServer(s *http.Server, srv CertificateService
 	r.POST("/api/admin/v1/certificates", _CertificateService_Create3_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/certificates/{id}", _CertificateService_Update2_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/certificates/{id}/delete", _CertificateService_Delete1_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/certificates/{id}/issue", _CertificateService_Issue0_HTTP_Handler(srv))
 }
 
 func _CertificateService_List3_HTTP_Handler(srv CertificateServiceHTTPServer) func(ctx http.Context) error {
@@ -158,10 +161,36 @@ func _CertificateService_Delete1_HTTP_Handler(srv CertificateServiceHTTPServer) 
 	}
 }
 
+func _CertificateService_Issue0_HTTP_Handler(srv CertificateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.IssueCertificateRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCertificateServiceIssue)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Issue(ctx, req.(*v11.IssueCertificateRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.Certificate)
+		return ctx.Result(200, reply)
+	}
+}
+
 type CertificateServiceHTTPClient interface {
 	Create(ctx context.Context, req *v11.CreateCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
 	Delete(ctx context.Context, req *v11.DeleteCertificateRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	Get(ctx context.Context, req *v11.GetCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
+	Issue(ctx context.Context, req *v11.IssueCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListCertificatesResponse, err error)
 	Update(ctx context.Context, req *v11.UpdateCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
 }
@@ -207,6 +236,19 @@ func (c *CertificateServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetC
 	opts = append(opts, http.Operation(OperationCertificateServiceGet))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *CertificateServiceHTTPClientImpl) Issue(ctx context.Context, in *v11.IssueCertificateRequest, opts ...http.CallOption) (*v11.Certificate, error) {
+	var out v11.Certificate
+	pattern := "/api/admin/v1/certificates/{id}/issue"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCertificateServiceIssue))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

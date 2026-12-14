@@ -47,6 +47,14 @@ const (
 	FieldLastError = "last_error"
 	// FieldRevision holds the string denoting the revision field in the database.
 	FieldRevision = "revision"
+	// FieldCandidateTargets holds the string denoting the candidate_targets field in the database.
+	FieldCandidateTargets = "candidate_targets"
+	// FieldCandidateSince holds the string denoting the candidate_since field in the database.
+	FieldCandidateSince = "candidate_since"
+	// FieldRenewRetryAt holds the string denoting the renew_retry_at field in the database.
+	FieldRenewRetryAt = "renew_retry_at"
+	// FieldExpiryNotifiedFor holds the string denoting the expiry_notified_for field in the database.
+	FieldExpiryNotifiedFor = "expiry_notified_for"
 	// EdgeMaterials holds the string denoting the materials edge name in mutations.
 	EdgeMaterials = "materials"
 	// Table holds the table name of the certificate in the database.
@@ -79,6 +87,10 @@ var Columns = []string{
 	FieldSiteBoundAuto,
 	FieldLastError,
 	FieldRevision,
+	FieldCandidateTargets,
+	FieldCandidateSince,
+	FieldRenewRetryAt,
+	FieldExpiryNotifiedFor,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -270,6 +282,21 @@ func ByLastError(opts ...sql.OrderTermOption) OrderOption {
 // ByRevision orders the results by the revision field.
 func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRevision, opts...).ToFunc()
+}
+
+// ByCandidateSince orders the results by the candidate_since field.
+func ByCandidateSince(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCandidateSince, opts...).ToFunc()
+}
+
+// ByRenewRetryAt orders the results by the renew_retry_at field.
+func ByRenewRetryAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRenewRetryAt, opts...).ToFunc()
+}
+
+// ByExpiryNotifiedFor orders the results by the expiry_notified_for field.
+func ByExpiryNotifiedFor(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExpiryNotifiedFor, opts...).ToFunc()
 }
 
 // ByMaterialsCount orders the results by materials count.

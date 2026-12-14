@@ -57,6 +57,12 @@ export const userPageCatalog = [
     title: 'site.certificates',
   },
   {
+    key: 'my-dns-apis',
+    path: '/dns-apis',
+    permission: 'cdn:my-certificate:view',
+    title: 'dnsApi.title',
+  },
+  {
     key: 'my-cache-tasks',
     path: '/cache-tasks',
     permission: 'cdn:my-cache-task:view',

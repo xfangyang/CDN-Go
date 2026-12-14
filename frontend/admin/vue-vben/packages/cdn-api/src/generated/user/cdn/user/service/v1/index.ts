@@ -1058,6 +1058,9 @@ export interface MyCertificateService {
   Delete(
     request: cdnservicev1_DeleteCertificateRequest,
   ): Promise<wellKnownEmpty>;
+  Issue(
+    request: cdnservicev1_IssueCertificateRequest,
+  ): Promise<cdnservicev1_Certificate>;
 }
 
 export function createMyCertificateServiceClient(
@@ -1177,6 +1180,19 @@ export function createMyCertificateServiceClient(
         method: 'Delete',
       }) as Promise<wellKnownEmpty>;
     },
+    Issue(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/certificates/${request.id}/issue`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyCertificateService',
+        method: 'Issue',
+      }) as Promise<cdnservicev1_Certificate>;
+    },
   };
 }
 export type cdnservicev1_ListCertificatesResponse = {
@@ -1189,11 +1205,16 @@ export type cdnservicev1_Certificate = {
   // Input only: PEM chain (leaf first) and private key. / R-CERT-02
   certificatePem?: string;
   createdAt: undefined | wellKnownTimestamp;
-  // From the leaf SAN, normalised. Output only.
+  // ACME only: empty selects HTTP-01 through the CDN nodes. / R-CERT-03
+  dnsApiRef?: string;
+  // From the leaf SAN, normalised. Input for ACME types (whitespace-separated
+  // names are also accepted), output otherwise.
   domains: string[] | undefined;
   fingerprint: string | undefined;
   id: string | undefined;
   issuer: string | undefined;
+  // Last ACME failure, without remote bodies or secrets. Output only.
+  lastError: string | undefined;
   name?: string;
   notAfter: undefined | wellKnownTimestamp;
   notBefore: undefined | wellKnownTimestamp;
@@ -1238,6 +1259,11 @@ export type cdnservicev1_UpdateCertificateRequest = {
 };
 
 export type cdnservicev1_DeleteCertificateRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_IssueCertificateRequest = {
   id: string | undefined;
   revision: string | undefined;
 };
@@ -3295,6 +3321,180 @@ export type cdnservicev1_DeleteSiteGroupRequest = {
   id: string | undefined;
 };
 
+export interface MyDNSAPIService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListUserDNSAPIsResponse>;
+  Get(
+    request: cdnservicev1_GetUserDNSAPIRequest,
+  ): Promise<cdnservicev1_UserDNSAPI>;
+  Create(
+    request: cdnservicev1_CreateUserDNSAPIRequest,
+  ): Promise<cdnservicev1_UserDNSAPI>;
+  Update(
+    request: cdnservicev1_UpdateUserDNSAPIRequest,
+  ): Promise<cdnservicev1_UserDNSAPI>;
+  Delete(
+    request: cdnservicev1_DeleteUserDNSAPIRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createMyDNSAPIServiceClient(
+  transport: ClientTransport,
+): MyDNSAPIService {
+  return {
+    List(request) {
+      const path = `/api/user/v1/dns-apis`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyDNSAPIService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListUserDNSAPIsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/dns-apis/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'MyDNSAPIService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_UserDNSAPI>;
+    },
+    Create(request) {
+      const path = `/api/user/v1/dns-apis`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyDNSAPIService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_UserDNSAPI>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/dns-apis/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MyDNSAPIService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_UserDNSAPI>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/dns-apis/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyDNSAPIService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+export type cdnservicev1_ListUserDNSAPIsResponse = {
+  items: cdnservicev1_UserDNSAPI[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_UserDNSAPI = {
+  createdAt: undefined | wellKnownTimestamp;
+  credentialsJson?: string;
+  credentialsLastFour: { [key: string]: string } | undefined;
+  credentialsSet: boolean | undefined;
+  id: string | undefined;
+  name?: string;
+  provider?: string;
+  revision: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_GetUserDNSAPIRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateUserDNSAPIRequest = {
+  data: cdnservicev1_UserDNSAPI | undefined;
+};
+
+export type cdnservicev1_UpdateUserDNSAPIRequest = {
+  data: cdnservicev1_UserDNSAPI | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_DeleteUserDNSAPIRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
 export interface MyUserPackageService {
   List(
     request: pagination_PagingRequest,
@@ -3811,6 +4011,7 @@ export class ApiClient {
   private _licenseModeService?: LicenseModeService;
   private _myCacheTaskService?: MyCacheTaskService;
   private _myCertificateService?: MyCertificateService;
+  private _myDNSAPIService?: MyDNSAPIService;
   private _myFinanceService?: MyFinanceService;
   private _myPackageChangeService?: MyPackageChangeService;
   private _myPackagePurchaseService?: MyPackagePurchaseService;
@@ -3851,6 +4052,10 @@ export class ApiClient {
 
   get myCertificateService(): MyCertificateService {
     return this._myCertificateService ??= createMyCertificateServiceClient(this._transport);
+  }
+
+  get myDNSAPIService(): MyDNSAPIService {
+    return this._myDNSAPIService ??= createMyDNSAPIServiceClient(this._transport);
   }
 
   get myFinanceService(): MyFinanceService {

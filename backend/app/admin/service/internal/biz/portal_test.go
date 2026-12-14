@@ -72,6 +72,7 @@ func TestM207PortalIdentityPermissionsAndNavigation_R_AUTH_01_08(t *testing.T) {
 	require.Subset(t, nav.Items, []*pb.PortalMenuItem{
 		{Key: "my-sites", Path: "/sites", Permission: "cdn:my-site:view"},
 		{Key: "my-certificates", Path: "/certificates", Permission: "cdn:my-certificate:view"},
+		{Key: "my-dns-apis", Path: "/dns-apis", Permission: "cdn:my-certificate:view"},
 		{Key: "my-cache-tasks", Path: "/cache-tasks", Permission: "cdn:my-cache-task:view"}, // M6-08
 	})
 	failure := errors.New("test-only-database-unavailable")

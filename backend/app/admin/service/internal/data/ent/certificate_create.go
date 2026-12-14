@@ -223,6 +223,54 @@ func (_c *CertificateCreate) SetNillableRevision(v *uint64) *CertificateCreate {
 	return _c
 }
 
+// SetCandidateTargets sets the "candidate_targets" field.
+func (_c *CertificateCreate) SetCandidateTargets(v map[string]uint64) *CertificateCreate {
+	_c.mutation.SetCandidateTargets(v)
+	return _c
+}
+
+// SetCandidateSince sets the "candidate_since" field.
+func (_c *CertificateCreate) SetCandidateSince(v time.Time) *CertificateCreate {
+	_c.mutation.SetCandidateSince(v)
+	return _c
+}
+
+// SetNillableCandidateSince sets the "candidate_since" field if the given value is not nil.
+func (_c *CertificateCreate) SetNillableCandidateSince(v *time.Time) *CertificateCreate {
+	if v != nil {
+		_c.SetCandidateSince(*v)
+	}
+	return _c
+}
+
+// SetRenewRetryAt sets the "renew_retry_at" field.
+func (_c *CertificateCreate) SetRenewRetryAt(v time.Time) *CertificateCreate {
+	_c.mutation.SetRenewRetryAt(v)
+	return _c
+}
+
+// SetNillableRenewRetryAt sets the "renew_retry_at" field if the given value is not nil.
+func (_c *CertificateCreate) SetNillableRenewRetryAt(v *time.Time) *CertificateCreate {
+	if v != nil {
+		_c.SetRenewRetryAt(*v)
+	}
+	return _c
+}
+
+// SetExpiryNotifiedFor sets the "expiry_notified_for" field.
+func (_c *CertificateCreate) SetExpiryNotifiedFor(v time.Time) *CertificateCreate {
+	_c.mutation.SetExpiryNotifiedFor(v)
+	return _c
+}
+
+// SetNillableExpiryNotifiedFor sets the "expiry_notified_for" field if the given value is not nil.
+func (_c *CertificateCreate) SetNillableExpiryNotifiedFor(v *time.Time) *CertificateCreate {
+	if v != nil {
+		_c.SetExpiryNotifiedFor(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *CertificateCreate) SetID(v uint64) *CertificateCreate {
 	_c.mutation.SetID(v)
@@ -520,6 +568,22 @@ func (_c *CertificateCreate) createSpec() (*Certificate, *sqlgraph.CreateSpec) {
 		_spec.SetField(certificate.FieldRevision, field.TypeUint64, value)
 		_node.Revision = value
 	}
+	if value, ok := _c.mutation.CandidateTargets(); ok {
+		_spec.SetField(certificate.FieldCandidateTargets, field.TypeJSON, value)
+		_node.CandidateTargets = value
+	}
+	if value, ok := _c.mutation.CandidateSince(); ok {
+		_spec.SetField(certificate.FieldCandidateSince, field.TypeTime, value)
+		_node.CandidateSince = &value
+	}
+	if value, ok := _c.mutation.RenewRetryAt(); ok {
+		_spec.SetField(certificate.FieldRenewRetryAt, field.TypeTime, value)
+		_node.RenewRetryAt = &value
+	}
+	if value, ok := _c.mutation.ExpiryNotifiedFor(); ok {
+		_spec.SetField(certificate.FieldExpiryNotifiedFor, field.TypeTime, value)
+		_node.ExpiryNotifiedFor = &value
+	}
 	if nodes := _c.mutation.MaterialsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -759,6 +823,78 @@ func (u *CertificateUpsert) UpdateRevision() *CertificateUpsert {
 // AddRevision adds v to the "revision" field.
 func (u *CertificateUpsert) AddRevision(v uint64) *CertificateUpsert {
 	u.Add(certificate.FieldRevision, v)
+	return u
+}
+
+// SetCandidateTargets sets the "candidate_targets" field.
+func (u *CertificateUpsert) SetCandidateTargets(v map[string]uint64) *CertificateUpsert {
+	u.Set(certificate.FieldCandidateTargets, v)
+	return u
+}
+
+// UpdateCandidateTargets sets the "candidate_targets" field to the value that was provided on create.
+func (u *CertificateUpsert) UpdateCandidateTargets() *CertificateUpsert {
+	u.SetExcluded(certificate.FieldCandidateTargets)
+	return u
+}
+
+// ClearCandidateTargets clears the value of the "candidate_targets" field.
+func (u *CertificateUpsert) ClearCandidateTargets() *CertificateUpsert {
+	u.SetNull(certificate.FieldCandidateTargets)
+	return u
+}
+
+// SetCandidateSince sets the "candidate_since" field.
+func (u *CertificateUpsert) SetCandidateSince(v time.Time) *CertificateUpsert {
+	u.Set(certificate.FieldCandidateSince, v)
+	return u
+}
+
+// UpdateCandidateSince sets the "candidate_since" field to the value that was provided on create.
+func (u *CertificateUpsert) UpdateCandidateSince() *CertificateUpsert {
+	u.SetExcluded(certificate.FieldCandidateSince)
+	return u
+}
+
+// ClearCandidateSince clears the value of the "candidate_since" field.
+func (u *CertificateUpsert) ClearCandidateSince() *CertificateUpsert {
+	u.SetNull(certificate.FieldCandidateSince)
+	return u
+}
+
+// SetRenewRetryAt sets the "renew_retry_at" field.
+func (u *CertificateUpsert) SetRenewRetryAt(v time.Time) *CertificateUpsert {
+	u.Set(certificate.FieldRenewRetryAt, v)
+	return u
+}
+
+// UpdateRenewRetryAt sets the "renew_retry_at" field to the value that was provided on create.
+func (u *CertificateUpsert) UpdateRenewRetryAt() *CertificateUpsert {
+	u.SetExcluded(certificate.FieldRenewRetryAt)
+	return u
+}
+
+// ClearRenewRetryAt clears the value of the "renew_retry_at" field.
+func (u *CertificateUpsert) ClearRenewRetryAt() *CertificateUpsert {
+	u.SetNull(certificate.FieldRenewRetryAt)
+	return u
+}
+
+// SetExpiryNotifiedFor sets the "expiry_notified_for" field.
+func (u *CertificateUpsert) SetExpiryNotifiedFor(v time.Time) *CertificateUpsert {
+	u.Set(certificate.FieldExpiryNotifiedFor, v)
+	return u
+}
+
+// UpdateExpiryNotifiedFor sets the "expiry_notified_for" field to the value that was provided on create.
+func (u *CertificateUpsert) UpdateExpiryNotifiedFor() *CertificateUpsert {
+	u.SetExcluded(certificate.FieldExpiryNotifiedFor)
+	return u
+}
+
+// ClearExpiryNotifiedFor clears the value of the "expiry_notified_for" field.
+func (u *CertificateUpsert) ClearExpiryNotifiedFor() *CertificateUpsert {
+	u.SetNull(certificate.FieldExpiryNotifiedFor)
 	return u
 }
 
@@ -1019,6 +1155,90 @@ func (u *CertificateUpsertOne) AddRevision(v uint64) *CertificateUpsertOne {
 func (u *CertificateUpsertOne) UpdateRevision() *CertificateUpsertOne {
 	return u.Update(func(s *CertificateUpsert) {
 		s.UpdateRevision()
+	})
+}
+
+// SetCandidateTargets sets the "candidate_targets" field.
+func (u *CertificateUpsertOne) SetCandidateTargets(v map[string]uint64) *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetCandidateTargets(v)
+	})
+}
+
+// UpdateCandidateTargets sets the "candidate_targets" field to the value that was provided on create.
+func (u *CertificateUpsertOne) UpdateCandidateTargets() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateCandidateTargets()
+	})
+}
+
+// ClearCandidateTargets clears the value of the "candidate_targets" field.
+func (u *CertificateUpsertOne) ClearCandidateTargets() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.ClearCandidateTargets()
+	})
+}
+
+// SetCandidateSince sets the "candidate_since" field.
+func (u *CertificateUpsertOne) SetCandidateSince(v time.Time) *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetCandidateSince(v)
+	})
+}
+
+// UpdateCandidateSince sets the "candidate_since" field to the value that was provided on create.
+func (u *CertificateUpsertOne) UpdateCandidateSince() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateCandidateSince()
+	})
+}
+
+// ClearCandidateSince clears the value of the "candidate_since" field.
+func (u *CertificateUpsertOne) ClearCandidateSince() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.ClearCandidateSince()
+	})
+}
+
+// SetRenewRetryAt sets the "renew_retry_at" field.
+func (u *CertificateUpsertOne) SetRenewRetryAt(v time.Time) *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetRenewRetryAt(v)
+	})
+}
+
+// UpdateRenewRetryAt sets the "renew_retry_at" field to the value that was provided on create.
+func (u *CertificateUpsertOne) UpdateRenewRetryAt() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateRenewRetryAt()
+	})
+}
+
+// ClearRenewRetryAt clears the value of the "renew_retry_at" field.
+func (u *CertificateUpsertOne) ClearRenewRetryAt() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.ClearRenewRetryAt()
+	})
+}
+
+// SetExpiryNotifiedFor sets the "expiry_notified_for" field.
+func (u *CertificateUpsertOne) SetExpiryNotifiedFor(v time.Time) *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetExpiryNotifiedFor(v)
+	})
+}
+
+// UpdateExpiryNotifiedFor sets the "expiry_notified_for" field to the value that was provided on create.
+func (u *CertificateUpsertOne) UpdateExpiryNotifiedFor() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateExpiryNotifiedFor()
+	})
+}
+
+// ClearExpiryNotifiedFor clears the value of the "expiry_notified_for" field.
+func (u *CertificateUpsertOne) ClearExpiryNotifiedFor() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.ClearExpiryNotifiedFor()
 	})
 }
 
@@ -1445,6 +1665,90 @@ func (u *CertificateUpsertBulk) AddRevision(v uint64) *CertificateUpsertBulk {
 func (u *CertificateUpsertBulk) UpdateRevision() *CertificateUpsertBulk {
 	return u.Update(func(s *CertificateUpsert) {
 		s.UpdateRevision()
+	})
+}
+
+// SetCandidateTargets sets the "candidate_targets" field.
+func (u *CertificateUpsertBulk) SetCandidateTargets(v map[string]uint64) *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetCandidateTargets(v)
+	})
+}
+
+// UpdateCandidateTargets sets the "candidate_targets" field to the value that was provided on create.
+func (u *CertificateUpsertBulk) UpdateCandidateTargets() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateCandidateTargets()
+	})
+}
+
+// ClearCandidateTargets clears the value of the "candidate_targets" field.
+func (u *CertificateUpsertBulk) ClearCandidateTargets() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.ClearCandidateTargets()
+	})
+}
+
+// SetCandidateSince sets the "candidate_since" field.
+func (u *CertificateUpsertBulk) SetCandidateSince(v time.Time) *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetCandidateSince(v)
+	})
+}
+
+// UpdateCandidateSince sets the "candidate_since" field to the value that was provided on create.
+func (u *CertificateUpsertBulk) UpdateCandidateSince() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateCandidateSince()
+	})
+}
+
+// ClearCandidateSince clears the value of the "candidate_since" field.
+func (u *CertificateUpsertBulk) ClearCandidateSince() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.ClearCandidateSince()
+	})
+}
+
+// SetRenewRetryAt sets the "renew_retry_at" field.
+func (u *CertificateUpsertBulk) SetRenewRetryAt(v time.Time) *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetRenewRetryAt(v)
+	})
+}
+
+// UpdateRenewRetryAt sets the "renew_retry_at" field to the value that was provided on create.
+func (u *CertificateUpsertBulk) UpdateRenewRetryAt() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateRenewRetryAt()
+	})
+}
+
+// ClearRenewRetryAt clears the value of the "renew_retry_at" field.
+func (u *CertificateUpsertBulk) ClearRenewRetryAt() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.ClearRenewRetryAt()
+	})
+}
+
+// SetExpiryNotifiedFor sets the "expiry_notified_for" field.
+func (u *CertificateUpsertBulk) SetExpiryNotifiedFor(v time.Time) *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetExpiryNotifiedFor(v)
+	})
+}
+
+// UpdateExpiryNotifiedFor sets the "expiry_notified_for" field to the value that was provided on create.
+func (u *CertificateUpsertBulk) UpdateExpiryNotifiedFor() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateExpiryNotifiedFor()
+	})
+}
+
+// ClearExpiryNotifiedFor clears the value of the "expiry_notified_for" field.
+func (u *CertificateUpsertBulk) ClearExpiryNotifiedFor() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.ClearExpiryNotifiedFor()
 	})
 }
 

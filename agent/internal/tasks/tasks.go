@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"cdn-go/agent/internal/acmetoken"
 	"cdn-go/agent/internal/cachetask"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/state"
@@ -8,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"time"
 )
 
 // Execute fails every task type this agent does not deliver. / 不伪造成功。
@@ -41,6 +43,9 @@ type Executor struct {
 	// CacheDir returns the applied proxy_cache_path; empty before the first apply.
 	CacheDir  func() string
 	Preloader cachetask.Preloader
+	// ACMEDir holds HTTP-01 challenge responses read by OpenResty.
+	ACMEDir string
+	Now     func() time.Time
 }
 
 // Run executes one task. Purge and preload are idempotent, so a task re-run
@@ -65,6 +70,16 @@ func (x *Executor) Run(ctx context.Context, task *pb.NodeTask) *pb.TaskResultReq
 	case task.Type == cachetask.PreloadURL:
 		p, err := cachetask.Decode(task.Payload)
 		if err != nil || x.Preloader.Preload(ctx, p.URLs) != nil {
+			return failed()
+		}
+		return &pb.TaskResultRequest{Id: task.Id, LeaseRevision: task.LeaseRevision, Success: true}
+	case task.Type == acmetoken.Type:
+		p, err := acmetoken.Decode(task.Payload)
+		now := time.Now
+		if x.Now != nil {
+			now = x.Now
+		}
+		if err != nil || acmetoken.Apply(x.ACMEDir, p, now()) != nil {
 			return failed()
 		}
 		return &pb.TaskResultRequest{Id: task.Id, LeaseRevision: task.LeaseRevision, Success: true}

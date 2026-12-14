@@ -10,14 +10,21 @@ import (
 	"time"
 )
 
-var SystemSections = []string{"site", "retention", "user", "mail", "sms", "notification", "misc"}
+var SystemSections = []string{"site", "retention", "user", "mail", "sms", "notification", "misc", "acme"}
 var settingKeys = map[string][]string{
 	"site":         {"name", "logo", "adminDomain", "userDomain", "timeZone"},
 	"retention":    {"accessLogDays", "wafLogDays", "banHistoryDays", "nodeMonitorDays", "minuteStatsDays"},
 	"sms":          {"provider", "sender"},
 	"notification": {"templates"},
 	"misc":         {"arrearsStopEnabled", "attackQpsThreshold"},
+	// §13: ACME account contact; the secret is the ZeroSSL EAB HMAC key.
+	"acme": {"email", "zerosslEabKid"},
 }
+
+// SecretSections may store one write-only secret.
+var SecretSections = []string{"sms", "acme"}
+
+var acmeEABKidPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 
 func SystemSettingKeys(section string) []string { return slices.Clone(settingKeys[section]) }
 func ValidateSystemSetting(section string, values map[string]any) error {
@@ -72,6 +79,14 @@ func ValidateSystemSetting(section string, values map[string]any) error {
 		case "timeZone":
 			if _, err := time.LoadLocation(text); err != nil || text == "" {
 				return CustomerError("INVALID_TIME_ZONE")
+			}
+		case "email":
+			if text != "" && !ValidACMEEmail(text) {
+				return CustomerError("INVALID_SETTING_VALUE")
+			}
+		case "zerosslEabKid":
+			if text != "" && !acmeEABKidPattern.MatchString(text) {
+				return CustomerError("INVALID_SETTING_VALUE")
 			}
 		}
 	}

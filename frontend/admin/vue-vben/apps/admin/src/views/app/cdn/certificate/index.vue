@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { CertificateBatchItem } from './certificate-batch.vue';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { CdnCertificate } from '#/api';
+import type { CdnCertificate, CdnDNSAccount } from '#/api';
 
 import { h, ref } from 'vue';
 
@@ -9,13 +11,17 @@ import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  createCdnCertificate,
   deleteCdnCertificate,
   fetchCdnCertificates,
+  fetchDNSAccounts,
+  issueCdnCertificate,
   PaginationQuery,
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
+import CertificateBatch from './certificate-batch.vue';
 import CertificateDrawer from './certificate-drawer.vue';
 
 const error = ref('');
@@ -72,7 +78,7 @@ const gridOptions: VxeGridProps<CdnCertificate> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 120,
+      width: 200,
       slots: { default: 'action' },
     },
   ],
@@ -94,6 +100,51 @@ const [Drawer, drawer] = useVbenDrawer({
 function edit(row?: CdnCertificate) {
   drawer.setData({ id: row?.id });
   drawer.open();
+}
+// M6-06 批量申请 through operator DNS accounts or HTTP validation.
+const batchOpen = ref(false);
+const dnsOptions = ref<{ label: string; value: string }[]>([]);
+async function openBatch() {
+  batchOpen.value = true;
+  try {
+    const accounts = await fetchDNSAccounts(new PaginationQuery({}));
+    dnsOptions.value = (accounts.items || [])
+      .filter((row: CdnDNSAccount) => row.enabled)
+      .map((row: CdnDNSAccount) => ({
+        label: `${row.name} (${row.provider})`,
+        value: `dns_account:${row.id}`,
+      }));
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+    dnsOptions.value = [];
+  }
+}
+function batchCreate(item: CertificateBatchItem) {
+  return createCdnCertificate(item as unknown as CdnCertificate);
+}
+// M6-06: an ACME certificate that is not queued can be issued again.
+const acmeTypes = new Set([
+  'CERTIFICATE_TYPE_LETSENCRYPT',
+  'CERTIFICATE_TYPE_ZEROSSL',
+]);
+function reissuable(row: { status?: string; type?: string }) {
+  return (
+    acmeTypes.has(row.type ?? '') &&
+    !['CERTIFICATE_STATUS_ISSUING', 'CERTIFICATE_STATUS_PENDING'].includes(
+      row.status ?? '',
+    )
+  );
+}
+async function issue(row: CdnCertificate) {
+  error.value = '';
+  try {
+    await issueCdnCertificate(row);
+    await grid.reload();
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+    error.value =
+      error_ instanceof Error ? error_.message : $t('site.saveFailed');
+  }
 }
 async function remove(row: CdnCertificate) {
   error.value = '';
@@ -126,7 +177,15 @@ async function remove(row: CdnCertificate) {
           data-testid="certificate-create"
           @click="edit()"
         >
-          {{ $t('site.uploadCertificate') }}
+          {{ $t('site.addCertificate') }}
+        </a-button>
+        <a-button
+          v-access:code="['cdn:certificate:manage']"
+          class="ml-2"
+          data-testid="certificate-batch-open"
+          @click="openBatch()"
+        >
+          {{ $t('site.certificateBatch') }}
         </a-button>
       </template>
       <template #status="{ row }">
@@ -137,6 +196,9 @@ async function remove(row: CdnCertificate) {
         >
           {{ $t(`site.enum.${row.status}`) }}
         </a-tag>
+        <div v-if="row.lastError" class="text-xs text-red-500">
+          {{ row.lastError }}
+        </div>
       </template>
       <template #action="{ row }">
         <a-button
@@ -147,6 +209,15 @@ async function remove(row: CdnCertificate) {
           data-testid="certificate-edit"
           @click="edit(row)"
         />
+        <a-button
+          v-if="reissuable(row)"
+          v-access:code="['cdn:certificate:manage']"
+          type="link"
+          data-testid="certificate-issue"
+          @click="issue(row)"
+        >
+          {{ $t('site.certificateIssue') }}
+        </a-button>
         <a-popconfirm
           :title="$t('site.confirmDeleteCertificate')"
           @confirm="remove(row)"
@@ -164,5 +235,12 @@ async function remove(row: CdnCertificate) {
       </template>
     </Grid>
     <Drawer />
+    <CertificateBatch
+      v-model:open="batchOpen"
+      admin
+      :create="batchCreate"
+      :dns-options="dnsOptions"
+      @done="grid.reload()"
+    />
   </Page>
 </template>

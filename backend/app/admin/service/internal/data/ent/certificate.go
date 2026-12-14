@@ -50,6 +50,14 @@ type Certificate struct {
 	LastError string `json:"last_error,omitempty"`
 	// Revision holds the value of the "revision" field.
 	Revision uint64 `json:"revision,omitempty"`
+	// CandidateTargets holds the value of the "candidate_targets" field.
+	CandidateTargets map[string]uint64 `json:"candidate_targets,omitempty"`
+	// CandidateSince holds the value of the "candidate_since" field.
+	CandidateSince *time.Time `json:"candidate_since,omitempty"`
+	// RenewRetryAt holds the value of the "renew_retry_at" field.
+	RenewRetryAt *time.Time `json:"renew_retry_at,omitempty"`
+	// ExpiryNotifiedFor holds the value of the "expiry_notified_for" field.
+	ExpiryNotifiedFor *time.Time `json:"expiry_notified_for,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the CertificateQuery when eager-loading is set.
 	Edges        CertificateEdges `json:"edges"`
@@ -79,7 +87,7 @@ func (*Certificate) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case certificate.FieldDomains:
+		case certificate.FieldDomains, certificate.FieldCandidateTargets:
 			values[i] = new([]byte)
 		case certificate.FieldAutoRenew, certificate.FieldSiteBoundAuto:
 			values[i] = new(sql.NullBool)
@@ -87,7 +95,7 @@ func (*Certificate) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case certificate.FieldName, certificate.FieldType, certificate.FieldDNSAPIRef, certificate.FieldStatus, certificate.FieldIssuer, certificate.FieldFingerprint, certificate.FieldLastError:
 			values[i] = new(sql.NullString)
-		case certificate.FieldCreatedAt, certificate.FieldUpdatedAt, certificate.FieldNotBefore, certificate.FieldNotAfter:
+		case certificate.FieldCreatedAt, certificate.FieldUpdatedAt, certificate.FieldNotBefore, certificate.FieldNotAfter, certificate.FieldCandidateSince, certificate.FieldRenewRetryAt, certificate.FieldExpiryNotifiedFor:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -210,6 +218,35 @@ func (_m *Certificate) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Revision = uint64(value.Int64)
 			}
+		case certificate.FieldCandidateTargets:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field candidate_targets", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.CandidateTargets); err != nil {
+					return fmt.Errorf("unmarshal field candidate_targets: %w", err)
+				}
+			}
+		case certificate.FieldCandidateSince:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field candidate_since", values[i])
+			} else if value.Valid {
+				_m.CandidateSince = new(time.Time)
+				*_m.CandidateSince = value.Time
+			}
+		case certificate.FieldRenewRetryAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field renew_retry_at", values[i])
+			} else if value.Valid {
+				_m.RenewRetryAt = new(time.Time)
+				*_m.RenewRetryAt = value.Time
+			}
+		case certificate.FieldExpiryNotifiedFor:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field expiry_notified_for", values[i])
+			} else if value.Valid {
+				_m.ExpiryNotifiedFor = new(time.Time)
+				*_m.ExpiryNotifiedFor = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -302,6 +339,24 @@ func (_m *Certificate) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("revision=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Revision))
+	builder.WriteString(", ")
+	builder.WriteString("candidate_targets=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CandidateTargets))
+	builder.WriteString(", ")
+	if v := _m.CandidateSince; v != nil {
+		builder.WriteString("candidate_since=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.RenewRetryAt; v != nil {
+		builder.WriteString("renew_retry_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.ExpiryNotifiedFor; v != nil {
+		builder.WriteString("expiry_notified_for=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

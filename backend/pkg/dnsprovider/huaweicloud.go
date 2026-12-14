@@ -220,6 +220,11 @@ func (d *huawei) write(ctx context.Context, z Zone, r Record, create bool) (Reco
 	if r.Type == "CNAME" {
 		values[0] += "."
 	}
+	if r.Type == "TXT" {
+		for i := range values {
+			values[i] = `"` + values[i] + `"`
+		}
+	}
 	payload := map[string]any{"name": r.Name + ".", "type": r.Type, "ttl": r.TTL, "records": values}
 	if create {
 		method, path = "POST", "/v2.1/zones/"+z.ID+"/recordsets"

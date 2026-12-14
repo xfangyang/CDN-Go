@@ -108,6 +108,24 @@
     "service_reachable": true
   },
   {
+    "path": "github.com/go-acme/lego/v5",
+    "version": "v5.5.2",
+    "purpose": "ACME 证书签发（M6-06，§13）",
+    "license": "MIT",
+    "license_file": "LICENSE",
+    "license_sha256": "bf12923e71046c564f4163c00c3aa6b3581b51858f099a035f5baf2216addf6e",
+    "source": "https://github.com/go-acme/lego/tree/452dc82113609488fb680acf8fc72712b1794f8d",
+    "origin": {
+      "VCS": "git",
+      "URL": "https://github.com/go-acme/lego",
+      "Hash": "452dc82113609488fb680acf8fc72712b1794f8d",
+      "Ref": "refs/tags/v5.5.2"
+    },
+    "sum": "h1:SJ5cMZDoyg5hB6tYpZoFcwgzkJVJI1yu5f0N8gAEeVs=",
+    "go_mod_sum": "h1:d6S2VCJAVcPBSGAy+diFoCZbvfWo80tt0ZPSXDiq6PM=",
+    "service_reachable": true
+  },
+  {
     "path": "github.com/go-kratos/kratos/v2",
     "version": "v2.9.2",
     "purpose": "服务/配置/HTTP/gRPC 基础框架",
@@ -1035,38 +1053,38 @@
   },
   {
     "path": "golang.org/x/crypto",
-    "version": "v0.56.0",
+    "version": "v0.57.0",
     "purpose": "HKDF/密码学辅助",
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
-    "source": "https://go.googlesource.com/crypto/+/86efde54dc7069251a8b007026c500d28e4239ce",
+    "source": "https://go.googlesource.com/crypto/+/3f62bf119e84c6e35e8518a2958089ade622d1a3",
     "origin": {
       "VCS": "git",
       "URL": "https://go.googlesource.com/crypto",
-      "Hash": "86efde54dc7069251a8b007026c500d28e4239ce",
-      "Ref": "refs/tags/v0.56.0"
+      "Hash": "3f62bf119e84c6e35e8518a2958089ade622d1a3",
+      "Ref": "refs/tags/v0.57.0"
     },
-    "sum": "h1:GUh5Ii4J5jtcseSMiRqr1jXCNHoxjeV9Fmekc2oLy6Y=",
-    "go_mod_sum": "h1:OMW5y6CY9l38uPLmxU6l6pwcXp1obtLo3e6gT7gQR2I=",
+    "sum": "h1:3ZVCjf8Ggz7zneR/EHRVx68Ctf+2pmIMP2UFhh9cC6M=",
+    "go_mod_sum": "h1:Fdz0i5U6CoizGwLda9DttjSk6qlZo25zYNtR+ycvuZA=",
     "service_reachable": true
   },
   {
     "path": "golang.org/x/net",
-    "version": "v0.58.0",
+    "version": "v0.59.0",
     "purpose": "publicsuffix 等网络辅助",
     "license": "BSD-3-Clause",
     "license_file": "LICENSE",
     "license_sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
-    "source": "https://go.googlesource.com/net/+/acc78e0d2b2c855c0c4fbdcfe5f42a9e3d0f9778",
+    "source": "https://go.googlesource.com/net/+/540d04cfe5028e2655754591a4d3e08c586809f2",
     "origin": {
       "VCS": "git",
       "URL": "https://go.googlesource.com/net",
-      "Hash": "acc78e0d2b2c855c0c4fbdcfe5f42a9e3d0f9778",
-      "Ref": "refs/tags/v0.58.0"
+      "Hash": "540d04cfe5028e2655754591a4d3e08c586809f2",
+      "Ref": "refs/tags/v0.59.0"
     },
-    "sum": "h1:ynWG7rqYi4ccpTEuPZ2QGWHktVEM9DMCj9yzDE0Q7To=",
-    "go_mod_sum": "h1:YwCddHnFlT7eLQqVprV19OnhLGtc5xOKgE0RyqgfWAU=",
+    "sum": "h1:5zfYln+w5XCxwrnMMJPufRgNoXEaGxl0wo5GqPXyues=",
+    "go_mod_sum": "h1:2DA/G1UfVbCpQPeWTmMPGY7Cs2PkBkwu743bVX5PIVg=",
     "service_reachable": true
   },
   {

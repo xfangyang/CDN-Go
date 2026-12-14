@@ -127,6 +127,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usagepackageminute"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent/userdnsapi"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
@@ -145,7 +146,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 132)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 133)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -431,22 +432,26 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Certificate",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			certificate.FieldCreatedAt:     {Type: field.TypeTime, Column: certificate.FieldCreatedAt},
-			certificate.FieldUpdatedAt:     {Type: field.TypeTime, Column: certificate.FieldUpdatedAt},
-			certificate.FieldUserID:        {Type: field.TypeUint64, Column: certificate.FieldUserID},
-			certificate.FieldName:          {Type: field.TypeString, Column: certificate.FieldName},
-			certificate.FieldType:          {Type: field.TypeEnum, Column: certificate.FieldType},
-			certificate.FieldDomains:       {Type: field.TypeJSON, Column: certificate.FieldDomains},
-			certificate.FieldAutoRenew:     {Type: field.TypeBool, Column: certificate.FieldAutoRenew},
-			certificate.FieldDNSAPIRef:     {Type: field.TypeString, Column: certificate.FieldDNSAPIRef},
-			certificate.FieldStatus:        {Type: field.TypeEnum, Column: certificate.FieldStatus},
-			certificate.FieldNotBefore:     {Type: field.TypeTime, Column: certificate.FieldNotBefore},
-			certificate.FieldNotAfter:      {Type: field.TypeTime, Column: certificate.FieldNotAfter},
-			certificate.FieldIssuer:        {Type: field.TypeString, Column: certificate.FieldIssuer},
-			certificate.FieldFingerprint:   {Type: field.TypeString, Column: certificate.FieldFingerprint},
-			certificate.FieldSiteBoundAuto: {Type: field.TypeBool, Column: certificate.FieldSiteBoundAuto},
-			certificate.FieldLastError:     {Type: field.TypeString, Column: certificate.FieldLastError},
-			certificate.FieldRevision:      {Type: field.TypeUint64, Column: certificate.FieldRevision},
+			certificate.FieldCreatedAt:         {Type: field.TypeTime, Column: certificate.FieldCreatedAt},
+			certificate.FieldUpdatedAt:         {Type: field.TypeTime, Column: certificate.FieldUpdatedAt},
+			certificate.FieldUserID:            {Type: field.TypeUint64, Column: certificate.FieldUserID},
+			certificate.FieldName:              {Type: field.TypeString, Column: certificate.FieldName},
+			certificate.FieldType:              {Type: field.TypeEnum, Column: certificate.FieldType},
+			certificate.FieldDomains:           {Type: field.TypeJSON, Column: certificate.FieldDomains},
+			certificate.FieldAutoRenew:         {Type: field.TypeBool, Column: certificate.FieldAutoRenew},
+			certificate.FieldDNSAPIRef:         {Type: field.TypeString, Column: certificate.FieldDNSAPIRef},
+			certificate.FieldStatus:            {Type: field.TypeEnum, Column: certificate.FieldStatus},
+			certificate.FieldNotBefore:         {Type: field.TypeTime, Column: certificate.FieldNotBefore},
+			certificate.FieldNotAfter:          {Type: field.TypeTime, Column: certificate.FieldNotAfter},
+			certificate.FieldIssuer:            {Type: field.TypeString, Column: certificate.FieldIssuer},
+			certificate.FieldFingerprint:       {Type: field.TypeString, Column: certificate.FieldFingerprint},
+			certificate.FieldSiteBoundAuto:     {Type: field.TypeBool, Column: certificate.FieldSiteBoundAuto},
+			certificate.FieldLastError:         {Type: field.TypeString, Column: certificate.FieldLastError},
+			certificate.FieldRevision:          {Type: field.TypeUint64, Column: certificate.FieldRevision},
+			certificate.FieldCandidateTargets:  {Type: field.TypeJSON, Column: certificate.FieldCandidateTargets},
+			certificate.FieldCandidateSince:    {Type: field.TypeTime, Column: certificate.FieldCandidateSince},
+			certificate.FieldRenewRetryAt:      {Type: field.TypeTime, Column: certificate.FieldRenewRetryAt},
+			certificate.FieldExpiryNotifiedFor: {Type: field.TypeTime, Column: certificate.FieldExpiryNotifiedFor},
 		},
 	}
 	graph.Nodes[13] = &sqlgraph.Node{
@@ -3264,6 +3269,26 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[123] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   userdnsapi.Table,
+			Columns: userdnsapi.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: userdnsapi.FieldID,
+			},
+		},
+		Type: "UserDNSAPI",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			userdnsapi.FieldCreatedAt:             {Type: field.TypeTime, Column: userdnsapi.FieldCreatedAt},
+			userdnsapi.FieldUpdatedAt:             {Type: field.TypeTime, Column: userdnsapi.FieldUpdatedAt},
+			userdnsapi.FieldUserID:                {Type: field.TypeUint64, Column: userdnsapi.FieldUserID},
+			userdnsapi.FieldName:                  {Type: field.TypeString, Column: userdnsapi.FieldName},
+			userdnsapi.FieldProvider:              {Type: field.TypeString, Column: userdnsapi.FieldProvider},
+			userdnsapi.FieldCredentialsCiphertext: {Type: field.TypeString, Column: userdnsapi.FieldCredentialsCiphertext},
+			userdnsapi.FieldRevision:              {Type: field.TypeUint64, Column: userdnsapi.FieldRevision},
+		},
+	}
+	graph.Nodes[124] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usergroup.Table,
 			Columns: usergroup.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -3281,7 +3306,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usergroup.FieldRevision:  {Type: field.TypeUint64, Column: usergroup.FieldRevision},
 		},
 	}
-	graph.Nodes[124] = &sqlgraph.Node{
+	graph.Nodes[125] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usermfafactor.Table,
 			Columns: usermfafactor.Columns,
@@ -3304,7 +3329,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usermfafactor.FieldLastUsedAt:  {Type: field.TypeTime, Column: usermfafactor.FieldLastUsedAt},
 		},
 	}
-	graph.Nodes[125] = &sqlgraph.Node{
+	graph.Nodes[126] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userorgunit.Table,
 			Columns: userorgunit.Columns,
@@ -3334,7 +3359,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userorgunit.FieldStatus:     {Type: field.TypeEnum, Column: userorgunit.FieldStatus},
 		},
 	}
-	graph.Nodes[126] = &sqlgraph.Node{
+	graph.Nodes[127] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userpackage.Table,
 			Columns: userpackage.Columns,
@@ -3377,7 +3402,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userpackage.FieldCnameEpoch:        {Type: field.TypeUint64, Column: userpackage.FieldCnameEpoch},
 		},
 	}
-	graph.Nodes[127] = &sqlgraph.Node{
+	graph.Nodes[128] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userpackageterm.Table,
 			Columns: userpackageterm.Columns,
@@ -3399,7 +3424,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userpackageterm.FieldClosedAt:      {Type: field.TypeTime, Column: userpackageterm.FieldClosedAt},
 		},
 	}
-	graph.Nodes[128] = &sqlgraph.Node{
+	graph.Nodes[129] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userposition.Table,
 			Columns: userposition.Columns,
@@ -3428,7 +3453,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userposition.FieldStatus:     {Type: field.TypeEnum, Column: userposition.FieldStatus},
 		},
 	}
-	graph.Nodes[129] = &sqlgraph.Node{
+	graph.Nodes[130] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userrole.Table,
 			Columns: userrole.Columns,
@@ -3456,7 +3481,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userrole.FieldStatus:     {Type: field.TypeEnum, Column: userrole.FieldStatus},
 		},
 	}
-	graph.Nodes[130] = &sqlgraph.Node{
+	graph.Nodes[131] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usertrafficpack.Table,
 			Columns: usertrafficpack.Columns,
@@ -3480,7 +3505,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usertrafficpack.FieldExpiresAt:      {Type: field.TypeTime, Column: usertrafficpack.FieldExpiresAt},
 		},
 	}
-	graph.Nodes[131] = &sqlgraph.Node{
+	graph.Nodes[132] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   userupgradepack.Table,
 			Columns: userupgradepack.Columns,
@@ -5374,6 +5399,26 @@ func (f *CertificateFilter) WhereLastError(p entql.StringP) {
 // WhereRevision applies the entql uint64 predicate on the revision field.
 func (f *CertificateFilter) WhereRevision(p entql.Uint64P) {
 	f.Where(p.Field(certificate.FieldRevision))
+}
+
+// WhereCandidateTargets applies the entql json.RawMessage predicate on the candidate_targets field.
+func (f *CertificateFilter) WhereCandidateTargets(p entql.BytesP) {
+	f.Where(p.Field(certificate.FieldCandidateTargets))
+}
+
+// WhereCandidateSince applies the entql time.Time predicate on the candidate_since field.
+func (f *CertificateFilter) WhereCandidateSince(p entql.TimeP) {
+	f.Where(p.Field(certificate.FieldCandidateSince))
+}
+
+// WhereRenewRetryAt applies the entql time.Time predicate on the renew_retry_at field.
+func (f *CertificateFilter) WhereRenewRetryAt(p entql.TimeP) {
+	f.Where(p.Field(certificate.FieldRenewRetryAt))
+}
+
+// WhereExpiryNotifiedFor applies the entql time.Time predicate on the expiry_notified_for field.
+func (f *CertificateFilter) WhereExpiryNotifiedFor(p entql.TimeP) {
+	f.Where(p.Field(certificate.FieldExpiryNotifiedFor))
 }
 
 // WhereHasMaterials applies a predicate to check if query has an edge materials.
@@ -17294,6 +17339,81 @@ func (f *UserCredentialFilter) WhereResetTokenUsedAt(p entql.TimeP) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *UserDNSAPIQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the UserDNSAPIQuery builder.
+func (_q *UserDNSAPIQuery) Filter() *UserDNSAPIFilter {
+	return &UserDNSAPIFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *UserDNSAPIMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the UserDNSAPIMutation builder.
+func (m *UserDNSAPIMutation) Filter() *UserDNSAPIFilter {
+	return &UserDNSAPIFilter{config: m.config, predicateAdder: m}
+}
+
+// UserDNSAPIFilter provides a generic filtering capability at runtime for UserDNSAPIQuery.
+type UserDNSAPIFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *UserDNSAPIFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[123].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *UserDNSAPIFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(userdnsapi.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *UserDNSAPIFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(userdnsapi.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *UserDNSAPIFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(userdnsapi.FieldUpdatedAt))
+}
+
+// WhereUserID applies the entql uint64 predicate on the user_id field.
+func (f *UserDNSAPIFilter) WhereUserID(p entql.Uint64P) {
+	f.Where(p.Field(userdnsapi.FieldUserID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *UserDNSAPIFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(userdnsapi.FieldName))
+}
+
+// WhereProvider applies the entql string predicate on the provider field.
+func (f *UserDNSAPIFilter) WhereProvider(p entql.StringP) {
+	f.Where(p.Field(userdnsapi.FieldProvider))
+}
+
+// WhereCredentialsCiphertext applies the entql string predicate on the credentials_ciphertext field.
+func (f *UserDNSAPIFilter) WhereCredentialsCiphertext(p entql.StringP) {
+	f.Where(p.Field(userdnsapi.FieldCredentialsCiphertext))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *UserDNSAPIFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(userdnsapi.FieldRevision))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *UserGroupQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -17322,7 +17442,7 @@ type UserGroupFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserGroupFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[123].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[124].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17392,7 +17512,7 @@ type UserMfaFactorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserMfaFactorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[124].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[125].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17482,7 +17602,7 @@ type UserOrgUnitFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserOrgUnitFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[125].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[126].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17607,7 +17727,7 @@ type UserPackageFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPackageFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[126].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[127].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17867,7 +17987,7 @@ type UserPackageTermFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPackageTermFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[127].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[128].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -17980,7 +18100,7 @@ type UserPositionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserPositionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[128].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[129].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -18100,7 +18220,7 @@ type UserRoleFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserRoleFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[129].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[130].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -18215,7 +18335,7 @@ type UserTrafficPackFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserTrafficPackFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[130].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[131].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -18338,7 +18458,7 @@ type UserUpgradePackFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserUpgradePackFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[131].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[132].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

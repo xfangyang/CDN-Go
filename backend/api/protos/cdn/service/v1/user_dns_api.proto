@@ -1,0 +1,53 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "pagination/v1/pagination.proto";
+import "redact/v1/redact.proto";
+
+// A customer's own DNS API for certificate DNS-01, §8.4/§9.10. Credentials
+// are write-only. / 用户 DNS API。
+service MyDNSAPIService {
+  rpc List(pagination.PagingRequest) returns (ListUserDNSAPIsResponse) {}
+  rpc Get(GetUserDNSAPIRequest) returns (UserDNSAPI) {}
+  rpc Create(CreateUserDNSAPIRequest) returns (UserDNSAPI) {}
+  rpc Update(UpdateUserDNSAPIRequest) returns (UserDNSAPI) {}
+  rpc Delete(DeleteUserDNSAPIRequest) returns (google.protobuf.Empty) {}
+}
+
+message UserDNSAPI {
+  uint64 id = 1;
+  optional string name = 2;
+  optional string provider = 3;
+  optional string credentials_json = 4 [
+    json_name = "credentialsJson",
+    (redact.value).string = ""
+  ];
+  bool credentials_set = 5 [json_name = "credentialsSet"];
+  map<string, string> credentials_last_four = 6 [json_name = "credentialsLastFour"];
+  uint64 revision = 7;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+message ListUserDNSAPIsResponse {
+  repeated UserDNSAPI items = 1;
+  uint64 total = 2;
+}
+message GetUserDNSAPIRequest {
+  uint64 id = 1;
+}
+message CreateUserDNSAPIRequest {
+  UserDNSAPI data = 1;
+}
+message UpdateUserDNSAPIRequest {
+  uint64 id = 1;
+  UserDNSAPI data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+  uint64 revision = 4;
+}
+message DeleteUserDNSAPIRequest {
+  uint64 id = 1;
+  uint64 revision = 2;
+}

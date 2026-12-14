@@ -1,0 +1,32 @@
+-- M6-06/R-CERT-03: HTTP-01 challenge responses.
+local acme = require("cdn.acme")
+
+describe("acme challenge", function()
+    local token = "abcdefghijklmnop_0123-XYZ"
+
+    it("accepts only RFC 8555 tokens under the challenge path", function()
+        assert.equal(token, acme.token("/.well-known/acme-challenge/" .. token))
+        assert.is_nil(acme.token("/.well-known/acme-challenge/short"))
+        assert.is_nil(acme.token("/.well-known/acme-challenge/../../etc/passwd_aaaaaaaaaa"))
+        assert.is_nil(acme.token("/.well-known/acme-challenge/" .. token .. "/x"))
+        assert.is_nil(acme.token("/other/" .. token))
+        assert.is_nil(acme.token(nil))
+    end)
+
+    it("reads the key authorization written by the Agent", function()
+        local dir = os.tmpname()
+        os.remove(dir)
+        os.execute("mkdir -p " .. dir)
+        local file = assert(io.open(dir .. "/" .. token, "wb"))
+        file:write(token .. ".thumbprint_0123456789")
+        file:close()
+        assert.equal(token .. ".thumbprint_0123456789", acme.read(dir, token))
+        assert.is_nil(acme.read(dir, "missing_token_0000000"))
+        assert.is_nil(acme.read("", token))
+        local other = assert(io.open(dir .. "/other_token_000000000", "wb"))
+        other:write("not-a-key-authorization")
+        other:close()
+        assert.is_nil(acme.read(dir, "other_token_000000000"))
+        os.execute("rm -rf " .. dir)
+    end)
+end)

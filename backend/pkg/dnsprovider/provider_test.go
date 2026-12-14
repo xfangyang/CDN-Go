@@ -501,3 +501,56 @@ func TestM401RecordedAuthenticationFailures(t *testing.T) {
 		})
 	}
 }
+
+// M6-06 / §13 DNS-01: TXT records carry the ACME value through each native
+// API, and only safe unquoted values are accepted.
+func TestM606TXTRecords(t *testing.T) {
+	const value = "TEST_ONLY_acme_value_0123456789abcdefghijklmnop"
+	for _, profile := range profiles {
+		t.Run(profile, func(t *testing.T) {
+			p, router, z := newReplay(t, profile)
+			r := Record{Name: "_acme-challenge.m401." + testDomain, Type: "TXT", Values: []string{value}, TTL: 600}
+			for _, bad := range []string{"", `quoted"value`, "with space", strings.Repeat("x", 256), `back\slash`} {
+				invalid := r
+				invalid.Values = []string{bad}
+				_, err := p.UpsertRecord(context.Background(), z, invalid)
+				requireKind(t, err, Invalid)
+			}
+			if len(router.mutations()) != 0 {
+				t.Fatal("rejected input caused mutation")
+			}
+			// The replayed acknowledgement is an A record; only the request matters here.
+			_, _ = p.UpsertRecord(context.Background(), z, r)
+			mutations := router.mutations()
+			if len(mutations) != 1 {
+				t.Fatalf("mutations: %d", len(mutations))
+			}
+			q := mutations[0]
+			switch profile {
+			case "aliyun":
+				if q.Form.Get("Type") != "TXT" || q.Form.Get("Value") != value || q.Form.Get("RR") != "_acme-challenge.m401" {
+					t.Fatalf("aliyun TXT %v", q.Form)
+				}
+			case "dnspod_tc":
+				if q.JSON["RecordType"] != "TXT" || q.JSON["Value"] != value {
+					t.Fatalf("dnspod TXT %v", q.JSON)
+				}
+			case "dnspod_token", "dnspod_intl":
+				if q.Form.Get("record_type") != "TXT" || q.Form.Get("value") != value {
+					t.Fatalf("dnspod token TXT %v", q.Form)
+				}
+			case "huaweicloud":
+				if q.JSON["type"] != "TXT" || !slices.Equal(q.JSON["records"].([]any), []any{`"` + value + `"`}) {
+					t.Fatalf("huawei TXT %v", q.JSON)
+				}
+			case "cloudflare":
+				if q.JSON["type"] != "TXT" || q.JSON["content"] != value {
+					t.Fatalf("cloudflare TXT %v", q.JSON)
+				}
+			}
+		})
+	}
+	if got := normalizeRecord(Record{Type: "TXT", Values: []string{`"` + value + `"`}}); got.Values[0] != value {
+		t.Fatalf("quoted TXT readback %v", got.Values)
+	}
+}

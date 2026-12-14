@@ -84,7 +84,7 @@ func TestS6PostgresCertificateLifecycle(t *testing.T) {
 	material := f.c.CertificateMaterial.Query().Where(certificatematerial.CertificateIDEQ(created.Id)).OnlyX(f.ctx)
 	require.NotContains(t, material.KeyPemCiphertext, "PRIVATE KEY")
 	require.NotContains(t, material.CertPemCiphertext, "CERTIFICATE")
-	openCert, openKey, err := certs.ActiveMaterial(f.ctx, f.c, created.Id)
+	openCert, openKey, err := certs.ServingMaterial(f.ctx, f.c, created.Id)
 	require.NoError(t, err)
 	require.Equal(t, strings.TrimSpace(certPEM), strings.TrimSpace(openCert))
 	require.Equal(t, strings.TrimSpace(keyPEM), strings.TrimSpace(openKey))
@@ -115,7 +115,7 @@ func TestS6PostgresCertificateLifecycle(t *testing.T) {
 	active := f.c.CertificateMaterial.Query().Where(certificatematerial.CertificateIDEQ(created.Id),
 		certificatematerial.SlotEQ(certificatematerial.SlotACTIVE)).OnlyX(f.ctx)
 	require.EqualValues(t, 2, active.Generation)
-	openCert, _, err = certs.ActiveMaterial(f.ctx, f.c, created.Id)
+	openCert, _, err = certs.ServingMaterial(f.ctx, f.c, created.Id)
 	require.NoError(t, err)
 	require.Equal(t, strings.TrimSpace(soon), strings.TrimSpace(openCert))
 

@@ -131,6 +131,8 @@ func (m *Certificate) validate(all bool) error {
 
 	// no validation rules for Revision
 
+	// no validation rules for LastError
+
 	if all {
 		switch v := interface{}(m.GetCreatedAt()).(type) {
 		case interface{ ValidateAll() error }:
@@ -203,6 +205,10 @@ func (m *Certificate) validate(all bool) error {
 
 	if m.PrivateKeyPem != nil {
 		// no validation rules for PrivateKeyPem
+	}
+
+	if m.DnsApiRef != nil {
+		// no validation rules for DnsApiRef
 	}
 
 	if len(errors) > 0 {
@@ -419,6 +425,112 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = ListCertificatesResponseValidationError{}
+
+// Validate checks the field values on IssueCertificateRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *IssueCertificateRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on IssueCertificateRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// IssueCertificateRequestMultiError, or nil if none found.
+func (m *IssueCertificateRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *IssueCertificateRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Revision
+
+	if len(errors) > 0 {
+		return IssueCertificateRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// IssueCertificateRequestMultiError is an error wrapping multiple validation
+// errors returned by IssueCertificateRequest.ValidateAll() if the designated
+// constraints aren't met.
+type IssueCertificateRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m IssueCertificateRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m IssueCertificateRequestMultiError) AllErrors() []error { return m }
+
+// IssueCertificateRequestValidationError is the validation error returned by
+// IssueCertificateRequest.Validate if the designated constraints aren't met.
+type IssueCertificateRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e IssueCertificateRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e IssueCertificateRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e IssueCertificateRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e IssueCertificateRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e IssueCertificateRequestValidationError) ErrorName() string {
+	return "IssueCertificateRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e IssueCertificateRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sIssueCertificateRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = IssueCertificateRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = IssueCertificateRequestValidationError{}
 
 // Validate checks the field values on GetCertificateRequest with the rules
 // defined in the proto definition for this message. If any rules are

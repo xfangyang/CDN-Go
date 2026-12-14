@@ -128,6 +128,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usagepackageminute"
 	"cdn-go/app/admin/service/internal/data/ent/user"
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
+	"cdn-go/app/admin/service/internal/data/ent/userdnsapi"
 	"cdn-go/app/admin/service/internal/data/ent/usergroup"
 	"cdn-go/app/admin/service/internal/data/ent/usermfafactor"
 	"cdn-go/app/admin/service/internal/data/ent/userorgunit"
@@ -5452,6 +5453,73 @@ func init() {
 	usercredentialDescID := usercredentialMixinFields1[0].Descriptor()
 	// usercredential.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	usercredential.IDValidator = usercredentialDescID.Validators[0].(func(uint32) error)
+	userdnsapiMixin := schema.UserDNSAPI{}.Mixin()
+	userdnsapiMixinFields0 := userdnsapiMixin[0].Fields()
+	_ = userdnsapiMixinFields0
+	userdnsapiMixinFields1 := userdnsapiMixin[1].Fields()
+	_ = userdnsapiMixinFields1
+	userdnsapiFields := schema.UserDNSAPI{}.Fields()
+	_ = userdnsapiFields
+	// userdnsapiDescCreatedAt is the schema descriptor for created_at field.
+	userdnsapiDescCreatedAt := userdnsapiMixinFields1[0].Descriptor()
+	// userdnsapi.DefaultCreatedAt holds the default value on creation for the created_at field.
+	userdnsapi.DefaultCreatedAt = userdnsapiDescCreatedAt.Default.(func() time.Time)
+	// userdnsapiDescUpdatedAt is the schema descriptor for updated_at field.
+	userdnsapiDescUpdatedAt := userdnsapiMixinFields1[1].Descriptor()
+	// userdnsapi.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	userdnsapi.DefaultUpdatedAt = userdnsapiDescUpdatedAt.Default.(func() time.Time)
+	// userdnsapi.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	userdnsapi.UpdateDefaultUpdatedAt = userdnsapiDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// userdnsapiDescUserID is the schema descriptor for user_id field.
+	userdnsapiDescUserID := userdnsapiFields[0].Descriptor()
+	// userdnsapi.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	userdnsapi.UserIDValidator = userdnsapiDescUserID.Validators[0].(func(uint64) error)
+	// userdnsapiDescName is the schema descriptor for name field.
+	userdnsapiDescName := userdnsapiFields[1].Descriptor()
+	// userdnsapi.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	userdnsapi.NameValidator = func() func(string) error {
+		validators := userdnsapiDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userdnsapiDescProvider is the schema descriptor for provider field.
+	userdnsapiDescProvider := userdnsapiFields[2].Descriptor()
+	// userdnsapi.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
+	userdnsapi.ProviderValidator = func() func(string) error {
+		validators := userdnsapiDescProvider.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(provider string) error {
+			for _, fn := range fns {
+				if err := fn(provider); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// userdnsapiDescRevision is the schema descriptor for revision field.
+	userdnsapiDescRevision := userdnsapiFields[4].Descriptor()
+	// userdnsapi.DefaultRevision holds the default value on creation for the revision field.
+	userdnsapi.DefaultRevision = userdnsapiDescRevision.Default.(uint64)
+	// userdnsapi.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	userdnsapi.RevisionValidator = userdnsapiDescRevision.Validators[0].(func(uint64) error)
+	// userdnsapiDescID is the schema descriptor for id field.
+	userdnsapiDescID := userdnsapiMixinFields0[0].Descriptor()
+	// userdnsapi.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	userdnsapi.IDValidator = userdnsapiDescID.Validators[0].(func(uint64) error)
 	usergroupMixin := schema.UserGroup{}.Mixin()
 	usergroupMixinFields0 := usergroupMixin[0].Fields()
 	_ = usergroupMixinFields0

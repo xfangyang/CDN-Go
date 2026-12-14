@@ -3063,6 +3063,30 @@ func (f UserCredentialMutationRuleFunc) EvalMutation(ctx context.Context, m ent.
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserCredentialMutation", m)
 }
 
+// The UserDNSAPIQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UserDNSAPIQueryRuleFunc func(context.Context, *ent.UserDNSAPIQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UserDNSAPIQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UserDNSAPIQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UserDNSAPIQuery", q)
+}
+
+// The UserDNSAPIMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UserDNSAPIMutationRuleFunc func(context.Context, *ent.UserDNSAPIMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UserDNSAPIMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UserDNSAPIMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserDNSAPIMutation", m)
+}
+
 // The UserGroupQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UserGroupQueryRuleFunc func(context.Context, *ent.UserGroupQuery) error
@@ -3560,6 +3584,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.UserCredentialQuery:
 		return q.Filter(), nil
+	case *ent.UserDNSAPIQuery:
+		return q.Filter(), nil
 	case *ent.UserGroupQuery:
 		return q.Filter(), nil
 	case *ent.UserMfaFactorQuery:
@@ -3830,6 +3856,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.UserMutation:
 		return m.Filter(), nil
 	case *ent.UserCredentialMutation:
+		return m.Filter(), nil
+	case *ent.UserDNSAPIMutation:
 		return m.Filter(), nil
 	case *ent.UserGroupMutation:
 		return m.Filter(), nil
