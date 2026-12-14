@@ -25,6 +25,7 @@ const original = ref<MySite>();
 const values = ref<SiteFormValues>(emptySiteForm());
 const certificates = ref<Option[]>([]);
 const packages = ref<Option[]>([]);
+const groups = ref<Option[]>([]);
 const error = ref('');
 
 const [Drawer, drawer] = useVbenDrawer({
@@ -45,6 +46,7 @@ async function load(id?: string) {
     original.value = site;
     certificates.value = choices.certificates;
     packages.value = choices.packages;
+    groups.value = choices.groups;
     values.value = site ? siteToForm(site) : emptySiteForm();
     if (!site && packages.value.length === 1)
       values.value.userPackageId = packages.value[0]!.value;
@@ -100,6 +102,7 @@ async function save() {
       v-model="values"
       :certificates="certificates"
       :creating="!original"
+      :groups="groups"
       :packages="packages"
     />
   </Drawer>

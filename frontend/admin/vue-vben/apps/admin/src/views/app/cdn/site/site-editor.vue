@@ -21,6 +21,7 @@ defineProps<{
   admin?: boolean;
   certificates: { label: string; value: string }[];
   creating: boolean;
+  groups?: { label: string; value: string }[];
   packages?: { label: string; value: string }[];
 }>();
 const model = defineModel<SiteFormValues>({ required: true });
@@ -81,6 +82,14 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             v-model:value="model.domains"
             :auto-size="{ minRows: 2, maxRows: 8 }"
             data-testid="site-domains"
+          />
+        </FormItem>
+        <FormItem v-if="groups" :label="$t('site.group')">
+          <Select
+            v-model:value="model.groupId"
+            :options="groups"
+            allow-clear
+            data-testid="site-group"
           />
         </FormItem>
         <FormItem :label="$t('site.remark')">

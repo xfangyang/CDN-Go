@@ -123,3 +123,68 @@ func (s *MySiteService) Delete(ctx context.Context, q *pb.DeleteSiteRequest) (*e
 	}
 	return &emptypb.Empty{}, s.Repo.Delete(ctx, owner, q.GetId(), q.GetRevision())
 }
+
+// 批量添加与分组. / §9.9, M6-02, M6-05
+func (s *SiteService) BatchCreate(ctx context.Context, q *pb.BatchCreateSitesRequest) (*pb.BatchCreateSitesResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return s.Repo.BatchCreate(ctx, 0, q)
+}
+func (s *SiteService) ListGroups(ctx context.Context, q *pb.ListSiteGroupsRequest) (*pb.ListSiteGroupsResponse, error) {
+	return s.Repo.ListGroups(ctx, 0, q.GetUserId())
+}
+func (s *SiteService) CreateGroup(ctx context.Context, q *pb.CreateSiteGroupRequest) (*pb.SiteGroup, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return s.Repo.CreateGroup(ctx, 0, q.GetData())
+}
+func (s *SiteService) UpdateGroup(ctx context.Context, q *pb.UpdateSiteGroupRequest) (*pb.SiteGroup, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return s.Repo.UpdateGroup(ctx, 0, q)
+}
+func (s *SiteService) DeleteGroup(ctx context.Context, q *pb.DeleteSiteGroupRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, s.Repo.DeleteGroup(ctx, 0, q.GetId())
+}
+
+func (s *MySiteService) BatchCreate(ctx context.Context, q *pb.BatchCreateSitesRequest) (*pb.BatchCreateSitesResponse, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.BatchCreate(ctx, owner, q)
+}
+func (s *MySiteService) ListGroups(ctx context.Context, _ *pb.ListSiteGroupsRequest) (*pb.ListSiteGroupsResponse, error) {
+	owner, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.ListGroups(ctx, owner, 0)
+}
+func (s *MySiteService) CreateGroup(ctx context.Context, q *pb.CreateSiteGroupRequest) (*pb.SiteGroup, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.CreateGroup(ctx, owner, q.GetData())
+}
+func (s *MySiteService) UpdateGroup(ctx context.Context, q *pb.UpdateSiteGroupRequest) (*pb.SiteGroup, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.UpdateGroup(ctx, owner, q)
+}
+func (s *MySiteService) DeleteGroup(ctx context.Context, q *pb.DeleteSiteGroupRequest) (*emptypb.Empty, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, s.Repo.DeleteGroup(ctx, owner, q.GetId())
+}

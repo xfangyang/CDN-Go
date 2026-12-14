@@ -94,5 +94,19 @@
     "CERTIFICATE_STATUS_ISSUING": "签发中",
     "CERTIFICATE_STATUS_FAILED": "签发失败",
     "CERTIFICATE_STATUS_UNSPECIFIED": "未知"
-  }
+  },
+  "group": "网站分组",
+  "groups": "分组管理",
+  "groupName": "分组名称",
+  "groupCreate": "新建分组",
+  "siteCountShort": "网站数",
+  "confirmDeleteGroup": "删除分组后，组内网站会移出该分组，确认删除？",
+  "batchCreate": "批量添加",
+  "batchSubmit": "开始添加",
+  "batchLines": "网站列表",
+  "batchHelp": "每行一个网站，格式：domain=a.example.com,b.example.com|ip=192.0.2.10:80；最多 100 行。",
+  "batchContinue": "某行失败时继续添加后续网站",
+  "batchLine": "行号",
+  "batchResult": "结果",
+  "batchCreated": "已添加"
 }

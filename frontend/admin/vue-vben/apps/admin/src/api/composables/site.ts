@@ -77,3 +77,14 @@ export function deleteCdnCertificate(row: CdnCertificate) {
     revision: row.revision,
   });
 }
+
+// M6-02 批量添加 (administrator picks the owner by user ID).
+export function batchCreateCdnSites(request: {
+  continueOnError: boolean;
+  groupId?: string;
+  lines: string;
+  userId?: string;
+  userPackageId: string;
+}) {
+  return cdnApiClient.siteService.BatchCreate(request);
+}

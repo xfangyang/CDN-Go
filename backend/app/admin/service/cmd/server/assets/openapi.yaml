@@ -10252,6 +10252,86 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/SystemSetting'
+    /api/admin/v1/site-groups:
+        get:
+            tags:
+                - SiteService
+            operationId: SiteService_ListGroups
+            parameters:
+                - name: userId
+                  in: query
+                  description: Admin portal filter; 0 lists every user's groups.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSiteGroupsResponse'
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_CreateGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateSiteGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteGroup'
+    /api/admin/v1/site-groups/{id}:
+        put:
+            tags:
+                - SiteService
+            operationId: SiteService_UpdateGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSiteGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteGroup'
+    /api/admin/v1/site-groups/{id}/delete:
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_DeleteGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteSiteGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/admin/v1/sites:
         get:
             tags:
@@ -10346,6 +10426,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Site'
+    /api/admin/v1/sites/batch:
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_BatchCreate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchCreateSitesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchCreateSitesResponse'
     /api/admin/v1/sites/{id}:
         get:
             tags:
@@ -13935,6 +14033,86 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/site-groups:
+        get:
+            tags:
+                - MySiteService
+            operationId: MySiteService_ListGroups
+            parameters:
+                - name: userId
+                  in: query
+                  description: Admin portal filter; 0 lists every user's groups.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListSiteGroupsResponse'
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_CreateGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateSiteGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteGroup'
+    /api/user/v1/site-groups/{id}:
+        put:
+            tags:
+                - MySiteService
+            operationId: MySiteService_UpdateGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSiteGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteGroup'
+    /api/user/v1/site-groups/{id}/delete:
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_DeleteGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteSiteGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/user/v1/sites:
         get:
             tags:
@@ -14029,6 +14207,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Site'
+    /api/user/v1/sites/batch:
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_BatchCreate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchCreateSitesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchCreateSitesResponse'
     /api/user/v1/sites/{id}:
         get:
             tags:
@@ -15499,6 +15695,53 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/Language'
+        BatchCreateSiteResult:
+            type: object
+            properties:
+                line:
+                    type: integer
+                    description: '1-based line in the request, blank and # lines included.'
+                    format: uint32
+                domains:
+                    type: array
+                    items:
+                        type: string
+                siteId:
+                    type: string
+                reason:
+                    type: string
+                    description: Empty on success; SITE_BATCH_SKIPPED for lines not attempted.
+                message:
+                    type: string
+        BatchCreateSitesRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                    description: 'Admin portal: the owner.'
+                userPackageId:
+                    type: string
+                lines:
+                    type: string
+                continueOnError:
+                    type: boolean
+                    description: false stops at the first failed line; true reports it and continues.
+                groupId:
+                    type: string
+            description: '批量添加: one site per line, "domain=a.com,b.com|ip=192.0.2.1[:80]". / §9.9, M6-02'
+        BatchCreateSitesResponse:
+            type: object
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BatchCreateSiteResult'
+                created:
+                    type: integer
+                    format: uint32
+                failed:
+                    type: integer
+                    format: uint32
         BindContactRequest:
             type: object
             properties:
@@ -16410,6 +16653,11 @@ components:
             properties:
                 data:
                     $ref: '#/components/schemas/RootDomain'
+        CreateSiteGroupRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/SiteGroup'
         CreateSiteRequest:
             type: object
             properties:
@@ -16828,6 +17076,11 @@ components:
                         type: integer
                         format: uint32
                     description: 收件箱记录ID列表，为空表示清空收件箱
+        DeleteSiteGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         DeleteSiteRequest:
             type: object
             properties:
@@ -18822,6 +19075,13 @@ components:
                     items:
                         $ref: '#/components/schemas/MenuRouteItem'
             description: 查询路由列表 - 回应
+        ListSiteGroupsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteGroup'
         ListSitesResponse:
             type: object
             properties:
@@ -22661,6 +22921,19 @@ components:
                     description: '"404" or "50x".'
                 html:
                     type: string
+        SiteGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                    description: 'Admin portal: the owner. Ignored in the user portal.'
+                name:
+                    type: string
+                siteCount:
+                    type: string
+            description: '分组管理: a user''s own labels. / §9.9, M6-05'
         SiteHTTPS:
             type: object
             properties:
@@ -23798,6 +24071,13 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        UpdateSiteGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
         UpdateSiteRequest:
             type: object
             properties:

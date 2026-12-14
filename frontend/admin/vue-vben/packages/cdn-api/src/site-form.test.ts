@@ -45,8 +45,8 @@ describe('site form (M6-slice S7)', () => {
       form({ origins: '192.0.2.10:80 5\n# comment\n192.0.2.11:80 backup' }),
     );
     expect(site.origin?.servers).toEqual([
-      { address: '192.0.2.10:80', role: 'SITE_ORIGIN_ROLE_ONLINE', weight: 5 },
-      { address: '192.0.2.11:80', role: 'SITE_ORIGIN_ROLE_BACKUP', weight: 1 },
+      { address: '192.0.2.10', role: 'SITE_ORIGIN_ROLE_ONLINE', weight: 5 },
+      { address: '192.0.2.11', role: 'SITE_ORIGIN_ROLE_BACKUP', weight: 1 },
     ]);
     expect(formError(() => formToSite(form({ origins: '' })))).toEqual([
       'origins',
@@ -121,7 +121,7 @@ describe('site form (M6-slice S7)', () => {
         forceHttps: true,
         httpsEnabled: true,
         httpsPorts: '443 8443',
-        origins: '192.0.2.10:80 3',
+        origins: '192.0.2.10:8080 3',
         redirectPort: '8443',
       }),
     );
@@ -134,7 +134,13 @@ describe('site form (M6-slice S7)', () => {
     });
     const values = siteToForm(site);
     expect(values.domains).toBe('a.example.test\nb.example.test');
-    expect(values.origins).toBe('192.0.2.10:80 3');
+    expect(site.origin?.httpPort).toBe(8080);
+    expect(values.origins).toBe('192.0.2.10:8080 3');
+    expect(
+      formError(() =>
+        formToSite(form({ origins: '192.0.2.10:8080\n192.0.2.11:8081' })),
+      ),
+    ).toEqual(['origins', 2]);
     expect(values.redirectPort).toBe('8443');
     expect(formToSite(values, site).origin).toEqual(site.origin);
     expect(siteUpdatePaths(site, site)).not.toContain('domains');

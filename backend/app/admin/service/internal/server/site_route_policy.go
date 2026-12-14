@@ -25,5 +25,15 @@ func siteRoutePolicies() []routepolicy.Route {
 		{Method: "POST", Path: "/api/user/v1/sites/{id}/enable", Operation: user.OperationMySiteServiceEnable, Permission: "cdn:my-site:manage", Portal: u, License: write},
 		{Method: "POST", Path: "/api/user/v1/sites/{id}/disable", Operation: user.OperationMySiteServiceDisable, Permission: "cdn:my-site:manage", Portal: u, License: write},
 		{Method: "POST", Path: "/api/user/v1/sites/{id}/delete", Operation: user.OperationMySiteServiceDelete, Permission: "cdn:my-site:manage", Portal: u, License: write},
+		{Method: "POST", Path: "/api/admin/v1/sites/batch", Operation: admin.OperationSiteServiceBatchCreate, Permission: "cdn:site:manage", Portal: a, License: write},
+		{Method: "GET", Path: "/api/admin/v1/site-groups", Operation: admin.OperationSiteServiceListGroups, Permission: "cdn:site:view", Portal: a, License: read},
+		{Method: "POST", Path: "/api/admin/v1/site-groups", Operation: admin.OperationSiteServiceCreateGroup, Permission: "cdn:site:manage", Portal: a, License: write},
+		{Method: "PUT", Path: "/api/admin/v1/site-groups/{id}", Operation: admin.OperationSiteServiceUpdateGroup, Permission: "cdn:site:manage", Portal: a, License: write},
+		{Method: "POST", Path: "/api/admin/v1/site-groups/{id}/delete", Operation: admin.OperationSiteServiceDeleteGroup, Permission: "cdn:site:manage", Portal: a, License: write},
+		{Method: "POST", Path: "/api/user/v1/sites/batch", Operation: user.OperationMySiteServiceBatchCreate, Permission: "cdn:my-site:manage", Portal: u, License: write},
+		{Method: "GET", Path: "/api/user/v1/site-groups", Operation: user.OperationMySiteServiceListGroups, Permission: "cdn:my-site:view", Portal: u, License: read},
+		{Method: "POST", Path: "/api/user/v1/site-groups", Operation: user.OperationMySiteServiceCreateGroup, Permission: "cdn:my-site:manage", Portal: u, License: write},
+		{Method: "PUT", Path: "/api/user/v1/site-groups/{id}", Operation: user.OperationMySiteServiceUpdateGroup, Permission: "cdn:my-site:manage", Portal: u, License: write},
+		{Method: "POST", Path: "/api/user/v1/site-groups/{id}/delete", Operation: user.OperationMySiteServiceDeleteGroup, Permission: "cdn:my-site:manage", Portal: u, License: write},
 	}
 }

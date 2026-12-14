@@ -98,7 +98,7 @@ func TestM307FirewallKillsInheritedPipeChildProcessGroup(t *testing.T) {
 	require.NoError(t, e)
 	pid, e := strconv.Atoi(string(raw))
 	require.NoError(t, e)
-	require.Eventually(t, func() bool { return syscall.Kill(pid, 0) != nil }, time.Second, 10*time.Millisecond, "adapter child must not remain alive after cancellation")
+	require.Eventually(t, func() bool { return processGone(pid) }, time.Second, 10*time.Millisecond, "adapter child must not remain alive after cancellation")
 }
 
 func TestM307FirewallDeploymentModeDefaultsExternal(t *testing.T) {
@@ -107,4 +107,18 @@ func TestM307FirewallDeploymentModeDefaultsExternal(t *testing.T) {
 	c := FromEnvironment()
 	require.Equal(t, External, c.Mode)
 	require.Equal(t, []string{"127.0.0.1", "::1", "192.0.2.1"}, c.MasterIPs)
+}
+
+// processGone treats a zombie as gone: in containers whose PID 1 does not reap
+// orphans, a killed child stays in the process table as state Z.
+func processGone(pid int) bool {
+	if syscall.Kill(pid, 0) != nil {
+		return true
+	}
+	raw, e := os.ReadFile(filepath.Join("/proc", strconv.Itoa(pid), "stat"))
+	if e != nil {
+		return false
+	}
+	end := strings.LastIndexByte(string(raw), ')')
+	return end > 0 && end+2 < len(raw) && raw[end+2] == 'Z'
 }

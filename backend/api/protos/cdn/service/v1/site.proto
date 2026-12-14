@@ -16,6 +16,11 @@ service SiteService {
   rpc Enable(ChangeSiteStatusRequest) returns (Site) {}
   rpc Disable(ChangeSiteStatusRequest) returns (Site) {}
   rpc Delete(DeleteSiteRequest) returns (google.protobuf.Empty) {}
+  rpc BatchCreate(BatchCreateSitesRequest) returns (BatchCreateSitesResponse) {}
+  rpc ListGroups(ListSiteGroupsRequest) returns (ListSiteGroupsResponse) {}
+  rpc CreateGroup(CreateSiteGroupRequest) returns (SiteGroup) {}
+  rpc UpdateGroup(UpdateSiteGroupRequest) returns (SiteGroup) {}
+  rpc DeleteGroup(DeleteSiteGroupRequest) returns (google.protobuf.Empty) {}
 }
 
 service MySiteService {
@@ -26,6 +31,11 @@ service MySiteService {
   rpc Enable(ChangeSiteStatusRequest) returns (Site) {}
   rpc Disable(ChangeSiteStatusRequest) returns (Site) {}
   rpc Delete(DeleteSiteRequest) returns (google.protobuf.Empty) {}
+  rpc BatchCreate(BatchCreateSitesRequest) returns (BatchCreateSitesResponse) {}
+  rpc ListGroups(ListSiteGroupsRequest) returns (ListSiteGroupsResponse) {}
+  rpc CreateGroup(CreateSiteGroupRequest) returns (SiteGroup) {}
+  rpc UpdateGroup(UpdateSiteGroupRequest) returns (SiteGroup) {}
+  rpc DeleteGroup(DeleteSiteGroupRequest) returns (google.protobuf.Empty) {}
 }
 
 enum SiteStatus {
@@ -243,4 +253,55 @@ message ChangeSiteStatusRequest {
 message DeleteSiteRequest {
   uint64 id = 1;
   uint64 revision = 2;
+}
+
+// 分组管理: a user's own labels. / §9.9, M6-05
+message SiteGroup {
+  uint64 id = 1;
+  // Admin portal: the owner. Ignored in the user portal.
+  optional uint64 user_id = 2 [json_name = "userId"];
+  string name = 3;
+  uint64 site_count = 4 [json_name = "siteCount"];
+}
+message ListSiteGroupsRequest {
+  // Admin portal filter; 0 lists every user's groups.
+  optional uint64 user_id = 1 [json_name = "userId"];
+}
+message ListSiteGroupsResponse {
+  repeated SiteGroup items = 1;
+}
+message CreateSiteGroupRequest {
+  SiteGroup data = 1;
+}
+message UpdateSiteGroupRequest {
+  uint64 id = 1;
+  string name = 2;
+}
+message DeleteSiteGroupRequest {
+  uint64 id = 1;
+}
+
+// 批量添加: one site per line, "domain=a.com,b.com|ip=192.0.2.1[:80]". / §9.9, M6-02
+message BatchCreateSitesRequest {
+  // Admin portal: the owner.
+  optional uint64 user_id = 1 [json_name = "userId"];
+  uint64 user_package_id = 2 [json_name = "userPackageId"];
+  string lines = 3;
+  // false stops at the first failed line; true reports it and continues.
+  bool continue_on_error = 4 [json_name = "continueOnError"];
+  optional uint64 group_id = 5 [json_name = "groupId"];
+}
+message BatchCreateSiteResult {
+  // 1-based line in the request, blank and # lines included.
+  uint32 line = 1;
+  repeated string domains = 2;
+  optional uint64 site_id = 3 [json_name = "siteId"];
+  // Empty on success; SITE_BATCH_SKIPPED for lines not attempted.
+  string reason = 4;
+  string message = 5;
+}
+message BatchCreateSitesResponse {
+  repeated BatchCreateSiteResult results = 1;
+  uint32 created = 2;
+  uint32 failed = 3;
 }

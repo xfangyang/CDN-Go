@@ -101,5 +101,19 @@
     "CERTIFICATE_STATUS_ISSUING": "Issuing",
     "CERTIFICATE_STATUS_FAILED": "Failed",
     "CERTIFICATE_STATUS_UNSPECIFIED": "Unknown"
-  }
+  },
+  "group": "Site group",
+  "groups": "Groups",
+  "groupName": "Group name",
+  "groupCreate": "New group",
+  "siteCountShort": "Sites",
+  "confirmDeleteGroup": "Sites in this group will be ungrouped. Delete it?",
+  "batchCreate": "Batch add",
+  "batchSubmit": "Add sites",
+  "batchLines": "Sites",
+  "batchHelp": "One site per line: domain=a.example.com,b.example.com|ip=192.0.2.10:80. Up to 100 lines.",
+  "batchContinue": "Continue with the next lines when one fails",
+  "batchLine": "Line",
+  "batchResult": "Result",
+  "batchCreated": "Added"
 }

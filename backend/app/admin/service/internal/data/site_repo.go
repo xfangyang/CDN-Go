@@ -404,10 +404,6 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 	if err != nil {
 		return nil, err
 	}
-	if d.GroupId != nil {
-		// Groups arrive with the page work in S7.
-		return nil, biz.SiteError("UNSUPPORTED_FIELD")
-	}
 	https, err := biz.NormalizeSiteHTTPS(d.Https, ports)
 	if err != nil {
 		return nil, err
@@ -433,6 +429,9 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		if err = checkSiteWebSocket(pkg, advanced); err != nil {
 			return err
 		}
+		if err = checkSiteGroup(ctx, tx.Client(), d.GetGroupId(), uint64(owner)); err != nil {
+			return err
+		}
 		if err = r.checkQuota(ctx, tx, pkg, 0, siteDomainNames(domains), ports); err != nil {
 			return err
 		}
@@ -446,7 +445,7 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		now := r.nodes().Now()
 		row, err := tx.Site.Create().SetUserID(uint64(owner)).SetUserPackageID(pkg.ID).
 			SetHTTPEnabled(ports.HTTPEnabled).SetHTTPPorts(ports.HTTPPorts).SetHTTPSEnabled(ports.HTTPSEnabled).SetHTTPSPorts(ports.HTTPSPorts).
-			SetCertificateID(d.GetCertificateId()).SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
+			SetCertificateID(d.GetCertificateId()).SetNillableGroupID(siteGroupID(d.GetGroupId())).SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
 			SetCreatedAt(now).SetUpdatedAt(now).Save(ctx)
 		if err != nil {
 			return err
@@ -533,6 +532,15 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 					return err
 				}
 				settings.Advanced = &advanced
+			case "group_id", "groupId":
+				if err = checkSiteGroup(ctx, tx.Client(), req.Data.GetGroupId(), row.UserID); err != nil {
+					return err
+				}
+				if req.Data.GetGroupId() == 0 {
+					update.ClearGroupID()
+				} else {
+					update.SetGroupID(req.Data.GetGroupId())
+				}
 			case "remark":
 				if len(req.Data.GetRemark()) > 255 {
 					return biz.SiteError("INVALID_REQUEST")
@@ -685,13 +693,13 @@ func (r *SiteRepo) Get(ctx context.Context, ownerScope uint32, id uint64) (*pb.S
 
 func (r *SiteRepo) List(ctx context.Context, ownerScope uint32, req *paging.PagingRequest) (*pb.ListSitesResponse, error) {
 	ctx = appViewer.NewSystemViewerContext(ctx)
-	fields := []string{"id", "user_id", "user_package_id", "status", "created_at", "updated_at"}
+	fields := []string{"id", "user_id", "user_package_id", "group_id", "status", "created_at", "updated_at"}
 	scope := listquery.Scope{Portal: "admin"}
 	if ownerScope != 0 {
 		scope = listquery.Scope{Portal: "user", UserID: uint64(ownerScope)}
 	}
 	checked, err := listquery.Prepare(req, listquery.Policy{FilterFields: fields, SortFields: fields,
-		UnsignedFields: map[string]int{"id": 64, "user_id": 64, "user_package_id": 64}}, scope)
+		UnsignedFields: map[string]int{"id": 64, "user_id": 64, "user_package_id": 64, "group_id": 64}}, scope)
 	if err != nil {
 		return nil, err
 	}
