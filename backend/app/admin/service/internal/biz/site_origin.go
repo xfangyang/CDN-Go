@@ -29,6 +29,8 @@ type SiteOriginSettings struct {
 	HostMode   string             `json:"host_mode"`
 	FixedHost  string             `json:"fixed_host"`
 	LoadMethod string             `json:"load_method"`
+	// HealthCheck is the §9.9 健康检查 probe; nil means none. / M6-03 A3
+	HealthCheck *configbundle.OriginHealthCheck `json:"health_check,omitempty"`
 }
 
 // SiteSettings is the stored settings document. Later tabs add sections.
@@ -155,6 +157,44 @@ func NormalizeSiteOrigin(in *pb.SiteOrigin, allowPrivate bool) (SiteOriginSettin
 	if out.LoadMethod == "IP_HASH" && slices.ContainsFunc(out.Servers, func(s SiteOriginServer) bool { return s.Role == "BACKUP" }) {
 		return SiteOriginSettings{}, SiteError("ORIGIN_BACKUP_WITH_IP_HASH")
 	}
+	if h := in.GetHealthCheck(); h != nil {
+		check, err := normalizeSiteHealthCheck(h)
+		if err != nil {
+			return SiteOriginSettings{}, err
+		}
+		out.HealthCheck = check
+	}
+	return out, nil
+}
+
+// normalizeSiteHealthCheck fills the path "/" and status 200 defaults. / §9.9 健康检查
+func normalizeSiteHealthCheck(h *pb.SiteHealthCheck) (*configbundle.OriginHealthCheck, error) {
+	out := &configbundle.OriginHealthCheck{Path: strings.TrimSpace(h.GetPath()), Statuses: []int{}}
+	if out.Path == "" {
+		out.Path = "/"
+	}
+	if host := strings.TrimSpace(h.GetHost()); host != "" {
+		name, port, hasPort := strings.Cut(host, ":")
+		d, err := NormalizeSiteDomain(name)
+		if err != nil || d.IsWildcard {
+			return nil, SiteError("INVALID_HEALTH_CHECK")
+		}
+		out.Host = d.Domain
+		if hasPort {
+			out.Host += ":" + port
+		}
+	}
+	for _, code := range h.GetStatuses() {
+		if !slices.Contains(out.Statuses, int(code)) {
+			out.Statuses = append(out.Statuses, int(code))
+		}
+	}
+	if len(out.Statuses) == 0 {
+		out.Statuses = []int{200}
+	}
+	if out.Validate() != nil {
+		return nil, SiteError("INVALID_HEALTH_CHECK")
+	}
 	return out, nil
 }
 
@@ -171,6 +211,12 @@ func SiteOriginDTO(s SiteOriginSettings) *pb.SiteOrigin {
 	httpPort, httpsPort, fixed := uint32(s.HTTPPort), uint32(s.HTTPSPort), s.FixedHost
 	out.Protocol, out.HostMode, out.LoadMethod = &protocol, &hostMode, &load
 	out.HttpPort, out.HttpsPort, out.FixedHost = &httpPort, &httpsPort, &fixed
+	if h := s.HealthCheck; h != nil {
+		out.HealthCheck = &pb.SiteHealthCheck{Host: h.Host, Path: h.Path}
+		for _, code := range h.Statuses {
+			out.HealthCheck.Statuses = append(out.HealthCheck.Statuses, uint32(code))
+		}
+	}
 	return out
 }
 

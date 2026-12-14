@@ -34,6 +34,11 @@ export type SiteFormValues = {
   gzipEnabled: boolean;
   /** MIME types besides text/html. */
   gzipTypes: string;
+  /** 健康检查: Host header (empty: first domain), path and healthy codes. */
+  healthEnabled: boolean;
+  healthHost: string;
+  healthPath: string;
+  healthStatuses: string;
   hostMode: SiteOriginHostMode;
   /** Hotlink protection: Referer hosts, one per line or space separated. */
   hotlinkAllowEmpty: boolean;
@@ -129,6 +134,10 @@ export const emptySiteForm = (): SiteFormValues => ({
   groupId: '',
   gzipEnabled: false,
   gzipTypes: DEFAULT_GZIP_TYPES,
+  healthEnabled: false,
+  healthHost: '',
+  healthPath: '/',
+  healthStatuses: '200',
   hostMode: 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST',
   hotlinkAllowEmpty: true,
   hotlinkDomains: '',
@@ -415,6 +424,10 @@ export function siteToForm(site: Site): SiteFormValues {
     gzipTypes: advanced?.gzip
       ? (advanced.gzip.types ?? []).join(' ')
       : DEFAULT_GZIP_TYPES,
+    healthEnabled: !!origin?.healthCheck,
+    healthHost: origin?.healthCheck?.host ?? '',
+    healthPath: origin?.healthCheck?.path || '/',
+    healthStatuses: (origin?.healthCheck?.statuses ?? [200]).join(' '),
     hostMode: origin?.hostMode ?? 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST',
     hotlinkAllowEmpty: advanced?.hotlink?.allowEmpty ?? true,
     hotlinkDomains: (advanced?.hotlink?.domains ?? []).join('\n'),
@@ -489,6 +502,15 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
         values.hostMode === 'SITE_ORIGIN_HOST_MODE_FIXED'
           ? values.fixedHost.trim()
           : '',
+      healthCheck: values.healthEnabled
+        ? {
+            host: values.healthHost.trim(),
+            path: values.healthPath.trim() || '/',
+            statuses: words(values.healthStatuses).map((code) =>
+              bounded(code, 'healthStatuses', 100, 599),
+            ),
+          }
+        : undefined,
       hostMode: values.hostMode,
       // The HTTP origin port comes from "address:port"; HTTPS keeps its value.
       httpPort: pool.port,
@@ -545,6 +567,10 @@ const templateFields = [
   'fixedHost',
   'gzipEnabled',
   'gzipTypes',
+  'healthEnabled',
+  'healthHost',
+  'healthPath',
+  'healthStatuses',
   'hostMode',
   'hotlinkAllowEmpty',
   'hotlinkDomains',

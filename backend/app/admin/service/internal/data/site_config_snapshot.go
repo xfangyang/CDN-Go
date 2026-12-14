@@ -93,7 +93,7 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 		},
 		Origin: configbundle.OriginPolicy{Address: address, Protocol: o.Protocol, HTTPPort: o.HTTPPort,
 			HTTPSPort: o.HTTPSPort, HostMode: o.HostMode, FixedHost: o.FixedHost,
-			Servers: servers, LoadMethod: o.LoadMethod},
+			Servers: servers, LoadMethod: o.LoadMethod, HealthCheck: o.HealthCheck},
 		Cache:         configbundle.CachePolicy{Rules: rules},
 		L2ConfigID:    l2,
 		CertificateID: certificate,

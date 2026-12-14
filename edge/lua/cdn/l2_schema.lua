@@ -251,8 +251,19 @@ function M.validate(value, id, hostname)
     end
     for _, site in ipairs(value.sites) do
         keys(site.origin, { address = true, protocol = true, http_port = true, https_port = true,
-            host_mode = true, fixed_host = true, servers = true, load_method = true })
+            host_mode = true, fixed_host = true, servers = true, load_method = true, health_check = true })
         local origin = site.origin
+        -- M6-03 A3: optional health check; the Go signer enforces the rest.
+        if present(origin.health_check) then
+            local h = origin.health_check
+            keys(h, { host = true, path = true, statuses = true })
+            assert(text(h.host, 260) and not h.host:find('[%s/]') and text(h.path, 256) and h.path:sub(1, 1) == '/'
+                and not h.path:find('[%s#]') and type(h.statuses) == 'table' and #h.statuses >= 1
+                and #h.statuses <= 16, 'ORIGIN_HEALTH_INVALID')
+            for _, code in ipairs(h.statuses) do
+                assert(integer(code, 599) and code >= 100, 'ORIGIN_HEALTH_INVALID')
+            end
+        end
         -- M6-slice S4: optional weighted pool; the Go signer enforces the rest.
         if present(origin.servers) then
             assert(type(origin.servers) == 'table' and #origin.servers > 0

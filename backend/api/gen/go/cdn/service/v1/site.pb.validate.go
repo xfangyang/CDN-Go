@@ -225,6 +225,39 @@ func (m *SiteOrigin) validate(all bool) error {
 		// no validation rules for LoadMethod
 	}
 
+	if m.HealthCheck != nil {
+
+		if all {
+			switch v := interface{}(m.GetHealthCheck()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteOriginValidationError{
+						field:  "HealthCheck",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteOriginValidationError{
+						field:  "HealthCheck",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetHealthCheck()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteOriginValidationError{
+					field:  "HealthCheck",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
 	if len(errors) > 0 {
 		return SiteOriginMultiError(errors)
 	}
@@ -301,6 +334,110 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SiteOriginValidationError{}
+
+// Validate checks the field values on SiteHealthCheck with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *SiteHealthCheck) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteHealthCheck with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// SiteHealthCheckMultiError, or nil if none found.
+func (m *SiteHealthCheck) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteHealthCheck) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Host
+
+	// no validation rules for Path
+
+	if len(errors) > 0 {
+		return SiteHealthCheckMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteHealthCheckMultiError is an error wrapping multiple validation errors
+// returned by SiteHealthCheck.ValidateAll() if the designated constraints
+// aren't met.
+type SiteHealthCheckMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteHealthCheckMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteHealthCheckMultiError) AllErrors() []error { return m }
+
+// SiteHealthCheckValidationError is the validation error returned by
+// SiteHealthCheck.Validate if the designated constraints aren't met.
+type SiteHealthCheckValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteHealthCheckValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteHealthCheckValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteHealthCheckValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteHealthCheckValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteHealthCheckValidationError) ErrorName() string { return "SiteHealthCheckValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteHealthCheckValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteHealthCheck.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteHealthCheckValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteHealthCheckValidationError{}
 
 // Validate checks the field values on Site with the rules defined in the proto
 // definition for this message. If any rules are violated, the first error

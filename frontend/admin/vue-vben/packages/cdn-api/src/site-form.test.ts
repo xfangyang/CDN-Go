@@ -285,6 +285,34 @@ describe('site transfer options (M6-03 A3 §9.9)', () => {
   });
 });
 
+describe('site origin health check (M6-03 A3 §9.9 健康检查)', () => {
+  it('round-trips the probe and rejects bad codes', () => {
+    const site = formToSite(
+      form({
+        healthEnabled: true,
+        healthPath: '/ping',
+        healthStatuses: '200 204',
+      }),
+    );
+    expect(site.origin?.healthCheck).toEqual({
+      host: '',
+      path: '/ping',
+      statuses: [200, 204],
+    });
+    const back = siteToForm(site);
+    expect([back.healthEnabled, back.healthStatuses]).toEqual([
+      true,
+      '200 204',
+    ]);
+    expect(formToSite(form({})).origin?.healthCheck).toBeUndefined();
+    expect(
+      formError(() =>
+        formToSite(form({ healthEnabled: true, healthStatuses: '700' })),
+      ),
+    ).toEqual(['healthStatuses', 0]);
+  });
+});
+
 // R-SITE-02: a template round-trips through the form and only fills
 // template fields of a new site.
 describe('site defaults template', () => {

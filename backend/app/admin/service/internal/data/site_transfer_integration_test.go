@@ -14,8 +14,8 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
-// M6-03 A3 / §9.9 Gzip、上传限制、跨域与访问日志: stored on the site, returned
-// by the API and published to the node with the transfer capability.
+// M6-03 A3 / §9.9 Gzip、上传限制、跨域、访问日志与健康检查: stored on the site,
+// returned by the API and published to the node with their capabilities.
 func TestM603PostgresSiteTransfer(t *testing.T) {
 	f := newM506(t)
 	sites := NewSiteRepo(f.repo, NewPackageEntitlementsRepo(f.dns.repo.Nodes))
@@ -25,6 +25,7 @@ func TestM603PostgresSiteTransfer(t *testing.T) {
 	f.publish(t, pkg)
 
 	in := s2Site(pkg, "www.transfer.test")
+	in.Origin.HealthCheck = &pb.SiteHealthCheck{Path: "/ping"}
 	in.Advanced = &pb.SiteAdvanced{Gzip: &pb.SiteGzip{Types: []string{"text/css", "application/json"}}, UploadLimitMb: 100,
 		Cors:      &pb.SiteCors{Origins: []string{"https://app.transfer.test"}, Methods: []string{"GET", "PUT"}, Headers: []string{"X-Token"}, Credentials: true, MaxAge: 600},
 		AccessLog: &pb.SiteAccessLog{RequestHeaders: true, RequestBody: true, RequestBodyLimitKib: 8}}
@@ -45,6 +46,9 @@ func TestM603PostgresSiteTransfer(t *testing.T) {
 	require.Equal(t, []string{"https://app.transfer.test"}, site.Advanced.CORS.Origins)
 	require.Equal(t, configbundle.LogOptions{RequestHeaders: true, RequestBody: true, RequestBodyLimitKiB: 8}, site.LogOptions)
 	require.True(t, slices.Contains(required, configbundle.SiteTransferCapability))
+	require.Equal(t, &configbundle.OriginHealthCheck{Path: "/ping", Statuses: []int{200}}, site.Origin.HealthCheck)
+	require.Equal(t, "/ping", created.Origin.GetHealthCheck().GetPath())
+	require.True(t, slices.Contains(required, configbundle.OriginHealthCapability))
 
 	// Invalid values are rejected; clearing the tab drops the capability and logs.
 	bad := &pb.UpdateSiteRequest{Id: created.Id, Revision: created.Revision,

@@ -3,6 +3,7 @@ max_line_length = 120
 files["lua/cdn/fingerprint.lua"] = { globals = { "ngx" } }
 -- M3-04/05: OpenResty provides the documented request/shared-dict APIs.
 files["lua/cdn/policy.lua"] = { read_globals = { "ngx" } }
+files["lua/cdn/health.lua"] = { read_globals = { "ngx" } }
 files["lua/cdn/router.lua"] = { globals = { "ngx" } }
 files["test/unit/**/*.lua"] = { std = "luajit+busted" }
 -- M0-11A: nginx and wrk supply these documented callbacks/thread exchange globals.

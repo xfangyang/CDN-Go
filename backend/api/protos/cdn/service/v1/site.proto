@@ -111,6 +111,17 @@ message SiteOrigin {
   optional SiteOriginHostMode host_mode = 5 [json_name = "hostMode"];
   optional string fixed_host = 6 [json_name = "fixedHost"];
   optional SiteLoadMethod load_method = 7 [json_name = "loadMethod"];
+  // Active origin health check; unset means none. / §9.9 健康检查
+  optional SiteHealthCheck health_check = 8 [json_name = "healthCheck"];
+}
+
+message SiteHealthCheck {
+  // Host header of the probe; empty uses the site's first domain.
+  string host = 1;
+  // Request path, default "/".
+  string path = 2;
+  // Status codes that count as healthy, default 200.
+  repeated uint32 statuses = 3;
 }
 
 message Site {

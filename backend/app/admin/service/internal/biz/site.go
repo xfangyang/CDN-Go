@@ -56,6 +56,8 @@ func SiteError(reason string) error {
 		return kerrors.BadRequest("SITE_"+reason, "自定义错误页无效：只支持 404 和 50x，每页不超过 64 KB")
 	case "INVALID_TRANSFER":
 		return kerrors.BadRequest("SITE_"+reason, "Gzip、上传限制或跨域设置无效：MIME 类型如 text/css，上传限制不超过 10240 MB，跨域来源须为 * 或完整的 http(s) 来源，* 不能与携带凭据同时使用")
+	case "INVALID_HEALTH_CHECK":
+		return kerrors.BadRequest("SITE_"+reason, "健康检查设置无效：路径须以 / 开头且不含空格，检查域名须为有效域名，有效状态码为 100 到 599，最多 16 个")
 	case "INVALID_ACCESS_LOG":
 		return kerrors.BadRequest("SITE_"+reason, "访问日志设置无效：请求体记录上限为 1 到 64 KB")
 	default:

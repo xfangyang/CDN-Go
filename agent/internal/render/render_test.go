@@ -74,7 +74,7 @@ func TestM305LoggingAndPhaseRendering(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, value := range []string{"cdn_metering 33554432;", "cdn_stream_metering 33554432;", "cdn_conn 4194304;", "cdn_stream_conn 4194304;", "init_worker_by_lua_block", "header_filter_by_lua_block", "log_by_lua_block"} {
+	for _, value := range []string{"cdn_metering 33554432;", "cdn_stream_metering 33554432;", "cdn_conn 4194304;", "cdn_health 1m;", "cdn_stream_conn 4194304;", "init_worker_by_lua_block", "header_filter_by_lua_block", "log_by_lua_block"} {
 		if !strings.Contains(string(raw), value) {
 			t.Fatal("phase/zone absent", value)
 		}

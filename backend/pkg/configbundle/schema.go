@@ -19,6 +19,9 @@ const PackageConnectionLimitCapability = "package-connection-limit-v1"
 // OriginPoolCapability marks agents that render weighted/backup origin pools. / M6-slice S4
 const OriginPoolCapability = "origin-pool-v1"
 
+// OriginHealthCapability marks agents that run active origin health checks. / M6-03 A3
+const OriginHealthCapability = "origin-health-v1"
+
 // SiteHTTPSCapability marks agents that render force HTTPS, HSTS and HTTP/2. / M6-slice S6
 const SiteHTTPSCapability = "site-https-v1"
 

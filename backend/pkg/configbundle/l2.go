@@ -96,6 +96,41 @@ type OriginPolicy struct {
 	// single-address bytes; non-empty requires OriginPoolCapability. / M6-slice S4
 	Servers    []OriginServer `json:"servers,omitempty"`
 	LoadMethod string         `json:"load_method,omitempty"`
+	// HealthCheck probes every origin upstream; nil keeps earlier bytes and
+	// needs no capability. / M6-03 A3, §9.9 健康检查
+	HealthCheck *OriginHealthCheck `json:"health_check,omitempty"`
+}
+
+// OriginHealthCheck sends "GET Path" with Host (empty: the site's first
+// host) and marks a server down after repeated statuses outside Statuses.
+type OriginHealthCheck struct {
+	Host     string `json:"host"`
+	Path     string `json:"path"`
+	Statuses []int  `json:"statuses"`
+}
+
+// Validate checks the probe request is a plain path and the statuses are HTTP codes.
+func (h OriginHealthCheck) Validate() error {
+	if h.Host != "" {
+		host, err := l2policy.CanonicalHost(h.Host)
+		if err != nil || !validAddress(host) || strings.ToLower(h.Host) != h.Host {
+			return ErrInvalid
+		}
+	}
+	if len(h.Path) == 0 || len(h.Path) > 256 || h.Path[0] != '/' || !printable(h.Path, 256) || strings.ContainsAny(h.Path, " #") {
+		return ErrInvalid
+	}
+	if len(h.Statuses) == 0 || len(h.Statuses) > 16 {
+		return ErrInvalid
+	}
+	seen := map[int]bool{}
+	for _, code := range h.Statuses {
+		if code < 100 || code > 599 || seen[code] {
+			return ErrInvalid
+		}
+		seen[code] = true
+	}
+	return nil
 }
 
 // OriginServer is one pool member. Backup members only receive traffic when
@@ -129,6 +164,9 @@ func (v OriginPolicy) Validate() error {
 	}
 	if err := v.validatePool(); err != nil {
 		return err
+	}
+	if v.HealthCheck != nil && v.HealthCheck.Validate() != nil {
+		return ErrInvalid
 	}
 	switch v.HostMode {
 	case "REQUEST_HOST", "REQUEST_HOST_PORT":
@@ -367,12 +405,13 @@ func RequiredCapabilities(b Bundle) []string {
 		return []string{}
 	}
 	out := []string{L2Capability}
-	limit, pool, https, advanced, transfer := false, false, false, false, false
+	limit, pool, https, advanced, transfer, health := false, false, false, false, false, false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
 			Origin                 struct {
-				Servers []json.RawMessage `json:"servers"`
+				Servers     []json.RawMessage `json:"servers"`
+				HealthCheck *json.RawMessage  `json:"health_check"`
 			} `json:"origin"`
 			HTTPS    *json.RawMessage `json:"https"`
 			Advanced *struct {
@@ -386,6 +425,7 @@ func RequiredCapabilities(b Bundle) []string {
 		if json.Unmarshal(raw, &site) == nil {
 			limit = limit || site.PackageConnectionLimit > 0
 			pool = pool || len(site.Origin.Servers) > 0
+			health = health || site.Origin.HealthCheck != nil
 			https = https || site.HTTPS != nil
 			advanced = advanced || site.Advanced != nil
 			transfer = transfer || (site.Advanced != nil && (site.Advanced.Gzip != nil || site.Advanced.UploadLimitMB != 0 || site.Advanced.CORS != nil))
@@ -396,6 +436,9 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if pool {
 		out = append(out, OriginPoolCapability)
+	}
+	if health {
+		out = append(out, OriginHealthCapability)
 	}
 	if https {
 		out = append(out, SiteHTTPSCapability)

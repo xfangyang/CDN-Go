@@ -138,6 +138,32 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             />
           </InputGroup>
         </FormItem>
+        <FormItem :label="$t('site.healthEnabled')">
+          <Switch
+            v-model:checked="model.healthEnabled"
+            data-testid="site-health"
+          />
+        </FormItem>
+        <template v-if="model.healthEnabled">
+          <FormItem
+            :label="$t('site.healthHost')"
+            :extra="$t('site.healthHostHelp')"
+          >
+            <Input v-model:value="model.healthHost" />
+          </FormItem>
+          <FormItem :label="$t('site.healthPath')">
+            <Input
+              v-model:value="model.healthPath"
+              data-testid="site-health-path"
+            />
+          </FormItem>
+          <FormItem
+            :label="$t('site.healthStatuses')"
+            :extra="$t('site.healthStatusesHelp')"
+          >
+            <Input v-model:value="model.healthStatuses" />
+          </FormItem>
+        </template>
       </TabPane>
       <TabPane key="listen" :tab="$t('site.tabListen')">
         <FormItem :label="$t('site.httpEnabled')">

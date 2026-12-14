@@ -40,7 +40,9 @@ func TestM603AdvancedOptionsValidation(t *testing.T) {
 		func(a *AdvancedOptions) { a.RequestHeaders[0].Name = "Bad Name" },
 		func(a *AdvancedOptions) { a.RequestHeaders[0].Value = "$http_cookie" },
 		func(a *AdvancedOptions) { a.RequestHeaders[0].Value = "a\r\nb" },
-		func(a *AdvancedOptions) { a.RequestHeaders = append(a.RequestHeaders, HeaderRule{Name: "x-real-ip", Value: "1"}) },
+		func(a *AdvancedOptions) {
+			a.RequestHeaders = append(a.RequestHeaders, HeaderRule{Name: "x-real-ip", Value: "1"})
+		},
 		func(a *AdvancedOptions) { a.ResponseHeaders[0].Value = "$host" },
 		func(a *AdvancedOptions) { a.Hotlink.Mode = "MAYBE" },
 		func(a *AdvancedOptions) { a.Hotlink.Domains = []string{"A.test"} },

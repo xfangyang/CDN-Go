@@ -24425,6 +24425,21 @@ components:
                 value:
                     type: string
                     description: Request headers may use $client_ip, $host, $scheme and $request_uri.
+        SiteHealthCheck:
+            type: object
+            properties:
+                host:
+                    type: string
+                    description: Host header of the probe; empty uses the site's first domain.
+                path:
+                    type: string
+                    description: Request path, default "/".
+                statuses:
+                    type: array
+                    items:
+                        type: integer
+                        format: uint32
+                    description: Status codes that count as healthy, default 200.
         SiteHotlink:
             type: object
             properties:
@@ -24481,6 +24496,10 @@ components:
                         - SITE_LOAD_METHOD_IP_HASH
                     type: string
                     format: enum
+                healthCheck:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteHealthCheck'
+                    description: Active origin health check; unset means none. / §9.9 健康检查
         SiteOriginServer:
             type: object
             properties:

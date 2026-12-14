@@ -137,6 +137,9 @@ func ApplySiteDefaults(in, template *pb.Site, websocketAllowed bool) *pb.Site {
 		if o.LoadMethod == nil {
 			o.LoadMethod = t.LoadMethod
 		}
+		if o.HealthCheck == nil && t.HealthCheck != nil {
+			o.HealthCheck = proto.Clone(t.HealthCheck).(*pb.SiteHealthCheck)
+		}
 	}
 	if len(out.CacheRules) == 0 {
 		out.CacheRules = cloneCacheRules(template.CacheRules)

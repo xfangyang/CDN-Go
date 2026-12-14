@@ -3225,6 +3225,8 @@ export type cdnservicev1_SiteDisableReason =
   | 'SITE_DISABLE_REASON_USER';
 export type cdnservicev1_SiteOrigin = {
   fixedHost?: string;
+  // Active origin health check; unset means none. / §9.9 健康检查
+  healthCheck?: cdnservicev1_SiteHealthCheck;
   hostMode?: cdnservicev1_SiteOriginHostMode;
   httpPort?: number;
   httpsPort?: number;
@@ -3260,6 +3262,15 @@ export type cdnservicev1_SiteLoadMethod =
   | 'SITE_LOAD_METHOD_IP_HASH'
   | 'SITE_LOAD_METHOD_ROUND_ROBIN'
   | 'SITE_LOAD_METHOD_UNSPECIFIED';
+export type cdnservicev1_SiteHealthCheck = {
+  // Host header of the probe; empty uses the site's first domain.
+  host: string | undefined;
+  // Request path, default "/".
+  path: string | undefined;
+  // Status codes that count as healthy, default 200.
+  statuses: number[] | undefined;
+};
+
 export type cdnservicev1_SiteCacheRule = {
   bypass: cdnservicev1_SiteCacheBypass[] | undefined;
   ignoreQuery: boolean | undefined;
