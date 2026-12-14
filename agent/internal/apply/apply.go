@@ -73,6 +73,7 @@ type Engine struct {
 	current         atomic.Pointer[appliedIdentity]
 	runtimeRevision atomic.Uint64
 	logDir          atomic.Value
+	cacheDir        atomic.Value
 }
 
 func New(cfg config.Config, store *state.Store, identity *state.Identity, source Source) (*Engine, error) {
@@ -105,6 +106,20 @@ func (e *Engine) RuntimeRevision() uint64 { return e.runtimeRevision.Load() }
 
 func (e *Engine) LogDirectory() string {
 	if v := e.logDir.Load(); v != nil {
+		return v.(string)
+	}
+	return ""
+}
+
+func (e *Engine) storeCacheDir(values map[string]any) {
+	if dir, ok := values["cache_dir"].(string); ok {
+		e.cacheDir.Store(dir)
+	}
+}
+
+// CacheDirectory is the applied proxy_cache_path, used by purge tasks.
+func (e *Engine) CacheDirectory() string {
+	if v := e.cacheDir.Load(); v != nil {
 		return v.(string)
 	}
 	return ""
@@ -369,6 +384,7 @@ func (e *Engine) Recover(ctx context.Context) error {
 			return err
 		}
 		e.logDir.Store(settings.LogDir)
+		e.storeCacheDir(settings.Values)
 	}
 	e.current.Store(&appliedIdentity{version: applied.Version, sha256: applied.SHA256})
 	if err = e.Store.SetApplied(e.journal.Current); err != nil {
@@ -610,6 +626,7 @@ func (e *Engine) Apply(ctx context.Context, v uint64) error {
 		return e.failed("CONFIG_STATE_FAILED", err, true)
 	}
 	e.logDir.Store(s.LogDir)
+	e.storeCacheDir(s.Values)
 	e.current.Store(&appliedIdentity{version: v, sha256: m.SHA256})
 	if err = e.Store.SetApplied(v); err != nil {
 		return err

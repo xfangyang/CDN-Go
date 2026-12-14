@@ -38,14 +38,14 @@ type RootDomainServiceHTTPServer interface {
 
 func RegisterRootDomainServiceHTTPServer(s *http.Server, srv RootDomainServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/root-domains", _RootDomainService_List26_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/root-domains", _RootDomainService_List27_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/root-domains/{id}", _RootDomainService_Get27_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/root-domains", _RootDomainService_Create17_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/root-domains", _RootDomainService_Create18_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/root-domains/{id}", _RootDomainService_Update18_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/root-domains/{id}", _RootDomainService_Delete10_HTTP_Handler(srv))
 }
 
-func _RootDomainService_List26_HTTP_Handler(srv RootDomainServiceHTTPServer) func(ctx http.Context) error {
+func _RootDomainService_List27_HTTP_Handler(srv RootDomainServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -86,7 +86,7 @@ func _RootDomainService_Get27_HTTP_Handler(srv RootDomainServiceHTTPServer) func
 	}
 }
 
-func _RootDomainService_Create17_HTTP_Handler(srv RootDomainServiceHTTPServer) func(ctx http.Context) error {
+func _RootDomainService_Create18_HTTP_Handler(srv RootDomainServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateRootDomainRequest
 		if err := ctx.Bind(&in); err != nil {

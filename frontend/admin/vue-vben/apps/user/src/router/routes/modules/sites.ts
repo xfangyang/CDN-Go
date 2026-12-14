@@ -16,4 +16,10 @@ export default [
     meta: userPageMeta('my-certificates'),
     component: () => import('#/views/certificates/index.vue'),
   },
+  {
+    path: 'cache-tasks',
+    name: 'UserCacheTasks',
+    meta: userPageMeta('my-cache-tasks'),
+    component: () => import('#/views/cache-tasks/index.vue'),
+  },
 ] satisfies RouteRecordRaw[];

@@ -14,6 +14,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
+	"cdn-go/app/admin/service/internal/data/ent/cachequotausage"
+	"cdn-go/app/admin/service/internal/data/ent/cachetask"
+	"cdn-go/app/admin/service/internal/data/ent/cachetasknode"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/certificate"
@@ -168,6 +171,9 @@ const (
 	TypeBalanceTxn               = "BalanceTxn"
 	TypeCDNMessage               = "CDNMessage"
 	TypeCDNSetting               = "CDNSetting"
+	TypeCacheQuotaUsage          = "CacheQuotaUsage"
+	TypeCacheTask                = "CacheTask"
+	TypeCacheTaskNode            = "CacheTaskNode"
 	TypeCertificate              = "Certificate"
 	TypeCertificateMaterial      = "CertificateMaterial"
 	TypeChangeOutbox             = "ChangeOutbox"
@@ -10466,6 +10472,1798 @@ func (m *CDNSettingMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *CDNSettingMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown CDNSetting edge %s", name)
+}
+
+// CacheQuotaUsageMutation represents an operation that mutates the CacheQuotaUsage nodes in the graph.
+type CacheQuotaUsageMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	user_id       *uint64
+	adduser_id    *int64
+	date          *string
+	_type         *cachequotausage.Type
+	count         *int64
+	addcount      *int64
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*CacheQuotaUsage, error)
+	predicates    []predicate.CacheQuotaUsage
+}
+
+var _ ent.Mutation = (*CacheQuotaUsageMutation)(nil)
+
+// cachequotausageOption allows management of the mutation configuration using functional options.
+type cachequotausageOption func(*CacheQuotaUsageMutation)
+
+// newCacheQuotaUsageMutation creates new mutation for the CacheQuotaUsage entity.
+func newCacheQuotaUsageMutation(c config, op Op, opts ...cachequotausageOption) *CacheQuotaUsageMutation {
+	m := &CacheQuotaUsageMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCacheQuotaUsage,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCacheQuotaUsageID sets the ID field of the mutation.
+func withCacheQuotaUsageID(id uint64) cachequotausageOption {
+	return func(m *CacheQuotaUsageMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CacheQuotaUsage
+		)
+		m.oldValue = func(ctx context.Context) (*CacheQuotaUsage, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CacheQuotaUsage.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCacheQuotaUsage sets the old CacheQuotaUsage of the mutation.
+func withCacheQuotaUsage(node *CacheQuotaUsage) cachequotausageOption {
+	return func(m *CacheQuotaUsageMutation) {
+		m.oldValue = func(context.Context) (*CacheQuotaUsage, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CacheQuotaUsageMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CacheQuotaUsageMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CacheQuotaUsage entities.
+func (m *CacheQuotaUsageMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CacheQuotaUsageMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CacheQuotaUsageMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CacheQuotaUsage.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *CacheQuotaUsageMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *CacheQuotaUsageMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the CacheQuotaUsage entity.
+// If the CacheQuotaUsage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheQuotaUsageMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *CacheQuotaUsageMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *CacheQuotaUsageMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *CacheQuotaUsageMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetDate sets the "date" field.
+func (m *CacheQuotaUsageMutation) SetDate(s string) {
+	m.date = &s
+}
+
+// Date returns the value of the "date" field in the mutation.
+func (m *CacheQuotaUsageMutation) Date() (r string, exists bool) {
+	v := m.date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDate returns the old "date" field's value of the CacheQuotaUsage entity.
+// If the CacheQuotaUsage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheQuotaUsageMutation) OldDate(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDate: %w", err)
+	}
+	return oldValue.Date, nil
+}
+
+// ResetDate resets all changes to the "date" field.
+func (m *CacheQuotaUsageMutation) ResetDate() {
+	m.date = nil
+}
+
+// SetType sets the "type" field.
+func (m *CacheQuotaUsageMutation) SetType(c cachequotausage.Type) {
+	m._type = &c
+}
+
+// GetType returns the value of the "type" field in the mutation.
+func (m *CacheQuotaUsageMutation) GetType() (r cachequotausage.Type, exists bool) {
+	v := m._type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldType returns the old "type" field's value of the CacheQuotaUsage entity.
+// If the CacheQuotaUsage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheQuotaUsageMutation) OldType(ctx context.Context) (v cachequotausage.Type, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldType: %w", err)
+	}
+	return oldValue.Type, nil
+}
+
+// ResetType resets all changes to the "type" field.
+func (m *CacheQuotaUsageMutation) ResetType() {
+	m._type = nil
+}
+
+// SetCount sets the "count" field.
+func (m *CacheQuotaUsageMutation) SetCount(i int64) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *CacheQuotaUsageMutation) Count() (r int64, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the CacheQuotaUsage entity.
+// If the CacheQuotaUsage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheQuotaUsageMutation) OldCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *CacheQuotaUsageMutation) AddCount(i int64) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *CacheQuotaUsageMutation) AddedCount() (r int64, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *CacheQuotaUsageMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// Where appends a list predicates to the CacheQuotaUsageMutation builder.
+func (m *CacheQuotaUsageMutation) Where(ps ...predicate.CacheQuotaUsage) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CacheQuotaUsageMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CacheQuotaUsageMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CacheQuotaUsage, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CacheQuotaUsageMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CacheQuotaUsageMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CacheQuotaUsage).
+func (m *CacheQuotaUsageMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CacheQuotaUsageMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.user_id != nil {
+		fields = append(fields, cachequotausage.FieldUserID)
+	}
+	if m.date != nil {
+		fields = append(fields, cachequotausage.FieldDate)
+	}
+	if m._type != nil {
+		fields = append(fields, cachequotausage.FieldType)
+	}
+	if m.count != nil {
+		fields = append(fields, cachequotausage.FieldCount)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CacheQuotaUsageMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case cachequotausage.FieldUserID:
+		return m.UserID()
+	case cachequotausage.FieldDate:
+		return m.Date()
+	case cachequotausage.FieldType:
+		return m.GetType()
+	case cachequotausage.FieldCount:
+		return m.Count()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CacheQuotaUsageMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case cachequotausage.FieldUserID:
+		return m.OldUserID(ctx)
+	case cachequotausage.FieldDate:
+		return m.OldDate(ctx)
+	case cachequotausage.FieldType:
+		return m.OldType(ctx)
+	case cachequotausage.FieldCount:
+		return m.OldCount(ctx)
+	}
+	return nil, fmt.Errorf("unknown CacheQuotaUsage field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CacheQuotaUsageMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case cachequotausage.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case cachequotausage.FieldDate:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDate(v)
+		return nil
+	case cachequotausage.FieldType:
+		v, ok := value.(cachequotausage.Type)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetType(v)
+		return nil
+	case cachequotausage.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CacheQuotaUsage field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CacheQuotaUsageMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, cachequotausage.FieldUserID)
+	}
+	if m.addcount != nil {
+		fields = append(fields, cachequotausage.FieldCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CacheQuotaUsageMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case cachequotausage.FieldUserID:
+		return m.AddedUserID()
+	case cachequotausage.FieldCount:
+		return m.AddedCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CacheQuotaUsageMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case cachequotausage.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case cachequotausage.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CacheQuotaUsage numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CacheQuotaUsageMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CacheQuotaUsageMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CacheQuotaUsageMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown CacheQuotaUsage nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CacheQuotaUsageMutation) ResetField(name string) error {
+	switch name {
+	case cachequotausage.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case cachequotausage.FieldDate:
+		m.ResetDate()
+		return nil
+	case cachequotausage.FieldType:
+		m.ResetType()
+		return nil
+	case cachequotausage.FieldCount:
+		m.ResetCount()
+		return nil
+	}
+	return fmt.Errorf("unknown CacheQuotaUsage field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CacheQuotaUsageMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CacheQuotaUsageMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CacheQuotaUsageMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CacheQuotaUsageMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CacheQuotaUsageMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CacheQuotaUsageMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CacheQuotaUsageMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown CacheQuotaUsage unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CacheQuotaUsageMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown CacheQuotaUsage edge %s", name)
+}
+
+// CacheTaskMutation represents an operation that mutates the CacheTask nodes in the graph.
+type CacheTaskMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_id       *uint64
+	adduser_id    *int64
+	_type         *cachetask.Type
+	targets       *[]string
+	appendtargets []string
+	node_total    *uint32
+	addnode_total *int32
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*CacheTask, error)
+	predicates    []predicate.CacheTask
+}
+
+var _ ent.Mutation = (*CacheTaskMutation)(nil)
+
+// cachetaskOption allows management of the mutation configuration using functional options.
+type cachetaskOption func(*CacheTaskMutation)
+
+// newCacheTaskMutation creates new mutation for the CacheTask entity.
+func newCacheTaskMutation(c config, op Op, opts ...cachetaskOption) *CacheTaskMutation {
+	m := &CacheTaskMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCacheTask,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCacheTaskID sets the ID field of the mutation.
+func withCacheTaskID(id uint64) cachetaskOption {
+	return func(m *CacheTaskMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CacheTask
+		)
+		m.oldValue = func(ctx context.Context) (*CacheTask, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CacheTask.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCacheTask sets the old CacheTask of the mutation.
+func withCacheTask(node *CacheTask) cachetaskOption {
+	return func(m *CacheTaskMutation) {
+		m.oldValue = func(context.Context) (*CacheTask, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CacheTaskMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CacheTaskMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CacheTask entities.
+func (m *CacheTaskMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CacheTaskMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CacheTaskMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CacheTask.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *CacheTaskMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *CacheTaskMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the CacheTask entity.
+// If the CacheTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *CacheTaskMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *CacheTaskMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *CacheTaskMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the CacheTask entity.
+// If the CacheTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *CacheTaskMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *CacheTaskMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *CacheTaskMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the CacheTask entity.
+// If the CacheTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *CacheTaskMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *CacheTaskMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *CacheTaskMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetType sets the "type" field.
+func (m *CacheTaskMutation) SetType(c cachetask.Type) {
+	m._type = &c
+}
+
+// GetType returns the value of the "type" field in the mutation.
+func (m *CacheTaskMutation) GetType() (r cachetask.Type, exists bool) {
+	v := m._type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldType returns the old "type" field's value of the CacheTask entity.
+// If the CacheTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskMutation) OldType(ctx context.Context) (v cachetask.Type, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldType: %w", err)
+	}
+	return oldValue.Type, nil
+}
+
+// ResetType resets all changes to the "type" field.
+func (m *CacheTaskMutation) ResetType() {
+	m._type = nil
+}
+
+// SetTargets sets the "targets" field.
+func (m *CacheTaskMutation) SetTargets(s []string) {
+	m.targets = &s
+	m.appendtargets = nil
+}
+
+// Targets returns the value of the "targets" field in the mutation.
+func (m *CacheTaskMutation) Targets() (r []string, exists bool) {
+	v := m.targets
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargets returns the old "targets" field's value of the CacheTask entity.
+// If the CacheTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskMutation) OldTargets(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargets is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargets requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargets: %w", err)
+	}
+	return oldValue.Targets, nil
+}
+
+// AppendTargets adds s to the "targets" field.
+func (m *CacheTaskMutation) AppendTargets(s []string) {
+	m.appendtargets = append(m.appendtargets, s...)
+}
+
+// AppendedTargets returns the list of values that were appended to the "targets" field in this mutation.
+func (m *CacheTaskMutation) AppendedTargets() ([]string, bool) {
+	if len(m.appendtargets) == 0 {
+		return nil, false
+	}
+	return m.appendtargets, true
+}
+
+// ResetTargets resets all changes to the "targets" field.
+func (m *CacheTaskMutation) ResetTargets() {
+	m.targets = nil
+	m.appendtargets = nil
+}
+
+// SetNodeTotal sets the "node_total" field.
+func (m *CacheTaskMutation) SetNodeTotal(u uint32) {
+	m.node_total = &u
+	m.addnode_total = nil
+}
+
+// NodeTotal returns the value of the "node_total" field in the mutation.
+func (m *CacheTaskMutation) NodeTotal() (r uint32, exists bool) {
+	v := m.node_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeTotal returns the old "node_total" field's value of the CacheTask entity.
+// If the CacheTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskMutation) OldNodeTotal(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeTotal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeTotal: %w", err)
+	}
+	return oldValue.NodeTotal, nil
+}
+
+// AddNodeTotal adds u to the "node_total" field.
+func (m *CacheTaskMutation) AddNodeTotal(u int32) {
+	if m.addnode_total != nil {
+		*m.addnode_total += u
+	} else {
+		m.addnode_total = &u
+	}
+}
+
+// AddedNodeTotal returns the value that was added to the "node_total" field in this mutation.
+func (m *CacheTaskMutation) AddedNodeTotal() (r int32, exists bool) {
+	v := m.addnode_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeTotal resets all changes to the "node_total" field.
+func (m *CacheTaskMutation) ResetNodeTotal() {
+	m.node_total = nil
+	m.addnode_total = nil
+}
+
+// Where appends a list predicates to the CacheTaskMutation builder.
+func (m *CacheTaskMutation) Where(ps ...predicate.CacheTask) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CacheTaskMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CacheTaskMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CacheTask, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CacheTaskMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CacheTaskMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CacheTask).
+func (m *CacheTaskMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CacheTaskMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, cachetask.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, cachetask.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, cachetask.FieldUserID)
+	}
+	if m._type != nil {
+		fields = append(fields, cachetask.FieldType)
+	}
+	if m.targets != nil {
+		fields = append(fields, cachetask.FieldTargets)
+	}
+	if m.node_total != nil {
+		fields = append(fields, cachetask.FieldNodeTotal)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CacheTaskMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case cachetask.FieldCreatedAt:
+		return m.CreatedAt()
+	case cachetask.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case cachetask.FieldUserID:
+		return m.UserID()
+	case cachetask.FieldType:
+		return m.GetType()
+	case cachetask.FieldTargets:
+		return m.Targets()
+	case cachetask.FieldNodeTotal:
+		return m.NodeTotal()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CacheTaskMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case cachetask.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case cachetask.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case cachetask.FieldUserID:
+		return m.OldUserID(ctx)
+	case cachetask.FieldType:
+		return m.OldType(ctx)
+	case cachetask.FieldTargets:
+		return m.OldTargets(ctx)
+	case cachetask.FieldNodeTotal:
+		return m.OldNodeTotal(ctx)
+	}
+	return nil, fmt.Errorf("unknown CacheTask field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CacheTaskMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case cachetask.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case cachetask.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case cachetask.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case cachetask.FieldType:
+		v, ok := value.(cachetask.Type)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetType(v)
+		return nil
+	case cachetask.FieldTargets:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargets(v)
+		return nil
+	case cachetask.FieldNodeTotal:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeTotal(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CacheTask field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CacheTaskMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, cachetask.FieldUserID)
+	}
+	if m.addnode_total != nil {
+		fields = append(fields, cachetask.FieldNodeTotal)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CacheTaskMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case cachetask.FieldUserID:
+		return m.AddedUserID()
+	case cachetask.FieldNodeTotal:
+		return m.AddedNodeTotal()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CacheTaskMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case cachetask.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case cachetask.FieldNodeTotal:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeTotal(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CacheTask numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CacheTaskMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CacheTaskMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CacheTaskMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown CacheTask nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CacheTaskMutation) ResetField(name string) error {
+	switch name {
+	case cachetask.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case cachetask.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case cachetask.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case cachetask.FieldType:
+		m.ResetType()
+		return nil
+	case cachetask.FieldTargets:
+		m.ResetTargets()
+		return nil
+	case cachetask.FieldNodeTotal:
+		m.ResetNodeTotal()
+		return nil
+	}
+	return fmt.Errorf("unknown CacheTask field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CacheTaskMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CacheTaskMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CacheTaskMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CacheTaskMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CacheTaskMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CacheTaskMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CacheTaskMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown CacheTask unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CacheTaskMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown CacheTask edge %s", name)
+}
+
+// CacheTaskNodeMutation represents an operation that mutates the CacheTaskNode nodes in the graph.
+type CacheTaskNodeMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uint64
+	cache_task_id    *uint64
+	addcache_task_id *int64
+	node_id          *uint64
+	addnode_id       *int64
+	node_task_id     *uint64
+	addnode_task_id  *int64
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*CacheTaskNode, error)
+	predicates       []predicate.CacheTaskNode
+}
+
+var _ ent.Mutation = (*CacheTaskNodeMutation)(nil)
+
+// cachetasknodeOption allows management of the mutation configuration using functional options.
+type cachetasknodeOption func(*CacheTaskNodeMutation)
+
+// newCacheTaskNodeMutation creates new mutation for the CacheTaskNode entity.
+func newCacheTaskNodeMutation(c config, op Op, opts ...cachetasknodeOption) *CacheTaskNodeMutation {
+	m := &CacheTaskNodeMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCacheTaskNode,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCacheTaskNodeID sets the ID field of the mutation.
+func withCacheTaskNodeID(id uint64) cachetasknodeOption {
+	return func(m *CacheTaskNodeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CacheTaskNode
+		)
+		m.oldValue = func(ctx context.Context) (*CacheTaskNode, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CacheTaskNode.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCacheTaskNode sets the old CacheTaskNode of the mutation.
+func withCacheTaskNode(node *CacheTaskNode) cachetasknodeOption {
+	return func(m *CacheTaskNodeMutation) {
+		m.oldValue = func(context.Context) (*CacheTaskNode, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CacheTaskNodeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CacheTaskNodeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CacheTaskNode entities.
+func (m *CacheTaskNodeMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CacheTaskNodeMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CacheTaskNodeMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CacheTaskNode.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCacheTaskID sets the "cache_task_id" field.
+func (m *CacheTaskNodeMutation) SetCacheTaskID(u uint64) {
+	m.cache_task_id = &u
+	m.addcache_task_id = nil
+}
+
+// CacheTaskID returns the value of the "cache_task_id" field in the mutation.
+func (m *CacheTaskNodeMutation) CacheTaskID() (r uint64, exists bool) {
+	v := m.cache_task_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCacheTaskID returns the old "cache_task_id" field's value of the CacheTaskNode entity.
+// If the CacheTaskNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskNodeMutation) OldCacheTaskID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCacheTaskID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCacheTaskID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCacheTaskID: %w", err)
+	}
+	return oldValue.CacheTaskID, nil
+}
+
+// AddCacheTaskID adds u to the "cache_task_id" field.
+func (m *CacheTaskNodeMutation) AddCacheTaskID(u int64) {
+	if m.addcache_task_id != nil {
+		*m.addcache_task_id += u
+	} else {
+		m.addcache_task_id = &u
+	}
+}
+
+// AddedCacheTaskID returns the value that was added to the "cache_task_id" field in this mutation.
+func (m *CacheTaskNodeMutation) AddedCacheTaskID() (r int64, exists bool) {
+	v := m.addcache_task_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCacheTaskID resets all changes to the "cache_task_id" field.
+func (m *CacheTaskNodeMutation) ResetCacheTaskID() {
+	m.cache_task_id = nil
+	m.addcache_task_id = nil
+}
+
+// SetNodeID sets the "node_id" field.
+func (m *CacheTaskNodeMutation) SetNodeID(u uint64) {
+	m.node_id = &u
+	m.addnode_id = nil
+}
+
+// NodeID returns the value of the "node_id" field in the mutation.
+func (m *CacheTaskNodeMutation) NodeID() (r uint64, exists bool) {
+	v := m.node_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeID returns the old "node_id" field's value of the CacheTaskNode entity.
+// If the CacheTaskNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskNodeMutation) OldNodeID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeID: %w", err)
+	}
+	return oldValue.NodeID, nil
+}
+
+// AddNodeID adds u to the "node_id" field.
+func (m *CacheTaskNodeMutation) AddNodeID(u int64) {
+	if m.addnode_id != nil {
+		*m.addnode_id += u
+	} else {
+		m.addnode_id = &u
+	}
+}
+
+// AddedNodeID returns the value that was added to the "node_id" field in this mutation.
+func (m *CacheTaskNodeMutation) AddedNodeID() (r int64, exists bool) {
+	v := m.addnode_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeID resets all changes to the "node_id" field.
+func (m *CacheTaskNodeMutation) ResetNodeID() {
+	m.node_id = nil
+	m.addnode_id = nil
+}
+
+// SetNodeTaskID sets the "node_task_id" field.
+func (m *CacheTaskNodeMutation) SetNodeTaskID(u uint64) {
+	m.node_task_id = &u
+	m.addnode_task_id = nil
+}
+
+// NodeTaskID returns the value of the "node_task_id" field in the mutation.
+func (m *CacheTaskNodeMutation) NodeTaskID() (r uint64, exists bool) {
+	v := m.node_task_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeTaskID returns the old "node_task_id" field's value of the CacheTaskNode entity.
+// If the CacheTaskNode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CacheTaskNodeMutation) OldNodeTaskID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeTaskID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeTaskID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeTaskID: %w", err)
+	}
+	return oldValue.NodeTaskID, nil
+}
+
+// AddNodeTaskID adds u to the "node_task_id" field.
+func (m *CacheTaskNodeMutation) AddNodeTaskID(u int64) {
+	if m.addnode_task_id != nil {
+		*m.addnode_task_id += u
+	} else {
+		m.addnode_task_id = &u
+	}
+}
+
+// AddedNodeTaskID returns the value that was added to the "node_task_id" field in this mutation.
+func (m *CacheTaskNodeMutation) AddedNodeTaskID() (r int64, exists bool) {
+	v := m.addnode_task_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNodeTaskID resets all changes to the "node_task_id" field.
+func (m *CacheTaskNodeMutation) ResetNodeTaskID() {
+	m.node_task_id = nil
+	m.addnode_task_id = nil
+}
+
+// Where appends a list predicates to the CacheTaskNodeMutation builder.
+func (m *CacheTaskNodeMutation) Where(ps ...predicate.CacheTaskNode) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CacheTaskNodeMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CacheTaskNodeMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CacheTaskNode, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CacheTaskNodeMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CacheTaskNodeMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CacheTaskNode).
+func (m *CacheTaskNodeMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CacheTaskNodeMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.cache_task_id != nil {
+		fields = append(fields, cachetasknode.FieldCacheTaskID)
+	}
+	if m.node_id != nil {
+		fields = append(fields, cachetasknode.FieldNodeID)
+	}
+	if m.node_task_id != nil {
+		fields = append(fields, cachetasknode.FieldNodeTaskID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CacheTaskNodeMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case cachetasknode.FieldCacheTaskID:
+		return m.CacheTaskID()
+	case cachetasknode.FieldNodeID:
+		return m.NodeID()
+	case cachetasknode.FieldNodeTaskID:
+		return m.NodeTaskID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CacheTaskNodeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case cachetasknode.FieldCacheTaskID:
+		return m.OldCacheTaskID(ctx)
+	case cachetasknode.FieldNodeID:
+		return m.OldNodeID(ctx)
+	case cachetasknode.FieldNodeTaskID:
+		return m.OldNodeTaskID(ctx)
+	}
+	return nil, fmt.Errorf("unknown CacheTaskNode field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CacheTaskNodeMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case cachetasknode.FieldCacheTaskID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCacheTaskID(v)
+		return nil
+	case cachetasknode.FieldNodeID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeID(v)
+		return nil
+	case cachetasknode.FieldNodeTaskID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeTaskID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CacheTaskNode field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CacheTaskNodeMutation) AddedFields() []string {
+	var fields []string
+	if m.addcache_task_id != nil {
+		fields = append(fields, cachetasknode.FieldCacheTaskID)
+	}
+	if m.addnode_id != nil {
+		fields = append(fields, cachetasknode.FieldNodeID)
+	}
+	if m.addnode_task_id != nil {
+		fields = append(fields, cachetasknode.FieldNodeTaskID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CacheTaskNodeMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case cachetasknode.FieldCacheTaskID:
+		return m.AddedCacheTaskID()
+	case cachetasknode.FieldNodeID:
+		return m.AddedNodeID()
+	case cachetasknode.FieldNodeTaskID:
+		return m.AddedNodeTaskID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CacheTaskNodeMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case cachetasknode.FieldCacheTaskID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCacheTaskID(v)
+		return nil
+	case cachetasknode.FieldNodeID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeID(v)
+		return nil
+	case cachetasknode.FieldNodeTaskID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNodeTaskID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CacheTaskNode numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CacheTaskNodeMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CacheTaskNodeMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CacheTaskNodeMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown CacheTaskNode nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CacheTaskNodeMutation) ResetField(name string) error {
+	switch name {
+	case cachetasknode.FieldCacheTaskID:
+		m.ResetCacheTaskID()
+		return nil
+	case cachetasknode.FieldNodeID:
+		m.ResetNodeID()
+		return nil
+	case cachetasknode.FieldNodeTaskID:
+		m.ResetNodeTaskID()
+		return nil
+	}
+	return fmt.Errorf("unknown CacheTaskNode field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CacheTaskNodeMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CacheTaskNodeMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CacheTaskNodeMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CacheTaskNodeMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CacheTaskNodeMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CacheTaskNodeMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CacheTaskNodeMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown CacheTaskNode unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CacheTaskNodeMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown CacheTaskNode edge %s", name)
 }
 
 // CertificateMutation represents an operation that mutates the Certificate nodes in the graph.
