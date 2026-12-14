@@ -31,11 +31,11 @@ type NotificationSubscriptionServiceHTTPServer interface {
 
 func RegisterNotificationSubscriptionServiceHTTPServer(s *http.Server, srv NotificationSubscriptionServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/me/subscriptions", _NotificationSubscriptionService_List3_HTTP_Handler(srv))
+	r.GET("/api/user/v1/me/subscriptions", _NotificationSubscriptionService_List4_HTTP_Handler(srv))
 	r.PUT("/api/user/v1/me/subscriptions", _NotificationSubscriptionService_Update1_HTTP_Handler(srv))
 }
 
-func _NotificationSubscriptionService_List3_HTTP_Handler(srv NotificationSubscriptionServiceHTTPServer) func(ctx http.Context) error {
+func _NotificationSubscriptionService_List4_HTTP_Handler(srv NotificationSubscriptionServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in emptypb.Empty
 		if err := ctx.BindQuery(&in); err != nil {

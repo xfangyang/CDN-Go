@@ -66,12 +66,13 @@ func TestM207PortalIdentityPermissionsAndNavigation_R_AUTH_01_08(t *testing.T) {
 	})
 	// M6-slice S7 / R-AUTH-08: site pages appear only with their own view codes.
 	require.NotContains(t, nav.Items, &pb.PortalMenuItem{Key: "my-sites", Path: "/sites", Permission: "cdn:my-site:view"})
-	customer.Codes = append(customer.Codes, "cdn:my-site:view", "cdn:my-certificate:view")
+	customer.Codes = append(customer.Codes, "cdn:my-site:view", "cdn:my-certificate:view", "cdn:my-cache-task:view")
 	nav, err = UserNavigation(customer)
 	require.NoError(t, err)
 	require.Subset(t, nav.Items, []*pb.PortalMenuItem{
 		{Key: "my-sites", Path: "/sites", Permission: "cdn:my-site:view"},
 		{Key: "my-certificates", Path: "/certificates", Permission: "cdn:my-certificate:view"},
+		{Key: "my-cache-tasks", Path: "/cache-tasks", Permission: "cdn:my-cache-task:view"}, // M6-08
 	})
 	failure := errors.New("test-only-database-unavailable")
 	u.Repository = portalTestRepo{err: failure}

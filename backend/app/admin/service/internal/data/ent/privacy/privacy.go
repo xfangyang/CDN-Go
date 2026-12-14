@@ -327,6 +327,78 @@ func (f CDNSettingMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Muta
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CDNSettingMutation", m)
 }
 
+// The CacheQuotaUsageQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CacheQuotaUsageQueryRuleFunc func(context.Context, *ent.CacheQuotaUsageQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CacheQuotaUsageQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CacheQuotaUsageQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CacheQuotaUsageQuery", q)
+}
+
+// The CacheQuotaUsageMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CacheQuotaUsageMutationRuleFunc func(context.Context, *ent.CacheQuotaUsageMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CacheQuotaUsageMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CacheQuotaUsageMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CacheQuotaUsageMutation", m)
+}
+
+// The CacheTaskQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CacheTaskQueryRuleFunc func(context.Context, *ent.CacheTaskQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CacheTaskQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CacheTaskQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CacheTaskQuery", q)
+}
+
+// The CacheTaskMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CacheTaskMutationRuleFunc func(context.Context, *ent.CacheTaskMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CacheTaskMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CacheTaskMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CacheTaskMutation", m)
+}
+
+// The CacheTaskNodeQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CacheTaskNodeQueryRuleFunc func(context.Context, *ent.CacheTaskNodeQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CacheTaskNodeQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CacheTaskNodeQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CacheTaskNodeQuery", q)
+}
+
+// The CacheTaskNodeMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CacheTaskNodeMutationRuleFunc func(context.Context, *ent.CacheTaskNodeMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CacheTaskNodeMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CacheTaskNodeMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CacheTaskNodeMutation", m)
+}
+
 // The CertificateQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type CertificateQueryRuleFunc func(context.Context, *ent.CertificateQuery) error
@@ -3260,6 +3332,12 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.CDNSettingQuery:
 		return q.Filter(), nil
+	case *ent.CacheQuotaUsageQuery:
+		return q.Filter(), nil
+	case *ent.CacheTaskQuery:
+		return q.Filter(), nil
+	case *ent.CacheTaskNodeQuery:
+		return q.Filter(), nil
 	case *ent.CertificateQuery:
 		return q.Filter(), nil
 	case *ent.CertificateMaterialQuery:
@@ -3524,6 +3602,12 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.CDNMessageMutation:
 		return m.Filter(), nil
 	case *ent.CDNSettingMutation:
+		return m.Filter(), nil
+	case *ent.CacheQuotaUsageMutation:
+		return m.Filter(), nil
+	case *ent.CacheTaskMutation:
+		return m.Filter(), nil
+	case *ent.CacheTaskNodeMutation:
 		return m.Filter(), nil
 	case *ent.CertificateMutation:
 		return m.Filter(), nil

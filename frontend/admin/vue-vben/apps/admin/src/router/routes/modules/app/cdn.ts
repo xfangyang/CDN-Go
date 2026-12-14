@@ -19,6 +19,7 @@ const routes: RouteRecordRaw[] = [
         'cdn:area:view',
         'cdn:site:view',
         'cdn:certificate:view',
+        'cdn:cache-task:view',
         'cdn:dns:view',
         'cdn:line:view',
         'cdn:l2:view',
@@ -309,6 +310,16 @@ const routes: RouteRecordRaw[] = [
           title: $t('site.certificates'),
           icon: 'lucide:shield-check',
           authority: ['cdn:certificate:view'],
+        },
+      },
+      {
+        path: 'cache-tasks',
+        name: 'CdnCacheTasks',
+        component: () => import('#/views/app/cdn/cache-task/index.vue'),
+        meta: {
+          title: $t('cache.title'),
+          icon: 'lucide:refresh-cw',
+          authority: ['cdn:cache-task:view'],
         },
       },
       {
