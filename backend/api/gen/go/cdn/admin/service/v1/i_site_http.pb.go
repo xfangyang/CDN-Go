@@ -23,6 +23,8 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationSiteServiceBatchCreate = "/cdn.admin.service.v1.SiteService/BatchCreate"
+const OperationSiteServiceBatchUpdate = "/cdn.admin.service.v1.SiteService/BatchUpdate"
+const OperationSiteServiceCheckDns = "/cdn.admin.service.v1.SiteService/CheckDns"
 const OperationSiteServiceCreate = "/cdn.admin.service.v1.SiteService/Create"
 const OperationSiteServiceCreateGroup = "/cdn.admin.service.v1.SiteService/CreateGroup"
 const OperationSiteServiceDelete = "/cdn.admin.service.v1.SiteService/Delete"
@@ -41,6 +43,8 @@ const OperationSiteServiceUpdateGroup = "/cdn.admin.service.v1.SiteService/Updat
 
 type SiteServiceHTTPServer interface {
 	BatchCreate(context.Context, *v11.BatchCreateSitesRequest) (*v11.BatchCreateSitesResponse, error)
+	BatchUpdate(context.Context, *v11.BatchUpdateSitesRequest) (*v11.BatchUpdateSitesResponse, error)
+	CheckDns(context.Context, *v11.CheckSiteDnsRequest) (*v11.CheckSiteDnsResponse, error)
 	Create(context.Context, *v11.CreateSiteRequest) (*v11.Site, error)
 	CreateGroup(context.Context, *v11.CreateSiteGroupRequest) (*v11.SiteGroup, error)
 	Delete(context.Context, *v11.DeleteSiteRequest) (*emptypb.Empty, error)
@@ -76,6 +80,8 @@ func RegisterSiteServiceHTTPServer(s *http.Server, srv SiteServiceHTTPServer) {
 	r.PUT("/api/admin/v1/site-defaults", _SiteService_UpdateDefaults0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/site-defaults/delete", _SiteService_DeleteDefaults0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/site-defaults/resolve", _SiteService_ResolveDefaults0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/sites/batch-update", _SiteService_BatchUpdate0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/sites/{id}/dns-check", _SiteService_CheckDns0_HTTP_Handler(srv))
 }
 
 func _SiteService_List28_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
@@ -436,8 +442,54 @@ func _SiteService_ResolveDefaults0_HTTP_Handler(srv SiteServiceHTTPServer) func(
 	}
 }
 
+func _SiteService_BatchUpdate0_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.BatchUpdateSitesRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSiteServiceBatchUpdate)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.BatchUpdate(ctx, req.(*v11.BatchUpdateSitesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.BatchUpdateSitesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SiteService_CheckDns0_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.CheckSiteDnsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSiteServiceCheckDns)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CheckDns(ctx, req.(*v11.CheckSiteDnsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.CheckSiteDnsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type SiteServiceHTTPClient interface {
 	BatchCreate(ctx context.Context, req *v11.BatchCreateSitesRequest, opts ...http.CallOption) (rsp *v11.BatchCreateSitesResponse, err error)
+	BatchUpdate(ctx context.Context, req *v11.BatchUpdateSitesRequest, opts ...http.CallOption) (rsp *v11.BatchUpdateSitesResponse, err error)
+	CheckDns(ctx context.Context, req *v11.CheckSiteDnsRequest, opts ...http.CallOption) (rsp *v11.CheckSiteDnsResponse, err error)
 	Create(ctx context.Context, req *v11.CreateSiteRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
 	CreateGroup(ctx context.Context, req *v11.CreateSiteGroupRequest, opts ...http.CallOption) (rsp *v11.SiteGroup, err error)
 	Delete(ctx context.Context, req *v11.DeleteSiteRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
@@ -470,6 +522,32 @@ func (c *SiteServiceHTTPClientImpl) BatchCreate(ctx context.Context, in *v11.Bat
 	opts = append(opts, http.Operation(OperationSiteServiceBatchCreate))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SiteServiceHTTPClientImpl) BatchUpdate(ctx context.Context, in *v11.BatchUpdateSitesRequest, opts ...http.CallOption) (*v11.BatchUpdateSitesResponse, error) {
+	var out v11.BatchUpdateSitesResponse
+	pattern := "/api/admin/v1/sites/batch-update"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationSiteServiceBatchUpdate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SiteServiceHTTPClientImpl) CheckDns(ctx context.Context, in *v11.CheckSiteDnsRequest, opts ...http.CallOption) (*v11.CheckSiteDnsResponse, error) {
+	var out v11.CheckSiteDnsResponse
+	pattern := "/api/admin/v1/sites/{id}/dns-check"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationSiteServiceCheckDns))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

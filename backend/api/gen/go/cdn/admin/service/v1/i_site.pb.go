@@ -28,7 +28,7 @@ var File_cdn_admin_service_v1_i_site_proto protoreflect.FileDescriptor
 
 const file_cdn_admin_service_v1_i_site_proto_rawDesc = "" +
 	"\n" +
-	"!cdn/admin/service/v1/i_site.proto\x12\x14cdn.admin.service.v1\x1a\x19cdn/service/v1/site.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto2\x80\x0f\n" +
+	"!cdn/admin/service/v1/i_site.proto\x12\x14cdn.admin.service.v1\x1a\x19cdn/service/v1/site.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto2\x94\x11\n" +
 	"\vSiteService\x12a\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a!.cdn.service.v1.ListSitesResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/admin/v1/sites\x12]\n" +
 	"\x03Get\x12\x1e.cdn.service.v1.GetSiteRequest\x1a\x14.cdn.service.v1.Site\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/admin/v1/sites/{id}\x12a\n" +
@@ -46,7 +46,9 @@ const file_cdn_admin_service_v1_i_site_proto_rawDesc = "" +
 	"\vGetDefaults\x12&.cdn.service.v1.GetSiteDefaultsRequest\x1a\x1c.cdn.service.v1.SiteDefaults\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/admin/v1/site-defaults\x12\x81\x01\n" +
 	"\x0eUpdateDefaults\x12).cdn.service.v1.UpdateSiteDefaultsRequest\x1a\x1c.cdn.service.v1.SiteDefaults\"&\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/admin/v1/site-defaults\x12\x7f\n" +
 	"\x0eDeleteDefaults\x12&.cdn.service.v1.GetSiteDefaultsRequest\x1a\x16.google.protobuf.Empty\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/admin/v1/site-defaults/delete\x12\x88\x01\n" +
-	"\x0fResolveDefaults\x12*.cdn.service.v1.ResolveSiteDefaultsRequest\x1a\x1c.cdn.service.v1.SiteDefaults\"+\x82\xd3\xe4\x93\x02%\x12#/api/admin/v1/site-defaults/resolveB\xcb\x01\n" +
+	"\x0fResolveDefaults\x12*.cdn.service.v1.ResolveSiteDefaultsRequest\x1a\x1c.cdn.service.v1.SiteDefaults\"+\x82\xd3\xe4\x93\x02%\x12#/api/admin/v1/site-defaults/resolve\x12\x8d\x01\n" +
+	"\vBatchUpdate\x12'.cdn.service.v1.BatchUpdateSitesRequest\x1a(.cdn.service.v1.BatchUpdateSitesResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/admin/v1/sites/batch-update\x12\x81\x01\n" +
+	"\bCheckDns\x12#.cdn.service.v1.CheckSiteDnsRequest\x1a$.cdn.service.v1.CheckSiteDnsResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/admin/v1/sites/{id}/dns-checkB\xcb\x01\n" +
 	"\x18com.cdn.admin.service.v1B\n" +
 	"ISiteProtoP\x01Z0cdn-go/api/gen/go/cdn/admin/service/v1;servicev1\xa2\x02\x03CAS\xaa\x02\x14Cdn.Admin.Service.V1\xca\x02\x14Cdn\\Admin\\Service\\V1\xe2\x02 Cdn\\Admin\\Service\\V1\\GPBMetadata\xea\x02\x17Cdn::Admin::Service::V1b\x06proto3"
 
@@ -65,13 +67,17 @@ var file_cdn_admin_service_v1_i_site_proto_goTypes = []any{
 	(*v11.GetSiteDefaultsRequest)(nil),     // 11: cdn.service.v1.GetSiteDefaultsRequest
 	(*v11.UpdateSiteDefaultsRequest)(nil),  // 12: cdn.service.v1.UpdateSiteDefaultsRequest
 	(*v11.ResolveSiteDefaultsRequest)(nil), // 13: cdn.service.v1.ResolveSiteDefaultsRequest
-	(*v11.ListSitesResponse)(nil),          // 14: cdn.service.v1.ListSitesResponse
-	(*v11.Site)(nil),                       // 15: cdn.service.v1.Site
-	(*emptypb.Empty)(nil),                  // 16: google.protobuf.Empty
-	(*v11.BatchCreateSitesResponse)(nil),   // 17: cdn.service.v1.BatchCreateSitesResponse
-	(*v11.ListSiteGroupsResponse)(nil),     // 18: cdn.service.v1.ListSiteGroupsResponse
-	(*v11.SiteGroup)(nil),                  // 19: cdn.service.v1.SiteGroup
-	(*v11.SiteDefaults)(nil),               // 20: cdn.service.v1.SiteDefaults
+	(*v11.BatchUpdateSitesRequest)(nil),    // 14: cdn.service.v1.BatchUpdateSitesRequest
+	(*v11.CheckSiteDnsRequest)(nil),        // 15: cdn.service.v1.CheckSiteDnsRequest
+	(*v11.ListSitesResponse)(nil),          // 16: cdn.service.v1.ListSitesResponse
+	(*v11.Site)(nil),                       // 17: cdn.service.v1.Site
+	(*emptypb.Empty)(nil),                  // 18: google.protobuf.Empty
+	(*v11.BatchCreateSitesResponse)(nil),   // 19: cdn.service.v1.BatchCreateSitesResponse
+	(*v11.ListSiteGroupsResponse)(nil),     // 20: cdn.service.v1.ListSiteGroupsResponse
+	(*v11.SiteGroup)(nil),                  // 21: cdn.service.v1.SiteGroup
+	(*v11.SiteDefaults)(nil),               // 22: cdn.service.v1.SiteDefaults
+	(*v11.BatchUpdateSitesResponse)(nil),   // 23: cdn.service.v1.BatchUpdateSitesResponse
+	(*v11.CheckSiteDnsResponse)(nil),       // 24: cdn.service.v1.CheckSiteDnsResponse
 }
 var file_cdn_admin_service_v1_i_site_proto_depIdxs = []int32{
 	0,  // 0: cdn.admin.service.v1.SiteService.List:input_type -> pagination.PagingRequest
@@ -90,24 +96,28 @@ var file_cdn_admin_service_v1_i_site_proto_depIdxs = []int32{
 	12, // 13: cdn.admin.service.v1.SiteService.UpdateDefaults:input_type -> cdn.service.v1.UpdateSiteDefaultsRequest
 	11, // 14: cdn.admin.service.v1.SiteService.DeleteDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
 	13, // 15: cdn.admin.service.v1.SiteService.ResolveDefaults:input_type -> cdn.service.v1.ResolveSiteDefaultsRequest
-	14, // 16: cdn.admin.service.v1.SiteService.List:output_type -> cdn.service.v1.ListSitesResponse
-	15, // 17: cdn.admin.service.v1.SiteService.Get:output_type -> cdn.service.v1.Site
-	15, // 18: cdn.admin.service.v1.SiteService.Create:output_type -> cdn.service.v1.Site
-	15, // 19: cdn.admin.service.v1.SiteService.Update:output_type -> cdn.service.v1.Site
-	15, // 20: cdn.admin.service.v1.SiteService.Enable:output_type -> cdn.service.v1.Site
-	15, // 21: cdn.admin.service.v1.SiteService.Disable:output_type -> cdn.service.v1.Site
-	16, // 22: cdn.admin.service.v1.SiteService.Delete:output_type -> google.protobuf.Empty
-	17, // 23: cdn.admin.service.v1.SiteService.BatchCreate:output_type -> cdn.service.v1.BatchCreateSitesResponse
-	18, // 24: cdn.admin.service.v1.SiteService.ListGroups:output_type -> cdn.service.v1.ListSiteGroupsResponse
-	19, // 25: cdn.admin.service.v1.SiteService.CreateGroup:output_type -> cdn.service.v1.SiteGroup
-	19, // 26: cdn.admin.service.v1.SiteService.UpdateGroup:output_type -> cdn.service.v1.SiteGroup
-	16, // 27: cdn.admin.service.v1.SiteService.DeleteGroup:output_type -> google.protobuf.Empty
-	20, // 28: cdn.admin.service.v1.SiteService.GetDefaults:output_type -> cdn.service.v1.SiteDefaults
-	20, // 29: cdn.admin.service.v1.SiteService.UpdateDefaults:output_type -> cdn.service.v1.SiteDefaults
-	16, // 30: cdn.admin.service.v1.SiteService.DeleteDefaults:output_type -> google.protobuf.Empty
-	20, // 31: cdn.admin.service.v1.SiteService.ResolveDefaults:output_type -> cdn.service.v1.SiteDefaults
-	16, // [16:32] is the sub-list for method output_type
-	0,  // [0:16] is the sub-list for method input_type
+	14, // 16: cdn.admin.service.v1.SiteService.BatchUpdate:input_type -> cdn.service.v1.BatchUpdateSitesRequest
+	15, // 17: cdn.admin.service.v1.SiteService.CheckDns:input_type -> cdn.service.v1.CheckSiteDnsRequest
+	16, // 18: cdn.admin.service.v1.SiteService.List:output_type -> cdn.service.v1.ListSitesResponse
+	17, // 19: cdn.admin.service.v1.SiteService.Get:output_type -> cdn.service.v1.Site
+	17, // 20: cdn.admin.service.v1.SiteService.Create:output_type -> cdn.service.v1.Site
+	17, // 21: cdn.admin.service.v1.SiteService.Update:output_type -> cdn.service.v1.Site
+	17, // 22: cdn.admin.service.v1.SiteService.Enable:output_type -> cdn.service.v1.Site
+	17, // 23: cdn.admin.service.v1.SiteService.Disable:output_type -> cdn.service.v1.Site
+	18, // 24: cdn.admin.service.v1.SiteService.Delete:output_type -> google.protobuf.Empty
+	19, // 25: cdn.admin.service.v1.SiteService.BatchCreate:output_type -> cdn.service.v1.BatchCreateSitesResponse
+	20, // 26: cdn.admin.service.v1.SiteService.ListGroups:output_type -> cdn.service.v1.ListSiteGroupsResponse
+	21, // 27: cdn.admin.service.v1.SiteService.CreateGroup:output_type -> cdn.service.v1.SiteGroup
+	21, // 28: cdn.admin.service.v1.SiteService.UpdateGroup:output_type -> cdn.service.v1.SiteGroup
+	18, // 29: cdn.admin.service.v1.SiteService.DeleteGroup:output_type -> google.protobuf.Empty
+	22, // 30: cdn.admin.service.v1.SiteService.GetDefaults:output_type -> cdn.service.v1.SiteDefaults
+	22, // 31: cdn.admin.service.v1.SiteService.UpdateDefaults:output_type -> cdn.service.v1.SiteDefaults
+	18, // 32: cdn.admin.service.v1.SiteService.DeleteDefaults:output_type -> google.protobuf.Empty
+	22, // 33: cdn.admin.service.v1.SiteService.ResolveDefaults:output_type -> cdn.service.v1.SiteDefaults
+	23, // 34: cdn.admin.service.v1.SiteService.BatchUpdate:output_type -> cdn.service.v1.BatchUpdateSitesResponse
+	24, // 35: cdn.admin.service.v1.SiteService.CheckDns:output_type -> cdn.service.v1.CheckSiteDnsResponse
+	18, // [18:36] is the sub-list for method output_type
+	0,  // [0:18] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

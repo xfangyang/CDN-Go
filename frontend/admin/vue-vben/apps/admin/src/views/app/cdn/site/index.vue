@@ -7,12 +7,16 @@ import { h, ref } from 'vue';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 
+import { sitesToCsv } from '@cdn/api';
+
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   applyCdnSiteCertificate,
   batchCreateCdnSites,
   cdnSiteDefaultsApi,
+  cdnSiteToolsApi,
   deleteCdnSite,
+  fetchAllCdnSites,
   fetchCdnSites,
   PaginationQuery,
   setCdnSiteEnabled,
@@ -21,12 +25,18 @@ import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import SiteBatch from './site-batch.vue';
+import SiteBatchUpdate from './site-batch-update.vue';
 import SiteDefaults from './site-defaults.vue';
+import SiteDns from './site-dns.vue';
 import SiteDrawer from './site-drawer.vue';
 
 const error = ref('');
 const batchOpen = ref(false);
 const defaultsOpen = ref(false);
+const batchUpdateOpen = ref(false);
+const batchSites = ref<CdnSite[]>([]);
+const dnsOpen = ref(false);
+const dnsSiteId = ref('');
 const gridOptions: VxeGridProps<CdnSite> = {
   height: 'auto',
   rowConfig: { keyField: 'id' },
@@ -56,6 +66,7 @@ const gridOptions: VxeGridProps<CdnSite> = {
     },
   },
   columns: [
+    { type: 'checkbox', width: 45 },
     { field: 'id', title: $t('cdn.id'), width: 100 },
     {
       field: 'domains',
@@ -122,6 +133,53 @@ async function run(action: () => Promise<unknown>) {
   }
 }
 const enabled = (row: CdnSite) => row.status === 'SITE_STATUS_ENABLED';
+
+// M6-05 批量修改, 解析检测 and 导出.
+function openBatchUpdate() {
+  batchSites.value = (grid.grid?.getCheckboxRecords() ?? []) as CdnSite[];
+  if (batchSites.value.length === 0) {
+    error.value = $t('site.batchUpdateNone');
+    return;
+  }
+  batchUpdateOpen.value = true;
+}
+function checkDns(row: CdnSite) {
+  dnsSiteId.value = row.id ?? '';
+  dnsOpen.value = true;
+}
+async function exportSites() {
+  error.value = '';
+  try {
+    const values = (await grid.formApi.getValues()) as Record<string, string>;
+    const rows = await fetchAllCdnSites({
+      userId: values.userId?.trim(),
+      userPackageId: values.userPackageId?.trim(),
+    });
+    const labels = Object.fromEntries(
+      [
+        'domains',
+        'group',
+        'httpPorts',
+        'httpsPorts',
+        'origins',
+        'package',
+        'status',
+        'userId',
+      ].map((key) => [key, $t(`site.${key}`)]),
+    );
+    const blob = new Blob([`\uFEFF${sitesToCsv(rows, labels, true)}`], {
+      type: 'text/csv;charset=utf-8',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'sites.csv';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+    error.value = $t('site.exportFailed');
+  }
+}
 const notice = ref('');
 // M6-07 / R-CERT-04: issue, bind and turn HTTPS on in one step.
 async function applyCertificate(row: CdnSite) {
@@ -172,6 +230,17 @@ async function applyCertificate(row: CdnSite) {
         >
           {{ $t('site.defaults') }}
         </a-button>
+        <a-button
+          v-access:code="['cdn:site:manage']"
+          class="ml-2"
+          data-testid="site-batch-update-open"
+          @click="openBatchUpdate"
+        >
+          {{ $t('site.batchUpdate') }}
+        </a-button>
+        <a-button class="ml-2" data-testid="site-export" @click="exportSites">
+          {{ $t('site.export') }}
+        </a-button>
       </template>
       <template #domains="{ row }">
         <span>{{ row.domains?.[0] }}</span>
@@ -203,6 +272,13 @@ async function applyCertificate(row: CdnSite) {
           @click="run(() => setCdnSiteEnabled(row, !enabled(row)))"
         >
           {{ $t(enabled(row) ? 'site.disable' : 'site.enable') }}
+        </a-button>
+        <a-button
+          type="link"
+          data-testid="site-dns-check"
+          @click="checkDns(row)"
+        >
+          {{ $t('site.dnsCheck') }}
         </a-button>
         <a-popconfirm
           :title="$t('site.confirmApplyCertificate')"
@@ -240,5 +316,16 @@ async function applyCertificate(row: CdnSite) {
       @done="grid.reload()"
     />
     <SiteDefaults v-model:open="defaultsOpen" admin :api="cdnSiteDefaultsApi" />
+    <SiteBatchUpdate
+      v-model:open="batchUpdateOpen"
+      :api="cdnSiteToolsApi"
+      :sites="batchSites"
+      @done="grid.reload()"
+    />
+    <SiteDns
+      v-model:open="dnsOpen"
+      :api="cdnSiteToolsApi"
+      :site-id="dnsSiteId"
+    />
   </Page>
 </template>

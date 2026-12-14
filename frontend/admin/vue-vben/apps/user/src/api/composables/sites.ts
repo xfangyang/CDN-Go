@@ -175,3 +175,31 @@ export const myCertificateApi = {
       updateMask: paths.join(','),
     }),
 };
+
+// M6-05 批量修改, 解析检测 and 导出.
+export const mySiteToolsApi = {
+  batchUpdate: (request: {
+    data: MySite;
+    items: { id?: string; revision?: string }[];
+    paths: string[];
+  }) =>
+    userApi.mySiteService.BatchUpdate({
+      data: request.data,
+      items: request.items.map((item) => ({
+        id: item.id ?? '',
+        revision: item.revision ?? '',
+      })),
+      updateMask: request.paths.join(','),
+    }),
+  checkDns: (id: string) => userApi.mySiteService.CheckDns({ id }),
+};
+/** Every own site, for 导出; at most 10000. */
+export async function fetchAllMySites() {
+  const rows: MySite[] = [];
+  for (let page = 1; page <= 100; page++) {
+    const result = await userApi.mySiteService.List(listQuery(page, 100));
+    rows.push(...(result.items ?? []));
+    if ((result.items ?? []).length < 100) break;
+  }
+  return rows;
+}

@@ -6,7 +6,7 @@ import type {
 
 import { cdnApiClient } from '#/api/cdn-client';
 import { queryClient } from '#/plugins/vue-query';
-import { makeUpdateMask, type PaginationQuery } from '#/transport/rest';
+import { makeUpdateMask, PaginationQuery } from '#/transport/rest';
 
 export type { CdnCertificate, CdnSite };
 
@@ -130,4 +130,38 @@ export const cdnSiteDefaultsApi = {
 /** The template a new site in this package copies. */
 export function resolveCdnSiteDefaults(userPackageId: string) {
   return cdnApiClient.siteService.ResolveDefaults({ userPackageId });
+}
+
+// M6-05 批量修改, 解析检测 and 导出.
+export const cdnSiteToolsApi = {
+  batchUpdate: (request: {
+    data: CdnSite;
+    items: { id?: string; revision?: string }[];
+    paths: string[];
+  }) =>
+    cdnApiClient.siteService.BatchUpdate({
+      data: request.data,
+      items: request.items.map((item) => ({
+        id: item.id ?? '',
+        revision: item.revision ?? '',
+      })),
+      updateMask: makeUpdateMask(request.paths, false),
+    }),
+  checkDns: (id: string) => cdnApiClient.siteService.CheckDns({ id }),
+};
+/** Every site matching the filter, for 导出; at most 10000. */
+export async function fetchAllCdnSites(formValues: Record<string, unknown>) {
+  const rows: CdnSite[] = [];
+  for (let page = 1; page <= 100; page++) {
+    const result = await cdnApiClient.siteService.List(
+      new PaginationQuery({
+        formValues,
+        orderBy: ['-id'],
+        paging: { page, pageSize: 100 },
+      }).toRawParams(),
+    );
+    rows.push(...(result.items ?? []));
+    if ((result.items ?? []).length < 100) break;
+  }
+  return rows;
 }

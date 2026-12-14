@@ -106,7 +106,10 @@
     "CERTIFICATE_TYPE_ZEROSSL": "ZeroSSL",
     "SITE_DEFAULT_SCOPE_GLOBAL": "全局",
     "SITE_DEFAULT_SCOPE_AREA": "区域",
-    "SITE_DEFAULT_SCOPE_USER": "用户"
+    "SITE_DEFAULT_SCOPE_USER": "用户",
+    "SITE_DNS_STATUS_READY": "已生效",
+    "SITE_DNS_STATUS_NOT_READY": "未指向",
+    "SITE_DNS_STATUS_LOOKUP_FAILED": "查询失败"
   },
   "group": "网站分组",
   "groups": "分组管理",
@@ -150,5 +153,24 @@
   "defaultsStored": "此范围已保存",
   "defaultsInherited": "此范围未设置，显示继承的设置",
   "defaultsReset": "清除此范围",
-  "defaultsResetConfirm": "清除后新网站将使用更大范围的默认设置，确定吗？"
+  "defaultsResetConfirm": "清除后新网站将使用更大范围的默认设置，确定吗？",
+  "batchUpdate": "批量修改",
+  "batchUpdateHelp": "已选 {count} 个网站。勾选要修改的部分，每个网站分别按单个修改的规则校验。",
+  "batchUpdatePick": "请至少勾选一项要修改的内容，并检查填写格式",
+  "batchUpdateSubmit": "应用到所选网站",
+  "batchUpdateResult": "结果",
+  "batchUpdateOk": "已修改",
+  "batchSection": {
+    "origin": "源站与回源设置",
+    "cache": "缓存规则",
+    "listen": "HTTP 监听",
+    "advanced": "高级设置",
+    "group": "分组"
+  },
+  "dnsCheck": "解析检测",
+  "dnsExpected": "应指向",
+  "dnsCheckedAt": "检测时间",
+  "export": "导出",
+  "exportFailed": "导出失败",
+  "batchUpdateNone": "请先在列表中勾选网站"
 }

@@ -508,3 +508,72 @@ export function formToSiteTemplate(
     userPackageId: undefined,
   };
 }
+
+/** 批量修改 sections and the update-mask paths each one sends. / M6-05 */
+export const siteBatchSections = {
+  advanced: ['advanced'],
+  cache: ['cacheRules'],
+  group: ['groupId'],
+  listen: ['httpEnabled', 'httpPorts'],
+  origin: ['origin'],
+} as const;
+export type SiteBatchSection = keyof typeof siteBatchSections;
+
+/** Builds a 批量修改 body; throws SiteFormError on unreadable input. */
+export function formToSiteBatch(
+  values: SiteFormValues,
+  sections: SiteBatchSection[],
+): { data: Site; paths: string[] } {
+  if (sections.length === 0) throw new SiteFormError('origins');
+  const site = formToSite({
+    ...values,
+    domains: 'batch.invalid',
+    origins: sections.includes('origin') ? values.origins : '192.0.2.1',
+  });
+  return {
+    data: { ...site, groupId: values.groupId.trim() || '0' },
+    paths: sections.flatMap((section) => [...siteBatchSections[section]]),
+  };
+}
+
+const csvCell = (value: unknown) => {
+  const text = String(value ?? '');
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+};
+
+/** 导出 (CSV), one site per line. / §9.9 列表 */
+export function sitesToCsv(
+  rows: Site[],
+  labels: Record<string, string>,
+  admin = false,
+): string {
+  const header = [
+    'ID',
+    ...(admin ? [labels.userId ?? 'User'] : []),
+    labels.domains ?? 'Domains',
+    labels.httpPorts ?? 'HTTP',
+    labels.httpsPorts ?? 'HTTPS',
+    labels.origins ?? 'Origins',
+    'CNAME',
+    labels.package ?? 'Package',
+    labels.group ?? 'Group',
+    labels.status ?? 'Status',
+  ];
+  const lines = rows.map((row) =>
+    [
+      row.id,
+      ...(admin ? [row.userId] : []),
+      (row.domains ?? []).join(' '),
+      row.httpEnabled === false ? '' : (row.httpPorts ?? []).join(' '),
+      row.httpsEnabled ? (row.httpsPorts ?? []).join(' ') : '',
+      (row.origin?.servers ?? []).map((s) => s.address).join(' '),
+      row.cname,
+      row.userPackageId,
+      row.groupId && row.groupId !== '0' ? row.groupId : '',
+      [row.status, ...(row.disableReasons ?? [])].filter(Boolean).join(' '),
+    ]
+      .map((cell) => csvCell(cell))
+      .join(','),
+  );
+  return [header.map((cell) => csvCell(cell)).join(','), ...lines].join('\n');
+}

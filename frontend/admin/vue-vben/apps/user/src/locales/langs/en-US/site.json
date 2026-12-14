@@ -106,7 +106,10 @@
     "CERTIFICATE_TYPE_ZEROSSL": "ZeroSSL",
     "SITE_DEFAULT_SCOPE_GLOBAL": "Global",
     "SITE_DEFAULT_SCOPE_AREA": "Area",
-    "SITE_DEFAULT_SCOPE_USER": "User"
+    "SITE_DEFAULT_SCOPE_USER": "User",
+    "SITE_DNS_STATUS_READY": "Ready",
+    "SITE_DNS_STATUS_NOT_READY": "Not pointed",
+    "SITE_DNS_STATUS_LOOKUP_FAILED": "Lookup failed"
   },
   "group": "Site group",
   "groups": "Groups",
@@ -150,5 +153,24 @@
   "defaultsStored": "Saved for this scope",
   "defaultsInherited": "Not set for this scope; showing inherited settings",
   "defaultsReset": "Clear this scope",
-  "defaultsResetConfirm": "New sites will use the wider scope's settings. Continue?"
+  "defaultsResetConfirm": "New sites will use the wider scope's settings. Continue?",
+  "batchUpdate": "Batch modify",
+  "batchUpdateHelp": "{count} sites selected. Tick the parts to change; each site is checked like a single update.",
+  "batchUpdatePick": "Tick at least one part to change and check the input",
+  "batchUpdateSubmit": "Apply to selected sites",
+  "batchUpdateResult": "Result",
+  "batchUpdateOk": "Updated",
+  "batchSection": {
+    "origin": "Origin",
+    "cache": "Cache rules",
+    "listen": "HTTP listener",
+    "advanced": "Advanced",
+    "group": "Group"
+  },
+  "dnsCheck": "DNS check",
+  "dnsExpected": "Should point to",
+  "dnsCheckedAt": "Checked at",
+  "export": "Export",
+  "exportFailed": "Export failed",
+  "batchUpdateNone": "Select sites in the list first"
 }

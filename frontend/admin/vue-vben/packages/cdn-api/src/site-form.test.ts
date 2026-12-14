@@ -7,9 +7,11 @@ import {
   emptySiteForm,
   formatTTL,
   formToSite,
+  formToSiteBatch,
   formToSiteTemplate,
   parseTTL,
   SiteFormError,
+  sitesToCsv,
   siteToForm,
   siteUpdatePaths,
 } from './site-form';
@@ -262,5 +264,42 @@ describe('site defaults template', () => {
     expect(filled.userPackageId).toBe('7');
     expect(filled.loadMethod).toBe('SITE_LOAD_METHOD_IP_HASH');
     expect(filled.cacheRules).toBe('ALL 1m');
+  });
+});
+
+// M6-05 批量修改 and 导出.
+describe('site batch update and export', () => {
+  it('sends only the chosen sections', () => {
+    const { data, paths } = formToSiteBatch(
+      { ...emptySiteForm(), cacheRules: 'ALL 1h' },
+      ['cache', 'listen'],
+    );
+    expect(paths).toEqual(['cacheRules', 'httpEnabled', 'httpPorts']);
+    expect(data.cacheRules?.[0]?.ttlSeconds).toBe(3600);
+    expect(() => formToSiteBatch(emptySiteForm(), [])).toThrow(SiteFormError);
+    expect(() =>
+      formToSiteBatch({ ...emptySiteForm(), origins: '' }, ['origin']),
+    ).toThrow(SiteFormError);
+  });
+
+  it('quotes CSV cells', () => {
+    const csv = sitesToCsv(
+      [
+        {
+          cname: 'x.cdn.test',
+          domains: ['a.test', 'b.test'],
+          httpPorts: [80],
+          id: '1',
+          origin: { servers: [{ address: '192.0.2.1' }] },
+          remark: 'a,"b"',
+          status: 'SITE_STATUS_ENABLED',
+        } as Site,
+      ],
+      {},
+      true,
+    );
+    expect(csv.split('\n')[1]).toBe(
+      '1,,a.test b.test,80,,192.0.2.1,x.cdn.test,,,SITE_STATUS_ENABLED',
+    );
   });
 });

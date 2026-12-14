@@ -7547,6 +7547,12 @@ export interface SiteService {
   ResolveDefaults(
     request: cdnservicev1_ResolveSiteDefaultsRequest,
   ): Promise<cdnservicev1_SiteDefaults>;
+  BatchUpdate(
+    request: cdnservicev1_BatchUpdateSitesRequest,
+  ): Promise<cdnservicev1_BatchUpdateSitesResponse>;
+  CheckDns(
+    request: cdnservicev1_CheckSiteDnsRequest,
+  ): Promise<cdnservicev1_CheckSiteDnsResponse>;
 }
 
 export function createSiteServiceClient(
@@ -7808,6 +7814,25 @@ export function createSiteServiceClient(
         service: 'SiteService',
         method: 'ResolveDefaults',
       }) as Promise<cdnservicev1_SiteDefaults>;
+    },
+    BatchUpdate(request) {
+      const path = `/api/admin/v1/sites/batch-update`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'SiteService',
+        method: 'BatchUpdate',
+      }) as Promise<cdnservicev1_BatchUpdateSitesResponse>;
+    },
+    CheckDns(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/sites/${request.id}/dns-check`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'SiteService',
+        method: 'CheckDns',
+      }) as Promise<cdnservicev1_CheckSiteDnsResponse>;
     },
   };
 }
@@ -8109,6 +8134,60 @@ export type cdnservicev1_ResolveSiteDefaultsRequest = {
   userPackageId: string | undefined;
 };
 
+export type cdnservicev1_BatchUpdateSitesRequest = {
+  // Allowed paths: origin, cacheRules, httpEnabled, httpPorts, advanced,
+  // groupId, remark.
+  data: cdnservicev1_Site | undefined;
+  items: cdnservicev1_SiteRef[] | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+// 批量修改: one change applied to each listed site through the normal
+// update checks; every site reports its own result. / M6-05
+export type cdnservicev1_SiteRef = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_BatchUpdateSitesResponse = {
+  failed: number | undefined;
+  results: cdnservicev1_BatchUpdateSiteResult[] | undefined;
+  updated: number | undefined;
+};
+
+export type cdnservicev1_BatchUpdateSiteResult = {
+  id: string | undefined;
+  message: string | undefined;
+  // Empty on success.
+  reason: string | undefined;
+};
+
+export type cdnservicev1_CheckSiteDnsRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CheckSiteDnsResponse = {
+  checkedAt: undefined | wellKnownTimestamp;
+  // The package CNAME the domains should point to.
+  expected: string | undefined;
+  results: cdnservicev1_SiteDnsResult[] | undefined;
+};
+
+export type cdnservicev1_SiteDnsResult = {
+  // The canonical name found; empty when the lookup failed.
+  cname: string | undefined;
+  // A wildcard is checked through one probe name below it.
+  domain: string | undefined;
+  status: cdnservicev1_SiteDnsStatus | undefined;
+};
+
+// 解析检测: read-only DNS lookups; nothing is written to any provider. / §9.9
+export type cdnservicev1_SiteDnsStatus =
+  | 'SITE_DNS_STATUS_LOOKUP_FAILED'
+  | 'SITE_DNS_STATUS_NOT_READY'
+  // The name's CNAME chain reaches the package CNAME or its line name.
+  | 'SITE_DNS_STATUS_READY'
+  | 'SITE_DNS_STATUS_UNSPECIFIED';
 export interface StreamService {
   List(
     request: cdnservicev1_ListStreamsRequest,

@@ -32,6 +32,8 @@ import (
 type SiteRepo struct {
 	packages     *UserPackageRepo
 	entitlements *PackageEntitlementsRepo
+	// LookupCNAME resolves a name for 解析检测; nil uses the system resolver.
+	LookupCNAME func(ctx context.Context, host string) (string, error)
 }
 
 func NewSiteRepo(packages *UserPackageRepo, entitlements *PackageEntitlementsRepo) *SiteRepo {

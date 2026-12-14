@@ -61,7 +61,7 @@ func RegisterStreamServiceHTTPServer(s *http.Server, srv StreamServiceHTTPServer
 	r.GET("/api/admin/v1/streams/{id}", _StreamService_Get30_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/streams", _StreamService_Create20_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/streams/{id}", _StreamService_Update21_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/streams/batch-update", _StreamService_BatchUpdate0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/streams/batch-update", _StreamService_BatchUpdate1_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/streams/{id}/enable", _StreamService_Enable4_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/streams/{id}/disable", _StreamService_Disable4_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/streams/{id}/delete", _StreamService_Delete12_HTTP_Handler(srv))
@@ -162,7 +162,7 @@ func _StreamService_Update21_HTTP_Handler(srv StreamServiceHTTPServer) func(ctx 
 	}
 }
 
-func _StreamService_BatchUpdate0_HTTP_Handler(srv StreamServiceHTTPServer) func(ctx http.Context) error {
+func _StreamService_BatchUpdate1_HTTP_Handler(srv StreamServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.BatchUpdateStreamsRequest
 		if err := ctx.Bind(&in); err != nil {

@@ -238,3 +238,28 @@ func (s *MySiteService) ResolveDefaults(ctx context.Context, q *pb.ResolveSiteDe
 	}
 	return s.Repo.ResolveDefaults(ctx, owner, q.GetUserPackageId())
 }
+
+// 批量修改 and 解析检测 / M6-05.
+func (s *SiteService) BatchUpdate(ctx context.Context, q *pb.BatchUpdateSitesRequest) (*pb.BatchUpdateSitesResponse, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return s.Repo.BatchUpdate(ctx, 0, q)
+}
+func (s *SiteService) CheckDns(ctx context.Context, q *pb.CheckSiteDnsRequest) (*pb.CheckSiteDnsResponse, error) {
+	return s.Repo.CheckDns(ctx, 0, q.GetId())
+}
+func (s *MySiteService) BatchUpdate(ctx context.Context, q *pb.BatchUpdateSitesRequest) (*pb.BatchUpdateSitesResponse, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.BatchUpdate(ctx, owner, q)
+}
+func (s *MySiteService) CheckDns(ctx context.Context, q *pb.CheckSiteDnsRequest) (*pb.CheckSiteDnsResponse, error) {
+	owner, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.CheckDns(ctx, owner, q.GetId())
+}

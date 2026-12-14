@@ -25,6 +25,8 @@ service SiteService {
   rpc UpdateDefaults(UpdateSiteDefaultsRequest) returns (SiteDefaults) {}
   rpc DeleteDefaults(GetSiteDefaultsRequest) returns (google.protobuf.Empty) {}
   rpc ResolveDefaults(ResolveSiteDefaultsRequest) returns (SiteDefaults) {}
+  rpc BatchUpdate(BatchUpdateSitesRequest) returns (BatchUpdateSitesResponse) {}
+  rpc CheckDns(CheckSiteDnsRequest) returns (CheckSiteDnsResponse) {}
 }
 
 service MySiteService {
@@ -44,6 +46,8 @@ service MySiteService {
   rpc UpdateDefaults(UpdateSiteDefaultsRequest) returns (SiteDefaults) {}
   rpc DeleteDefaults(GetSiteDefaultsRequest) returns (google.protobuf.Empty) {}
   rpc ResolveDefaults(ResolveSiteDefaultsRequest) returns (SiteDefaults) {}
+  rpc BatchUpdate(BatchUpdateSitesRequest) returns (BatchUpdateSitesResponse) {}
+  rpc CheckDns(CheckSiteDnsRequest) returns (CheckSiteDnsResponse) {}
 }
 
 enum SiteStatus {
@@ -350,4 +354,54 @@ message UpdateSiteDefaultsRequest {
 // The template a new site in this user package would copy.
 message ResolveSiteDefaultsRequest {
   uint64 user_package_id = 1 [json_name = "userPackageId"];
+}
+
+// 批量修改: one change applied to each listed site through the normal
+// update checks; every site reports its own result. / M6-05
+message SiteRef {
+  uint64 id = 1;
+  uint64 revision = 2;
+}
+message BatchUpdateSitesRequest {
+  repeated SiteRef items = 1;
+  // Allowed paths: origin, cacheRules, httpEnabled, httpPorts, advanced,
+  // groupId, remark.
+  Site data = 2;
+  google.protobuf.FieldMask update_mask = 3 [json_name = "updateMask"];
+}
+message BatchUpdateSiteResult {
+  uint64 id = 1;
+  // Empty on success.
+  string reason = 2;
+  string message = 3;
+}
+message BatchUpdateSitesResponse {
+  repeated BatchUpdateSiteResult results = 1;
+  uint32 updated = 2;
+  uint32 failed = 3;
+}
+
+// 解析检测: read-only DNS lookups; nothing is written to any provider. / §9.9
+enum SiteDnsStatus {
+  SITE_DNS_STATUS_UNSPECIFIED = 0;
+  // The name's CNAME chain reaches the package CNAME or its line name.
+  SITE_DNS_STATUS_READY = 1;
+  SITE_DNS_STATUS_NOT_READY = 2;
+  SITE_DNS_STATUS_LOOKUP_FAILED = 3;
+}
+message CheckSiteDnsRequest {
+  uint64 id = 1;
+}
+message SiteDnsResult {
+  // A wildcard is checked through one probe name below it.
+  string domain = 1;
+  SiteDnsStatus status = 2;
+  // The canonical name found; empty when the lookup failed.
+  string cname = 3;
+}
+message CheckSiteDnsResponse {
+  // The package CNAME the domains should point to.
+  string expected = 1;
+  repeated SiteDnsResult results = 2;
+  google.protobuf.Timestamp checked_at = 3 [json_name = "checkedAt"];
 }

@@ -37,6 +37,8 @@ const (
 	SiteService_UpdateDefaults_FullMethodName  = "/cdn.service.v1.SiteService/UpdateDefaults"
 	SiteService_DeleteDefaults_FullMethodName  = "/cdn.service.v1.SiteService/DeleteDefaults"
 	SiteService_ResolveDefaults_FullMethodName = "/cdn.service.v1.SiteService/ResolveDefaults"
+	SiteService_BatchUpdate_FullMethodName     = "/cdn.service.v1.SiteService/BatchUpdate"
+	SiteService_CheckDns_FullMethodName        = "/cdn.service.v1.SiteService/CheckDns"
 )
 
 // SiteServiceClient is the client API for SiteService service.
@@ -62,6 +64,8 @@ type SiteServiceClient interface {
 	UpdateDefaults(ctx context.Context, in *UpdateSiteDefaultsRequest, opts ...grpc.CallOption) (*SiteDefaults, error)
 	DeleteDefaults(ctx context.Context, in *GetSiteDefaultsRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ResolveDefaults(ctx context.Context, in *ResolveSiteDefaultsRequest, opts ...grpc.CallOption) (*SiteDefaults, error)
+	BatchUpdate(ctx context.Context, in *BatchUpdateSitesRequest, opts ...grpc.CallOption) (*BatchUpdateSitesResponse, error)
+	CheckDns(ctx context.Context, in *CheckSiteDnsRequest, opts ...grpc.CallOption) (*CheckSiteDnsResponse, error)
 }
 
 type siteServiceClient struct {
@@ -232,6 +236,26 @@ func (c *siteServiceClient) ResolveDefaults(ctx context.Context, in *ResolveSite
 	return out, nil
 }
 
+func (c *siteServiceClient) BatchUpdate(ctx context.Context, in *BatchUpdateSitesRequest, opts ...grpc.CallOption) (*BatchUpdateSitesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchUpdateSitesResponse)
+	err := c.cc.Invoke(ctx, SiteService_BatchUpdate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *siteServiceClient) CheckDns(ctx context.Context, in *CheckSiteDnsRequest, opts ...grpc.CallOption) (*CheckSiteDnsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckSiteDnsResponse)
+	err := c.cc.Invoke(ctx, SiteService_CheckDns_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SiteServiceServer is the server API for SiteService service.
 // All implementations must embed UnimplementedSiteServiceServer
 // for forward compatibility.
@@ -255,6 +279,8 @@ type SiteServiceServer interface {
 	UpdateDefaults(context.Context, *UpdateSiteDefaultsRequest) (*SiteDefaults, error)
 	DeleteDefaults(context.Context, *GetSiteDefaultsRequest) (*emptypb.Empty, error)
 	ResolveDefaults(context.Context, *ResolveSiteDefaultsRequest) (*SiteDefaults, error)
+	BatchUpdate(context.Context, *BatchUpdateSitesRequest) (*BatchUpdateSitesResponse, error)
+	CheckDns(context.Context, *CheckSiteDnsRequest) (*CheckSiteDnsResponse, error)
 	mustEmbedUnimplementedSiteServiceServer()
 }
 
@@ -312,6 +338,12 @@ func (UnimplementedSiteServiceServer) DeleteDefaults(context.Context, *GetSiteDe
 }
 func (UnimplementedSiteServiceServer) ResolveDefaults(context.Context, *ResolveSiteDefaultsRequest) (*SiteDefaults, error) {
 	return nil, status.Error(codes.Unimplemented, "method ResolveDefaults not implemented")
+}
+func (UnimplementedSiteServiceServer) BatchUpdate(context.Context, *BatchUpdateSitesRequest) (*BatchUpdateSitesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchUpdate not implemented")
+}
+func (UnimplementedSiteServiceServer) CheckDns(context.Context, *CheckSiteDnsRequest) (*CheckSiteDnsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckDns not implemented")
 }
 func (UnimplementedSiteServiceServer) mustEmbedUnimplementedSiteServiceServer() {}
 func (UnimplementedSiteServiceServer) testEmbeddedByValue()                     {}
@@ -622,6 +654,42 @@ func _SiteService_ResolveDefaults_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SiteService_BatchUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchUpdateSitesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).BatchUpdate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_BatchUpdate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).BatchUpdate(ctx, req.(*BatchUpdateSitesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SiteService_CheckDns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckSiteDnsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).CheckDns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_CheckDns_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).CheckDns(ctx, req.(*CheckSiteDnsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SiteService_ServiceDesc is the grpc.ServiceDesc for SiteService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -693,6 +761,14 @@ var SiteService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "ResolveDefaults",
 			Handler:    _SiteService_ResolveDefaults_Handler,
 		},
+		{
+			MethodName: "BatchUpdate",
+			Handler:    _SiteService_BatchUpdate_Handler,
+		},
+		{
+			MethodName: "CheckDns",
+			Handler:    _SiteService_CheckDns_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "cdn/service/v1/site.proto",
@@ -715,6 +791,8 @@ const (
 	MySiteService_UpdateDefaults_FullMethodName  = "/cdn.service.v1.MySiteService/UpdateDefaults"
 	MySiteService_DeleteDefaults_FullMethodName  = "/cdn.service.v1.MySiteService/DeleteDefaults"
 	MySiteService_ResolveDefaults_FullMethodName = "/cdn.service.v1.MySiteService/ResolveDefaults"
+	MySiteService_BatchUpdate_FullMethodName     = "/cdn.service.v1.MySiteService/BatchUpdate"
+	MySiteService_CheckDns_FullMethodName        = "/cdn.service.v1.MySiteService/CheckDns"
 )
 
 // MySiteServiceClient is the client API for MySiteService service.
@@ -737,6 +815,8 @@ type MySiteServiceClient interface {
 	UpdateDefaults(ctx context.Context, in *UpdateSiteDefaultsRequest, opts ...grpc.CallOption) (*SiteDefaults, error)
 	DeleteDefaults(ctx context.Context, in *GetSiteDefaultsRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ResolveDefaults(ctx context.Context, in *ResolveSiteDefaultsRequest, opts ...grpc.CallOption) (*SiteDefaults, error)
+	BatchUpdate(ctx context.Context, in *BatchUpdateSitesRequest, opts ...grpc.CallOption) (*BatchUpdateSitesResponse, error)
+	CheckDns(ctx context.Context, in *CheckSiteDnsRequest, opts ...grpc.CallOption) (*CheckSiteDnsResponse, error)
 }
 
 type mySiteServiceClient struct {
@@ -907,6 +987,26 @@ func (c *mySiteServiceClient) ResolveDefaults(ctx context.Context, in *ResolveSi
 	return out, nil
 }
 
+func (c *mySiteServiceClient) BatchUpdate(ctx context.Context, in *BatchUpdateSitesRequest, opts ...grpc.CallOption) (*BatchUpdateSitesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchUpdateSitesResponse)
+	err := c.cc.Invoke(ctx, MySiteService_BatchUpdate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mySiteServiceClient) CheckDns(ctx context.Context, in *CheckSiteDnsRequest, opts ...grpc.CallOption) (*CheckSiteDnsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckSiteDnsResponse)
+	err := c.cc.Invoke(ctx, MySiteService_CheckDns_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MySiteServiceServer is the server API for MySiteService service.
 // All implementations must embed UnimplementedMySiteServiceServer
 // for forward compatibility.
@@ -927,6 +1027,8 @@ type MySiteServiceServer interface {
 	UpdateDefaults(context.Context, *UpdateSiteDefaultsRequest) (*SiteDefaults, error)
 	DeleteDefaults(context.Context, *GetSiteDefaultsRequest) (*emptypb.Empty, error)
 	ResolveDefaults(context.Context, *ResolveSiteDefaultsRequest) (*SiteDefaults, error)
+	BatchUpdate(context.Context, *BatchUpdateSitesRequest) (*BatchUpdateSitesResponse, error)
+	CheckDns(context.Context, *CheckSiteDnsRequest) (*CheckSiteDnsResponse, error)
 	mustEmbedUnimplementedMySiteServiceServer()
 }
 
@@ -984,6 +1086,12 @@ func (UnimplementedMySiteServiceServer) DeleteDefaults(context.Context, *GetSite
 }
 func (UnimplementedMySiteServiceServer) ResolveDefaults(context.Context, *ResolveSiteDefaultsRequest) (*SiteDefaults, error) {
 	return nil, status.Error(codes.Unimplemented, "method ResolveDefaults not implemented")
+}
+func (UnimplementedMySiteServiceServer) BatchUpdate(context.Context, *BatchUpdateSitesRequest) (*BatchUpdateSitesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchUpdate not implemented")
+}
+func (UnimplementedMySiteServiceServer) CheckDns(context.Context, *CheckSiteDnsRequest) (*CheckSiteDnsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckDns not implemented")
 }
 func (UnimplementedMySiteServiceServer) mustEmbedUnimplementedMySiteServiceServer() {}
 func (UnimplementedMySiteServiceServer) testEmbeddedByValue()                       {}
@@ -1294,6 +1402,42 @@ func _MySiteService_ResolveDefaults_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MySiteService_BatchUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchUpdateSitesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MySiteServiceServer).BatchUpdate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MySiteService_BatchUpdate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MySiteServiceServer).BatchUpdate(ctx, req.(*BatchUpdateSitesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MySiteService_CheckDns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckSiteDnsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MySiteServiceServer).CheckDns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MySiteService_CheckDns_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MySiteServiceServer).CheckDns(ctx, req.(*CheckSiteDnsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MySiteService_ServiceDesc is the grpc.ServiceDesc for MySiteService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1364,6 +1508,14 @@ var MySiteService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ResolveDefaults",
 			Handler:    _MySiteService_ResolveDefaults_Handler,
+		},
+		{
+			MethodName: "BatchUpdate",
+			Handler:    _MySiteService_BatchUpdate_Handler,
+		},
+		{
+			MethodName: "CheckDns",
+			Handler:    _MySiteService_CheckDns_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -5,11 +5,15 @@ import { ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
+import { sitesToCsv } from '@cdn/api';
+
 import {
+  fetchAllMySites,
   fetchMySiteChoices,
   myCertificateApi,
   mySiteApi,
   mySiteDefaultsApi,
+  mySiteToolsApi,
   useMySites,
 } from '#/api';
 import { $t } from '#/locales';
@@ -17,7 +21,9 @@ import { $t } from '#/locales';
 import PackageListState from '../packages/package-list-state.vue';
 import PackagePages from '../packages/package-pages.vue';
 import SiteBatch from './site-batch.vue';
+import SiteBatchUpdate from './site-batch-update.vue';
 import SiteDefaults from './site-defaults.vue';
+import SiteDns from './site-dns.vue';
 import SiteDrawer from './site-drawer.vue';
 import SiteGroups from './site-groups.vue';
 
@@ -28,6 +34,59 @@ const error = ref('');
 const batchOpen = ref(false);
 const groupsOpen = ref(false);
 const defaultsOpen = ref(false);
+const batchUpdateOpen = ref(false);
+const selectedKeys = ref<string[]>([]);
+const batchSites = ref<MySite[]>([]);
+const batchGroups = ref<{ label: string; value: string }[]>([]);
+const dnsOpen = ref(false);
+const dnsSiteId = ref('');
+
+// M6-05 批量修改, 解析检测 and 导出.
+async function openBatchUpdate() {
+  error.value = '';
+  batchSites.value = (sites.data.value?.items ?? []).filter((row) =>
+    selectedKeys.value.includes(row.id ?? ''),
+  );
+  if (batchSites.value.length === 0) {
+    error.value = $t('site.batchUpdateNone');
+    return;
+  }
+  const choices = await fetchMySiteChoices();
+  batchGroups.value = choices.groups;
+  batchUpdateOpen.value = true;
+}
+function checkDns(row: MySite) {
+  dnsSiteId.value = row.id ?? '';
+  dnsOpen.value = true;
+}
+async function exportSites() {
+  error.value = '';
+  try {
+    const rows = await fetchAllMySites();
+    const labels = Object.fromEntries(
+      [
+        'domains',
+        'group',
+        'httpPorts',
+        'httpsPorts',
+        'origins',
+        'package',
+        'status',
+      ].map((key) => [key, $t(`site.${key}`)]),
+    );
+    const blob = new Blob([`\uFEFF${sitesToCsv(rows, labels)}`], {
+      type: 'text/csv;charset=utf-8',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'sites.csv';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  } catch (error_) {
+    console.error(error_);
+    error.value = $t('site.exportFailed');
+  }
+}
 type Option = { label: string; value: string };
 const groupOptions = ref<Option[]>([]);
 const packageOptions = ref<Option[]>([]);
@@ -95,6 +154,12 @@ async function run(action: () => Promise<unknown>) {
         <a-button data-testid="user-site-defaults" @click="defaultsOpen = true">
           {{ $t('site.defaults') }}
         </a-button>
+        <a-button data-testid="user-site-batch-update" @click="openBatchUpdate">
+          {{ $t('site.batchUpdate') }}
+        </a-button>
+        <a-button data-testid="user-site-export" @click="exportSites">
+          {{ $t('site.export') }}
+        </a-button>
         <a-button :loading="sites.isFetching.value" @click="sites.refetch()">
           {{ $t('site.refresh') }}
         </a-button>
@@ -126,6 +191,11 @@ async function run(action: () => Promise<unknown>) {
           :columns="columns"
           :data-source="sites.data.value?.items ?? []"
           :pagination="false"
+          :row-selection="{
+            selectedRowKeys: selectedKeys,
+            onChange: (keys: (number | string)[]) =>
+              (selectedKeys = keys.map(String)),
+          }"
           :scroll="{ x: 720 }"
         >
           <template #bodyCell="{ column, record }">
@@ -164,6 +234,13 @@ async function run(action: () => Promise<unknown>) {
                 "
               >
                 {{ $t(enabled(record) ? 'site.disable' : 'site.enable') }}
+              </a-button>
+              <a-button
+                type="link"
+                :data-testid="`user-site-dns-${record.id}`"
+                @click="checkDns(record)"
+              >
+                {{ $t('site.dnsCheck') }}
               </a-button>
               <a-popconfirm
                 :title="$t('site.confirmApplyCertificate')"
@@ -205,5 +282,17 @@ async function run(action: () => Promise<unknown>) {
     />
     <SiteGroups v-model:open="groupsOpen" @changed="sites.refetch()" />
     <SiteDefaults v-model:open="defaultsOpen" :api="mySiteDefaultsApi" />
+    <SiteBatchUpdate
+      v-model:open="batchUpdateOpen"
+      :api="mySiteToolsApi"
+      :groups="batchGroups"
+      :sites="batchSites"
+      @done="sites.refetch()"
+    />
+    <SiteDns
+      v-model:open="dnsOpen"
+      :api="mySiteToolsApi"
+      :site-id="dnsSiteId"
+    />
   </Page>
 </template>

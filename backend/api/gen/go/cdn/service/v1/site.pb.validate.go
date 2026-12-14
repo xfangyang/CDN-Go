@@ -3989,3 +3989,924 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = ResolveSiteDefaultsRequestValidationError{}
+
+// Validate checks the field values on SiteRef with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteRef) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteRef with the rules defined in the
+// proto definition for this message. If any rules are violated, the result is
+// a list of violation errors wrapped in SiteRefMultiError, or nil if none found.
+func (m *SiteRef) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteRef) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Revision
+
+	if len(errors) > 0 {
+		return SiteRefMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteRefMultiError is an error wrapping multiple validation errors returned
+// by SiteRef.ValidateAll() if the designated constraints aren't met.
+type SiteRefMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteRefMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteRefMultiError) AllErrors() []error { return m }
+
+// SiteRefValidationError is the validation error returned by SiteRef.Validate
+// if the designated constraints aren't met.
+type SiteRefValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteRefValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteRefValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteRefValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteRefValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteRefValidationError) ErrorName() string { return "SiteRefValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteRefValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteRef.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteRefValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteRefValidationError{}
+
+// Validate checks the field values on BatchUpdateSitesRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *BatchUpdateSitesRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on BatchUpdateSitesRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// BatchUpdateSitesRequestMultiError, or nil if none found.
+func (m *BatchUpdateSitesRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *BatchUpdateSitesRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetItems() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, BatchUpdateSitesRequestValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, BatchUpdateSitesRequestValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return BatchUpdateSitesRequestValidationError{
+					field:  fmt.Sprintf("Items[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if all {
+		switch v := interface{}(m.GetData()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, BatchUpdateSitesRequestValidationError{
+					field:  "Data",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, BatchUpdateSitesRequestValidationError{
+					field:  "Data",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetData()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return BatchUpdateSitesRequestValidationError{
+				field:  "Data",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetUpdateMask()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, BatchUpdateSitesRequestValidationError{
+					field:  "UpdateMask",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, BatchUpdateSitesRequestValidationError{
+					field:  "UpdateMask",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetUpdateMask()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return BatchUpdateSitesRequestValidationError{
+				field:  "UpdateMask",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return BatchUpdateSitesRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// BatchUpdateSitesRequestMultiError is an error wrapping multiple validation
+// errors returned by BatchUpdateSitesRequest.ValidateAll() if the designated
+// constraints aren't met.
+type BatchUpdateSitesRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m BatchUpdateSitesRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m BatchUpdateSitesRequestMultiError) AllErrors() []error { return m }
+
+// BatchUpdateSitesRequestValidationError is the validation error returned by
+// BatchUpdateSitesRequest.Validate if the designated constraints aren't met.
+type BatchUpdateSitesRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e BatchUpdateSitesRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e BatchUpdateSitesRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e BatchUpdateSitesRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e BatchUpdateSitesRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e BatchUpdateSitesRequestValidationError) ErrorName() string {
+	return "BatchUpdateSitesRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e BatchUpdateSitesRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sBatchUpdateSitesRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = BatchUpdateSitesRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = BatchUpdateSitesRequestValidationError{}
+
+// Validate checks the field values on BatchUpdateSiteResult with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *BatchUpdateSiteResult) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on BatchUpdateSiteResult with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// BatchUpdateSiteResultMultiError, or nil if none found.
+func (m *BatchUpdateSiteResult) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *BatchUpdateSiteResult) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Reason
+
+	// no validation rules for Message
+
+	if len(errors) > 0 {
+		return BatchUpdateSiteResultMultiError(errors)
+	}
+
+	return nil
+}
+
+// BatchUpdateSiteResultMultiError is an error wrapping multiple validation
+// errors returned by BatchUpdateSiteResult.ValidateAll() if the designated
+// constraints aren't met.
+type BatchUpdateSiteResultMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m BatchUpdateSiteResultMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m BatchUpdateSiteResultMultiError) AllErrors() []error { return m }
+
+// BatchUpdateSiteResultValidationError is the validation error returned by
+// BatchUpdateSiteResult.Validate if the designated constraints aren't met.
+type BatchUpdateSiteResultValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e BatchUpdateSiteResultValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e BatchUpdateSiteResultValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e BatchUpdateSiteResultValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e BatchUpdateSiteResultValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e BatchUpdateSiteResultValidationError) ErrorName() string {
+	return "BatchUpdateSiteResultValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e BatchUpdateSiteResultValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sBatchUpdateSiteResult.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = BatchUpdateSiteResultValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = BatchUpdateSiteResultValidationError{}
+
+// Validate checks the field values on BatchUpdateSitesResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *BatchUpdateSitesResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on BatchUpdateSitesResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// BatchUpdateSitesResponseMultiError, or nil if none found.
+func (m *BatchUpdateSitesResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *BatchUpdateSitesResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetResults() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, BatchUpdateSitesResponseValidationError{
+						field:  fmt.Sprintf("Results[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, BatchUpdateSitesResponseValidationError{
+						field:  fmt.Sprintf("Results[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return BatchUpdateSitesResponseValidationError{
+					field:  fmt.Sprintf("Results[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for Updated
+
+	// no validation rules for Failed
+
+	if len(errors) > 0 {
+		return BatchUpdateSitesResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// BatchUpdateSitesResponseMultiError is an error wrapping multiple validation
+// errors returned by BatchUpdateSitesResponse.ValidateAll() if the designated
+// constraints aren't met.
+type BatchUpdateSitesResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m BatchUpdateSitesResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m BatchUpdateSitesResponseMultiError) AllErrors() []error { return m }
+
+// BatchUpdateSitesResponseValidationError is the validation error returned by
+// BatchUpdateSitesResponse.Validate if the designated constraints aren't met.
+type BatchUpdateSitesResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e BatchUpdateSitesResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e BatchUpdateSitesResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e BatchUpdateSitesResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e BatchUpdateSitesResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e BatchUpdateSitesResponseValidationError) ErrorName() string {
+	return "BatchUpdateSitesResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e BatchUpdateSitesResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sBatchUpdateSitesResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = BatchUpdateSitesResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = BatchUpdateSitesResponseValidationError{}
+
+// Validate checks the field values on CheckSiteDnsRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *CheckSiteDnsRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on CheckSiteDnsRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// CheckSiteDnsRequestMultiError, or nil if none found.
+func (m *CheckSiteDnsRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *CheckSiteDnsRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	if len(errors) > 0 {
+		return CheckSiteDnsRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// CheckSiteDnsRequestMultiError is an error wrapping multiple validation
+// errors returned by CheckSiteDnsRequest.ValidateAll() if the designated
+// constraints aren't met.
+type CheckSiteDnsRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m CheckSiteDnsRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m CheckSiteDnsRequestMultiError) AllErrors() []error { return m }
+
+// CheckSiteDnsRequestValidationError is the validation error returned by
+// CheckSiteDnsRequest.Validate if the designated constraints aren't met.
+type CheckSiteDnsRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e CheckSiteDnsRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e CheckSiteDnsRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e CheckSiteDnsRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e CheckSiteDnsRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e CheckSiteDnsRequestValidationError) ErrorName() string {
+	return "CheckSiteDnsRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e CheckSiteDnsRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sCheckSiteDnsRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = CheckSiteDnsRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = CheckSiteDnsRequestValidationError{}
+
+// Validate checks the field values on SiteDnsResult with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteDnsResult) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteDnsResult with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteDnsResultMultiError, or
+// nil if none found.
+func (m *SiteDnsResult) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteDnsResult) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Domain
+
+	// no validation rules for Status
+
+	// no validation rules for Cname
+
+	if len(errors) > 0 {
+		return SiteDnsResultMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteDnsResultMultiError is an error wrapping multiple validation errors
+// returned by SiteDnsResult.ValidateAll() if the designated constraints
+// aren't met.
+type SiteDnsResultMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteDnsResultMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteDnsResultMultiError) AllErrors() []error { return m }
+
+// SiteDnsResultValidationError is the validation error returned by
+// SiteDnsResult.Validate if the designated constraints aren't met.
+type SiteDnsResultValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteDnsResultValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteDnsResultValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteDnsResultValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteDnsResultValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteDnsResultValidationError) ErrorName() string { return "SiteDnsResultValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteDnsResultValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteDnsResult.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteDnsResultValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteDnsResultValidationError{}
+
+// Validate checks the field values on CheckSiteDnsResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *CheckSiteDnsResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on CheckSiteDnsResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// CheckSiteDnsResponseMultiError, or nil if none found.
+func (m *CheckSiteDnsResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *CheckSiteDnsResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Expected
+
+	for idx, item := range m.GetResults() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, CheckSiteDnsResponseValidationError{
+						field:  fmt.Sprintf("Results[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, CheckSiteDnsResponseValidationError{
+						field:  fmt.Sprintf("Results[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return CheckSiteDnsResponseValidationError{
+					field:  fmt.Sprintf("Results[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if all {
+		switch v := interface{}(m.GetCheckedAt()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, CheckSiteDnsResponseValidationError{
+					field:  "CheckedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, CheckSiteDnsResponseValidationError{
+					field:  "CheckedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetCheckedAt()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return CheckSiteDnsResponseValidationError{
+				field:  "CheckedAt",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return CheckSiteDnsResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// CheckSiteDnsResponseMultiError is an error wrapping multiple validation
+// errors returned by CheckSiteDnsResponse.ValidateAll() if the designated
+// constraints aren't met.
+type CheckSiteDnsResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m CheckSiteDnsResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m CheckSiteDnsResponseMultiError) AllErrors() []error { return m }
+
+// CheckSiteDnsResponseValidationError is the validation error returned by
+// CheckSiteDnsResponse.Validate if the designated constraints aren't met.
+type CheckSiteDnsResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e CheckSiteDnsResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e CheckSiteDnsResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e CheckSiteDnsResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e CheckSiteDnsResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e CheckSiteDnsResponseValidationError) ErrorName() string {
+	return "CheckSiteDnsResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e CheckSiteDnsResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sCheckSiteDnsResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = CheckSiteDnsResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = CheckSiteDnsResponseValidationError{}

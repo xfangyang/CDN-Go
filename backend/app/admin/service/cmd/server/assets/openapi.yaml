@@ -10545,6 +10545,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/BatchCreateSitesResponse'
+    /api/admin/v1/sites/batch-update:
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_BatchUpdate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchUpdateSitesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchUpdateSitesResponse'
     /api/admin/v1/sites/{id}:
         get:
             tags:
@@ -10631,6 +10649,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Site'
+    /api/admin/v1/sites/{id}/dns-check:
+        get:
+            tags:
+                - SiteService
+            operationId: SiteService_CheckDns
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CheckSiteDnsResponse'
     /api/admin/v1/sites/{id}/enable:
         post:
             tags:
@@ -14927,6 +14963,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/BatchCreateSitesResponse'
+    /api/user/v1/sites/batch-update:
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_BatchUpdate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchUpdateSitesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchUpdateSitesResponse'
     /api/user/v1/sites/{id}:
         get:
             tags:
@@ -15013,6 +15067,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Site'
+    /api/user/v1/sites/{id}/dns-check:
+        get:
+            tags:
+                - MySiteService
+            operationId: MySiteService_CheckDns
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CheckSiteDnsResponse'
     /api/user/v1/sites/{id}/enable:
         post:
             tags:
@@ -16847,6 +16919,45 @@ components:
                 failed:
                     type: integer
                     format: uint32
+        BatchUpdateSiteResult:
+            type: object
+            properties:
+                id:
+                    type: string
+                reason:
+                    type: string
+                    description: Empty on success.
+                message:
+                    type: string
+        BatchUpdateSitesRequest:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteRef'
+                data:
+                    allOf:
+                        - $ref: '#/components/schemas/Site'
+                    description: |-
+                        Allowed paths: origin, cacheRules, httpEnabled, httpPorts, advanced,
+                         groupId, remark.
+                updateMask:
+                    type: string
+                    format: field-mask
+        BatchUpdateSitesResponse:
+            type: object
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BatchUpdateSiteResult'
+                updated:
+                    type: integer
+                    format: uint32
+                failed:
+                    type: integer
+                    format: uint32
         BatchUpdateStreamResult:
             type: object
             properties:
@@ -17316,6 +17427,19 @@ components:
                     type: string
                 note:
                     type: string
+        CheckSiteDnsResponse:
+            type: object
+            properties:
+                expected:
+                    type: string
+                    description: The package CNAME the domains should point to.
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteDnsResult'
+                checkedAt:
+                    type: string
+                    format: date-time
         CleanupTenantDataRequest:
             type: object
             properties:
@@ -24177,6 +24301,23 @@ components:
                  (USER, then AREA of the package, then GLOBAL, then built-in values).
                  Only these Site fields are used: http_enabled, http_ports, origin without
                  servers, cache_rules, https (hsts, http2) and advanced. / R-SITE-02
+        SiteDnsResult:
+            type: object
+            properties:
+                domain:
+                    type: string
+                    description: A wildcard is checked through one probe name below it.
+                status:
+                    enum:
+                        - SITE_DNS_STATUS_UNSPECIFIED
+                        - SITE_DNS_STATUS_READY
+                        - SITE_DNS_STATUS_NOT_READY
+                        - SITE_DNS_STATUS_LOOKUP_FAILED
+                    type: string
+                    format: enum
+                cname:
+                    type: string
+                    description: The canonical name found; empty when the lookup failed.
         SiteErrorPage:
             type: object
             properties:
@@ -24312,6 +24453,16 @@ components:
                 keepPath:
                     type: boolean
                     description: Append the original path and query to the target.
+        SiteRef:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: string
+            description: |-
+                批量修改: one change applied to each listed site through the normal
+                 update checks; every site reports its own result. / M6-05
         SlowLogEntry:
             type: object
             properties:

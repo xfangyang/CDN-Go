@@ -55,4 +55,10 @@ service SiteService {
   rpc ResolveDefaults(cdn.service.v1.ResolveSiteDefaultsRequest) returns (cdn.service.v1.SiteDefaults) {
     option (google.api.http) = {get: "/api/admin/v1/site-defaults/resolve"};
   }
+  rpc BatchUpdate(cdn.service.v1.BatchUpdateSitesRequest) returns (cdn.service.v1.BatchUpdateSitesResponse) {
+    option (google.api.http) = {post: "/api/admin/v1/sites/batch-update" body: "*"};
+  }
+  rpc CheckDns(cdn.service.v1.CheckSiteDnsRequest) returns (cdn.service.v1.CheckSiteDnsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/sites/{id}/dns-check"};
+  }
 }
