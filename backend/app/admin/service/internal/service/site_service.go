@@ -188,3 +188,53 @@ func (s *MySiteService) DeleteGroup(ctx context.Context, q *pb.DeleteSiteGroupRe
 	}
 	return &emptypb.Empty{}, s.Repo.DeleteGroup(ctx, owner, q.GetId())
 }
+
+// 默认设置 / R-SITE-02: admins edit GLOBAL, AREA and any USER template;
+// customers only their own USER template.
+func (s *SiteService) GetDefaults(ctx context.Context, q *pb.GetSiteDefaultsRequest) (*pb.SiteDefaults, error) {
+	return s.Repo.GetDefaults(ctx, 0, q)
+}
+func (s *SiteService) UpdateDefaults(ctx context.Context, q *pb.UpdateSiteDefaultsRequest) (*pb.SiteDefaults, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return s.Repo.UpdateDefaults(ctx, 0, q)
+}
+func (s *SiteService) DeleteDefaults(ctx context.Context, q *pb.GetSiteDefaultsRequest) (*emptypb.Empty, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, s.Repo.DeleteDefaults(ctx, 0, q)
+}
+func (s *SiteService) ResolveDefaults(ctx context.Context, q *pb.ResolveSiteDefaultsRequest) (*pb.SiteDefaults, error) {
+	return s.Repo.ResolveDefaults(ctx, 0, q.GetUserPackageId())
+}
+
+func (s *MySiteService) GetDefaults(ctx context.Context, q *pb.GetSiteDefaultsRequest) (*pb.SiteDefaults, error) {
+	owner, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.GetDefaults(ctx, owner, q)
+}
+func (s *MySiteService) UpdateDefaults(ctx context.Context, q *pb.UpdateSiteDefaultsRequest) (*pb.SiteDefaults, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.UpdateDefaults(ctx, owner, q)
+}
+func (s *MySiteService) DeleteDefaults(ctx context.Context, q *pb.GetSiteDefaultsRequest) (*emptypb.Empty, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, s.Repo.DeleteDefaults(ctx, owner, q)
+}
+func (s *MySiteService) ResolveDefaults(ctx context.Context, q *pb.ResolveSiteDefaultsRequest) (*pb.SiteDefaults, error) {
+	owner, err := customerOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.ResolveDefaults(ctx, owner, q.GetUserPackageId())
+}

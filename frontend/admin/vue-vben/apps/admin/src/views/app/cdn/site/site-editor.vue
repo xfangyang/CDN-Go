@@ -23,6 +23,8 @@ defineProps<{
   creating: boolean;
   groups?: { label: string; value: string }[];
   packages?: { label: string; value: string }[];
+  /** 默认设置: edit a template without identity, origin servers or certificate. */
+  template?: boolean;
 }>();
 const model = defineModel<SiteFormValues>({ required: true });
 
@@ -50,7 +52,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
 <template>
   <Form layout="vertical" data-testid="site-editor">
     <Tabs>
-      <TabPane key="basic" :tab="$t('site.tabBasic')">
+      <TabPane v-if="!template" key="basic" :tab="$t('site.tabBasic')">
         <FormItem v-if="admin" :label="$t('site.userId')" required>
           <Input
             v-model:value="model.userId"
@@ -102,6 +104,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
       </TabPane>
       <TabPane key="origin" :tab="$t('site.tabOrigin')">
         <FormItem
+          v-if="!template"
           :label="$t('site.origins')"
           :extra="$t('site.originsHelp')"
           required
@@ -144,13 +147,13 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             data-testid="site-http-ports"
           />
         </FormItem>
-        <FormItem :label="$t('site.httpsEnabled')">
+        <FormItem v-if="!template" :label="$t('site.httpsEnabled')">
           <Switch
             v-model:checked="model.httpsEnabled"
             data-testid="site-https-enabled"
           />
         </FormItem>
-        <template v-if="model.httpsEnabled">
+        <template v-if="model.httpsEnabled && !template">
           <FormItem :label="$t('site.httpsPorts')">
             <Input
               v-model:value="model.httpsPorts"
@@ -174,6 +177,14 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
               :placeholder="$t('site.redirectPortHelp')"
             />
           </FormItem>
+          <FormItem :label="$t('site.hsts')">
+            <Switch v-model:checked="model.hsts" />
+          </FormItem>
+          <FormItem :label="$t('site.http2')">
+            <Switch v-model:checked="model.http2" />
+          </FormItem>
+        </template>
+        <template v-if="template">
           <FormItem :label="$t('site.hsts')">
             <Switch v-model:checked="model.hsts" />
           </FormItem>

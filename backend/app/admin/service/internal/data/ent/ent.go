@@ -113,6 +113,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/sitedefault"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
 	"cdn-go/app/admin/service/internal/data/ent/stream"
@@ -319,6 +320,7 @@ func checkColumn(t, c string) error {
 			scopedsetting.Table:            scopedsetting.ValidColumn,
 			secretrotation.Table:           secretrotation.ValidColumn,
 			site.Table:                     site.ValidColumn,
+			sitedefault.Table:              sitedefault.ValidColumn,
 			sitedomain.Table:               sitedomain.ValidColumn,
 			sitegroup.Table:                sitegroup.ValidColumn,
 			stream.Table:                   stream.ValidColumn,

@@ -9,6 +9,7 @@ import {
   fetchMySiteChoices,
   myCertificateApi,
   mySiteApi,
+  mySiteDefaultsApi,
   useMySites,
 } from '#/api';
 import { $t } from '#/locales';
@@ -16,6 +17,7 @@ import { $t } from '#/locales';
 import PackageListState from '../packages/package-list-state.vue';
 import PackagePages from '../packages/package-pages.vue';
 import SiteBatch from './site-batch.vue';
+import SiteDefaults from './site-defaults.vue';
 import SiteDrawer from './site-drawer.vue';
 import SiteGroups from './site-groups.vue';
 
@@ -25,6 +27,7 @@ const sites = useMySites(page, pageSize);
 const error = ref('');
 const batchOpen = ref(false);
 const groupsOpen = ref(false);
+const defaultsOpen = ref(false);
 type Option = { label: string; value: string };
 const groupOptions = ref<Option[]>([]);
 const packageOptions = ref<Option[]>([]);
@@ -88,6 +91,9 @@ async function run(action: () => Promise<unknown>) {
         </a-button>
         <a-button data-testid="user-site-groups" @click="groupsOpen = true">
           {{ $t('site.groups') }}
+        </a-button>
+        <a-button data-testid="user-site-defaults" @click="defaultsOpen = true">
+          {{ $t('site.defaults') }}
         </a-button>
         <a-button :loading="sites.isFetching.value" @click="sites.refetch()">
           {{ $t('site.refresh') }}
@@ -198,5 +204,6 @@ async function run(action: () => Promise<unknown>) {
       @done="sites.refetch()"
     />
     <SiteGroups v-model:open="groupsOpen" @changed="sites.refetch()" />
+    <SiteDefaults v-model:open="defaultsOpen" :api="mySiteDefaultsApi" />
   </Page>
 </template>

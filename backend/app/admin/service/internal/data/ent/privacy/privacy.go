@@ -2751,6 +2751,30 @@ func (f SiteMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) 
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.SiteMutation", m)
 }
 
+// The SiteDefaultQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type SiteDefaultQueryRuleFunc func(context.Context, *ent.SiteDefaultQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f SiteDefaultQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.SiteDefaultQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.SiteDefaultQuery", q)
+}
+
+// The SiteDefaultMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type SiteDefaultMutationRuleFunc func(context.Context, *ent.SiteDefaultMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f SiteDefaultMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.SiteDefaultMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.SiteDefaultMutation", m)
+}
+
 // The SiteDomainQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type SiteDomainQueryRuleFunc func(context.Context, *ent.SiteDomainQuery) error
@@ -3654,6 +3678,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.SiteQuery:
 		return q.Filter(), nil
+	case *ent.SiteDefaultQuery:
+		return q.Filter(), nil
 	case *ent.SiteDomainQuery:
 		return q.Filter(), nil
 	case *ent.SiteGroupQuery:
@@ -3934,6 +3960,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.SecretRotationMutation:
 		return m.Filter(), nil
 	case *ent.SiteMutation:
+		return m.Filter(), nil
+	case *ent.SiteDefaultMutation:
 		return m.Filter(), nil
 	case *ent.SiteDomainMutation:
 		return m.Filter(), nil

@@ -10276,6 +10276,83 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/SystemSetting'
+    /api/admin/v1/site-defaults:
+        get:
+            tags:
+                - SiteService
+            operationId: SiteService_GetDefaults
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - SITE_DEFAULT_SCOPE_UNSPECIFIED
+                        - SITE_DEFAULT_SCOPE_GLOBAL
+                        - SITE_DEFAULT_SCOPE_AREA
+                        - SITE_DEFAULT_SCOPE_USER
+                    type: string
+                    format: enum
+                - name: scopeId
+                  in: query
+                  description: Area ID or user ID; ignored for GLOBAL and in the user portal.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteDefaults'
+        put:
+            tags:
+                - SiteService
+            operationId: SiteService_UpdateDefaults
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSiteDefaultsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteDefaults'
+    /api/admin/v1/site-defaults/delete:
+        post:
+            tags:
+                - SiteService
+            operationId: SiteService_DeleteDefaults
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GetSiteDefaultsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/site-defaults/resolve:
+        get:
+            tags:
+                - SiteService
+            operationId: SiteService_ResolveDefaults
+            parameters:
+                - name: userPackageId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteDefaults'
     /api/admin/v1/site-groups:
         get:
             tags:
@@ -14581,6 +14658,83 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/site-defaults:
+        get:
+            tags:
+                - MySiteService
+            operationId: MySiteService_GetDefaults
+            parameters:
+                - name: scope
+                  in: query
+                  schema:
+                    enum:
+                        - SITE_DEFAULT_SCOPE_UNSPECIFIED
+                        - SITE_DEFAULT_SCOPE_GLOBAL
+                        - SITE_DEFAULT_SCOPE_AREA
+                        - SITE_DEFAULT_SCOPE_USER
+                    type: string
+                    format: enum
+                - name: scopeId
+                  in: query
+                  description: Area ID or user ID; ignored for GLOBAL and in the user portal.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteDefaults'
+        put:
+            tags:
+                - MySiteService
+            operationId: MySiteService_UpdateDefaults
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSiteDefaultsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteDefaults'
+    /api/user/v1/site-defaults/delete:
+        post:
+            tags:
+                - MySiteService
+            operationId: MySiteService_DeleteDefaults
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GetSiteDefaultsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/site-defaults/resolve:
+        get:
+            tags:
+                - MySiteService
+            operationId: MySiteService_ResolveDefaults
+            parameters:
+                - name: userPackageId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SiteDefaults'
     /api/user/v1/site-groups:
         get:
             tags:
@@ -18676,6 +18830,20 @@ components:
                         - MFA_REQUIRED
                     type: string
                     format: enum
+        GetSiteDefaultsRequest:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - SITE_DEFAULT_SCOPE_UNSPECIFIED
+                        - SITE_DEFAULT_SCOPE_GLOBAL
+                        - SITE_DEFAULT_SCOPE_AREA
+                        - SITE_DEFAULT_SCOPE_USER
+                    type: string
+                    format: enum
+                scopeId:
+                    type: string
+                    description: Area ID or user ID; ignored for GLOBAL and in the user portal.
         GoRuntimeInfo:
             type: object
             properties:
@@ -23981,6 +24149,34 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SiteCacheBypass'
+        SiteDefaults:
+            type: object
+            properties:
+                scope:
+                    enum:
+                        - SITE_DEFAULT_SCOPE_UNSPECIFIED
+                        - SITE_DEFAULT_SCOPE_GLOBAL
+                        - SITE_DEFAULT_SCOPE_AREA
+                        - SITE_DEFAULT_SCOPE_USER
+                    type: string
+                    format: enum
+                scopeId:
+                    type: string
+                template:
+                    $ref: '#/components/schemas/Site'
+                stored:
+                    type: boolean
+                    description: |-
+                        False when nothing is stored at this scope and the template shown is the
+                         one a new site would inherit from a wider scope.
+                updatedAt:
+                    type: string
+                    format: date-time
+            description: |-
+                A template copied into new sites; the most specific stored scope wins
+                 (USER, then AREA of the package, then GLOBAL, then built-in values).
+                 Only these Site fields are used: http_enabled, http_ports, origin without
+                 servers, cache_rules, https (hsts, http2) and advanced. / R-SITE-02
         SiteErrorPage:
             type: object
             properties:
@@ -25295,6 +25491,11 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        UpdateSiteDefaultsRequest:
+            type: object
+            properties:
+                defaults:
+                    $ref: '#/components/schemas/SiteDefaults'
         UpdateSiteGroupRequest:
             type: object
             properties:

@@ -434,3 +434,77 @@ export function siteUpdatePaths(next: Site, previous: Site): string[] {
     (previous.domains ?? []).join('\n').toLowerCase();
   return same ? paths : ['domains', ...paths];
 }
+
+/** The form fields a 默认设置 template carries. / R-SITE-02 */
+const templateFields = [
+  'cacheRules',
+  'fixedHost',
+  'hostMode',
+  'hotlinkAllowEmpty',
+  'hotlinkDomains',
+  'hotlinkMode',
+  'hsts',
+  'http2',
+  'httpEnabled',
+  'httpPorts',
+  'loadMethod',
+  'page50x',
+  'page404',
+  'protocol',
+  'redirects',
+  'requestHeaders',
+  'responseHeaders',
+  'websocket',
+] as const satisfies readonly (keyof SiteFormValues)[];
+
+/**
+ * Copies a template's fields into a new-site form, keeping what identifies
+ * the site (owner, package, domains, origin addresses, certificate).
+ */
+export function applySiteTemplate(
+  values: SiteFormValues,
+  template?: Site,
+): SiteFormValues {
+  const source = siteToForm(template ?? ({} as Site));
+  return {
+    ...values,
+    ...Object.fromEntries(templateFields.map((key) => [key, source[key]])),
+  };
+}
+
+/** Builds a 默认设置 template; throws SiteFormError on unreadable input. */
+export function formToSiteTemplate(
+  values: SiteFormValues,
+  previous?: Site,
+): Site {
+  const site = formToSite(
+    {
+      ...values,
+      domains: 'template.invalid',
+      forceHttps: false,
+      httpsEnabled: false,
+      origins: '192.0.2.1',
+      redirectPort: '',
+    },
+    previous,
+  );
+  return {
+    ...site,
+    certificateId: undefined,
+    domains: undefined,
+    groupId: undefined,
+    https: { forceHttps: false, hsts: values.hsts, http2: values.http2 },
+    httpsEnabled: undefined,
+    httpsPorts: undefined,
+    id: undefined,
+    origin: {
+      ...site.origin,
+      httpPort: previous?.origin?.httpPort,
+      servers: [],
+    },
+    remark: undefined,
+    revision: undefined,
+    userId: undefined,
+    userPackageId: undefined,
+  };
+}

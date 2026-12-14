@@ -3,11 +3,12 @@ import type { SiteFormValues } from '@cdn/api';
 
 import type { MySite } from '#/api';
 
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
 import {
+  applySiteTemplate,
   emptySiteForm,
   formToSite,
   SiteFormError,
@@ -34,6 +35,25 @@ const [Drawer, drawer] = useVbenDrawer({
     if (open) void load(drawer.getData<{ id?: string }>()?.id);
   },
 });
+
+// R-SITE-02: a new site starts from the 默认设置 its package resolves to.
+let defaultsTimer: ReturnType<typeof setTimeout> | undefined;
+watch(
+  () => values.value.userPackageId,
+  (id) => {
+    clearTimeout(defaultsTimer);
+    if (original.value || !/^[1-9]\d*$/.test(id)) return;
+    defaultsTimer = setTimeout(async () => {
+      try {
+        const result = await mySiteApi.resolveDefaults(id);
+        if (!original.value && values.value.userPackageId === id)
+          values.value = applySiteTemplate(values.value, result.template);
+      } catch (error_) {
+        console.error(error_);
+      }
+    }, 300);
+  },
+);
 
 async function load(id?: string) {
   error.value = '';

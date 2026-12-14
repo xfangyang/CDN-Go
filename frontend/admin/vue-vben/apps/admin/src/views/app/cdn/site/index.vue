@@ -11,6 +11,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   applyCdnSiteCertificate,
   batchCreateCdnSites,
+  cdnSiteDefaultsApi,
   deleteCdnSite,
   fetchCdnSites,
   PaginationQuery,
@@ -20,10 +21,12 @@ import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import SiteBatch from './site-batch.vue';
+import SiteDefaults from './site-defaults.vue';
 import SiteDrawer from './site-drawer.vue';
 
 const error = ref('');
 const batchOpen = ref(false);
+const defaultsOpen = ref(false);
 const gridOptions: VxeGridProps<CdnSite> = {
   height: 'auto',
   rowConfig: { keyField: 'id' },
@@ -161,6 +164,14 @@ async function applyCertificate(row: CdnSite) {
         >
           {{ $t('site.batchCreate') }}
         </a-button>
+        <a-button
+          v-access:code="['cdn:site:manage']"
+          class="ml-2"
+          data-testid="site-defaults-open"
+          @click="defaultsOpen = true"
+        >
+          {{ $t('site.defaults') }}
+        </a-button>
       </template>
       <template #domains="{ row }">
         <span>{{ row.domains?.[0] }}</span>
@@ -228,5 +239,6 @@ async function applyCertificate(row: CdnSite) {
       :submit="batchCreateCdnSites"
       @done="grid.reload()"
     />
+    <SiteDefaults v-model:open="defaultsOpen" admin :api="cdnSiteDefaultsApi" />
   </Page>
 </template>

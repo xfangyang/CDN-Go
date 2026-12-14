@@ -1,9 +1,13 @@
+import type { cdnservicev1_Site as Site } from './generated/user/cdn/user/service/v1/index';
+
 import { describe, expect, it } from 'vitest';
 
 import {
+  applySiteTemplate,
   emptySiteForm,
   formatTTL,
   formToSite,
+  formToSiteTemplate,
   parseTTL,
   SiteFormError,
   siteToForm,
@@ -220,5 +224,43 @@ describe('site form (M6-slice S7)', () => {
       formError(() => formToSite(form({ responseHeaders: 'no colon' }))),
     ).toEqual(['responseHeaders', 1]);
     expect(siteUpdatePaths(site, site)).toContain('advanced');
+  });
+});
+
+// R-SITE-02: a template round-trips through the form and only fills
+// template fields of a new site.
+describe('site defaults template', () => {
+  it('builds a template without identity or origin servers', () => {
+    const values = {
+      ...emptySiteForm(),
+      cacheRules: 'SUFFIX .png 1h',
+      hsts: true,
+      httpPorts: '80 8080',
+      protocol: 'SITE_ORIGIN_PROTOCOL_HTTPS' as const,
+    };
+    const template = formToSiteTemplate(values);
+    expect(template.domains).toBeUndefined();
+    expect(template.origin?.servers).toEqual([]);
+    expect(template.httpPorts).toEqual([80, 8080]);
+    expect(template.https?.hsts).toBe(true);
+    expect(template.cacheRules?.[0]?.ttlSeconds).toBe(3600);
+  });
+
+  it('keeps what identifies the site', () => {
+    const typed = {
+      ...emptySiteForm(),
+      domains: 'a.test',
+      origins: '192.0.2.10',
+      userPackageId: '7',
+    };
+    const filled = applySiteTemplate(typed, {
+      cacheRules: [{ scope: 'SITE_CACHE_SCOPE_ALL', ttlSeconds: 60 }],
+      origin: { loadMethod: 'SITE_LOAD_METHOD_IP_HASH', servers: [] },
+    } as Site);
+    expect(filled.domains).toBe('a.test');
+    expect(filled.origins).toBe('192.0.2.10');
+    expect(filled.userPackageId).toBe('7');
+    expect(filled.loadMethod).toBe('SITE_LOAD_METHOD_IP_HASH');
+    expect(filled.cacheRules).toBe('ALL 1m');
   });
 });

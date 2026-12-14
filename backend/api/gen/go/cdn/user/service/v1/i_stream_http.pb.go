@@ -70,8 +70,8 @@ func RegisterMyStreamServiceHTTPServer(s *http.Server, srv MyStreamServiceHTTPSe
 	r.POST("/api/user/v1/stream-groups", _MyStreamService_CreateGroup1_HTTP_Handler(srv))
 	r.PUT("/api/user/v1/stream-groups/{id}", _MyStreamService_UpdateGroup1_HTTP_Handler(srv))
 	r.POST("/api/user/v1/stream-groups/{id}/delete", _MyStreamService_DeleteGroup1_HTTP_Handler(srv))
-	r.GET("/api/user/v1/stream-defaults", _MyStreamService_GetDefaults0_HTTP_Handler(srv))
-	r.PUT("/api/user/v1/stream-defaults", _MyStreamService_UpdateDefaults0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/stream-defaults", _MyStreamService_GetDefaults1_HTTP_Handler(srv))
+	r.PUT("/api/user/v1/stream-defaults", _MyStreamService_UpdateDefaults1_HTTP_Handler(srv))
 }
 
 func _MyStreamService_List7_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
@@ -372,7 +372,7 @@ func _MyStreamService_DeleteGroup1_HTTP_Handler(srv MyStreamServiceHTTPServer) f
 	}
 }
 
-func _MyStreamService_GetDefaults0_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
+func _MyStreamService_GetDefaults1_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.GetStreamDefaultsRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -391,7 +391,7 @@ func _MyStreamService_GetDefaults0_HTTP_Handler(srv MyStreamServiceHTTPServer) f
 	}
 }
 
-func _MyStreamService_UpdateDefaults0_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
+func _MyStreamService_UpdateDefaults1_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.UpdateStreamDefaultsRequest
 		if err := ctx.Bind(&in); err != nil {

@@ -8,6 +8,7 @@ import { computed, ref, watch } from 'vue';
 import { useVbenDrawer } from '@vben/common-ui';
 
 import {
+  applySiteTemplate,
   emptySiteForm,
   formToSite,
   SiteFormError,
@@ -20,6 +21,7 @@ import {
   fetchCdnCertificates,
   fetchCdnSite,
   PaginationQuery,
+  resolveCdnSiteDefaults,
   updateCdnSite,
 } from '#/api';
 import { $t } from '#/locales';
@@ -65,6 +67,25 @@ watch(
     void loadCertificates(userId).catch((error_) =>
       console.error(safeCdnRequestError(error_)),
     ),
+);
+
+// R-SITE-02: a new site starts from the 默认设置 its package resolves to.
+let defaultsTimer: ReturnType<typeof setTimeout> | undefined;
+watch(
+  () => values.value.userPackageId,
+  (id) => {
+    clearTimeout(defaultsTimer);
+    if (original.value || !/^[1-9]\d*$/.test(id)) return;
+    defaultsTimer = setTimeout(async () => {
+      try {
+        const result = await resolveCdnSiteDefaults(id);
+        if (!original.value && values.value.userPackageId === id)
+          values.value = applySiteTemplate(values.value, result.template);
+      } catch (error_) {
+        console.error(error_);
+      }
+    }, 300);
+  },
 );
 
 async function load(id?: string) {

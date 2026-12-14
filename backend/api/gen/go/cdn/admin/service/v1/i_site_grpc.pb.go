@@ -22,18 +22,22 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	SiteService_List_FullMethodName        = "/cdn.admin.service.v1.SiteService/List"
-	SiteService_Get_FullMethodName         = "/cdn.admin.service.v1.SiteService/Get"
-	SiteService_Create_FullMethodName      = "/cdn.admin.service.v1.SiteService/Create"
-	SiteService_Update_FullMethodName      = "/cdn.admin.service.v1.SiteService/Update"
-	SiteService_Enable_FullMethodName      = "/cdn.admin.service.v1.SiteService/Enable"
-	SiteService_Disable_FullMethodName     = "/cdn.admin.service.v1.SiteService/Disable"
-	SiteService_Delete_FullMethodName      = "/cdn.admin.service.v1.SiteService/Delete"
-	SiteService_BatchCreate_FullMethodName = "/cdn.admin.service.v1.SiteService/BatchCreate"
-	SiteService_ListGroups_FullMethodName  = "/cdn.admin.service.v1.SiteService/ListGroups"
-	SiteService_CreateGroup_FullMethodName = "/cdn.admin.service.v1.SiteService/CreateGroup"
-	SiteService_UpdateGroup_FullMethodName = "/cdn.admin.service.v1.SiteService/UpdateGroup"
-	SiteService_DeleteGroup_FullMethodName = "/cdn.admin.service.v1.SiteService/DeleteGroup"
+	SiteService_List_FullMethodName            = "/cdn.admin.service.v1.SiteService/List"
+	SiteService_Get_FullMethodName             = "/cdn.admin.service.v1.SiteService/Get"
+	SiteService_Create_FullMethodName          = "/cdn.admin.service.v1.SiteService/Create"
+	SiteService_Update_FullMethodName          = "/cdn.admin.service.v1.SiteService/Update"
+	SiteService_Enable_FullMethodName          = "/cdn.admin.service.v1.SiteService/Enable"
+	SiteService_Disable_FullMethodName         = "/cdn.admin.service.v1.SiteService/Disable"
+	SiteService_Delete_FullMethodName          = "/cdn.admin.service.v1.SiteService/Delete"
+	SiteService_BatchCreate_FullMethodName     = "/cdn.admin.service.v1.SiteService/BatchCreate"
+	SiteService_ListGroups_FullMethodName      = "/cdn.admin.service.v1.SiteService/ListGroups"
+	SiteService_CreateGroup_FullMethodName     = "/cdn.admin.service.v1.SiteService/CreateGroup"
+	SiteService_UpdateGroup_FullMethodName     = "/cdn.admin.service.v1.SiteService/UpdateGroup"
+	SiteService_DeleteGroup_FullMethodName     = "/cdn.admin.service.v1.SiteService/DeleteGroup"
+	SiteService_GetDefaults_FullMethodName     = "/cdn.admin.service.v1.SiteService/GetDefaults"
+	SiteService_UpdateDefaults_FullMethodName  = "/cdn.admin.service.v1.SiteService/UpdateDefaults"
+	SiteService_DeleteDefaults_FullMethodName  = "/cdn.admin.service.v1.SiteService/DeleteDefaults"
+	SiteService_ResolveDefaults_FullMethodName = "/cdn.admin.service.v1.SiteService/ResolveDefaults"
 )
 
 // SiteServiceClient is the client API for SiteService service.
@@ -52,6 +56,10 @@ type SiteServiceClient interface {
 	CreateGroup(ctx context.Context, in *v11.CreateSiteGroupRequest, opts ...grpc.CallOption) (*v11.SiteGroup, error)
 	UpdateGroup(ctx context.Context, in *v11.UpdateSiteGroupRequest, opts ...grpc.CallOption) (*v11.SiteGroup, error)
 	DeleteGroup(ctx context.Context, in *v11.DeleteSiteGroupRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	GetDefaults(ctx context.Context, in *v11.GetSiteDefaultsRequest, opts ...grpc.CallOption) (*v11.SiteDefaults, error)
+	UpdateDefaults(ctx context.Context, in *v11.UpdateSiteDefaultsRequest, opts ...grpc.CallOption) (*v11.SiteDefaults, error)
+	DeleteDefaults(ctx context.Context, in *v11.GetSiteDefaultsRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	ResolveDefaults(ctx context.Context, in *v11.ResolveSiteDefaultsRequest, opts ...grpc.CallOption) (*v11.SiteDefaults, error)
 }
 
 type siteServiceClient struct {
@@ -182,6 +190,46 @@ func (c *siteServiceClient) DeleteGroup(ctx context.Context, in *v11.DeleteSiteG
 	return out, nil
 }
 
+func (c *siteServiceClient) GetDefaults(ctx context.Context, in *v11.GetSiteDefaultsRequest, opts ...grpc.CallOption) (*v11.SiteDefaults, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.SiteDefaults)
+	err := c.cc.Invoke(ctx, SiteService_GetDefaults_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *siteServiceClient) UpdateDefaults(ctx context.Context, in *v11.UpdateSiteDefaultsRequest, opts ...grpc.CallOption) (*v11.SiteDefaults, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.SiteDefaults)
+	err := c.cc.Invoke(ctx, SiteService_UpdateDefaults_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *siteServiceClient) DeleteDefaults(ctx context.Context, in *v11.GetSiteDefaultsRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, SiteService_DeleteDefaults_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *siteServiceClient) ResolveDefaults(ctx context.Context, in *v11.ResolveSiteDefaultsRequest, opts ...grpc.CallOption) (*v11.SiteDefaults, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.SiteDefaults)
+	err := c.cc.Invoke(ctx, SiteService_ResolveDefaults_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SiteServiceServer is the server API for SiteService service.
 // All implementations must embed UnimplementedSiteServiceServer
 // for forward compatibility.
@@ -198,6 +246,10 @@ type SiteServiceServer interface {
 	CreateGroup(context.Context, *v11.CreateSiteGroupRequest) (*v11.SiteGroup, error)
 	UpdateGroup(context.Context, *v11.UpdateSiteGroupRequest) (*v11.SiteGroup, error)
 	DeleteGroup(context.Context, *v11.DeleteSiteGroupRequest) (*emptypb.Empty, error)
+	GetDefaults(context.Context, *v11.GetSiteDefaultsRequest) (*v11.SiteDefaults, error)
+	UpdateDefaults(context.Context, *v11.UpdateSiteDefaultsRequest) (*v11.SiteDefaults, error)
+	DeleteDefaults(context.Context, *v11.GetSiteDefaultsRequest) (*emptypb.Empty, error)
+	ResolveDefaults(context.Context, *v11.ResolveSiteDefaultsRequest) (*v11.SiteDefaults, error)
 	mustEmbedUnimplementedSiteServiceServer()
 }
 
@@ -243,6 +295,18 @@ func (UnimplementedSiteServiceServer) UpdateGroup(context.Context, *v11.UpdateSi
 }
 func (UnimplementedSiteServiceServer) DeleteGroup(context.Context, *v11.DeleteSiteGroupRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteGroup not implemented")
+}
+func (UnimplementedSiteServiceServer) GetDefaults(context.Context, *v11.GetSiteDefaultsRequest) (*v11.SiteDefaults, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDefaults not implemented")
+}
+func (UnimplementedSiteServiceServer) UpdateDefaults(context.Context, *v11.UpdateSiteDefaultsRequest) (*v11.SiteDefaults, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateDefaults not implemented")
+}
+func (UnimplementedSiteServiceServer) DeleteDefaults(context.Context, *v11.GetSiteDefaultsRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteDefaults not implemented")
+}
+func (UnimplementedSiteServiceServer) ResolveDefaults(context.Context, *v11.ResolveSiteDefaultsRequest) (*v11.SiteDefaults, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResolveDefaults not implemented")
 }
 func (UnimplementedSiteServiceServer) mustEmbedUnimplementedSiteServiceServer() {}
 func (UnimplementedSiteServiceServer) testEmbeddedByValue()                     {}
@@ -481,6 +545,78 @@ func _SiteService_DeleteGroup_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SiteService_GetDefaults_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.GetSiteDefaultsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).GetDefaults(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_GetDefaults_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).GetDefaults(ctx, req.(*v11.GetSiteDefaultsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SiteService_UpdateDefaults_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.UpdateSiteDefaultsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).UpdateDefaults(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_UpdateDefaults_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).UpdateDefaults(ctx, req.(*v11.UpdateSiteDefaultsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SiteService_DeleteDefaults_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.GetSiteDefaultsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).DeleteDefaults(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_DeleteDefaults_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).DeleteDefaults(ctx, req.(*v11.GetSiteDefaultsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SiteService_ResolveDefaults_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.ResolveSiteDefaultsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SiteServiceServer).ResolveDefaults(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SiteService_ResolveDefaults_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SiteServiceServer).ResolveDefaults(ctx, req.(*v11.ResolveSiteDefaultsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SiteService_ServiceDesc is the grpc.ServiceDesc for SiteService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -535,6 +671,22 @@ var SiteService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteGroup",
 			Handler:    _SiteService_DeleteGroup_Handler,
+		},
+		{
+			MethodName: "GetDefaults",
+			Handler:    _SiteService_GetDefaults_Handler,
+		},
+		{
+			MethodName: "UpdateDefaults",
+			Handler:    _SiteService_UpdateDefaults_Handler,
+		},
+		{
+			MethodName: "DeleteDefaults",
+			Handler:    _SiteService_DeleteDefaults_Handler,
+		},
+		{
+			MethodName: "ResolveDefaults",
+			Handler:    _SiteService_ResolveDefaults_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

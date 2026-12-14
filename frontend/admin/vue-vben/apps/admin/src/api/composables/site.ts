@@ -101,3 +101,33 @@ export function batchCreateCdnSites(request: {
 }) {
   return cdnApiClient.siteService.BatchCreate(request);
 }
+
+// R-SITE-02 默认设置: GLOBAL, AREA (scope ID = area ID) or USER (user ID).
+type CdnSiteDefaultScope = NonNullable<
+  Parameters<typeof cdnApiClient.siteService.GetDefaults>[0]['scope']
+>;
+export const cdnSiteDefaultsApi = {
+  get: (scope: string, scopeId: string) =>
+    cdnApiClient.siteService.GetDefaults({
+      scope: scope as CdnSiteDefaultScope,
+      scopeId: scopeId || '0',
+    }),
+  remove: (scope: string, scopeId: string) =>
+    cdnApiClient.siteService.DeleteDefaults({
+      scope: scope as CdnSiteDefaultScope,
+      scopeId: scopeId || '0',
+    }),
+  update: (scope: string, scopeId: string, template: CdnSite) =>
+    cdnApiClient.siteService.UpdateDefaults({
+      defaults: {
+        scope: scope as CdnSiteDefaultScope,
+        scopeId: scopeId || '0',
+        stored: undefined,
+        template,
+      },
+    }),
+};
+/** The template a new site in this package copies. */
+export function resolveCdnSiteDefaults(userPackageId: string) {
+  return cdnApiClient.siteService.ResolveDefaults({ userPackageId });
+}

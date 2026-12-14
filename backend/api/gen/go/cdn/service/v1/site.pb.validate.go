@@ -3481,3 +3481,511 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = BatchCreateSitesResponseValidationError{}
+
+// Validate checks the field values on SiteDefaults with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteDefaults) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteDefaults with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteDefaultsMultiError, or
+// nil if none found.
+func (m *SiteDefaults) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteDefaults) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Scope
+
+	// no validation rules for ScopeId
+
+	if all {
+		switch v := interface{}(m.GetTemplate()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, SiteDefaultsValidationError{
+					field:  "Template",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, SiteDefaultsValidationError{
+					field:  "Template",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetTemplate()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return SiteDefaultsValidationError{
+				field:  "Template",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for Stored
+
+	if m.UpdatedAt != nil {
+
+		if all {
+			switch v := interface{}(m.GetUpdatedAt()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteDefaultsValidationError{
+						field:  "UpdatedAt",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteDefaultsValidationError{
+						field:  "UpdatedAt",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetUpdatedAt()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteDefaultsValidationError{
+					field:  "UpdatedAt",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return SiteDefaultsMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteDefaultsMultiError is an error wrapping multiple validation errors
+// returned by SiteDefaults.ValidateAll() if the designated constraints aren't met.
+type SiteDefaultsMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteDefaultsMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteDefaultsMultiError) AllErrors() []error { return m }
+
+// SiteDefaultsValidationError is the validation error returned by
+// SiteDefaults.Validate if the designated constraints aren't met.
+type SiteDefaultsValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteDefaultsValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteDefaultsValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteDefaultsValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteDefaultsValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteDefaultsValidationError) ErrorName() string { return "SiteDefaultsValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteDefaultsValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteDefaults.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteDefaultsValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteDefaultsValidationError{}
+
+// Validate checks the field values on GetSiteDefaultsRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GetSiteDefaultsRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GetSiteDefaultsRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GetSiteDefaultsRequestMultiError, or nil if none found.
+func (m *GetSiteDefaultsRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GetSiteDefaultsRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Scope
+
+	// no validation rules for ScopeId
+
+	if len(errors) > 0 {
+		return GetSiteDefaultsRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetSiteDefaultsRequestMultiError is an error wrapping multiple validation
+// errors returned by GetSiteDefaultsRequest.ValidateAll() if the designated
+// constraints aren't met.
+type GetSiteDefaultsRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetSiteDefaultsRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetSiteDefaultsRequestMultiError) AllErrors() []error { return m }
+
+// GetSiteDefaultsRequestValidationError is the validation error returned by
+// GetSiteDefaultsRequest.Validate if the designated constraints aren't met.
+type GetSiteDefaultsRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetSiteDefaultsRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetSiteDefaultsRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetSiteDefaultsRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetSiteDefaultsRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetSiteDefaultsRequestValidationError) ErrorName() string {
+	return "GetSiteDefaultsRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetSiteDefaultsRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetSiteDefaultsRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetSiteDefaultsRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetSiteDefaultsRequestValidationError{}
+
+// Validate checks the field values on UpdateSiteDefaultsRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UpdateSiteDefaultsRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UpdateSiteDefaultsRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UpdateSiteDefaultsRequestMultiError, or nil if none found.
+func (m *UpdateSiteDefaultsRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UpdateSiteDefaultsRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if all {
+		switch v := interface{}(m.GetDefaults()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, UpdateSiteDefaultsRequestValidationError{
+					field:  "Defaults",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, UpdateSiteDefaultsRequestValidationError{
+					field:  "Defaults",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetDefaults()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return UpdateSiteDefaultsRequestValidationError{
+				field:  "Defaults",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if len(errors) > 0 {
+		return UpdateSiteDefaultsRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// UpdateSiteDefaultsRequestMultiError is an error wrapping multiple validation
+// errors returned by UpdateSiteDefaultsRequest.ValidateAll() if the
+// designated constraints aren't met.
+type UpdateSiteDefaultsRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UpdateSiteDefaultsRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UpdateSiteDefaultsRequestMultiError) AllErrors() []error { return m }
+
+// UpdateSiteDefaultsRequestValidationError is the validation error returned by
+// UpdateSiteDefaultsRequest.Validate if the designated constraints aren't met.
+type UpdateSiteDefaultsRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UpdateSiteDefaultsRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UpdateSiteDefaultsRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UpdateSiteDefaultsRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UpdateSiteDefaultsRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UpdateSiteDefaultsRequestValidationError) ErrorName() string {
+	return "UpdateSiteDefaultsRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UpdateSiteDefaultsRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUpdateSiteDefaultsRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UpdateSiteDefaultsRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UpdateSiteDefaultsRequestValidationError{}
+
+// Validate checks the field values on ResolveSiteDefaultsRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ResolveSiteDefaultsRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ResolveSiteDefaultsRequest with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ResolveSiteDefaultsRequestMultiError, or nil if none found.
+func (m *ResolveSiteDefaultsRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ResolveSiteDefaultsRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for UserPackageId
+
+	if len(errors) > 0 {
+		return ResolveSiteDefaultsRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ResolveSiteDefaultsRequestMultiError is an error wrapping multiple
+// validation errors returned by ResolveSiteDefaultsRequest.ValidateAll() if
+// the designated constraints aren't met.
+type ResolveSiteDefaultsRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ResolveSiteDefaultsRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ResolveSiteDefaultsRequestMultiError) AllErrors() []error { return m }
+
+// ResolveSiteDefaultsRequestValidationError is the validation error returned
+// by ResolveSiteDefaultsRequest.Validate if the designated constraints aren't met.
+type ResolveSiteDefaultsRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ResolveSiteDefaultsRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ResolveSiteDefaultsRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ResolveSiteDefaultsRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ResolveSiteDefaultsRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ResolveSiteDefaultsRequestValidationError) ErrorName() string {
+	return "ResolveSiteDefaultsRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ResolveSiteDefaultsRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sResolveSiteDefaultsRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ResolveSiteDefaultsRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ResolveSiteDefaultsRequestValidationError{}

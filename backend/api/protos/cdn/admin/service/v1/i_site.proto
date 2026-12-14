@@ -43,4 +43,16 @@ service SiteService {
   rpc DeleteGroup(cdn.service.v1.DeleteSiteGroupRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {post: "/api/admin/v1/site-groups/{id}/delete" body: "*"};
   }
+  rpc GetDefaults(cdn.service.v1.GetSiteDefaultsRequest) returns (cdn.service.v1.SiteDefaults) {
+    option (google.api.http) = {get: "/api/admin/v1/site-defaults"};
+  }
+  rpc UpdateDefaults(cdn.service.v1.UpdateSiteDefaultsRequest) returns (cdn.service.v1.SiteDefaults) {
+    option (google.api.http) = {put: "/api/admin/v1/site-defaults" body: "*"};
+  }
+  rpc DeleteDefaults(cdn.service.v1.GetSiteDefaultsRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/admin/v1/site-defaults/delete" body: "*"};
+  }
+  rpc ResolveDefaults(cdn.service.v1.ResolveSiteDefaultsRequest) returns (cdn.service.v1.SiteDefaults) {
+    option (google.api.http) = {get: "/api/admin/v1/site-defaults/resolve"};
+  }
 }

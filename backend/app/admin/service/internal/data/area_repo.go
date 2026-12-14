@@ -8,6 +8,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/packageplan"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/sitedefault"
 	"cdn-go/pkg/listquery"
 	"context"
 	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -165,6 +166,10 @@ func (r *AreaRepo) Delete(ctx context.Context, id uint64) error {
 			if e = check.CheckAreaDeletion(ctx, tx.Client(), id); e != nil {
 				return e
 			}
+		}
+		// The area's 默认设置 template goes with it. / R-SITE-02
+		if _, e = tx.SiteDefault.Delete().Where(sitedefault.ScopeEQ(sitedefault.ScopeAREA), sitedefault.ScopeIDEQ(id)).Exec(ctx); e != nil {
+			return e
 		}
 		return tx.Area.DeleteOneID(id).Exec(ctx)
 	})

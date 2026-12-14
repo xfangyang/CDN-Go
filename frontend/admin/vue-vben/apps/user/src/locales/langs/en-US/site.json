@@ -103,7 +103,10 @@
     "CERTIFICATE_STATUS_UNSPECIFIED": "Unknown",
     "CERTIFICATE_TYPE_UPLOAD": "Upload",
     "CERTIFICATE_TYPE_LETSENCRYPT": "Let's Encrypt",
-    "CERTIFICATE_TYPE_ZEROSSL": "ZeroSSL"
+    "CERTIFICATE_TYPE_ZEROSSL": "ZeroSSL",
+    "SITE_DEFAULT_SCOPE_GLOBAL": "Global",
+    "SITE_DEFAULT_SCOPE_AREA": "Area",
+    "SITE_DEFAULT_SCOPE_USER": "User"
   },
   "group": "Site group",
   "groups": "Groups",
@@ -138,5 +141,14 @@
   "userIdRequired": "Enter a user ID",
   "applyCertificate": "Get certificate",
   "confirmApplyCertificate": "Request a free certificate for all of this site's domains, then bind it and turn on HTTPS on port 443. The domains must already CNAME to this package. Continue?",
-  "certificateApplied": "Certificate requested. HTTPS turns on once it is issued; see Certificates for progress."
+  "certificateApplied": "Certificate requested. HTTPS turns on once it is issued; see Certificates for progress.",
+  "defaults": "Default settings",
+  "defaultsHelp": "New sites copy these settings; later edits do not change existing sites. Origin addresses, certificates and force HTTPS stay per site.",
+  "defaultsScope": "Scope",
+  "defaultsAreaId": "Area ID",
+  "defaultsLoad": "Load",
+  "defaultsStored": "Saved for this scope",
+  "defaultsInherited": "Not set for this scope; showing inherited settings",
+  "defaultsReset": "Clear this scope",
+  "defaultsResetConfirm": "New sites will use the wider scope's settings. Continue?"
 }

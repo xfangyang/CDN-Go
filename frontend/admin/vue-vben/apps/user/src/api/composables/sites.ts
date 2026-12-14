@@ -96,7 +96,30 @@ export async function fetchMySiteChoices() {
   };
 }
 
+// R-SITE-02 默认设置: a customer edits only their own USER template.
+export const mySiteDefaultsApi = {
+  get: () =>
+    userApi.mySiteService.GetDefaults({ scope: undefined, scopeId: undefined }),
+  remove: () =>
+    userApi.mySiteService.DeleteDefaults({
+      scope: undefined,
+      scopeId: undefined,
+    }),
+  update: (_scope: string, _scopeId: string, template: MySite) =>
+    userApi.mySiteService.UpdateDefaults({
+      defaults: {
+        scope: undefined,
+        scopeId: undefined,
+        stored: undefined,
+        template,
+      },
+    }),
+};
+
 export const mySiteApi = {
+  /** The template a new site in this package copies. / R-SITE-02 */
+  resolveDefaults: (userPackageId: string) =>
+    userApi.mySiteService.ResolveDefaults({ userPackageId }),
   batchCreate: (request: {
     continueOnError: boolean;
     groupId?: string;

@@ -1328,6 +1328,18 @@ func (f SiteFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SiteMutation", m)
 }
 
+// The SiteDefaultFunc type is an adapter to allow the use of ordinary
+// function as SiteDefault mutator.
+type SiteDefaultFunc func(context.Context, *ent.SiteDefaultMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SiteDefaultFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SiteDefaultMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SiteDefaultMutation", m)
+}
+
 // The SiteDomainFunc type is an adapter to allow the use of ordinary
 // function as SiteDomain mutator.
 type SiteDomainFunc func(context.Context, *ent.SiteDomainMutation) (ent.Value, error)

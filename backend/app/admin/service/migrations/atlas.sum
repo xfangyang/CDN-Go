@@ -1,4 +1,4 @@
-h1:Fi4e6aunSW7ieodLFOLq9fqJ2ZWFfJ/Mjoi9VPar50s=
+h1:vc5dH4kAyQAesxL8qY8Tf2+La+PdEgDrncRv02Ii2gE=
 0001_initial.sql h1:9A4TtrgVC4ZSkyVrQbc9i6MQdH4e9BQx66wZSuOIcYw=
 0002_m2_01_identity.sql h1:q/s4aa6yedJv5wtw0Q+5LJ3cQXdeO+mUkrQOiXJ9OoE=
 0003_m2_02_customers.sql h1:GnkexTPPU+1QRDwcWE12HetZLdNtaMqPp2BWrjwT5kg=
@@ -40,3 +40,4 @@ h1:Fi4e6aunSW7ieodLFOLq9fqJ2ZWFfJ/Mjoi9VPar50s=
 0039_certificate_renewal.sql h1:oo/c+JR0tyjiTe/qFD8xbCo4IdkmFb0Z2i6lf6NkBRk=
 0040_certificate_auto_site.sql h1:bGAh+IcnZIoFKSB45sHM5npkAJEOLFlHjadeanZ9rhM=
 0041_stream.sql h1:/fvBe9CVka9HWxchz+l1GU0aGu0x4Jgu2C8Bmu0Z9/U=
+0042_site_default.sql h1:zlltvfBPgCXeLM/sghgQS+NwRsjnPFWbO28HG5dxeFA=

@@ -116,6 +116,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/scopedsetting"
 	"cdn-go/app/admin/service/internal/data/ent/secretrotation"
 	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/sitedefault"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
 	"cdn-go/app/admin/service/internal/data/ent/stream"
@@ -4850,6 +4851,31 @@ func init() {
 	siteDescID := siteMixinFields0[0].Descriptor()
 	// site.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	site.IDValidator = siteDescID.Validators[0].(func(uint64) error)
+	sitedefaultMixin := schema.SiteDefault{}.Mixin()
+	sitedefaultMixinFields0 := sitedefaultMixin[0].Fields()
+	_ = sitedefaultMixinFields0
+	sitedefaultMixinFields1 := sitedefaultMixin[1].Fields()
+	_ = sitedefaultMixinFields1
+	sitedefaultFields := schema.SiteDefault{}.Fields()
+	_ = sitedefaultFields
+	// sitedefaultDescCreatedAt is the schema descriptor for created_at field.
+	sitedefaultDescCreatedAt := sitedefaultMixinFields1[0].Descriptor()
+	// sitedefault.DefaultCreatedAt holds the default value on creation for the created_at field.
+	sitedefault.DefaultCreatedAt = sitedefaultDescCreatedAt.Default.(func() time.Time)
+	// sitedefaultDescUpdatedAt is the schema descriptor for updated_at field.
+	sitedefaultDescUpdatedAt := sitedefaultMixinFields1[1].Descriptor()
+	// sitedefault.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	sitedefault.DefaultUpdatedAt = sitedefaultDescUpdatedAt.Default.(func() time.Time)
+	// sitedefault.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	sitedefault.UpdateDefaultUpdatedAt = sitedefaultDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// sitedefaultDescSettings is the schema descriptor for settings field.
+	sitedefaultDescSettings := sitedefaultFields[2].Descriptor()
+	// sitedefault.DefaultSettings holds the default value on creation for the settings field.
+	sitedefault.DefaultSettings = sitedefaultDescSettings.Default.(json.RawMessage)
+	// sitedefaultDescID is the schema descriptor for id field.
+	sitedefaultDescID := sitedefaultMixinFields0[0].Descriptor()
+	// sitedefault.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	sitedefault.IDValidator = sitedefaultDescID.Validators[0].(func(uint64) error)
 	sitedomainMixin := schema.SiteDomain{}.Mixin()
 	sitedomainMixinFields0 := sitedomainMixin[0].Fields()
 	_ = sitedomainMixinFields0

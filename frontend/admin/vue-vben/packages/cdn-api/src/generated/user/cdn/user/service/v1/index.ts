@@ -2874,6 +2874,18 @@ export interface MySiteService {
   DeleteGroup(
     request: cdnservicev1_DeleteSiteGroupRequest,
   ): Promise<wellKnownEmpty>;
+  GetDefaults(
+    request: cdnservicev1_GetSiteDefaultsRequest,
+  ): Promise<cdnservicev1_SiteDefaults>;
+  UpdateDefaults(
+    request: cdnservicev1_UpdateSiteDefaultsRequest,
+  ): Promise<cdnservicev1_SiteDefaults>;
+  DeleteDefaults(
+    request: cdnservicev1_GetSiteDefaultsRequest,
+  ): Promise<wellKnownEmpty>;
+  ResolveDefaults(
+    request: cdnservicev1_ResolveSiteDefaultsRequest,
+  ): Promise<cdnservicev1_SiteDefaults>;
 }
 
 export function createMySiteServiceClient(
@@ -3078,6 +3090,63 @@ export function createMySiteServiceClient(
         service: 'MySiteService',
         method: 'DeleteGroup',
       }) as Promise<wellKnownEmpty>;
+    },
+    GetDefaults(request) {
+      const path = `/api/user/v1/site-defaults`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.scope) {
+        queryParams.push(
+          `scope=${encodeURIComponent(request.scope.toString())}`,
+        );
+      }
+      if (request.scopeId) {
+        queryParams.push(
+          `scopeId=${encodeURIComponent(request.scopeId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MySiteService',
+        method: 'GetDefaults',
+      }) as Promise<cdnservicev1_SiteDefaults>;
+    },
+    UpdateDefaults(request) {
+      const path = `/api/user/v1/site-defaults`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MySiteService',
+        method: 'UpdateDefaults',
+      }) as Promise<cdnservicev1_SiteDefaults>;
+    },
+    DeleteDefaults(request) {
+      const path = `/api/user/v1/site-defaults/delete`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MySiteService',
+        method: 'DeleteDefaults',
+      }) as Promise<wellKnownEmpty>;
+    },
+    ResolveDefaults(request) {
+      const path = `/api/user/v1/site-defaults/resolve`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userPackageId) {
+        queryParams.push(
+          `userPackageId=${encodeURIComponent(request.userPackageId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MySiteService',
+        method: 'ResolveDefaults',
+      }) as Promise<cdnservicev1_SiteDefaults>;
     },
   };
 }
@@ -3341,6 +3410,42 @@ export type cdnservicev1_UpdateSiteGroupRequest = {
 
 export type cdnservicev1_DeleteSiteGroupRequest = {
   id: string | undefined;
+};
+
+export type cdnservicev1_GetSiteDefaultsRequest = {
+  scope: cdnservicev1_SiteDefaultScope | undefined;
+  // Area ID or user ID; ignored for GLOBAL and in the user portal.
+  scopeId: string | undefined;
+};
+
+// 默认设置 scope. Admins edit GLOBAL and AREA (and any USER); customers edit
+// their own USER template only. / §9.9 默认设置
+export type cdnservicev1_SiteDefaultScope =
+  | 'SITE_DEFAULT_SCOPE_AREA'
+  | 'SITE_DEFAULT_SCOPE_GLOBAL'
+  | 'SITE_DEFAULT_SCOPE_UNSPECIFIED'
+  | 'SITE_DEFAULT_SCOPE_USER';
+// A template copied into new sites; the most specific stored scope wins
+// (USER, then AREA of the package, then GLOBAL, then built-in values).
+// Only these Site fields are used: http_enabled, http_ports, origin without
+// servers, cache_rules, https (hsts, http2) and advanced. / R-SITE-02
+export type cdnservicev1_SiteDefaults = {
+  scope: cdnservicev1_SiteDefaultScope | undefined;
+  scopeId: string | undefined;
+  // False when nothing is stored at this scope and the template shown is the
+  // one a new site would inherit from a wider scope.
+  stored: boolean | undefined;
+  template: cdnservicev1_Site | undefined;
+  updatedAt?: wellKnownTimestamp;
+};
+
+export type cdnservicev1_UpdateSiteDefaultsRequest = {
+  defaults: cdnservicev1_SiteDefaults | undefined;
+};
+
+// The template a new site in this user package would copy.
+export type cdnservicev1_ResolveSiteDefaultsRequest = {
+  userPackageId: string | undefined;
 };
 
 export interface MyStreamService {

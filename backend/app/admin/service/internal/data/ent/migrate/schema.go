@@ -4866,6 +4866,28 @@ var (
 			},
 		},
 	}
+	// CdnSiteDefaultColumns holds the columns for the "cdn_site_default" table.
+	CdnSiteDefaultColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "scope", Type: field.TypeEnum, Enums: []string{"GLOBAL", "AREA", "USER"}},
+		{Name: "scope_id", Type: field.TypeUint64},
+		{Name: "settings", Type: field.TypeJSON},
+	}
+	// CdnSiteDefaultTable holds the schema information for the "cdn_site_default" table.
+	CdnSiteDefaultTable = &schema.Table{
+		Name:       "cdn_site_default",
+		Columns:    CdnSiteDefaultColumns,
+		PrimaryKey: []*schema.Column{CdnSiteDefaultColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "sitedefault_scope_scope_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnSiteDefaultColumns[3], CdnSiteDefaultColumns[4]},
+			},
+		},
+	}
 	// CdnSiteDomainColumns holds the columns for the "cdn_site_domain" table.
 	CdnSiteDomainColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -6272,6 +6294,7 @@ var (
 		CdnScopedSettingTable,
 		CdnSecretRotationTable,
 		CdnSiteTable,
+		CdnSiteDefaultTable,
 		CdnSiteDomainTable,
 		CdnSiteGroupTable,
 		CdnStreamTable,
@@ -6922,6 +6945,12 @@ func init() {
 	CdnSiteTable.Annotation.Checks = map[string]string{
 		"cdn_site_deleted_at_disabled": "deleted_at IS NULL OR status = 'DISABLED'",
 		"cdn_site_revision_positive":   "revision > 0 AND settings_schema_version > 0",
+	}
+	CdnSiteDefaultTable.Annotation = &entsql.Annotation{
+		Table: "cdn_site_default",
+	}
+	CdnSiteDefaultTable.Annotation.Checks = map[string]string{
+		"cdn_site_default_scope_id": "((scope = 'GLOBAL' AND scope_id = 0) OR (scope <> 'GLOBAL' AND scope_id > 0))",
 	}
 	CdnSiteDomainTable.ForeignKeys[0].RefTable = CdnSiteTable
 	CdnSiteDomainTable.Annotation = &entsql.Annotation{

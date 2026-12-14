@@ -21,6 +21,10 @@ service SiteService {
   rpc CreateGroup(CreateSiteGroupRequest) returns (SiteGroup) {}
   rpc UpdateGroup(UpdateSiteGroupRequest) returns (SiteGroup) {}
   rpc DeleteGroup(DeleteSiteGroupRequest) returns (google.protobuf.Empty) {}
+  rpc GetDefaults(GetSiteDefaultsRequest) returns (SiteDefaults) {}
+  rpc UpdateDefaults(UpdateSiteDefaultsRequest) returns (SiteDefaults) {}
+  rpc DeleteDefaults(GetSiteDefaultsRequest) returns (google.protobuf.Empty) {}
+  rpc ResolveDefaults(ResolveSiteDefaultsRequest) returns (SiteDefaults) {}
 }
 
 service MySiteService {
@@ -36,6 +40,10 @@ service MySiteService {
   rpc CreateGroup(CreateSiteGroupRequest) returns (SiteGroup) {}
   rpc UpdateGroup(UpdateSiteGroupRequest) returns (SiteGroup) {}
   rpc DeleteGroup(DeleteSiteGroupRequest) returns (google.protobuf.Empty) {}
+  rpc GetDefaults(GetSiteDefaultsRequest) returns (SiteDefaults) {}
+  rpc UpdateDefaults(UpdateSiteDefaultsRequest) returns (SiteDefaults) {}
+  rpc DeleteDefaults(GetSiteDefaultsRequest) returns (google.protobuf.Empty) {}
+  rpc ResolveDefaults(ResolveSiteDefaultsRequest) returns (SiteDefaults) {}
 }
 
 enum SiteStatus {
@@ -304,4 +312,42 @@ message BatchCreateSitesResponse {
   repeated BatchCreateSiteResult results = 1;
   uint32 created = 2;
   uint32 failed = 3;
+}
+
+// 默认设置 scope. Admins edit GLOBAL and AREA (and any USER); customers edit
+// their own USER template only. / §9.9 默认设置
+enum SiteDefaultScope {
+  SITE_DEFAULT_SCOPE_UNSPECIFIED = 0;
+  SITE_DEFAULT_SCOPE_GLOBAL = 1;
+  SITE_DEFAULT_SCOPE_AREA = 2;
+  SITE_DEFAULT_SCOPE_USER = 3;
+}
+
+// A template copied into new sites; the most specific stored scope wins
+// (USER, then AREA of the package, then GLOBAL, then built-in values).
+// Only these Site fields are used: http_enabled, http_ports, origin without
+// servers, cache_rules, https (hsts, http2) and advanced. / R-SITE-02
+message SiteDefaults {
+  SiteDefaultScope scope = 1;
+  uint64 scope_id = 2 [json_name = "scopeId"];
+  Site template = 3;
+  // False when nothing is stored at this scope and the template shown is the
+  // one a new site would inherit from a wider scope.
+  bool stored = 4;
+  optional google.protobuf.Timestamp updated_at = 200 [json_name = "updatedAt"];
+}
+
+message GetSiteDefaultsRequest {
+  SiteDefaultScope scope = 1;
+  // Area ID or user ID; ignored for GLOBAL and in the user portal.
+  uint64 scope_id = 2 [json_name = "scopeId"];
+}
+
+message UpdateSiteDefaultsRequest {
+  SiteDefaults defaults = 1;
+}
+
+// The template a new site in this user package would copy.
+message ResolveSiteDefaultsRequest {
+  uint64 user_package_id = 1 [json_name = "userPackageId"];
 }

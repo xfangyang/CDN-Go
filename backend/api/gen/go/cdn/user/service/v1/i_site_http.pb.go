@@ -26,13 +26,17 @@ const OperationMySiteServiceBatchCreate = "/cdn.user.service.v1.MySiteService/Ba
 const OperationMySiteServiceCreate = "/cdn.user.service.v1.MySiteService/Create"
 const OperationMySiteServiceCreateGroup = "/cdn.user.service.v1.MySiteService/CreateGroup"
 const OperationMySiteServiceDelete = "/cdn.user.service.v1.MySiteService/Delete"
+const OperationMySiteServiceDeleteDefaults = "/cdn.user.service.v1.MySiteService/DeleteDefaults"
 const OperationMySiteServiceDeleteGroup = "/cdn.user.service.v1.MySiteService/DeleteGroup"
 const OperationMySiteServiceDisable = "/cdn.user.service.v1.MySiteService/Disable"
 const OperationMySiteServiceEnable = "/cdn.user.service.v1.MySiteService/Enable"
 const OperationMySiteServiceGet = "/cdn.user.service.v1.MySiteService/Get"
+const OperationMySiteServiceGetDefaults = "/cdn.user.service.v1.MySiteService/GetDefaults"
 const OperationMySiteServiceList = "/cdn.user.service.v1.MySiteService/List"
 const OperationMySiteServiceListGroups = "/cdn.user.service.v1.MySiteService/ListGroups"
+const OperationMySiteServiceResolveDefaults = "/cdn.user.service.v1.MySiteService/ResolveDefaults"
 const OperationMySiteServiceUpdate = "/cdn.user.service.v1.MySiteService/Update"
+const OperationMySiteServiceUpdateDefaults = "/cdn.user.service.v1.MySiteService/UpdateDefaults"
 const OperationMySiteServiceUpdateGroup = "/cdn.user.service.v1.MySiteService/UpdateGroup"
 
 type MySiteServiceHTTPServer interface {
@@ -40,13 +44,17 @@ type MySiteServiceHTTPServer interface {
 	Create(context.Context, *v11.CreateSiteRequest) (*v11.Site, error)
 	CreateGroup(context.Context, *v11.CreateSiteGroupRequest) (*v11.SiteGroup, error)
 	Delete(context.Context, *v11.DeleteSiteRequest) (*emptypb.Empty, error)
+	DeleteDefaults(context.Context, *v11.GetSiteDefaultsRequest) (*emptypb.Empty, error)
 	DeleteGroup(context.Context, *v11.DeleteSiteGroupRequest) (*emptypb.Empty, error)
 	Disable(context.Context, *v11.ChangeSiteStatusRequest) (*v11.Site, error)
 	Enable(context.Context, *v11.ChangeSiteStatusRequest) (*v11.Site, error)
 	Get(context.Context, *v11.GetSiteRequest) (*v11.Site, error)
+	GetDefaults(context.Context, *v11.GetSiteDefaultsRequest) (*v11.SiteDefaults, error)
 	List(context.Context, *v1.PagingRequest) (*v11.ListSitesResponse, error)
 	ListGroups(context.Context, *v11.ListSiteGroupsRequest) (*v11.ListSiteGroupsResponse, error)
+	ResolveDefaults(context.Context, *v11.ResolveSiteDefaultsRequest) (*v11.SiteDefaults, error)
 	Update(context.Context, *v11.UpdateSiteRequest) (*v11.Site, error)
+	UpdateDefaults(context.Context, *v11.UpdateSiteDefaultsRequest) (*v11.SiteDefaults, error)
 	UpdateGroup(context.Context, *v11.UpdateSiteGroupRequest) (*v11.SiteGroup, error)
 }
 
@@ -64,6 +72,10 @@ func RegisterMySiteServiceHTTPServer(s *http.Server, srv MySiteServiceHTTPServer
 	r.POST("/api/user/v1/site-groups", _MySiteService_CreateGroup0_HTTP_Handler(srv))
 	r.PUT("/api/user/v1/site-groups/{id}", _MySiteService_UpdateGroup0_HTTP_Handler(srv))
 	r.POST("/api/user/v1/site-groups/{id}/delete", _MySiteService_DeleteGroup0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/site-defaults", _MySiteService_GetDefaults0_HTTP_Handler(srv))
+	r.PUT("/api/user/v1/site-defaults", _MySiteService_UpdateDefaults0_HTTP_Handler(srv))
+	r.POST("/api/user/v1/site-defaults/delete", _MySiteService_DeleteDefaults0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/site-defaults/resolve", _MySiteService_ResolveDefaults0_HTTP_Handler(srv))
 }
 
 func _MySiteService_List6_HTTP_Handler(srv MySiteServiceHTTPServer) func(ctx http.Context) error {
@@ -342,18 +354,104 @@ func _MySiteService_DeleteGroup0_HTTP_Handler(srv MySiteServiceHTTPServer) func(
 	}
 }
 
+func _MySiteService_GetDefaults0_HTTP_Handler(srv MySiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.GetSiteDefaultsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMySiteServiceGetDefaults)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetDefaults(ctx, req.(*v11.GetSiteDefaultsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.SiteDefaults)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MySiteService_UpdateDefaults0_HTTP_Handler(srv MySiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.UpdateSiteDefaultsRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMySiteServiceUpdateDefaults)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateDefaults(ctx, req.(*v11.UpdateSiteDefaultsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.SiteDefaults)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MySiteService_DeleteDefaults0_HTTP_Handler(srv MySiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.GetSiteDefaultsRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMySiteServiceDeleteDefaults)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteDefaults(ctx, req.(*v11.GetSiteDefaultsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _MySiteService_ResolveDefaults0_HTTP_Handler(srv MySiteServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ResolveSiteDefaultsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMySiteServiceResolveDefaults)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ResolveDefaults(ctx, req.(*v11.ResolveSiteDefaultsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.SiteDefaults)
+		return ctx.Result(200, reply)
+	}
+}
+
 type MySiteServiceHTTPClient interface {
 	BatchCreate(ctx context.Context, req *v11.BatchCreateSitesRequest, opts ...http.CallOption) (rsp *v11.BatchCreateSitesResponse, err error)
 	Create(ctx context.Context, req *v11.CreateSiteRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
 	CreateGroup(ctx context.Context, req *v11.CreateSiteGroupRequest, opts ...http.CallOption) (rsp *v11.SiteGroup, err error)
 	Delete(ctx context.Context, req *v11.DeleteSiteRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	DeleteDefaults(ctx context.Context, req *v11.GetSiteDefaultsRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeleteGroup(ctx context.Context, req *v11.DeleteSiteGroupRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	Disable(ctx context.Context, req *v11.ChangeSiteStatusRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
 	Enable(ctx context.Context, req *v11.ChangeSiteStatusRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
 	Get(ctx context.Context, req *v11.GetSiteRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
+	GetDefaults(ctx context.Context, req *v11.GetSiteDefaultsRequest, opts ...http.CallOption) (rsp *v11.SiteDefaults, err error)
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListSitesResponse, err error)
 	ListGroups(ctx context.Context, req *v11.ListSiteGroupsRequest, opts ...http.CallOption) (rsp *v11.ListSiteGroupsResponse, err error)
+	ResolveDefaults(ctx context.Context, req *v11.ResolveSiteDefaultsRequest, opts ...http.CallOption) (rsp *v11.SiteDefaults, err error)
 	Update(ctx context.Context, req *v11.UpdateSiteRequest, opts ...http.CallOption) (rsp *v11.Site, err error)
+	UpdateDefaults(ctx context.Context, req *v11.UpdateSiteDefaultsRequest, opts ...http.CallOption) (rsp *v11.SiteDefaults, err error)
 	UpdateGroup(ctx context.Context, req *v11.UpdateSiteGroupRequest, opts ...http.CallOption) (rsp *v11.SiteGroup, err error)
 }
 
@@ -417,6 +515,19 @@ func (c *MySiteServiceHTTPClientImpl) Delete(ctx context.Context, in *v11.Delete
 	return &out, nil
 }
 
+func (c *MySiteServiceHTTPClientImpl) DeleteDefaults(ctx context.Context, in *v11.GetSiteDefaultsRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/api/user/v1/site-defaults/delete"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationMySiteServiceDeleteDefaults))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *MySiteServiceHTTPClientImpl) DeleteGroup(ctx context.Context, in *v11.DeleteSiteGroupRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/api/user/v1/site-groups/{id}/delete"
@@ -469,6 +580,19 @@ func (c *MySiteServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetSiteRe
 	return &out, nil
 }
 
+func (c *MySiteServiceHTTPClientImpl) GetDefaults(ctx context.Context, in *v11.GetSiteDefaultsRequest, opts ...http.CallOption) (*v11.SiteDefaults, error) {
+	var out v11.SiteDefaults
+	pattern := "/api/user/v1/site-defaults"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationMySiteServiceGetDefaults))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *MySiteServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingRequest, opts ...http.CallOption) (*v11.ListSitesResponse, error) {
 	var out v11.ListSitesResponse
 	pattern := "/api/user/v1/sites"
@@ -495,11 +619,37 @@ func (c *MySiteServiceHTTPClientImpl) ListGroups(ctx context.Context, in *v11.Li
 	return &out, nil
 }
 
+func (c *MySiteServiceHTTPClientImpl) ResolveDefaults(ctx context.Context, in *v11.ResolveSiteDefaultsRequest, opts ...http.CallOption) (*v11.SiteDefaults, error) {
+	var out v11.SiteDefaults
+	pattern := "/api/user/v1/site-defaults/resolve"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationMySiteServiceResolveDefaults))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *MySiteServiceHTTPClientImpl) Update(ctx context.Context, in *v11.UpdateSiteRequest, opts ...http.CallOption) (*v11.Site, error) {
 	var out v11.Site
 	pattern := "/api/user/v1/sites/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationMySiteServiceUpdate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *MySiteServiceHTTPClientImpl) UpdateDefaults(ctx context.Context, in *v11.UpdateSiteDefaultsRequest, opts ...http.CallOption) (*v11.SiteDefaults, error) {
+	var out v11.SiteDefaults
+	pattern := "/api/user/v1/site-defaults"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationMySiteServiceUpdateDefaults))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {

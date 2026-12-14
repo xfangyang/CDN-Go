@@ -96,7 +96,10 @@
     "CERTIFICATE_STATUS_UNSPECIFIED": "未知",
     "CERTIFICATE_TYPE_UPLOAD": "上传证书",
     "CERTIFICATE_TYPE_LETSENCRYPT": "Let's Encrypt",
-    "CERTIFICATE_TYPE_ZEROSSL": "ZeroSSL"
+    "CERTIFICATE_TYPE_ZEROSSL": "ZeroSSL",
+    "SITE_DEFAULT_SCOPE_GLOBAL": "全局",
+    "SITE_DEFAULT_SCOPE_AREA": "区域",
+    "SITE_DEFAULT_SCOPE_USER": "用户"
   },
   "group": "网站分组",
   "groups": "分组管理",
@@ -131,5 +134,15 @@
   "userIdRequired": "请填写用户 ID",
   "applyCertificate": "申请证书",
   "confirmApplyCertificate": "为网站全部域名申请免费证书，签发后自动绑定并开启 HTTPS（443 端口）。域名须已 CNAME 到本套餐。继续？",
-  "certificateApplied": "已提交证书申请，签发完成后自动开启 HTTPS，可在证书管理查看进度。"
+  "certificateApplied": "已提交证书申请，签发完成后自动开启 HTTPS，可在证书管理查看进度。",
+  "defaults": "默认设置",
+  "defaultsHelp": "新建网站时复制默认设置；之后修改默认设置不影响已有网站。源站地址、证书和强制 HTTPS 按网站单独设置。",
+  "defaultsScope": "范围",
+  "defaultsAreaId": "区域 ID",
+  "defaultsLoad": "读取",
+  "defaultsStored": "此范围已保存",
+  "defaultsInherited": "此范围未设置，显示继承的设置",
+  "defaultsReset": "清除此范围",
+  "defaultsResetConfirm": "清除后新网站将使用更大范围的默认设置，确定吗？",
+  "save": "保存"
 }

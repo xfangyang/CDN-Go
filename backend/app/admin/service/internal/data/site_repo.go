@@ -403,6 +403,10 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		}
 		owner = uint32(d.GetUserId())
 	}
+	d, err := r.withSiteDefaults(ctx, owner, d)
+	if err != nil {
+		return nil, err
+	}
 	policy, err := readSiteResourcePolicy(ctx, r.nodes().client)
 	if err != nil {
 		return nil, err

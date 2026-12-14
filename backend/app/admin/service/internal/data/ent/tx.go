@@ -234,6 +234,8 @@ type Tx struct {
 	SecretRotation *SecretRotationClient
 	// Site is the client for interacting with the Site builders.
 	Site *SiteClient
+	// SiteDefault is the client for interacting with the SiteDefault builders.
+	SiteDefault *SiteDefaultClient
 	// SiteDomain is the client for interacting with the SiteDomain builders.
 	SiteDomain *SiteDomainClient
 	// SiteGroup is the client for interacting with the SiteGroup builders.
@@ -529,6 +531,7 @@ func (tx *Tx) init() {
 	tx.ScopedSetting = NewScopedSettingClient(tx.config)
 	tx.SecretRotation = NewSecretRotationClient(tx.config)
 	tx.Site = NewSiteClient(tx.config)
+	tx.SiteDefault = NewSiteDefaultClient(tx.config)
 	tx.SiteDomain = NewSiteDomainClient(tx.config)
 	tx.SiteGroup = NewSiteGroupClient(tx.config)
 	tx.Stream = NewStreamClient(tx.config)
