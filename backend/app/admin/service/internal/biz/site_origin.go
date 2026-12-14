@@ -37,6 +37,8 @@ type SiteSettings struct {
 	Cache  []configbundle.CacheRule `json:"cache,omitempty"`
 	// nil in sites saved before S6 means DefaultSiteHTTPS.
 	HTTPS *SiteHTTPSSettings `json:"https,omitempty"`
+	// nil in sites saved before R2 means EmptySiteAdvanced. / M6-03
+	Advanced *configbundle.AdvancedOptions `json:"advanced,omitempty"`
 }
 
 func originAddressKind(address string) (ip bool, ok bool) {

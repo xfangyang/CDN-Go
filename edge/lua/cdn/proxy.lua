@@ -3,6 +3,7 @@ local policy = require('cdn.policy')
 local cache = require('cdn.cache')
 local select = require('cdn.l2_select')
 local l2 = require('cdn.l2')
+local rules = require('cdn.site_rules')
 local M = {}
 
 function M.request()
@@ -25,6 +26,8 @@ end
 
 function M.decision(site, request)
     if request.inherited_bypass then return nil end
+    -- M6-03: WebSocket upgrades always use the uncached location.
+    if rules.websocket(site.advanced, ngx.var.http_upgrade) then return nil end
     return cache.current(site.cache, request)
 end
 
@@ -48,6 +51,11 @@ function M.access(site)
     ngx.req.clear_header('X-CDN-Cache-Bypass')
     ngx.req.clear_header('X-Cache-Status')
     ngx.req.clear_header('Via')
+    -- M6-03: redirects, hotlink and origin request headers act once, on the client-facing node.
+    if node.type == 'L1' and rules.access(site, request) then return end
+    if rules.websocket(site.advanced, ngx.var.http_upgrade) then
+        ngx.var.cdn_ws_upgrade, ngx.var.cdn_ws_connection = 'websocket', 'upgrade'
+    end
     local decision = M.decision(site, request)
     ngx.var.cdn_cache_bypass = decision and '0' or '1'
     ngx.var.cdn_cache_key = decision and cache.key(site.id, decision, request) or ''
@@ -94,6 +102,7 @@ function M.headers()
     ngx.header['X-Cache-Status'], ngx.header['Via'] = nil, nil
     ngx.var.cdn_l2_node_id = ''
     if not ngx.ctx.cdn_proxy_allowed then return end
+    if policy.value.node.type == 'L1' then rules.headers(ngx.ctx.cdn_resource) end
     local selected = ngx.ctx.cdn_l2_selected
     local cache_status, via = select.headers(policy.value.node.type, policy.value.node.id,
         ngx.var.upstream_cache_status, selected, ngx.var.upstream_http_x_cache_status)

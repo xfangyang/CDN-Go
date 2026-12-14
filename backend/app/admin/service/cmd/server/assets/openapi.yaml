@@ -22568,12 +22568,45 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/SiteHTTPS'
                     description: HTTPS tab; applies once a certificate is bound. / §9.9 HTTPS 设置
+                advanced:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteAdvanced'
+                    description: '高级设置 subset: WebSocket, hotlink, headers, error pages, URL redirects. / §9.9, M6-03'
                 createdAt:
                     type: string
                     format: date-time
                 updatedAt:
                     type: string
                     format: date-time
+        SiteAdvanced:
+            type: object
+            properties:
+                websocket:
+                    type: boolean
+                    description: Needs the package's WebSocket feature.
+                hotlink:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteHotlink'
+                    description: Absent disables hotlink protection.
+                redirects:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteRedirect'
+                    description: First match wins.
+                requestHeaders:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteHeader'
+                    description: 'Headers sent to the origin; new sites default to X-Real-IP: $client_ip.'
+                responseHeaders:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteHeader'
+                    description: Headers added to responses sent to visitors.
+                errorPages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteErrorPage'
         SiteCacheBypass:
             type: object
             properties:
@@ -22620,6 +22653,14 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SiteCacheBypass'
+        SiteErrorPage:
+            type: object
+            properties:
+                code:
+                    type: string
+                    description: '"404" or "50x".'
+                html:
+                    type: string
         SiteHTTPS:
             type: object
             properties:
@@ -22634,6 +22675,31 @@ components:
                 http2:
                     type: boolean
                     description: Defaults to on. / R-CERT-04 defaults
+        SiteHeader:
+            type: object
+            properties:
+                name:
+                    type: string
+                value:
+                    type: string
+                    description: Request headers may use $client_ip, $host, $scheme and $request_uri.
+        SiteHotlink:
+            type: object
+            properties:
+                mode:
+                    enum:
+                        - SITE_HOTLINK_MODE_UNSPECIFIED
+                        - SITE_HOTLINK_MODE_ALLOW
+                        - SITE_HOTLINK_MODE_DENY
+                    type: string
+                    format: enum
+                domains:
+                    type: array
+                    items:
+                        type: string
+                    description: Lowercase hosts; "*.a.com" matches subdomains of a.com.
+                allowEmpty:
+                    type: boolean
         SiteOrigin:
             type: object
             properties:
@@ -22690,6 +22756,25 @@ components:
                         - SITE_ORIGIN_ROLE_BACKUP
                     type: string
                     format: enum
+        SiteRedirect:
+            type: object
+            properties:
+                host:
+                    type: string
+                    description: Empty matches every host; otherwise "host" or "host:port".
+                pattern:
+                    type: string
+                    description: Regular expression on the request path; empty matches every path.
+                target:
+                    type: string
+                    description: Absolute http(s) URL.
+                code:
+                    type: integer
+                    description: 301 or 302.
+                    format: uint32
+                keepPath:
+                    type: boolean
+                    description: Append the original path and query to the target.
         SlowLogEntry:
             type: object
             properties:

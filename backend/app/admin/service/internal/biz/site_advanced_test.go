@@ -1,0 +1,56 @@
+package biz
+
+import (
+	"testing"
+
+	kerrors "github.com/go-kratos/kratos/v2/errors"
+
+	pb "cdn-go/api/gen/go/cdn/service/v1"
+)
+
+// M6-03 / §9.9 高级设置: new sites send X-Real-IP; each sub-setting reports its own reason.
+func TestM603NormalizeSiteAdvanced(t *testing.T) {
+	def, err := NormalizeSiteAdvanced(nil, false)
+	if err != nil || len(def.RequestHeaders) != 1 || def.RequestHeaders[0].Name != "X-Real-IP" || def.RequestHeaders[0].Value != "$client_ip" {
+		t.Fatal("default advanced", def, err)
+	}
+	if SiteAdvancedIsEmpty(def) || !SiteAdvancedIsEmpty(EmptySiteAdvanced()) {
+		t.Fatal("empty detection")
+	}
+	in := &pb.SiteAdvanced{Websocket: true,
+		Hotlink:   &pb.SiteHotlink{Mode: pb.SiteHotlinkMode_SITE_HOTLINK_MODE_DENY, Domains: []string{" Evil.Test.Invalid. ", "evil.test.invalid"}},
+		Redirects: []*pb.SiteRedirect{{Host: "Old.Test.Invalid", Pattern: "^/a", Target: " https://new.test.invalid ", Code: 302, KeepPath: true}},
+		ErrorPages: []*pb.SiteErrorPage{{Code: "50x", Html: "<p>x</p>"}, {Code: "404", Html: "<p>y</p>"}}}
+	if _, err := NormalizeSiteAdvanced(in, false); kerrors.Reason(err) != "SITE_WEBSOCKET_NOT_ALLOWED" {
+		t.Fatal("WebSocket needs the package feature", err)
+	}
+	out, err := NormalizeSiteAdvanced(in, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Hotlink.Mode != "DENY" || len(out.Hotlink.Domains) != 1 || out.Hotlink.Domains[0] != "evil.test.invalid" ||
+		out.Redirects[0].Host != "old.test.invalid" || out.Redirects[0].Target != "https://new.test.invalid" ||
+		out.ErrorPages[0].Code != "404" || len(out.RequestHeaders) != 0 {
+		t.Fatal("normalized", out)
+	}
+	back := SiteAdvancedDTO(out)
+	if again, err := NormalizeSiteAdvanced(back, true); err != nil || len(again.ErrorPages) != 2 || again.Hotlink.Mode != "DENY" {
+		t.Fatal("DTO round trip", again, err)
+	}
+	for reason, bad := range map[string]*pb.SiteAdvanced{
+		"SITE_INVALID_REDIRECT":   {Redirects: []*pb.SiteRedirect{{Target: "ftp://x.test.invalid", Code: 301}}},
+		"SITE_INVALID_HOTLINK":    {Hotlink: &pb.SiteHotlink{Mode: pb.SiteHotlinkMode_SITE_HOTLINK_MODE_ALLOW, Domains: []string{"a b"}}},
+		"SITE_INVALID_HEADER":     {RequestHeaders: []*pb.SiteHeader{{Name: "Host", Value: "x"}}},
+		"SITE_INVALID_ERROR_PAGE": {ErrorPages: []*pb.SiteErrorPage{{Code: "403", Html: "x"}}},
+	} {
+		if _, err := NormalizeSiteAdvanced(bad, true); kerrors.Reason(err) != reason {
+			t.Fatal(reason, err)
+		}
+	}
+	if _, err := NormalizeSiteAdvanced(&pb.SiteAdvanced{Hotlink: &pb.SiteHotlink{}}, true); kerrors.Reason(err) != "SITE_INVALID_HOTLINK" {
+		t.Fatal("hotlink without mode", err)
+	}
+	if _, err := NormalizeSiteAdvanced(&pb.SiteAdvanced{ResponseHeaders: []*pb.SiteHeader{{Name: "X-A", Value: "$host"}}}, true); kerrors.Reason(err) != "SITE_INVALID_HEADER" {
+		t.Fatal("response headers are literal", err)
+	}
+}

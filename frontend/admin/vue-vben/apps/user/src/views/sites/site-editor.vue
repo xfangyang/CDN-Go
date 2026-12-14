@@ -40,6 +40,10 @@ const loadMethods = [
   'SITE_LOAD_METHOD_ROUND_ROBIN',
   'SITE_LOAD_METHOD_IP_HASH',
 ].map((value) => ({ label: $t(`site.enum.${value}`), value }));
+const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
+  label: $t(`site.hotlink${value || 'Off'}`),
+  value,
+}));
 </script>
 
 <template>
@@ -175,6 +179,83 @@ const loadMethods = [
             v-model:value="model.cacheRules"
             :auto-size="{ minRows: 4, maxRows: 14 }"
             data-testid="site-cache-rules"
+          />
+        </FormItem>
+      </TabPane>
+      <TabPane key="advanced" :tab="$t('site.tabAdvanced')">
+        <FormItem
+          :label="$t('site.websocket')"
+          :extra="$t('site.websocketHelp')"
+        >
+          <Switch
+            v-model:checked="model.websocket"
+            data-testid="site-websocket"
+          />
+        </FormItem>
+        <FormItem :label="$t('site.hotlinkMode')">
+          <Select
+            v-model:value="model.hotlinkMode"
+            :options="hotlinkModes"
+            data-testid="site-hotlink-mode"
+          />
+        </FormItem>
+        <template v-if="model.hotlinkMode">
+          <FormItem
+            :label="$t('site.hotlinkDomains')"
+            :extra="$t('site.hotlinkDomainsHelp')"
+          >
+            <Textarea
+              v-model:value="model.hotlinkDomains"
+              :auto-size="{ minRows: 2, maxRows: 8 }"
+              data-testid="site-hotlink-domains"
+            />
+          </FormItem>
+          <FormItem :label="$t('site.hotlinkAllowEmpty')">
+            <Switch v-model:checked="model.hotlinkAllowEmpty" />
+          </FormItem>
+        </template>
+        <FormItem
+          :label="$t('site.redirects')"
+          :extra="$t('site.redirectsHelp')"
+        >
+          <Textarea
+            v-model:value="model.redirects"
+            :auto-size="{ minRows: 2, maxRows: 10 }"
+            data-testid="site-redirects"
+          />
+        </FormItem>
+        <FormItem
+          :label="$t('site.requestHeaders')"
+          :extra="$t('site.requestHeadersHelp')"
+        >
+          <Textarea
+            v-model:value="model.requestHeaders"
+            :auto-size="{ minRows: 2, maxRows: 10 }"
+            data-testid="site-request-headers"
+          />
+        </FormItem>
+        <FormItem
+          :label="$t('site.responseHeaders')"
+          :extra="$t('site.responseHeadersHelp')"
+        >
+          <Textarea
+            v-model:value="model.responseHeaders"
+            :auto-size="{ minRows: 2, maxRows: 10 }"
+            data-testid="site-response-headers"
+          />
+        </FormItem>
+        <FormItem :label="$t('site.page404')" :extra="$t('site.pageHelp')">
+          <Textarea
+            v-model:value="model.page404"
+            :auto-size="{ minRows: 2, maxRows: 10 }"
+            data-testid="site-page-404"
+          />
+        </FormItem>
+        <FormItem :label="$t('site.page50x')" :extra="$t('site.pageHelp')">
+          <Textarea
+            v-model:value="model.page50x"
+            :auto-size="{ minRows: 2, maxRows: 10 }"
+            data-testid="site-page-50x"
           />
         </FormItem>
       </TabPane>

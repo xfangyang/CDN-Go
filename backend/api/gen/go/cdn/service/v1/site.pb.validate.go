@@ -517,6 +517,39 @@ func (m *Site) validate(all bool) error {
 
 	}
 
+	if m.Advanced != nil {
+
+		if all {
+			switch v := interface{}(m.GetAdvanced()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Advanced",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Advanced",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetAdvanced()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteValidationError{
+					field:  "Advanced",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
 	if len(errors) > 0 {
 		return SiteMultiError(errors)
 	}
@@ -704,6 +737,695 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SiteHTTPSValidationError{}
+
+// Validate checks the field values on SiteHotlink with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteHotlink) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteHotlink with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteHotlinkMultiError, or
+// nil if none found.
+func (m *SiteHotlink) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteHotlink) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Mode
+
+	// no validation rules for AllowEmpty
+
+	if len(errors) > 0 {
+		return SiteHotlinkMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteHotlinkMultiError is an error wrapping multiple validation errors
+// returned by SiteHotlink.ValidateAll() if the designated constraints aren't met.
+type SiteHotlinkMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteHotlinkMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteHotlinkMultiError) AllErrors() []error { return m }
+
+// SiteHotlinkValidationError is the validation error returned by
+// SiteHotlink.Validate if the designated constraints aren't met.
+type SiteHotlinkValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteHotlinkValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteHotlinkValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteHotlinkValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteHotlinkValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteHotlinkValidationError) ErrorName() string { return "SiteHotlinkValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteHotlinkValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteHotlink.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteHotlinkValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteHotlinkValidationError{}
+
+// Validate checks the field values on SiteRedirect with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteRedirect) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteRedirect with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteRedirectMultiError, or
+// nil if none found.
+func (m *SiteRedirect) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteRedirect) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Host
+
+	// no validation rules for Pattern
+
+	// no validation rules for Target
+
+	// no validation rules for Code
+
+	// no validation rules for KeepPath
+
+	if len(errors) > 0 {
+		return SiteRedirectMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteRedirectMultiError is an error wrapping multiple validation errors
+// returned by SiteRedirect.ValidateAll() if the designated constraints aren't met.
+type SiteRedirectMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteRedirectMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteRedirectMultiError) AllErrors() []error { return m }
+
+// SiteRedirectValidationError is the validation error returned by
+// SiteRedirect.Validate if the designated constraints aren't met.
+type SiteRedirectValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteRedirectValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteRedirectValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteRedirectValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteRedirectValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteRedirectValidationError) ErrorName() string { return "SiteRedirectValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteRedirectValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteRedirect.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteRedirectValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteRedirectValidationError{}
+
+// Validate checks the field values on SiteHeader with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteHeader) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteHeader with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteHeaderMultiError, or
+// nil if none found.
+func (m *SiteHeader) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteHeader) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for Value
+
+	if len(errors) > 0 {
+		return SiteHeaderMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteHeaderMultiError is an error wrapping multiple validation errors
+// returned by SiteHeader.ValidateAll() if the designated constraints aren't met.
+type SiteHeaderMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteHeaderMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteHeaderMultiError) AllErrors() []error { return m }
+
+// SiteHeaderValidationError is the validation error returned by
+// SiteHeader.Validate if the designated constraints aren't met.
+type SiteHeaderValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteHeaderValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteHeaderValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteHeaderValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteHeaderValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteHeaderValidationError) ErrorName() string { return "SiteHeaderValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteHeaderValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteHeader.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteHeaderValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteHeaderValidationError{}
+
+// Validate checks the field values on SiteErrorPage with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteErrorPage) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteErrorPage with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteErrorPageMultiError, or
+// nil if none found.
+func (m *SiteErrorPage) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteErrorPage) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Code
+
+	// no validation rules for Html
+
+	if len(errors) > 0 {
+		return SiteErrorPageMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteErrorPageMultiError is an error wrapping multiple validation errors
+// returned by SiteErrorPage.ValidateAll() if the designated constraints
+// aren't met.
+type SiteErrorPageMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteErrorPageMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteErrorPageMultiError) AllErrors() []error { return m }
+
+// SiteErrorPageValidationError is the validation error returned by
+// SiteErrorPage.Validate if the designated constraints aren't met.
+type SiteErrorPageValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteErrorPageValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteErrorPageValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteErrorPageValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteErrorPageValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteErrorPageValidationError) ErrorName() string { return "SiteErrorPageValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteErrorPageValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteErrorPage.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteErrorPageValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteErrorPageValidationError{}
+
+// Validate checks the field values on SiteAdvanced with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteAdvanced) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteAdvanced with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteAdvancedMultiError, or
+// nil if none found.
+func (m *SiteAdvanced) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteAdvanced) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Websocket
+
+	for idx, item := range m.GetRedirects() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  fmt.Sprintf("Redirects[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  fmt.Sprintf("Redirects[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteAdvancedValidationError{
+					field:  fmt.Sprintf("Redirects[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	for idx, item := range m.GetRequestHeaders() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  fmt.Sprintf("RequestHeaders[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  fmt.Sprintf("RequestHeaders[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteAdvancedValidationError{
+					field:  fmt.Sprintf("RequestHeaders[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	for idx, item := range m.GetResponseHeaders() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  fmt.Sprintf("ResponseHeaders[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  fmt.Sprintf("ResponseHeaders[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteAdvancedValidationError{
+					field:  fmt.Sprintf("ResponseHeaders[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	for idx, item := range m.GetErrorPages() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  fmt.Sprintf("ErrorPages[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  fmt.Sprintf("ErrorPages[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteAdvancedValidationError{
+					field:  fmt.Sprintf("ErrorPages[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if m.Hotlink != nil {
+
+		if all {
+			switch v := interface{}(m.GetHotlink()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  "Hotlink",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  "Hotlink",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetHotlink()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteAdvancedValidationError{
+					field:  "Hotlink",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return SiteAdvancedMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteAdvancedMultiError is an error wrapping multiple validation errors
+// returned by SiteAdvanced.ValidateAll() if the designated constraints aren't met.
+type SiteAdvancedMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteAdvancedMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteAdvancedMultiError) AllErrors() []error { return m }
+
+// SiteAdvancedValidationError is the validation error returned by
+// SiteAdvanced.Validate if the designated constraints aren't met.
+type SiteAdvancedValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteAdvancedValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteAdvancedValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteAdvancedValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteAdvancedValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteAdvancedValidationError) ErrorName() string { return "SiteAdvancedValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteAdvancedValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteAdvanced.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteAdvancedValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteAdvancedValidationError{}
 
 // Validate checks the field values on SiteCacheBypass with the rules defined
 // in the proto definition for this message. If any rules are violated, the

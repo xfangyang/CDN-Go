@@ -155,4 +155,64 @@ describe('site form (M6-slice S7)', () => {
       formToSite(form({ httpEnabled: false, httpPorts: 'x' })).httpPorts,
     ).toEqual([]);
   });
+
+  it('round-trips the advanced tab (M6-03 §9.9 高级设置)', () => {
+    const site = formToSite(
+      form({
+        hotlinkAllowEmpty: false,
+        hotlinkDomains: '*.partner.test\nshop.test',
+        hotlinkMode: 'ALLOW',
+        page404: '<p>missing</p>',
+        redirects:
+          '301 https://new.test keep-path host=old.test:8080 path=^/old/\n302 http://x.test/p',
+        responseHeaders: 'X-Served-By: cdn-go',
+        websocket: true,
+      }),
+    );
+    expect(site.advanced).toEqual({
+      errorPages: [{ code: '404', html: '<p>missing</p>' }],
+      hotlink: {
+        allowEmpty: false,
+        domains: ['*.partner.test', 'shop.test'],
+        mode: 'SITE_HOTLINK_MODE_ALLOW',
+      },
+      redirects: [
+        {
+          code: 301,
+          host: 'old.test:8080',
+          keepPath: true,
+          pattern: '^/old/',
+          target: 'https://new.test',
+        },
+        {
+          code: 302,
+          host: '',
+          keepPath: false,
+          pattern: '',
+          target: 'http://x.test/p',
+        },
+      ],
+      requestHeaders: [{ name: 'X-Real-IP', value: '$client_ip' }],
+      responseHeaders: [{ name: 'X-Served-By', value: 'cdn-go' }],
+      websocket: true,
+    });
+    const back = siteToForm(site);
+    expect(back.redirects).toBe(
+      '301 https://new.test keep-path host=old.test:8080 path=^/old/\n302 http://x.test/p',
+    );
+    expect(back.hotlinkMode).toBe('ALLOW');
+    expect(back.requestHeaders).toBe('X-Real-IP: $client_ip');
+    expect(back.page404).toBe('<p>missing</p>');
+    expect(formToSite(form({})).advanced?.hotlink).toBeUndefined();
+    expect(
+      formError(() => formToSite(form({ redirects: '307 https://a.test' }))),
+    ).toEqual(['redirects', 1]);
+    expect(
+      formError(() => formToSite(form({ redirects: '301 /relative' }))),
+    ).toEqual(['redirects', 1]);
+    expect(
+      formError(() => formToSite(form({ responseHeaders: 'no colon' }))),
+    ).toEqual(['responseHeaders', 1]);
+    expect(siteUpdatePaths(site, site)).toContain('advanced');
+  });
 });

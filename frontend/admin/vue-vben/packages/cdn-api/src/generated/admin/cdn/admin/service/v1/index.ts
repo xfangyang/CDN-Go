@@ -7625,6 +7625,8 @@ export type cdnservicev1_ListSitesResponse = {
 };
 
 export type cdnservicev1_Site = {
+  // 高级设置 subset: WebSocket, hotlink, headers, error pages, URL redirects. / §9.9, M6-03
+  advanced?: cdnservicev1_SiteAdvanced;
   // Matched top to bottom, first hit wins; empty means nothing is cached. / §9.9 缓存设置, R-SITE-06
   cacheRules: cdnservicev1_SiteCacheRule[] | undefined;
   certificateId?: string;
@@ -7742,6 +7744,58 @@ export type cdnservicev1_SiteHTTPS = {
   http2?: boolean;
   // One of https_ports; defaults to the first HTTPS port.
   redirectPort?: number;
+};
+
+export type cdnservicev1_SiteAdvanced = {
+  errorPages: cdnservicev1_SiteErrorPage[] | undefined;
+  // Absent disables hotlink protection.
+  hotlink?: cdnservicev1_SiteHotlink;
+  // First match wins.
+  redirects: cdnservicev1_SiteRedirect[] | undefined;
+  // Headers sent to the origin; new sites default to X-Real-IP: $client_ip.
+  requestHeaders: cdnservicev1_SiteHeader[] | undefined;
+  // Headers added to responses sent to visitors.
+  responseHeaders: cdnservicev1_SiteHeader[] | undefined;
+  // Needs the package's WebSocket feature.
+  websocket: boolean | undefined;
+};
+
+export type cdnservicev1_SiteHotlink = {
+  allowEmpty: boolean | undefined;
+  // Lowercase hosts; "*.a.com" matches subdomains of a.com.
+  domains: string[] | undefined;
+  mode: cdnservicev1_SiteHotlinkMode | undefined;
+};
+
+export type cdnservicev1_SiteHotlinkMode =
+  // Only listed Referer hosts (and the site's own domains) are served.
+  | 'SITE_HOTLINK_MODE_ALLOW'
+  // Listed Referer hosts are refused.
+  | 'SITE_HOTLINK_MODE_DENY'
+  | 'SITE_HOTLINK_MODE_UNSPECIFIED';
+export type cdnservicev1_SiteRedirect = {
+  // 301 or 302.
+  code: number | undefined;
+  // Empty matches every host; otherwise "host" or "host:port".
+  host: string | undefined;
+  // Append the original path and query to the target.
+  keepPath: boolean | undefined;
+  // Regular expression on the request path; empty matches every path.
+  pattern: string | undefined;
+  // Absolute http(s) URL.
+  target: string | undefined;
+};
+
+export type cdnservicev1_SiteHeader = {
+  name: string | undefined;
+  // Request headers may use $client_ip, $host, $scheme and $request_uri.
+  value: string | undefined;
+};
+
+export type cdnservicev1_SiteErrorPage = {
+  // "404" or "50x".
+  code: string | undefined;
+  html: string | undefined;
 };
 
 export type cdnservicev1_GetSiteRequest = {
