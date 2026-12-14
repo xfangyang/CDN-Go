@@ -297,6 +297,18 @@ func siteUsageRoots(ctx context.Context, c *ent.Client, owner, packageID, except
 	return usage, roots, nil
 }
 
+// checkSitePortsFree keeps site listeners off TCP 四层转发 ports. / R-STREAM-01
+func checkSitePortsFree(ctx context.Context, c *ent.Client, ports biz.SitePorts) error {
+	taken, err := streamTCPPortTaken(ctx, c, slices.Concat(ports.HTTPPorts, ports.HTTPSPorts))
+	if err != nil {
+		return err
+	}
+	if taken {
+		return biz.SiteError("PORT_USED_BY_STREAM")
+	}
+	return nil
+}
+
 func (r *SiteRepo) writablePackage(ctx context.Context, c *ent.Client, id uint64, owner uint32) (*ent.UserPackage, error) {
 	pkg, err := readUserPackage(ctx, c, id, owner)
 	if err != nil {
@@ -443,6 +455,9 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 			return err
 		}
 		if err = r.checkQuota(ctx, tx, pkg, 0, siteDomainNames(domains), ports); err != nil {
+			return err
+		}
+		if err = checkSitePortsFree(ctx, tx.Client(), ports); err != nil {
 			return err
 		}
 		names := make([]string, 0, len(domains))
@@ -592,6 +607,9 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 		changed := newDomains != nil || !slices.Equal(ports.HTTPPorts, row.HTTPPorts) || !slices.Equal(ports.HTTPSPorts, row.HTTPSPorts)
 		if changed {
 			if err = r.checkQuota(ctx, tx, pkg, row.ID, names, ports); err != nil {
+				return err
+			}
+			if err = checkSitePortsFree(ctx, tx.Client(), ports); err != nil {
 				return err
 			}
 		}

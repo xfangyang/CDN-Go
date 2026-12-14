@@ -70,6 +70,8 @@ stream {
     lua_shared_dict cdn_stream_policy {{.Settings.PolicyBytes}};
     lua_shared_dict cdn_stream_metering {{.Settings.MeteringBytes}};
     lua_shared_dict cdn_stream_conn {{.Settings.ConnectionBytes}};
+    # M6-09: 单 IP 连接数限制, counted per client, protocol and listening port.
+    limit_conn_zone $binary_remote_addr$protocol$server_port zone=cdn_stream_ip:10m;
     init_by_lua_block {
         require('cdn.init').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html')
     }

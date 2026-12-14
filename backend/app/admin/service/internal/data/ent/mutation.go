@@ -120,6 +120,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/stream"
+	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
+	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
+	"cdn-go/app/admin/service/internal/data/ent/streamlisten"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -275,6 +279,10 @@ const (
 	TypeSite                     = "Site"
 	TypeSiteDomain               = "SiteDomain"
 	TypeSiteGroup                = "SiteGroup"
+	TypeStream                   = "Stream"
+	TypeStreamDefault            = "StreamDefault"
+	TypeStreamGroup              = "StreamGroup"
+	TypeStreamListen             = "StreamListen"
 	TypeSysConfig                = "SysConfig"
 	TypeSystemTask               = "SystemTask"
 	TypeTelemetryDocument        = "TelemetryDocument"
@@ -135742,6 +135750,3352 @@ func (m *SiteGroupMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *SiteGroupMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown SiteGroup edge %s", name)
+}
+
+// StreamMutation represents an operation that mutates the Stream nodes in the graph.
+type StreamMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *uint64
+	created_at            *time.Time
+	updated_at            *time.Time
+	user_id               *uint64
+	adduser_id            *int64
+	origins               *[]biz.StreamOrigin
+	appendorigins         []biz.StreamOrigin
+	balance               *stream.Balance
+	proxy_protocol        *bool
+	conn_limit_per_ip     *uint32
+	addconn_limit_per_ip  *int32
+	acl_ip_rules          *[]biz.StreamACLRule
+	appendacl_ip_rules    []biz.StreamACLRule
+	status                *stream.Status
+	disable_reasons       *[]string
+	appenddisable_reasons []string
+	remark                *string
+	revision              *uint64
+	addrevision           *int64
+	deleted_at            *time.Time
+	clearedFields         map[string]struct{}
+	user_package          *uint64
+	cleareduser_package   bool
+	group                 *uint64
+	clearedgroup          bool
+	listens               map[uint64]struct{}
+	removedlistens        map[uint64]struct{}
+	clearedlistens        bool
+	done                  bool
+	oldValue              func(context.Context) (*Stream, error)
+	predicates            []predicate.Stream
+}
+
+var _ ent.Mutation = (*StreamMutation)(nil)
+
+// streamOption allows management of the mutation configuration using functional options.
+type streamOption func(*StreamMutation)
+
+// newStreamMutation creates new mutation for the Stream entity.
+func newStreamMutation(c config, op Op, opts ...streamOption) *StreamMutation {
+	m := &StreamMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStream,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStreamID sets the ID field of the mutation.
+func withStreamID(id uint64) streamOption {
+	return func(m *StreamMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Stream
+		)
+		m.oldValue = func(ctx context.Context) (*Stream, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Stream.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStream sets the old Stream of the mutation.
+func withStream(node *Stream) streamOption {
+	return func(m *StreamMutation) {
+		m.oldValue = func(context.Context) (*Stream, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StreamMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StreamMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Stream entities.
+func (m *StreamMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StreamMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StreamMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Stream.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *StreamMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *StreamMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *StreamMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *StreamMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *StreamMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *StreamMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *StreamMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *StreamMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *StreamMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *StreamMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *StreamMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetUserPackageID sets the "user_package_id" field.
+func (m *StreamMutation) SetUserPackageID(u uint64) {
+	m.user_package = &u
+}
+
+// UserPackageID returns the value of the "user_package_id" field in the mutation.
+func (m *StreamMutation) UserPackageID() (r uint64, exists bool) {
+	v := m.user_package
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPackageID returns the old "user_package_id" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldUserPackageID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPackageID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPackageID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPackageID: %w", err)
+	}
+	return oldValue.UserPackageID, nil
+}
+
+// ResetUserPackageID resets all changes to the "user_package_id" field.
+func (m *StreamMutation) ResetUserPackageID() {
+	m.user_package = nil
+}
+
+// SetGroupID sets the "group_id" field.
+func (m *StreamMutation) SetGroupID(u uint64) {
+	m.group = &u
+}
+
+// GroupID returns the value of the "group_id" field in the mutation.
+func (m *StreamMutation) GroupID() (r uint64, exists bool) {
+	v := m.group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupID returns the old "group_id" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldGroupID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupID: %w", err)
+	}
+	return oldValue.GroupID, nil
+}
+
+// ClearGroupID clears the value of the "group_id" field.
+func (m *StreamMutation) ClearGroupID() {
+	m.group = nil
+	m.clearedFields[stream.FieldGroupID] = struct{}{}
+}
+
+// GroupIDCleared returns if the "group_id" field was cleared in this mutation.
+func (m *StreamMutation) GroupIDCleared() bool {
+	_, ok := m.clearedFields[stream.FieldGroupID]
+	return ok
+}
+
+// ResetGroupID resets all changes to the "group_id" field.
+func (m *StreamMutation) ResetGroupID() {
+	m.group = nil
+	delete(m.clearedFields, stream.FieldGroupID)
+}
+
+// SetOrigins sets the "origins" field.
+func (m *StreamMutation) SetOrigins(bo []biz.StreamOrigin) {
+	m.origins = &bo
+	m.appendorigins = nil
+}
+
+// Origins returns the value of the "origins" field in the mutation.
+func (m *StreamMutation) Origins() (r []biz.StreamOrigin, exists bool) {
+	v := m.origins
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrigins returns the old "origins" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldOrigins(ctx context.Context) (v []biz.StreamOrigin, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrigins is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrigins requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrigins: %w", err)
+	}
+	return oldValue.Origins, nil
+}
+
+// AppendOrigins adds bo to the "origins" field.
+func (m *StreamMutation) AppendOrigins(bo []biz.StreamOrigin) {
+	m.appendorigins = append(m.appendorigins, bo...)
+}
+
+// AppendedOrigins returns the list of values that were appended to the "origins" field in this mutation.
+func (m *StreamMutation) AppendedOrigins() ([]biz.StreamOrigin, bool) {
+	if len(m.appendorigins) == 0 {
+		return nil, false
+	}
+	return m.appendorigins, true
+}
+
+// ResetOrigins resets all changes to the "origins" field.
+func (m *StreamMutation) ResetOrigins() {
+	m.origins = nil
+	m.appendorigins = nil
+}
+
+// SetBalance sets the "balance" field.
+func (m *StreamMutation) SetBalance(s stream.Balance) {
+	m.balance = &s
+}
+
+// Balance returns the value of the "balance" field in the mutation.
+func (m *StreamMutation) Balance() (r stream.Balance, exists bool) {
+	v := m.balance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBalance returns the old "balance" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldBalance(ctx context.Context) (v stream.Balance, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBalance is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBalance requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBalance: %w", err)
+	}
+	return oldValue.Balance, nil
+}
+
+// ResetBalance resets all changes to the "balance" field.
+func (m *StreamMutation) ResetBalance() {
+	m.balance = nil
+}
+
+// SetProxyProtocol sets the "proxy_protocol" field.
+func (m *StreamMutation) SetProxyProtocol(b bool) {
+	m.proxy_protocol = &b
+}
+
+// ProxyProtocol returns the value of the "proxy_protocol" field in the mutation.
+func (m *StreamMutation) ProxyProtocol() (r bool, exists bool) {
+	v := m.proxy_protocol
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProxyProtocol returns the old "proxy_protocol" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldProxyProtocol(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProxyProtocol is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProxyProtocol requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProxyProtocol: %w", err)
+	}
+	return oldValue.ProxyProtocol, nil
+}
+
+// ResetProxyProtocol resets all changes to the "proxy_protocol" field.
+func (m *StreamMutation) ResetProxyProtocol() {
+	m.proxy_protocol = nil
+}
+
+// SetConnLimitPerIP sets the "conn_limit_per_ip" field.
+func (m *StreamMutation) SetConnLimitPerIP(u uint32) {
+	m.conn_limit_per_ip = &u
+	m.addconn_limit_per_ip = nil
+}
+
+// ConnLimitPerIP returns the value of the "conn_limit_per_ip" field in the mutation.
+func (m *StreamMutation) ConnLimitPerIP() (r uint32, exists bool) {
+	v := m.conn_limit_per_ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnLimitPerIP returns the old "conn_limit_per_ip" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldConnLimitPerIP(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnLimitPerIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnLimitPerIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnLimitPerIP: %w", err)
+	}
+	return oldValue.ConnLimitPerIP, nil
+}
+
+// AddConnLimitPerIP adds u to the "conn_limit_per_ip" field.
+func (m *StreamMutation) AddConnLimitPerIP(u int32) {
+	if m.addconn_limit_per_ip != nil {
+		*m.addconn_limit_per_ip += u
+	} else {
+		m.addconn_limit_per_ip = &u
+	}
+}
+
+// AddedConnLimitPerIP returns the value that was added to the "conn_limit_per_ip" field in this mutation.
+func (m *StreamMutation) AddedConnLimitPerIP() (r int32, exists bool) {
+	v := m.addconn_limit_per_ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConnLimitPerIP resets all changes to the "conn_limit_per_ip" field.
+func (m *StreamMutation) ResetConnLimitPerIP() {
+	m.conn_limit_per_ip = nil
+	m.addconn_limit_per_ip = nil
+}
+
+// SetACLIPRules sets the "acl_ip_rules" field.
+func (m *StreamMutation) SetACLIPRules(bar []biz.StreamACLRule) {
+	m.acl_ip_rules = &bar
+	m.appendacl_ip_rules = nil
+}
+
+// ACLIPRules returns the value of the "acl_ip_rules" field in the mutation.
+func (m *StreamMutation) ACLIPRules() (r []biz.StreamACLRule, exists bool) {
+	v := m.acl_ip_rules
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldACLIPRules returns the old "acl_ip_rules" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldACLIPRules(ctx context.Context) (v []biz.StreamACLRule, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldACLIPRules is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldACLIPRules requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldACLIPRules: %w", err)
+	}
+	return oldValue.ACLIPRules, nil
+}
+
+// AppendACLIPRules adds bar to the "acl_ip_rules" field.
+func (m *StreamMutation) AppendACLIPRules(bar []biz.StreamACLRule) {
+	m.appendacl_ip_rules = append(m.appendacl_ip_rules, bar...)
+}
+
+// AppendedACLIPRules returns the list of values that were appended to the "acl_ip_rules" field in this mutation.
+func (m *StreamMutation) AppendedACLIPRules() ([]biz.StreamACLRule, bool) {
+	if len(m.appendacl_ip_rules) == 0 {
+		return nil, false
+	}
+	return m.appendacl_ip_rules, true
+}
+
+// ResetACLIPRules resets all changes to the "acl_ip_rules" field.
+func (m *StreamMutation) ResetACLIPRules() {
+	m.acl_ip_rules = nil
+	m.appendacl_ip_rules = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *StreamMutation) SetStatus(s stream.Status) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *StreamMutation) Status() (r stream.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldStatus(ctx context.Context) (v stream.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *StreamMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetDisableReasons sets the "disable_reasons" field.
+func (m *StreamMutation) SetDisableReasons(s []string) {
+	m.disable_reasons = &s
+	m.appenddisable_reasons = nil
+}
+
+// DisableReasons returns the value of the "disable_reasons" field in the mutation.
+func (m *StreamMutation) DisableReasons() (r []string, exists bool) {
+	v := m.disable_reasons
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisableReasons returns the old "disable_reasons" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldDisableReasons(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisableReasons is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisableReasons requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisableReasons: %w", err)
+	}
+	return oldValue.DisableReasons, nil
+}
+
+// AppendDisableReasons adds s to the "disable_reasons" field.
+func (m *StreamMutation) AppendDisableReasons(s []string) {
+	m.appenddisable_reasons = append(m.appenddisable_reasons, s...)
+}
+
+// AppendedDisableReasons returns the list of values that were appended to the "disable_reasons" field in this mutation.
+func (m *StreamMutation) AppendedDisableReasons() ([]string, bool) {
+	if len(m.appenddisable_reasons) == 0 {
+		return nil, false
+	}
+	return m.appenddisable_reasons, true
+}
+
+// ResetDisableReasons resets all changes to the "disable_reasons" field.
+func (m *StreamMutation) ResetDisableReasons() {
+	m.disable_reasons = nil
+	m.appenddisable_reasons = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *StreamMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *StreamMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *StreamMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *StreamMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *StreamMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *StreamMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *StreamMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *StreamMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *StreamMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *StreamMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the Stream entity.
+// If the Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *StreamMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[stream.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *StreamMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[stream.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *StreamMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, stream.FieldDeletedAt)
+}
+
+// ClearUserPackage clears the "user_package" edge to the UserPackage entity.
+func (m *StreamMutation) ClearUserPackage() {
+	m.cleareduser_package = true
+	m.clearedFields[stream.FieldUserPackageID] = struct{}{}
+}
+
+// UserPackageCleared reports if the "user_package" edge to the UserPackage entity was cleared.
+func (m *StreamMutation) UserPackageCleared() bool {
+	return m.cleareduser_package
+}
+
+// UserPackageIDs returns the "user_package" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserPackageID instead. It exists only for internal usage by the builders.
+func (m *StreamMutation) UserPackageIDs() (ids []uint64) {
+	if id := m.user_package; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUserPackage resets all changes to the "user_package" edge.
+func (m *StreamMutation) ResetUserPackage() {
+	m.user_package = nil
+	m.cleareduser_package = false
+}
+
+// ClearGroup clears the "group" edge to the StreamGroup entity.
+func (m *StreamMutation) ClearGroup() {
+	m.clearedgroup = true
+	m.clearedFields[stream.FieldGroupID] = struct{}{}
+}
+
+// GroupCleared reports if the "group" edge to the StreamGroup entity was cleared.
+func (m *StreamMutation) GroupCleared() bool {
+	return m.GroupIDCleared() || m.clearedgroup
+}
+
+// GroupIDs returns the "group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// GroupID instead. It exists only for internal usage by the builders.
+func (m *StreamMutation) GroupIDs() (ids []uint64) {
+	if id := m.group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetGroup resets all changes to the "group" edge.
+func (m *StreamMutation) ResetGroup() {
+	m.group = nil
+	m.clearedgroup = false
+}
+
+// AddListenIDs adds the "listens" edge to the StreamListen entity by ids.
+func (m *StreamMutation) AddListenIDs(ids ...uint64) {
+	if m.listens == nil {
+		m.listens = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.listens[ids[i]] = struct{}{}
+	}
+}
+
+// ClearListens clears the "listens" edge to the StreamListen entity.
+func (m *StreamMutation) ClearListens() {
+	m.clearedlistens = true
+}
+
+// ListensCleared reports if the "listens" edge to the StreamListen entity was cleared.
+func (m *StreamMutation) ListensCleared() bool {
+	return m.clearedlistens
+}
+
+// RemoveListenIDs removes the "listens" edge to the StreamListen entity by IDs.
+func (m *StreamMutation) RemoveListenIDs(ids ...uint64) {
+	if m.removedlistens == nil {
+		m.removedlistens = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.listens, ids[i])
+		m.removedlistens[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedListens returns the removed IDs of the "listens" edge to the StreamListen entity.
+func (m *StreamMutation) RemovedListensIDs() (ids []uint64) {
+	for id := range m.removedlistens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ListensIDs returns the "listens" edge IDs in the mutation.
+func (m *StreamMutation) ListensIDs() (ids []uint64) {
+	for id := range m.listens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetListens resets all changes to the "listens" edge.
+func (m *StreamMutation) ResetListens() {
+	m.listens = nil
+	m.clearedlistens = false
+	m.removedlistens = nil
+}
+
+// Where appends a list predicates to the StreamMutation builder.
+func (m *StreamMutation) Where(ps ...predicate.Stream) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StreamMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StreamMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Stream, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StreamMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StreamMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Stream).
+func (m *StreamMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StreamMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.created_at != nil {
+		fields = append(fields, stream.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, stream.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, stream.FieldUserID)
+	}
+	if m.user_package != nil {
+		fields = append(fields, stream.FieldUserPackageID)
+	}
+	if m.group != nil {
+		fields = append(fields, stream.FieldGroupID)
+	}
+	if m.origins != nil {
+		fields = append(fields, stream.FieldOrigins)
+	}
+	if m.balance != nil {
+		fields = append(fields, stream.FieldBalance)
+	}
+	if m.proxy_protocol != nil {
+		fields = append(fields, stream.FieldProxyProtocol)
+	}
+	if m.conn_limit_per_ip != nil {
+		fields = append(fields, stream.FieldConnLimitPerIP)
+	}
+	if m.acl_ip_rules != nil {
+		fields = append(fields, stream.FieldACLIPRules)
+	}
+	if m.status != nil {
+		fields = append(fields, stream.FieldStatus)
+	}
+	if m.disable_reasons != nil {
+		fields = append(fields, stream.FieldDisableReasons)
+	}
+	if m.remark != nil {
+		fields = append(fields, stream.FieldRemark)
+	}
+	if m.revision != nil {
+		fields = append(fields, stream.FieldRevision)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, stream.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StreamMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case stream.FieldCreatedAt:
+		return m.CreatedAt()
+	case stream.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case stream.FieldUserID:
+		return m.UserID()
+	case stream.FieldUserPackageID:
+		return m.UserPackageID()
+	case stream.FieldGroupID:
+		return m.GroupID()
+	case stream.FieldOrigins:
+		return m.Origins()
+	case stream.FieldBalance:
+		return m.Balance()
+	case stream.FieldProxyProtocol:
+		return m.ProxyProtocol()
+	case stream.FieldConnLimitPerIP:
+		return m.ConnLimitPerIP()
+	case stream.FieldACLIPRules:
+		return m.ACLIPRules()
+	case stream.FieldStatus:
+		return m.Status()
+	case stream.FieldDisableReasons:
+		return m.DisableReasons()
+	case stream.FieldRemark:
+		return m.Remark()
+	case stream.FieldRevision:
+		return m.Revision()
+	case stream.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StreamMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case stream.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case stream.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case stream.FieldUserID:
+		return m.OldUserID(ctx)
+	case stream.FieldUserPackageID:
+		return m.OldUserPackageID(ctx)
+	case stream.FieldGroupID:
+		return m.OldGroupID(ctx)
+	case stream.FieldOrigins:
+		return m.OldOrigins(ctx)
+	case stream.FieldBalance:
+		return m.OldBalance(ctx)
+	case stream.FieldProxyProtocol:
+		return m.OldProxyProtocol(ctx)
+	case stream.FieldConnLimitPerIP:
+		return m.OldConnLimitPerIP(ctx)
+	case stream.FieldACLIPRules:
+		return m.OldACLIPRules(ctx)
+	case stream.FieldStatus:
+		return m.OldStatus(ctx)
+	case stream.FieldDisableReasons:
+		return m.OldDisableReasons(ctx)
+	case stream.FieldRemark:
+		return m.OldRemark(ctx)
+	case stream.FieldRevision:
+		return m.OldRevision(ctx)
+	case stream.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Stream field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StreamMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case stream.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case stream.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case stream.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case stream.FieldUserPackageID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPackageID(v)
+		return nil
+	case stream.FieldGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupID(v)
+		return nil
+	case stream.FieldOrigins:
+		v, ok := value.([]biz.StreamOrigin)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrigins(v)
+		return nil
+	case stream.FieldBalance:
+		v, ok := value.(stream.Balance)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBalance(v)
+		return nil
+	case stream.FieldProxyProtocol:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProxyProtocol(v)
+		return nil
+	case stream.FieldConnLimitPerIP:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnLimitPerIP(v)
+		return nil
+	case stream.FieldACLIPRules:
+		v, ok := value.([]biz.StreamACLRule)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetACLIPRules(v)
+		return nil
+	case stream.FieldStatus:
+		v, ok := value.(stream.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case stream.FieldDisableReasons:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisableReasons(v)
+		return nil
+	case stream.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case stream.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case stream.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Stream field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StreamMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, stream.FieldUserID)
+	}
+	if m.addconn_limit_per_ip != nil {
+		fields = append(fields, stream.FieldConnLimitPerIP)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, stream.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StreamMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case stream.FieldUserID:
+		return m.AddedUserID()
+	case stream.FieldConnLimitPerIP:
+		return m.AddedConnLimitPerIP()
+	case stream.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StreamMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case stream.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case stream.FieldConnLimitPerIP:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnLimitPerIP(v)
+		return nil
+	case stream.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Stream numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StreamMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(stream.FieldGroupID) {
+		fields = append(fields, stream.FieldGroupID)
+	}
+	if m.FieldCleared(stream.FieldDeletedAt) {
+		fields = append(fields, stream.FieldDeletedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StreamMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StreamMutation) ClearField(name string) error {
+	switch name {
+	case stream.FieldGroupID:
+		m.ClearGroupID()
+		return nil
+	case stream.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Stream nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StreamMutation) ResetField(name string) error {
+	switch name {
+	case stream.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case stream.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case stream.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case stream.FieldUserPackageID:
+		m.ResetUserPackageID()
+		return nil
+	case stream.FieldGroupID:
+		m.ResetGroupID()
+		return nil
+	case stream.FieldOrigins:
+		m.ResetOrigins()
+		return nil
+	case stream.FieldBalance:
+		m.ResetBalance()
+		return nil
+	case stream.FieldProxyProtocol:
+		m.ResetProxyProtocol()
+		return nil
+	case stream.FieldConnLimitPerIP:
+		m.ResetConnLimitPerIP()
+		return nil
+	case stream.FieldACLIPRules:
+		m.ResetACLIPRules()
+		return nil
+	case stream.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case stream.FieldDisableReasons:
+		m.ResetDisableReasons()
+		return nil
+	case stream.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case stream.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case stream.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Stream field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StreamMutation) AddedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.user_package != nil {
+		edges = append(edges, stream.EdgeUserPackage)
+	}
+	if m.group != nil {
+		edges = append(edges, stream.EdgeGroup)
+	}
+	if m.listens != nil {
+		edges = append(edges, stream.EdgeListens)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StreamMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case stream.EdgeUserPackage:
+		if id := m.user_package; id != nil {
+			return []ent.Value{*id}
+		}
+	case stream.EdgeGroup:
+		if id := m.group; id != nil {
+			return []ent.Value{*id}
+		}
+	case stream.EdgeListens:
+		ids := make([]ent.Value, 0, len(m.listens))
+		for id := range m.listens {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StreamMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.removedlistens != nil {
+		edges = append(edges, stream.EdgeListens)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StreamMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case stream.EdgeListens:
+		ids := make([]ent.Value, 0, len(m.removedlistens))
+		for id := range m.removedlistens {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StreamMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.cleareduser_package {
+		edges = append(edges, stream.EdgeUserPackage)
+	}
+	if m.clearedgroup {
+		edges = append(edges, stream.EdgeGroup)
+	}
+	if m.clearedlistens {
+		edges = append(edges, stream.EdgeListens)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StreamMutation) EdgeCleared(name string) bool {
+	switch name {
+	case stream.EdgeUserPackage:
+		return m.cleareduser_package
+	case stream.EdgeGroup:
+		return m.clearedgroup
+	case stream.EdgeListens:
+		return m.clearedlistens
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StreamMutation) ClearEdge(name string) error {
+	switch name {
+	case stream.EdgeUserPackage:
+		m.ClearUserPackage()
+		return nil
+	case stream.EdgeGroup:
+		m.ClearGroup()
+		return nil
+	}
+	return fmt.Errorf("unknown Stream unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StreamMutation) ResetEdge(name string) error {
+	switch name {
+	case stream.EdgeUserPackage:
+		m.ResetUserPackage()
+		return nil
+	case stream.EdgeGroup:
+		m.ResetGroup()
+		return nil
+	case stream.EdgeListens:
+		m.ResetListens()
+		return nil
+	}
+	return fmt.Errorf("unknown Stream edge %s", name)
+}
+
+// StreamDefaultMutation represents an operation that mutates the StreamDefault nodes in the graph.
+type StreamDefaultMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	user_id        *uint64
+	adduser_id     *int64
+	protocol       *streamdefault.Protocol
+	balance        *streamdefault.Balance
+	proxy_protocol *bool
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*StreamDefault, error)
+	predicates     []predicate.StreamDefault
+}
+
+var _ ent.Mutation = (*StreamDefaultMutation)(nil)
+
+// streamdefaultOption allows management of the mutation configuration using functional options.
+type streamdefaultOption func(*StreamDefaultMutation)
+
+// newStreamDefaultMutation creates new mutation for the StreamDefault entity.
+func newStreamDefaultMutation(c config, op Op, opts ...streamdefaultOption) *StreamDefaultMutation {
+	m := &StreamDefaultMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStreamDefault,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStreamDefaultID sets the ID field of the mutation.
+func withStreamDefaultID(id uint64) streamdefaultOption {
+	return func(m *StreamDefaultMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StreamDefault
+		)
+		m.oldValue = func(ctx context.Context) (*StreamDefault, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StreamDefault.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStreamDefault sets the old StreamDefault of the mutation.
+func withStreamDefault(node *StreamDefault) streamdefaultOption {
+	return func(m *StreamDefaultMutation) {
+		m.oldValue = func(context.Context) (*StreamDefault, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StreamDefaultMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StreamDefaultMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StreamDefault entities.
+func (m *StreamDefaultMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StreamDefaultMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StreamDefaultMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().StreamDefault.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *StreamDefaultMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *StreamDefaultMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the StreamDefault entity.
+// If the StreamDefault object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamDefaultMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *StreamDefaultMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *StreamDefaultMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *StreamDefaultMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the StreamDefault entity.
+// If the StreamDefault object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamDefaultMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *StreamDefaultMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *StreamDefaultMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *StreamDefaultMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the StreamDefault entity.
+// If the StreamDefault object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamDefaultMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *StreamDefaultMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *StreamDefaultMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *StreamDefaultMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetProtocol sets the "protocol" field.
+func (m *StreamDefaultMutation) SetProtocol(s streamdefault.Protocol) {
+	m.protocol = &s
+}
+
+// Protocol returns the value of the "protocol" field in the mutation.
+func (m *StreamDefaultMutation) Protocol() (r streamdefault.Protocol, exists bool) {
+	v := m.protocol
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProtocol returns the old "protocol" field's value of the StreamDefault entity.
+// If the StreamDefault object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamDefaultMutation) OldProtocol(ctx context.Context) (v streamdefault.Protocol, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProtocol is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProtocol requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProtocol: %w", err)
+	}
+	return oldValue.Protocol, nil
+}
+
+// ResetProtocol resets all changes to the "protocol" field.
+func (m *StreamDefaultMutation) ResetProtocol() {
+	m.protocol = nil
+}
+
+// SetBalance sets the "balance" field.
+func (m *StreamDefaultMutation) SetBalance(s streamdefault.Balance) {
+	m.balance = &s
+}
+
+// Balance returns the value of the "balance" field in the mutation.
+func (m *StreamDefaultMutation) Balance() (r streamdefault.Balance, exists bool) {
+	v := m.balance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBalance returns the old "balance" field's value of the StreamDefault entity.
+// If the StreamDefault object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamDefaultMutation) OldBalance(ctx context.Context) (v streamdefault.Balance, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBalance is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBalance requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBalance: %w", err)
+	}
+	return oldValue.Balance, nil
+}
+
+// ResetBalance resets all changes to the "balance" field.
+func (m *StreamDefaultMutation) ResetBalance() {
+	m.balance = nil
+}
+
+// SetProxyProtocol sets the "proxy_protocol" field.
+func (m *StreamDefaultMutation) SetProxyProtocol(b bool) {
+	m.proxy_protocol = &b
+}
+
+// ProxyProtocol returns the value of the "proxy_protocol" field in the mutation.
+func (m *StreamDefaultMutation) ProxyProtocol() (r bool, exists bool) {
+	v := m.proxy_protocol
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProxyProtocol returns the old "proxy_protocol" field's value of the StreamDefault entity.
+// If the StreamDefault object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamDefaultMutation) OldProxyProtocol(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProxyProtocol is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProxyProtocol requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProxyProtocol: %w", err)
+	}
+	return oldValue.ProxyProtocol, nil
+}
+
+// ResetProxyProtocol resets all changes to the "proxy_protocol" field.
+func (m *StreamDefaultMutation) ResetProxyProtocol() {
+	m.proxy_protocol = nil
+}
+
+// Where appends a list predicates to the StreamDefaultMutation builder.
+func (m *StreamDefaultMutation) Where(ps ...predicate.StreamDefault) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StreamDefaultMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StreamDefaultMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.StreamDefault, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StreamDefaultMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StreamDefaultMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (StreamDefault).
+func (m *StreamDefaultMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StreamDefaultMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, streamdefault.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, streamdefault.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, streamdefault.FieldUserID)
+	}
+	if m.protocol != nil {
+		fields = append(fields, streamdefault.FieldProtocol)
+	}
+	if m.balance != nil {
+		fields = append(fields, streamdefault.FieldBalance)
+	}
+	if m.proxy_protocol != nil {
+		fields = append(fields, streamdefault.FieldProxyProtocol)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StreamDefaultMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case streamdefault.FieldCreatedAt:
+		return m.CreatedAt()
+	case streamdefault.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case streamdefault.FieldUserID:
+		return m.UserID()
+	case streamdefault.FieldProtocol:
+		return m.Protocol()
+	case streamdefault.FieldBalance:
+		return m.Balance()
+	case streamdefault.FieldProxyProtocol:
+		return m.ProxyProtocol()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StreamDefaultMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case streamdefault.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case streamdefault.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case streamdefault.FieldUserID:
+		return m.OldUserID(ctx)
+	case streamdefault.FieldProtocol:
+		return m.OldProtocol(ctx)
+	case streamdefault.FieldBalance:
+		return m.OldBalance(ctx)
+	case streamdefault.FieldProxyProtocol:
+		return m.OldProxyProtocol(ctx)
+	}
+	return nil, fmt.Errorf("unknown StreamDefault field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StreamDefaultMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case streamdefault.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case streamdefault.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case streamdefault.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case streamdefault.FieldProtocol:
+		v, ok := value.(streamdefault.Protocol)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProtocol(v)
+		return nil
+	case streamdefault.FieldBalance:
+		v, ok := value.(streamdefault.Balance)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBalance(v)
+		return nil
+	case streamdefault.FieldProxyProtocol:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProxyProtocol(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StreamDefault field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StreamDefaultMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, streamdefault.FieldUserID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StreamDefaultMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case streamdefault.FieldUserID:
+		return m.AddedUserID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StreamDefaultMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case streamdefault.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StreamDefault numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StreamDefaultMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StreamDefaultMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StreamDefaultMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown StreamDefault nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StreamDefaultMutation) ResetField(name string) error {
+	switch name {
+	case streamdefault.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case streamdefault.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case streamdefault.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case streamdefault.FieldProtocol:
+		m.ResetProtocol()
+		return nil
+	case streamdefault.FieldBalance:
+		m.ResetBalance()
+		return nil
+	case streamdefault.FieldProxyProtocol:
+		m.ResetProxyProtocol()
+		return nil
+	}
+	return fmt.Errorf("unknown StreamDefault field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StreamDefaultMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StreamDefaultMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StreamDefaultMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StreamDefaultMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StreamDefaultMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StreamDefaultMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StreamDefaultMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown StreamDefault unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StreamDefaultMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown StreamDefault edge %s", name)
+}
+
+// StreamGroupMutation represents an operation that mutates the StreamGroup nodes in the graph.
+type StreamGroupMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_id       *uint64
+	adduser_id    *int64
+	name          *string
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*StreamGroup, error)
+	predicates    []predicate.StreamGroup
+}
+
+var _ ent.Mutation = (*StreamGroupMutation)(nil)
+
+// streamgroupOption allows management of the mutation configuration using functional options.
+type streamgroupOption func(*StreamGroupMutation)
+
+// newStreamGroupMutation creates new mutation for the StreamGroup entity.
+func newStreamGroupMutation(c config, op Op, opts ...streamgroupOption) *StreamGroupMutation {
+	m := &StreamGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStreamGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStreamGroupID sets the ID field of the mutation.
+func withStreamGroupID(id uint64) streamgroupOption {
+	return func(m *StreamGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StreamGroup
+		)
+		m.oldValue = func(ctx context.Context) (*StreamGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StreamGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStreamGroup sets the old StreamGroup of the mutation.
+func withStreamGroup(node *StreamGroup) streamgroupOption {
+	return func(m *StreamGroupMutation) {
+		m.oldValue = func(context.Context) (*StreamGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StreamGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StreamGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StreamGroup entities.
+func (m *StreamGroupMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StreamGroupMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StreamGroupMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().StreamGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *StreamGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *StreamGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the StreamGroup entity.
+// If the StreamGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *StreamGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *StreamGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *StreamGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the StreamGroup entity.
+// If the StreamGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *StreamGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *StreamGroupMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *StreamGroupMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the StreamGroup entity.
+// If the StreamGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamGroupMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *StreamGroupMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *StreamGroupMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *StreamGroupMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *StreamGroupMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *StreamGroupMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the StreamGroup entity.
+// If the StreamGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamGroupMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *StreamGroupMutation) ResetName() {
+	m.name = nil
+}
+
+// Where appends a list predicates to the StreamGroupMutation builder.
+func (m *StreamGroupMutation) Where(ps ...predicate.StreamGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StreamGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StreamGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.StreamGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StreamGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StreamGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (StreamGroup).
+func (m *StreamGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StreamGroupMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.created_at != nil {
+		fields = append(fields, streamgroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, streamgroup.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, streamgroup.FieldUserID)
+	}
+	if m.name != nil {
+		fields = append(fields, streamgroup.FieldName)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StreamGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case streamgroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case streamgroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case streamgroup.FieldUserID:
+		return m.UserID()
+	case streamgroup.FieldName:
+		return m.Name()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StreamGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case streamgroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case streamgroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case streamgroup.FieldUserID:
+		return m.OldUserID(ctx)
+	case streamgroup.FieldName:
+		return m.OldName(ctx)
+	}
+	return nil, fmt.Errorf("unknown StreamGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StreamGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case streamgroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case streamgroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case streamgroup.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case streamgroup.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StreamGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StreamGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, streamgroup.FieldUserID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StreamGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case streamgroup.FieldUserID:
+		return m.AddedUserID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StreamGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case streamgroup.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StreamGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StreamGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StreamGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StreamGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown StreamGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StreamGroupMutation) ResetField(name string) error {
+	switch name {
+	case streamgroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case streamgroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case streamgroup.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case streamgroup.FieldName:
+		m.ResetName()
+		return nil
+	}
+	return fmt.Errorf("unknown StreamGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StreamGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StreamGroupMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StreamGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StreamGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StreamGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StreamGroupMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StreamGroupMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown StreamGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StreamGroupMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown StreamGroup edge %s", name)
+}
+
+// StreamListenMutation represents an operation that mutates the StreamListen nodes in the graph.
+type StreamListenMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	protocol      *streamlisten.Protocol
+	port          *int
+	addport       *int
+	deleted_at    *time.Time
+	clearedFields map[string]struct{}
+	stream        *uint64
+	clearedstream bool
+	done          bool
+	oldValue      func(context.Context) (*StreamListen, error)
+	predicates    []predicate.StreamListen
+}
+
+var _ ent.Mutation = (*StreamListenMutation)(nil)
+
+// streamlistenOption allows management of the mutation configuration using functional options.
+type streamlistenOption func(*StreamListenMutation)
+
+// newStreamListenMutation creates new mutation for the StreamListen entity.
+func newStreamListenMutation(c config, op Op, opts ...streamlistenOption) *StreamListenMutation {
+	m := &StreamListenMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStreamListen,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStreamListenID sets the ID field of the mutation.
+func withStreamListenID(id uint64) streamlistenOption {
+	return func(m *StreamListenMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StreamListen
+		)
+		m.oldValue = func(ctx context.Context) (*StreamListen, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StreamListen.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStreamListen sets the old StreamListen of the mutation.
+func withStreamListen(node *StreamListen) streamlistenOption {
+	return func(m *StreamListenMutation) {
+		m.oldValue = func(context.Context) (*StreamListen, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StreamListenMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StreamListenMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StreamListen entities.
+func (m *StreamListenMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StreamListenMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StreamListenMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().StreamListen.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *StreamListenMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *StreamListenMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the StreamListen entity.
+// If the StreamListen object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamListenMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *StreamListenMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *StreamListenMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *StreamListenMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the StreamListen entity.
+// If the StreamListen object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamListenMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *StreamListenMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetStreamID sets the "stream_id" field.
+func (m *StreamListenMutation) SetStreamID(u uint64) {
+	m.stream = &u
+}
+
+// StreamID returns the value of the "stream_id" field in the mutation.
+func (m *StreamListenMutation) StreamID() (r uint64, exists bool) {
+	v := m.stream
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStreamID returns the old "stream_id" field's value of the StreamListen entity.
+// If the StreamListen object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamListenMutation) OldStreamID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStreamID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStreamID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStreamID: %w", err)
+	}
+	return oldValue.StreamID, nil
+}
+
+// ResetStreamID resets all changes to the "stream_id" field.
+func (m *StreamListenMutation) ResetStreamID() {
+	m.stream = nil
+}
+
+// SetProtocol sets the "protocol" field.
+func (m *StreamListenMutation) SetProtocol(s streamlisten.Protocol) {
+	m.protocol = &s
+}
+
+// Protocol returns the value of the "protocol" field in the mutation.
+func (m *StreamListenMutation) Protocol() (r streamlisten.Protocol, exists bool) {
+	v := m.protocol
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProtocol returns the old "protocol" field's value of the StreamListen entity.
+// If the StreamListen object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamListenMutation) OldProtocol(ctx context.Context) (v streamlisten.Protocol, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProtocol is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProtocol requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProtocol: %w", err)
+	}
+	return oldValue.Protocol, nil
+}
+
+// ResetProtocol resets all changes to the "protocol" field.
+func (m *StreamListenMutation) ResetProtocol() {
+	m.protocol = nil
+}
+
+// SetPort sets the "port" field.
+func (m *StreamListenMutation) SetPort(i int) {
+	m.port = &i
+	m.addport = nil
+}
+
+// Port returns the value of the "port" field in the mutation.
+func (m *StreamListenMutation) Port() (r int, exists bool) {
+	v := m.port
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPort returns the old "port" field's value of the StreamListen entity.
+// If the StreamListen object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamListenMutation) OldPort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPort: %w", err)
+	}
+	return oldValue.Port, nil
+}
+
+// AddPort adds i to the "port" field.
+func (m *StreamListenMutation) AddPort(i int) {
+	if m.addport != nil {
+		*m.addport += i
+	} else {
+		m.addport = &i
+	}
+}
+
+// AddedPort returns the value that was added to the "port" field in this mutation.
+func (m *StreamListenMutation) AddedPort() (r int, exists bool) {
+	v := m.addport
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPort resets all changes to the "port" field.
+func (m *StreamListenMutation) ResetPort() {
+	m.port = nil
+	m.addport = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *StreamListenMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *StreamListenMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the StreamListen entity.
+// If the StreamListen object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StreamListenMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *StreamListenMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[streamlisten.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *StreamListenMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[streamlisten.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *StreamListenMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, streamlisten.FieldDeletedAt)
+}
+
+// ClearStream clears the "stream" edge to the Stream entity.
+func (m *StreamListenMutation) ClearStream() {
+	m.clearedstream = true
+	m.clearedFields[streamlisten.FieldStreamID] = struct{}{}
+}
+
+// StreamCleared reports if the "stream" edge to the Stream entity was cleared.
+func (m *StreamListenMutation) StreamCleared() bool {
+	return m.clearedstream
+}
+
+// StreamIDs returns the "stream" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// StreamID instead. It exists only for internal usage by the builders.
+func (m *StreamListenMutation) StreamIDs() (ids []uint64) {
+	if id := m.stream; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetStream resets all changes to the "stream" edge.
+func (m *StreamListenMutation) ResetStream() {
+	m.stream = nil
+	m.clearedstream = false
+}
+
+// Where appends a list predicates to the StreamListenMutation builder.
+func (m *StreamListenMutation) Where(ps ...predicate.StreamListen) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StreamListenMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StreamListenMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.StreamListen, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StreamListenMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StreamListenMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (StreamListen).
+func (m *StreamListenMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StreamListenMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, streamlisten.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, streamlisten.FieldUpdatedAt)
+	}
+	if m.stream != nil {
+		fields = append(fields, streamlisten.FieldStreamID)
+	}
+	if m.protocol != nil {
+		fields = append(fields, streamlisten.FieldProtocol)
+	}
+	if m.port != nil {
+		fields = append(fields, streamlisten.FieldPort)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, streamlisten.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StreamListenMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case streamlisten.FieldCreatedAt:
+		return m.CreatedAt()
+	case streamlisten.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case streamlisten.FieldStreamID:
+		return m.StreamID()
+	case streamlisten.FieldProtocol:
+		return m.Protocol()
+	case streamlisten.FieldPort:
+		return m.Port()
+	case streamlisten.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StreamListenMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case streamlisten.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case streamlisten.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case streamlisten.FieldStreamID:
+		return m.OldStreamID(ctx)
+	case streamlisten.FieldProtocol:
+		return m.OldProtocol(ctx)
+	case streamlisten.FieldPort:
+		return m.OldPort(ctx)
+	case streamlisten.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown StreamListen field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StreamListenMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case streamlisten.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case streamlisten.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case streamlisten.FieldStreamID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStreamID(v)
+		return nil
+	case streamlisten.FieldProtocol:
+		v, ok := value.(streamlisten.Protocol)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProtocol(v)
+		return nil
+	case streamlisten.FieldPort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPort(v)
+		return nil
+	case streamlisten.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StreamListen field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StreamListenMutation) AddedFields() []string {
+	var fields []string
+	if m.addport != nil {
+		fields = append(fields, streamlisten.FieldPort)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StreamListenMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case streamlisten.FieldPort:
+		return m.AddedPort()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StreamListenMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case streamlisten.FieldPort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StreamListen numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StreamListenMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(streamlisten.FieldDeletedAt) {
+		fields = append(fields, streamlisten.FieldDeletedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StreamListenMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StreamListenMutation) ClearField(name string) error {
+	switch name {
+	case streamlisten.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown StreamListen nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StreamListenMutation) ResetField(name string) error {
+	switch name {
+	case streamlisten.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case streamlisten.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case streamlisten.FieldStreamID:
+		m.ResetStreamID()
+		return nil
+	case streamlisten.FieldProtocol:
+		m.ResetProtocol()
+		return nil
+	case streamlisten.FieldPort:
+		m.ResetPort()
+		return nil
+	case streamlisten.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown StreamListen field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StreamListenMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.stream != nil {
+		edges = append(edges, streamlisten.EdgeStream)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StreamListenMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case streamlisten.EdgeStream:
+		if id := m.stream; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StreamListenMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StreamListenMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StreamListenMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedstream {
+		edges = append(edges, streamlisten.EdgeStream)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StreamListenMutation) EdgeCleared(name string) bool {
+	switch name {
+	case streamlisten.EdgeStream:
+		return m.clearedstream
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StreamListenMutation) ClearEdge(name string) error {
+	switch name {
+	case streamlisten.EdgeStream:
+		m.ClearStream()
+		return nil
+	}
+	return fmt.Errorf("unknown StreamListen unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StreamListenMutation) ResetEdge(name string) error {
+	switch name {
+	case streamlisten.EdgeStream:
+		m.ResetStream()
+		return nil
+	}
+	return fmt.Errorf("unknown StreamListen edge %s", name)
 }
 
 // SysConfigMutation represents an operation that mutates the SysConfig nodes in the graph.

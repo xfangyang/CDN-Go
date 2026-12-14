@@ -2799,6 +2799,102 @@ func (f SiteGroupMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutat
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.SiteGroupMutation", m)
 }
 
+// The StreamQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type StreamQueryRuleFunc func(context.Context, *ent.StreamQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f StreamQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.StreamQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.StreamQuery", q)
+}
+
+// The StreamMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type StreamMutationRuleFunc func(context.Context, *ent.StreamMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f StreamMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.StreamMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.StreamMutation", m)
+}
+
+// The StreamDefaultQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type StreamDefaultQueryRuleFunc func(context.Context, *ent.StreamDefaultQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f StreamDefaultQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.StreamDefaultQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.StreamDefaultQuery", q)
+}
+
+// The StreamDefaultMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type StreamDefaultMutationRuleFunc func(context.Context, *ent.StreamDefaultMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f StreamDefaultMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.StreamDefaultMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.StreamDefaultMutation", m)
+}
+
+// The StreamGroupQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type StreamGroupQueryRuleFunc func(context.Context, *ent.StreamGroupQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f StreamGroupQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.StreamGroupQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.StreamGroupQuery", q)
+}
+
+// The StreamGroupMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type StreamGroupMutationRuleFunc func(context.Context, *ent.StreamGroupMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f StreamGroupMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.StreamGroupMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.StreamGroupMutation", m)
+}
+
+// The StreamListenQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type StreamListenQueryRuleFunc func(context.Context, *ent.StreamListenQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f StreamListenQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.StreamListenQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.StreamListenQuery", q)
+}
+
+// The StreamListenMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type StreamListenMutationRuleFunc func(context.Context, *ent.StreamListenMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f StreamListenMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.StreamListenMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.StreamListenMutation", m)
+}
+
 // The SysConfigQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type SysConfigQueryRuleFunc func(context.Context, *ent.SysConfigQuery) error
@@ -3562,6 +3658,14 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.SiteGroupQuery:
 		return q.Filter(), nil
+	case *ent.StreamQuery:
+		return q.Filter(), nil
+	case *ent.StreamDefaultQuery:
+		return q.Filter(), nil
+	case *ent.StreamGroupQuery:
+		return q.Filter(), nil
+	case *ent.StreamListenQuery:
+		return q.Filter(), nil
 	case *ent.SysConfigQuery:
 		return q.Filter(), nil
 	case *ent.SystemTaskQuery:
@@ -3834,6 +3938,14 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.SiteDomainMutation:
 		return m.Filter(), nil
 	case *ent.SiteGroupMutation:
+		return m.Filter(), nil
+	case *ent.StreamMutation:
+		return m.Filter(), nil
+	case *ent.StreamDefaultMutation:
+		return m.Filter(), nil
+	case *ent.StreamGroupMutation:
+		return m.Filter(), nil
+	case *ent.StreamListenMutation:
 		return m.Filter(), nil
 	case *ent.SysConfigMutation:
 		return m.Filter(), nil

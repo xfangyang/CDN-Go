@@ -179,6 +179,9 @@ func (r *CertificateRepo) bindSiteTx(ctx context.Context, tx *ent.Tx, row *ent.S
 	if ports, err = biz.ValidateSitePorts(ports, policy.allowed); err != nil {
 		return err
 	}
+	if err = checkSitePortsFree(ctx, tx.Client(), ports); err != nil {
+		return err
+	}
 	httpsIn := biz.SiteHTTPSDTO(biz.DefaultSiteHTTPS())
 	if settings.HTTPS != nil {
 		httpsIn = biz.SiteHTTPSDTO(*settings.HTTPS)

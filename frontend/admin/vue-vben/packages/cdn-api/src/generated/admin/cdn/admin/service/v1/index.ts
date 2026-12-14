@@ -8004,6 +8004,481 @@ export type cdnservicev1_DeleteSiteGroupRequest = {
   id: string | undefined;
 };
 
+export interface StreamService {
+  List(
+    request: cdnservicev1_ListStreamsRequest,
+  ): Promise<cdnservicev1_ListStreamsResponse>;
+  Get(
+    request: cdnservicev1_GetStreamRequest,
+  ): Promise<cdnservicev1_Stream>;
+  Create(
+    request: cdnservicev1_CreateStreamRequest,
+  ): Promise<cdnservicev1_Stream>;
+  Update(
+    request: cdnservicev1_UpdateStreamRequest,
+  ): Promise<cdnservicev1_Stream>;
+  BatchUpdate(
+    request: cdnservicev1_BatchUpdateStreamsRequest,
+  ): Promise<cdnservicev1_BatchUpdateStreamsResponse>;
+  Enable(
+    request: cdnservicev1_ChangeStreamStatusRequest,
+  ): Promise<cdnservicev1_Stream>;
+  Disable(
+    request: cdnservicev1_ChangeStreamStatusRequest,
+  ): Promise<cdnservicev1_Stream>;
+  Delete(
+    request: cdnservicev1_DeleteStreamRequest,
+  ): Promise<wellKnownEmpty>;
+  BatchCreate(
+    request: cdnservicev1_BatchCreateStreamsRequest,
+  ): Promise<cdnservicev1_BatchCreateStreamsResponse>;
+  ListGroups(
+    request: cdnservicev1_ListStreamGroupsRequest,
+  ): Promise<cdnservicev1_ListStreamGroupsResponse>;
+  CreateGroup(
+    request: cdnservicev1_CreateStreamGroupRequest,
+  ): Promise<cdnservicev1_StreamGroup>;
+  UpdateGroup(
+    request: cdnservicev1_UpdateStreamGroupRequest,
+  ): Promise<cdnservicev1_StreamGroup>;
+  DeleteGroup(
+    request: cdnservicev1_DeleteStreamGroupRequest,
+  ): Promise<wellKnownEmpty>;
+  GetDefaults(
+    request: cdnservicev1_GetStreamDefaultsRequest,
+  ): Promise<cdnservicev1_StreamDefaults>;
+  UpdateDefaults(
+    request: cdnservicev1_UpdateStreamDefaultsRequest,
+  ): Promise<cdnservicev1_StreamDefaults>;
+}
+
+export function createStreamServiceClient(
+  transport: ClientTransport,
+): StreamService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/streams`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      if (request.userPackageId) {
+        queryParams.push(
+          `userPackageId=${encodeURIComponent(request.userPackageId.toString())}`,
+        );
+      }
+      if (request.groupId) {
+        queryParams.push(
+          `groupId=${encodeURIComponent(request.groupId.toString())}`,
+        );
+      }
+      if (request.port) {
+        queryParams.push(
+          `port=${encodeURIComponent(request.port.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'StreamService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListStreamsResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/streams/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'StreamService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_Stream>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/streams`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'StreamService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_Stream>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/streams/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'StreamService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_Stream>;
+    },
+    BatchUpdate(request) {
+      const path = `/api/admin/v1/streams/batch-update`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'StreamService',
+        method: 'BatchUpdate',
+      }) as Promise<cdnservicev1_BatchUpdateStreamsResponse>;
+    },
+    Enable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/streams/${request.id}/enable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'StreamService',
+        method: 'Enable',
+      }) as Promise<cdnservicev1_Stream>;
+    },
+    Disable(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/streams/${request.id}/disable`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'StreamService',
+        method: 'Disable',
+      }) as Promise<cdnservicev1_Stream>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/streams/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'StreamService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+    BatchCreate(request) {
+      const path = `/api/admin/v1/streams/batch`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'StreamService',
+        method: 'BatchCreate',
+      }) as Promise<cdnservicev1_BatchCreateStreamsResponse>;
+    },
+    ListGroups(request) {
+      const path = `/api/admin/v1/stream-groups`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'StreamService',
+        method: 'ListGroups',
+      }) as Promise<cdnservicev1_ListStreamGroupsResponse>;
+    },
+    CreateGroup(request) {
+      const path = `/api/admin/v1/stream-groups`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'StreamService',
+        method: 'CreateGroup',
+      }) as Promise<cdnservicev1_StreamGroup>;
+    },
+    UpdateGroup(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/stream-groups/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'StreamService',
+        method: 'UpdateGroup',
+      }) as Promise<cdnservicev1_StreamGroup>;
+    },
+    DeleteGroup(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/stream-groups/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'StreamService',
+        method: 'DeleteGroup',
+      }) as Promise<wellKnownEmpty>;
+    },
+    GetDefaults(request) {
+      const path = `/api/admin/v1/stream-defaults`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'StreamService',
+        method: 'GetDefaults',
+      }) as Promise<cdnservicev1_StreamDefaults>;
+    },
+    UpdateDefaults(request) {
+      const path = `/api/admin/v1/stream-defaults`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'PUT', body, {
+        service: 'StreamService',
+        method: 'UpdateDefaults',
+      }) as Promise<cdnservicev1_StreamDefaults>;
+    },
+  };
+}
+export type cdnservicev1_ListStreamsRequest = {
+  groupId?: string;
+  page: number | undefined;
+  pageSize: number | undefined;
+  // 搜索监听端口.
+  port?: number;
+  // Admin portal filter.
+  userId?: string;
+  userPackageId?: string;
+};
+
+export type cdnservicev1_ListStreamsResponse = {
+  items: cdnservicev1_Stream[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Stream = {
+  aclIpRules: cdnservicev1_StreamACLRule[] | undefined;
+  balance?: cdnservicev1_StreamBalance;
+  // Equals the package CNAME; clients connect to it.
+  cname: string | undefined;
+  // 0 means no limit.
+  connLimitPerIp?: number;
+  createdAt: undefined | wellKnownTimestamp;
+  disableReasons: cdnservicev1_StreamDisableReason[] | undefined;
+  groupId?: string;
+  id: string | undefined;
+  // Input "88 88/tcp 99/udp"; a bare port uses the owner's default protocol.
+  // Output is normalised, e.g. "88/tcp 99/udp".
+  listen?: string;
+  listens: cdnservicev1_StreamListen[] | undefined;
+  origins: cdnservicev1_StreamOrigin[] | undefined;
+  proxyProtocol?: boolean;
+  remark?: string;
+  revision: string | undefined;
+  status: cdnservicev1_StreamStatus | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  userId?: string;
+  userPackageId?: string;
+};
+
+export type cdnservicev1_StreamStatus =
+  | 'STREAM_STATUS_DISABLED'
+  | 'STREAM_STATUS_ENABLED'
+  | 'STREAM_STATUS_UNSPECIFIED';
+// USER is set by the owner, ADMIN_LOCK only by an administrator. The rest come
+// from the package and are shown, never stored on the rule.
+export type cdnservicev1_StreamDisableReason =
+  | 'STREAM_DISABLE_REASON_ADMIN_LOCK'
+  | 'STREAM_DISABLE_REASON_ARREARS'
+  | 'STREAM_DISABLE_REASON_PACKAGE_EXPIRED'
+  | 'STREAM_DISABLE_REASON_TRAFFIC_EXHAUSTED'
+  | 'STREAM_DISABLE_REASON_UNSPECIFIED'
+  | 'STREAM_DISABLE_REASON_USER';
+export type cdnservicev1_StreamListen = {
+  port: number | undefined;
+  protocol: cdnservicev1_StreamProtocol | undefined;
+};
+
+export type cdnservicev1_StreamProtocol =
+  | 'STREAM_PROTOCOL_TCP'
+  | 'STREAM_PROTOCOL_UDP'
+  | 'STREAM_PROTOCOL_UNSPECIFIED';
+export type cdnservicev1_StreamOrigin = {
+  // IPv4 only. / 源站只支持 IP
+  ip: string | undefined;
+  port: number | undefined;
+  // 1～100; 0 means 1.
+  weight: number | undefined;
+};
+
+export type cdnservicev1_StreamBalance =
+  // 按客户端 IP 固定源站.
+  | 'STREAM_BALANCE_HASH_CLIENT_IP'
+  | 'STREAM_BALANCE_ROUND_ROBIN'
+  | 'STREAM_BALANCE_UNSPECIFIED';
+// Matched in order; a client no rule matches is allowed.
+export type cdnservicev1_StreamACLRule = {
+  action: cdnservicev1_StreamACLAction | undefined;
+  // IPv4 address or prefix, e.g. 192.0.2.0/24.
+  cidr: string | undefined;
+};
+
+export type cdnservicev1_StreamACLAction =
+  | 'STREAM_ACL_ACTION_ALLOW'
+  | 'STREAM_ACL_ACTION_DENY'
+  | 'STREAM_ACL_ACTION_UNSPECIFIED';
+export type cdnservicev1_GetStreamRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateStreamRequest = {
+  data: cdnservicev1_Stream | undefined;
+};
+
+export type cdnservicev1_UpdateStreamRequest = {
+  data: cdnservicev1_Stream | undefined;
+  id: string | undefined;
+  revision: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+// 批量修改: the same masked fields on every listed rule, each in its own transaction.
+export type cdnservicev1_BatchUpdateStreamsRequest = {
+  data: cdnservicev1_Stream | undefined;
+  items: cdnservicev1_StreamRef[] | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+export type cdnservicev1_StreamRef = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_BatchUpdateStreamsResponse = {
+  failed: number | undefined;
+  results: cdnservicev1_BatchUpdateStreamResult[] | undefined;
+  updated: number | undefined;
+};
+
+export type cdnservicev1_BatchUpdateStreamResult = {
+  id: string | undefined;
+  message: string | undefined;
+  // Empty on success.
+  reason: string | undefined;
+};
+
+export type cdnservicev1_ChangeStreamStatusRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+export type cdnservicev1_DeleteStreamRequest = {
+  id: string | undefined;
+  revision: string | undefined;
+};
+
+// 批量添加: one rule per line, "监听端口|IP|回源端口", e.g. "88/tcp 99/udp|192.0.2.1|8080".
+export type cdnservicev1_BatchCreateStreamsRequest = {
+  // false stops at the first failed line; true reports it and continues.
+  continueOnError: boolean | undefined;
+  groupId?: string;
+  lines: string | undefined;
+  // Admin portal: the owner.
+  userId?: string;
+  userPackageId: string | undefined;
+};
+
+export type cdnservicev1_BatchCreateStreamsResponse = {
+  created: number | undefined;
+  failed: number | undefined;
+  results: cdnservicev1_BatchCreateStreamResult[] | undefined;
+};
+
+export type cdnservicev1_BatchCreateStreamResult = {
+  // 1-based line in the request, blank and # lines included.
+  line: number | undefined;
+  listen: string | undefined;
+  message: string | undefined;
+  // Empty on success; STREAM_BATCH_SKIPPED for lines not attempted.
+  reason: string | undefined;
+  streamId?: string;
+};
+
+export type cdnservicev1_ListStreamGroupsRequest = {
+  // Admin portal filter; 0 lists every user's groups.
+  userId?: string;
+};
+
+export type cdnservicev1_ListStreamGroupsResponse = {
+  items: cdnservicev1_StreamGroup[] | undefined;
+};
+
+// 分组管理: a user's own labels.
+export type cdnservicev1_StreamGroup = {
+  id: string | undefined;
+  name: string | undefined;
+  streamCount: string | undefined;
+  // Admin portal: the owner. Ignored in the user portal.
+  userId?: string;
+};
+
+export type cdnservicev1_CreateStreamGroupRequest = {
+  data: cdnservicev1_StreamGroup | undefined;
+};
+
+export type cdnservicev1_UpdateStreamGroupRequest = {
+  id: string | undefined;
+  name: string | undefined;
+};
+
+export type cdnservicev1_DeleteStreamGroupRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_GetStreamDefaultsRequest = {
+  // Admin portal: the owner; required there.
+  userId?: string;
+};
+
+// 默认设置: what a new rule uses when the field is left out.
+export type cdnservicev1_StreamDefaults = {
+  balance: cdnservicev1_StreamBalance | undefined;
+  protocol: cdnservicev1_StreamProtocol | undefined;
+  proxyProtocol: boolean | undefined;
+  // Admin portal: the owner.
+  userId?: string;
+};
+
+export type cdnservicev1_UpdateStreamDefaultsRequest = {
+  data: cdnservicev1_StreamDefaults | undefined;
+};
+
 export interface CdnSystemTaskService {
   List(
     request: pagination_PagingRequest,
@@ -9181,6 +9656,7 @@ export class ApiClient {
   private _scopedSettingService?: ScopedSettingService;
   private _settingService?: SettingService;
   private _siteService?: SiteService;
+  private _streamService?: StreamService;
   private _trafficPackService?: TrafficPackService;
   private readonly _transport: ClientTransport;
   private _upgradePackService?: UpgradePackService;
@@ -9357,6 +9833,10 @@ export class ApiClient {
 
   get siteService(): SiteService {
     return this._siteService ??= createSiteServiceClient(this._transport);
+  }
+
+  get streamService(): StreamService {
+    return this._streamService ??= createStreamServiceClient(this._transport);
   }
 
   get trafficPackService(): TrafficPackService {

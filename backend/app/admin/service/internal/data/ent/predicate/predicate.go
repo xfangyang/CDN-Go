@@ -342,6 +342,18 @@ type SiteDomain func(*sql.Selector)
 // SiteGroup is the predicate function for sitegroup builders.
 type SiteGroup func(*sql.Selector)
 
+// Stream is the predicate function for stream builders.
+type Stream func(*sql.Selector)
+
+// StreamDefault is the predicate function for streamdefault builders.
+type StreamDefault func(*sql.Selector)
+
+// StreamGroup is the predicate function for streamgroup builders.
+type StreamGroup func(*sql.Selector)
+
+// StreamListen is the predicate function for streamlisten builders.
+type StreamListen func(*sql.Selector)
+
 // SysConfig is the predicate function for sysconfig builders.
 type SysConfig func(*sql.Selector)
 

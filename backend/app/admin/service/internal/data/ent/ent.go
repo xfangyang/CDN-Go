@@ -115,6 +115,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/stream"
+	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
+	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
+	"cdn-go/app/admin/service/internal/data/ent/streamlisten"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -317,6 +321,10 @@ func checkColumn(t, c string) error {
 			site.Table:                     site.ValidColumn,
 			sitedomain.Table:               sitedomain.ValidColumn,
 			sitegroup.Table:                sitegroup.ValidColumn,
+			stream.Table:                   stream.ValidColumn,
+			streamdefault.Table:            streamdefault.ValidColumn,
+			streamgroup.Table:              streamgroup.ValidColumn,
+			streamlisten.Table:             streamlisten.ValidColumn,
 			sysconfig.Table:                sysconfig.ValidColumn,
 			systemtask.Table:               systemtask.ValidColumn,
 			telemetrydocument.Table:        telemetrydocument.ValidColumn,

@@ -15,7 +15,7 @@ import (
 func run() error {
 	root := flag.String("root", "..", "repository root")
 	flag.Parse()
-	files := []string{"templates/nginx.conf.tmpl", "templates/default-http.conf.tmpl", "templates/default-https.conf.tmpl", "templates/site.conf.tmpl", "templates/stream.conf.tmpl", "templates/http-logging.conf.tmpl", "templates/stream-logging.conf.tmpl", "pages/400.html", "pages/403.html", "pages/502.html", "pages/504.html", "pages/ban.html", "pages/connection-limit.html", "pages/domain-not-configured.html", "pages/node-ip.html", "pages/package-expired.html", "pages/site-locked.html", "pages/traffic-exhausted.html", "pages/waf.html", "lua/cdn/init.lua", "lua/cdn/policy.lua", "lua/cdn/router.lua", "lua/cdn/error_page.lua", "lua/cdn/metering.lua", "lua/cdn/logger.lua", "lua/cdn/redact.lua"}
+	files := []string{"templates/nginx.conf.tmpl", "templates/default-http.conf.tmpl", "templates/default-https.conf.tmpl", "templates/site.conf.tmpl", "templates/stream.conf.tmpl", "templates/stream-proxy.conf.tmpl", "templates/http-logging.conf.tmpl", "templates/stream-logging.conf.tmpl", "pages/400.html", "pages/403.html", "pages/502.html", "pages/504.html", "pages/ban.html", "pages/connection-limit.html", "pages/domain-not-configured.html", "pages/node-ip.html", "pages/package-expired.html", "pages/site-locked.html", "pages/traffic-exhausted.html", "pages/waf.html", "lua/cdn/init.lua", "lua/cdn/policy.lua", "lua/cdn/router.lua", "lua/cdn/error_page.lua", "lua/cdn/metering.lua", "lua/cdn/logger.lua", "lua/cdn/redact.lua"}
 	var out bytes.Buffer
 	files = append(files, "lua/cdn/metering_rpc.lua")
 	files = append(files, "templates/http-proxy.conf.tmpl", "lua/cdn/cache.lua", "lua/cdn/l2_select.lua", "lua/cdn/l2_schema.lua", "lua/cdn/l2.lua", "lua/cdn/proxy.lua")

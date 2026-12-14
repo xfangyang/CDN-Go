@@ -123,6 +123,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/stream"
+	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
+	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
+	"cdn-go/app/admin/service/internal/data/ent/streamlisten"
 	"cdn-go/app/admin/service/internal/data/ent/sysconfig"
 	"cdn-go/app/admin/service/internal/data/ent/systemtask"
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
@@ -382,6 +386,14 @@ type Client struct {
 	SiteDomain *SiteDomainClient
 	// SiteGroup is the client for interacting with the SiteGroup builders.
 	SiteGroup *SiteGroupClient
+	// Stream is the client for interacting with the Stream builders.
+	Stream *StreamClient
+	// StreamDefault is the client for interacting with the StreamDefault builders.
+	StreamDefault *StreamDefaultClient
+	// StreamGroup is the client for interacting with the StreamGroup builders.
+	StreamGroup *StreamGroupClient
+	// StreamListen is the client for interacting with the StreamListen builders.
+	StreamListen *StreamListenClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
 	// SystemTask is the client for interacting with the SystemTask builders.
@@ -547,6 +559,10 @@ func (c *Client) init() {
 	c.Site = NewSiteClient(c.config)
 	c.SiteDomain = NewSiteDomainClient(c.config)
 	c.SiteGroup = NewSiteGroupClient(c.config)
+	c.Stream = NewStreamClient(c.config)
+	c.StreamDefault = NewStreamDefaultClient(c.config)
+	c.StreamGroup = NewStreamGroupClient(c.config)
+	c.StreamListen = NewStreamListenClient(c.config)
 	c.SysConfig = NewSysConfigClient(c.config)
 	c.SystemTask = NewSystemTaskClient(c.config)
 	c.TelemetryDocument = NewTelemetryDocumentClient(c.config)
@@ -772,6 +788,10 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Site:                     NewSiteClient(cfg),
 		SiteDomain:               NewSiteDomainClient(cfg),
 		SiteGroup:                NewSiteGroupClient(cfg),
+		Stream:                   NewStreamClient(cfg),
+		StreamDefault:            NewStreamDefaultClient(cfg),
+		StreamGroup:              NewStreamGroupClient(cfg),
+		StreamListen:             NewStreamListenClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
@@ -924,6 +944,10 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Site:                     NewSiteClient(cfg),
 		SiteDomain:               NewSiteDomainClient(cfg),
 		SiteGroup:                NewSiteGroupClient(cfg),
+		Stream:                   NewStreamClient(cfg),
+		StreamDefault:            NewStreamDefaultClient(cfg),
+		StreamGroup:              NewStreamGroupClient(cfg),
+		StreamListen:             NewStreamListenClient(cfg),
 		SysConfig:                NewSysConfigClient(cfg),
 		SystemTask:               NewSystemTaskClient(cfg),
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
@@ -999,10 +1023,11 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.Site, c.SiteDomain, c.SiteGroup, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI,
-		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.SecretRotation, c.Site, c.SiteDomain, c.SiteGroup, c.Stream, c.StreamDefault,
+		c.StreamGroup, c.StreamListen, c.SysConfig, c.SystemTask, c.TelemetryDocument,
+		c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
+		c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
 		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
@@ -1038,10 +1063,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.Site, c.SiteDomain, c.SiteGroup, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI,
-		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.SecretRotation, c.Site, c.SiteDomain, c.SiteGroup, c.Stream, c.StreamDefault,
+		c.StreamGroup, c.StreamListen, c.SysConfig, c.SystemTask, c.TelemetryDocument,
+		c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
+		c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
 		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
@@ -1275,6 +1301,14 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SiteDomain.mutate(ctx, m)
 	case *SiteGroupMutation:
 		return c.SiteGroup.mutate(ctx, m)
+	case *StreamMutation:
+		return c.Stream.mutate(ctx, m)
+	case *StreamDefaultMutation:
+		return c.StreamDefault.mutate(ctx, m)
+	case *StreamGroupMutation:
+		return c.StreamGroup.mutate(ctx, m)
+	case *StreamListenMutation:
+		return c.StreamListen.mutate(ctx, m)
 	case *SysConfigMutation:
 		return c.SysConfig.mutate(ctx, m)
 	case *SystemTaskMutation:
@@ -16916,6 +16950,602 @@ func (c *SiteGroupClient) mutate(ctx context.Context, m *SiteGroupMutation) (Val
 	}
 }
 
+// StreamClient is a client for the Stream schema.
+type StreamClient struct {
+	config
+}
+
+// NewStreamClient returns a client for the Stream from the given config.
+func NewStreamClient(c config) *StreamClient {
+	return &StreamClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `stream.Hooks(f(g(h())))`.
+func (c *StreamClient) Use(hooks ...Hook) {
+	c.hooks.Stream = append(c.hooks.Stream, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `stream.Intercept(f(g(h())))`.
+func (c *StreamClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Stream = append(c.inters.Stream, interceptors...)
+}
+
+// Create returns a builder for creating a Stream entity.
+func (c *StreamClient) Create() *StreamCreate {
+	mutation := newStreamMutation(c.config, OpCreate)
+	return &StreamCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Stream entities.
+func (c *StreamClient) CreateBulk(builders ...*StreamCreate) *StreamCreateBulk {
+	return &StreamCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StreamClient) MapCreateBulk(slice any, setFunc func(*StreamCreate, int)) *StreamCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StreamCreateBulk{err: fmt.Errorf("calling to StreamClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StreamCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StreamCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Stream.
+func (c *StreamClient) Update() *StreamUpdate {
+	mutation := newStreamMutation(c.config, OpUpdate)
+	return &StreamUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StreamClient) UpdateOne(_m *Stream) *StreamUpdateOne {
+	mutation := newStreamMutation(c.config, OpUpdateOne, withStream(_m))
+	return &StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StreamClient) UpdateOneID(id uint64) *StreamUpdateOne {
+	mutation := newStreamMutation(c.config, OpUpdateOne, withStreamID(id))
+	return &StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Stream.
+func (c *StreamClient) Delete() *StreamDelete {
+	mutation := newStreamMutation(c.config, OpDelete)
+	return &StreamDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StreamClient) DeleteOne(_m *Stream) *StreamDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StreamClient) DeleteOneID(id uint64) *StreamDeleteOne {
+	builder := c.Delete().Where(stream.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StreamDeleteOne{builder}
+}
+
+// Query returns a query builder for Stream.
+func (c *StreamClient) Query() *StreamQuery {
+	return &StreamQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStream},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Stream entity by its id.
+func (c *StreamClient) Get(ctx context.Context, id uint64) (*Stream, error) {
+	return c.Query().Where(stream.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StreamClient) GetX(ctx context.Context, id uint64) *Stream {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUserPackage queries the user_package edge of a Stream.
+func (c *StreamClient) QueryUserPackage(_m *Stream) *UserPackageQuery {
+	query := (&UserPackageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(stream.Table, stream.FieldID, id),
+			sqlgraph.To(userpackage.Table, userpackage.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, stream.UserPackageTable, stream.UserPackageColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryGroup queries the group edge of a Stream.
+func (c *StreamClient) QueryGroup(_m *Stream) *StreamGroupQuery {
+	query := (&StreamGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(stream.Table, stream.FieldID, id),
+			sqlgraph.To(streamgroup.Table, streamgroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, stream.GroupTable, stream.GroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryListens queries the listens edge of a Stream.
+func (c *StreamClient) QueryListens(_m *Stream) *StreamListenQuery {
+	query := (&StreamListenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(stream.Table, stream.FieldID, id),
+			sqlgraph.To(streamlisten.Table, streamlisten.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, stream.ListensTable, stream.ListensColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StreamClient) Hooks() []Hook {
+	return c.hooks.Stream
+}
+
+// Interceptors returns the client interceptors.
+func (c *StreamClient) Interceptors() []Interceptor {
+	return c.inters.Stream
+}
+
+func (c *StreamClient) mutate(ctx context.Context, m *StreamMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StreamCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StreamUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StreamDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Stream mutation op: %q", m.Op())
+	}
+}
+
+// StreamDefaultClient is a client for the StreamDefault schema.
+type StreamDefaultClient struct {
+	config
+}
+
+// NewStreamDefaultClient returns a client for the StreamDefault from the given config.
+func NewStreamDefaultClient(c config) *StreamDefaultClient {
+	return &StreamDefaultClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `streamdefault.Hooks(f(g(h())))`.
+func (c *StreamDefaultClient) Use(hooks ...Hook) {
+	c.hooks.StreamDefault = append(c.hooks.StreamDefault, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `streamdefault.Intercept(f(g(h())))`.
+func (c *StreamDefaultClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StreamDefault = append(c.inters.StreamDefault, interceptors...)
+}
+
+// Create returns a builder for creating a StreamDefault entity.
+func (c *StreamDefaultClient) Create() *StreamDefaultCreate {
+	mutation := newStreamDefaultMutation(c.config, OpCreate)
+	return &StreamDefaultCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StreamDefault entities.
+func (c *StreamDefaultClient) CreateBulk(builders ...*StreamDefaultCreate) *StreamDefaultCreateBulk {
+	return &StreamDefaultCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StreamDefaultClient) MapCreateBulk(slice any, setFunc func(*StreamDefaultCreate, int)) *StreamDefaultCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StreamDefaultCreateBulk{err: fmt.Errorf("calling to StreamDefaultClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StreamDefaultCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StreamDefaultCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StreamDefault.
+func (c *StreamDefaultClient) Update() *StreamDefaultUpdate {
+	mutation := newStreamDefaultMutation(c.config, OpUpdate)
+	return &StreamDefaultUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StreamDefaultClient) UpdateOne(_m *StreamDefault) *StreamDefaultUpdateOne {
+	mutation := newStreamDefaultMutation(c.config, OpUpdateOne, withStreamDefault(_m))
+	return &StreamDefaultUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StreamDefaultClient) UpdateOneID(id uint64) *StreamDefaultUpdateOne {
+	mutation := newStreamDefaultMutation(c.config, OpUpdateOne, withStreamDefaultID(id))
+	return &StreamDefaultUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StreamDefault.
+func (c *StreamDefaultClient) Delete() *StreamDefaultDelete {
+	mutation := newStreamDefaultMutation(c.config, OpDelete)
+	return &StreamDefaultDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StreamDefaultClient) DeleteOne(_m *StreamDefault) *StreamDefaultDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StreamDefaultClient) DeleteOneID(id uint64) *StreamDefaultDeleteOne {
+	builder := c.Delete().Where(streamdefault.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StreamDefaultDeleteOne{builder}
+}
+
+// Query returns a query builder for StreamDefault.
+func (c *StreamDefaultClient) Query() *StreamDefaultQuery {
+	return &StreamDefaultQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStreamDefault},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StreamDefault entity by its id.
+func (c *StreamDefaultClient) Get(ctx context.Context, id uint64) (*StreamDefault, error) {
+	return c.Query().Where(streamdefault.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StreamDefaultClient) GetX(ctx context.Context, id uint64) *StreamDefault {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *StreamDefaultClient) Hooks() []Hook {
+	return c.hooks.StreamDefault
+}
+
+// Interceptors returns the client interceptors.
+func (c *StreamDefaultClient) Interceptors() []Interceptor {
+	return c.inters.StreamDefault
+}
+
+func (c *StreamDefaultClient) mutate(ctx context.Context, m *StreamDefaultMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StreamDefaultCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StreamDefaultUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StreamDefaultUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StreamDefaultDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StreamDefault mutation op: %q", m.Op())
+	}
+}
+
+// StreamGroupClient is a client for the StreamGroup schema.
+type StreamGroupClient struct {
+	config
+}
+
+// NewStreamGroupClient returns a client for the StreamGroup from the given config.
+func NewStreamGroupClient(c config) *StreamGroupClient {
+	return &StreamGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `streamgroup.Hooks(f(g(h())))`.
+func (c *StreamGroupClient) Use(hooks ...Hook) {
+	c.hooks.StreamGroup = append(c.hooks.StreamGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `streamgroup.Intercept(f(g(h())))`.
+func (c *StreamGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StreamGroup = append(c.inters.StreamGroup, interceptors...)
+}
+
+// Create returns a builder for creating a StreamGroup entity.
+func (c *StreamGroupClient) Create() *StreamGroupCreate {
+	mutation := newStreamGroupMutation(c.config, OpCreate)
+	return &StreamGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StreamGroup entities.
+func (c *StreamGroupClient) CreateBulk(builders ...*StreamGroupCreate) *StreamGroupCreateBulk {
+	return &StreamGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StreamGroupClient) MapCreateBulk(slice any, setFunc func(*StreamGroupCreate, int)) *StreamGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StreamGroupCreateBulk{err: fmt.Errorf("calling to StreamGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StreamGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StreamGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StreamGroup.
+func (c *StreamGroupClient) Update() *StreamGroupUpdate {
+	mutation := newStreamGroupMutation(c.config, OpUpdate)
+	return &StreamGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StreamGroupClient) UpdateOne(_m *StreamGroup) *StreamGroupUpdateOne {
+	mutation := newStreamGroupMutation(c.config, OpUpdateOne, withStreamGroup(_m))
+	return &StreamGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StreamGroupClient) UpdateOneID(id uint64) *StreamGroupUpdateOne {
+	mutation := newStreamGroupMutation(c.config, OpUpdateOne, withStreamGroupID(id))
+	return &StreamGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StreamGroup.
+func (c *StreamGroupClient) Delete() *StreamGroupDelete {
+	mutation := newStreamGroupMutation(c.config, OpDelete)
+	return &StreamGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StreamGroupClient) DeleteOne(_m *StreamGroup) *StreamGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StreamGroupClient) DeleteOneID(id uint64) *StreamGroupDeleteOne {
+	builder := c.Delete().Where(streamgroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StreamGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for StreamGroup.
+func (c *StreamGroupClient) Query() *StreamGroupQuery {
+	return &StreamGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStreamGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StreamGroup entity by its id.
+func (c *StreamGroupClient) Get(ctx context.Context, id uint64) (*StreamGroup, error) {
+	return c.Query().Where(streamgroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StreamGroupClient) GetX(ctx context.Context, id uint64) *StreamGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *StreamGroupClient) Hooks() []Hook {
+	return c.hooks.StreamGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *StreamGroupClient) Interceptors() []Interceptor {
+	return c.inters.StreamGroup
+}
+
+func (c *StreamGroupClient) mutate(ctx context.Context, m *StreamGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StreamGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StreamGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StreamGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StreamGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StreamGroup mutation op: %q", m.Op())
+	}
+}
+
+// StreamListenClient is a client for the StreamListen schema.
+type StreamListenClient struct {
+	config
+}
+
+// NewStreamListenClient returns a client for the StreamListen from the given config.
+func NewStreamListenClient(c config) *StreamListenClient {
+	return &StreamListenClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `streamlisten.Hooks(f(g(h())))`.
+func (c *StreamListenClient) Use(hooks ...Hook) {
+	c.hooks.StreamListen = append(c.hooks.StreamListen, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `streamlisten.Intercept(f(g(h())))`.
+func (c *StreamListenClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StreamListen = append(c.inters.StreamListen, interceptors...)
+}
+
+// Create returns a builder for creating a StreamListen entity.
+func (c *StreamListenClient) Create() *StreamListenCreate {
+	mutation := newStreamListenMutation(c.config, OpCreate)
+	return &StreamListenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StreamListen entities.
+func (c *StreamListenClient) CreateBulk(builders ...*StreamListenCreate) *StreamListenCreateBulk {
+	return &StreamListenCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StreamListenClient) MapCreateBulk(slice any, setFunc func(*StreamListenCreate, int)) *StreamListenCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StreamListenCreateBulk{err: fmt.Errorf("calling to StreamListenClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StreamListenCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StreamListenCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StreamListen.
+func (c *StreamListenClient) Update() *StreamListenUpdate {
+	mutation := newStreamListenMutation(c.config, OpUpdate)
+	return &StreamListenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StreamListenClient) UpdateOne(_m *StreamListen) *StreamListenUpdateOne {
+	mutation := newStreamListenMutation(c.config, OpUpdateOne, withStreamListen(_m))
+	return &StreamListenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StreamListenClient) UpdateOneID(id uint64) *StreamListenUpdateOne {
+	mutation := newStreamListenMutation(c.config, OpUpdateOne, withStreamListenID(id))
+	return &StreamListenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StreamListen.
+func (c *StreamListenClient) Delete() *StreamListenDelete {
+	mutation := newStreamListenMutation(c.config, OpDelete)
+	return &StreamListenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StreamListenClient) DeleteOne(_m *StreamListen) *StreamListenDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StreamListenClient) DeleteOneID(id uint64) *StreamListenDeleteOne {
+	builder := c.Delete().Where(streamlisten.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StreamListenDeleteOne{builder}
+}
+
+// Query returns a query builder for StreamListen.
+func (c *StreamListenClient) Query() *StreamListenQuery {
+	return &StreamListenQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStreamListen},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StreamListen entity by its id.
+func (c *StreamListenClient) Get(ctx context.Context, id uint64) (*StreamListen, error) {
+	return c.Query().Where(streamlisten.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StreamListenClient) GetX(ctx context.Context, id uint64) *StreamListen {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryStream queries the stream edge of a StreamListen.
+func (c *StreamListenClient) QueryStream(_m *StreamListen) *StreamQuery {
+	query := (&StreamClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(streamlisten.Table, streamlisten.FieldID, id),
+			sqlgraph.To(stream.Table, stream.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, streamlisten.StreamTable, streamlisten.StreamColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StreamListenClient) Hooks() []Hook {
+	return c.hooks.StreamListen
+}
+
+// Interceptors returns the client interceptors.
+func (c *StreamListenClient) Interceptors() []Interceptor {
+	return c.inters.StreamListen
+}
+
+func (c *StreamListenClient) mutate(ctx context.Context, m *StreamListenMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StreamListenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StreamListenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StreamListenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StreamListenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StreamListen mutation op: %q", m.Op())
+	}
+}
+
 // SysConfigClient is a client for the SysConfig schema.
 type SysConfigClient struct {
 	config
@@ -19948,10 +20578,11 @@ type (
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
 		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
-		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
-		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
-		User, UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit,
-		UserPackage, UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
+		SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup, StreamListen,
+		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch,
+		UpgradePack, UpgradeTarget, UsagePackageMinute, User, UserCredential,
+		UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Hook
 	}
 	inters struct {
@@ -19977,10 +20608,11 @@ type (
 		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
 		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
 		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
-		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
-		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
-		User, UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit,
-		UserPackage, UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
+		SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup, StreamListen,
+		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch,
+		UpgradePack, UpgradeTarget, UsagePackageMinute, User, UserCredential,
+		UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Interceptor
 	}
 )

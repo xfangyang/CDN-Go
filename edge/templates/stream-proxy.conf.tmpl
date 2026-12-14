@@ -1,0 +1,16 @@
+# M6-09: one 四层转发 rule. TCP and UDP listeners get separate servers so the
+# PROXY protocol header is only sent on TCP. / §9.15, R-STREAM-01
+upstream cdn_stream_{{.Stream.ID}} {
+    {{if .Hash}}hash $remote_addr consistent;
+    {{end}}{{range .Servers}}server {{.}};
+    {{end}}
+}
+{{range .Blocks}}server {
+    {{range .Addresses}}listen {{.}};
+    {{end}}{{range $.ACL}}{{.}};
+    {{end}}{{if $.ConnLimit}}limit_conn cdn_stream_ip {{$.ConnLimit}};
+    {{end}}include '{{$.Directory}}/conf/hooks/stream-preread.conf';
+    {{if .ProxyProtocol}}proxy_protocol on;
+    {{end}}proxy_pass cdn_stream_{{$.Stream.ID}};
+}
+{{end}}

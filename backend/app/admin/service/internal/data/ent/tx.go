@@ -238,6 +238,14 @@ type Tx struct {
 	SiteDomain *SiteDomainClient
 	// SiteGroup is the client for interacting with the SiteGroup builders.
 	SiteGroup *SiteGroupClient
+	// Stream is the client for interacting with the Stream builders.
+	Stream *StreamClient
+	// StreamDefault is the client for interacting with the StreamDefault builders.
+	StreamDefault *StreamDefaultClient
+	// StreamGroup is the client for interacting with the StreamGroup builders.
+	StreamGroup *StreamGroupClient
+	// StreamListen is the client for interacting with the StreamListen builders.
+	StreamListen *StreamListenClient
 	// SysConfig is the client for interacting with the SysConfig builders.
 	SysConfig *SysConfigClient
 	// SystemTask is the client for interacting with the SystemTask builders.
@@ -523,6 +531,10 @@ func (tx *Tx) init() {
 	tx.Site = NewSiteClient(tx.config)
 	tx.SiteDomain = NewSiteDomainClient(tx.config)
 	tx.SiteGroup = NewSiteGroupClient(tx.config)
+	tx.Stream = NewStreamClient(tx.config)
+	tx.StreamDefault = NewStreamDefaultClient(tx.config)
+	tx.StreamGroup = NewStreamGroupClient(tx.config)
+	tx.StreamListen = NewStreamListenClient(tx.config)
 	tx.SysConfig = NewSysConfigClient(tx.config)
 	tx.SystemTask = NewSystemTaskClient(tx.config)
 	tx.TelemetryDocument = NewTelemetryDocumentClient(tx.config)

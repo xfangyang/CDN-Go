@@ -95,7 +95,13 @@ function M.validate(value)
     end
     ids = {}
     for _, stream in ipairs(value.streams) do
-        keys(stream, { id = true, user_id = true, user_package_id = true, listens = true, disabled = true })
+        local allowed = { id = true, user_id = true, user_package_id = true, listens = true, disabled = true }
+        if value.schema_version == 2 then
+            -- M6-09: Nginx renders these; the Go signer validates them fully.
+            allowed.origins, allowed.balance, allowed.proxy_protocol = true, true, true
+            allowed.conn_limit_per_ip, allowed.acl = true, true
+        end
+        keys(stream, allowed)
         assert(id(stream.id) and id(stream.user_id) and id(stream.user_package_id)
             and not ids[stream.id] and type(stream.disabled) == 'boolean', 'POLICY_STREAM_INVALID')
         ids[stream.id] = true
