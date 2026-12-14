@@ -43,6 +43,8 @@ const (
 	FieldFingerprint = "fingerprint"
 	// FieldSiteBoundAuto holds the string denoting the site_bound_auto field in the database.
 	FieldSiteBoundAuto = "site_bound_auto"
+	// FieldAutoSiteID holds the string denoting the auto_site_id field in the database.
+	FieldAutoSiteID = "auto_site_id"
 	// FieldLastError holds the string denoting the last_error field in the database.
 	FieldLastError = "last_error"
 	// FieldRevision holds the string denoting the revision field in the database.
@@ -85,6 +87,7 @@ var Columns = []string{
 	FieldIssuer,
 	FieldFingerprint,
 	FieldSiteBoundAuto,
+	FieldAutoSiteID,
 	FieldLastError,
 	FieldRevision,
 	FieldCandidateTargets,
@@ -132,6 +135,8 @@ var (
 	FingerprintValidator func(string) error
 	// DefaultSiteBoundAuto holds the default value on creation for the "site_bound_auto" field.
 	DefaultSiteBoundAuto bool
+	// DefaultAutoSiteID holds the default value on creation for the "auto_site_id" field.
+	DefaultAutoSiteID uint64
 	// DefaultLastError holds the default value on creation for the "last_error" field.
 	DefaultLastError string
 	// LastErrorValidator is a validator for the "last_error" field. It is called by the builders before save.
@@ -272,6 +277,11 @@ func ByFingerprint(opts ...sql.OrderTermOption) OrderOption {
 // BySiteBoundAuto orders the results by the site_bound_auto field.
 func BySiteBoundAuto(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSiteBoundAuto, opts...).ToFunc()
+}
+
+// ByAutoSiteID orders the results by the auto_site_id field.
+func ByAutoSiteID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutoSiteID, opts...).ToFunc()
 }
 
 // ByLastError orders the results by the last_error field.

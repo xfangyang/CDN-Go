@@ -134,6 +134,12 @@ export const myCertificateApi = {
   create: (data: MyCertificate) =>
     userApi.myCertificateService.Create({ data }),
   get: (id: string) => userApi.myCertificateService.Get({ id }),
+  // M6-07 / R-CERT-04: one-click certificate for a site.
+  applySite: (siteId: string) =>
+    userApi.myCertificateService.ApplySiteCertificate({
+      siteId,
+      type: 'CERTIFICATE_TYPE_LETSENCRYPT',
+    }),
   issue: (row: MyCertificate) =>
     userApi.myCertificateService.Issue({ id: row.id, revision: row.revision }),
   remove: (row: MyCertificate) =>

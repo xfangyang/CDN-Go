@@ -135,5 +135,8 @@
   "certificateBatchLimit": "请填写 1 到 {0} 行",
   "certificateBatchCreated": "已提交签发",
   "certificateDnsValidation": "DNS 验证",
-  "userIdRequired": "请填写用户 ID"
+  "userIdRequired": "请填写用户 ID",
+  "applyCertificate": "申请证书",
+  "confirmApplyCertificate": "为网站全部域名申请免费证书，签发后自动绑定并开启 HTTPS（443 端口）。域名须已 CNAME 到本套餐。继续？",
+  "certificateApplied": "已提交证书申请，签发完成后自动开启 HTTPS，可在证书管理查看进度。"
 }

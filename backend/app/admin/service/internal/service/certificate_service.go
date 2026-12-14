@@ -114,3 +114,20 @@ func (s *MyCertificateService) Issue(ctx context.Context, q *pb.IssueCertificate
 	}
 	return s.Repo.Issue(ctx, owner, q.GetId(), q.GetRevision())
 }
+
+// ApplySiteCertificate is the admin portal's one-click certificate. / R-CERT-04
+func (s *CertificateService) ApplySiteCertificate(ctx context.Context, q *pb.ApplySiteCertificateRequest) (*pb.Certificate, error) {
+	if err := biz.GuardBusiness(ctx, s.License); err != nil {
+		return nil, err
+	}
+	return s.Repo.ApplySiteCertificate(ctx, 0, q)
+}
+
+// ApplySiteCertificate is the caller's one-click certificate. / R-CERT-04
+func (s *MyCertificateService) ApplySiteCertificate(ctx context.Context, q *pb.ApplySiteCertificateRequest) (*pb.Certificate, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.ApplySiteCertificate(ctx, owner, q)
+}

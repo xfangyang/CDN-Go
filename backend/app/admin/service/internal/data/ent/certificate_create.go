@@ -195,6 +195,20 @@ func (_c *CertificateCreate) SetNillableSiteBoundAuto(v *bool) *CertificateCreat
 	return _c
 }
 
+// SetAutoSiteID sets the "auto_site_id" field.
+func (_c *CertificateCreate) SetAutoSiteID(v uint64) *CertificateCreate {
+	_c.mutation.SetAutoSiteID(v)
+	return _c
+}
+
+// SetNillableAutoSiteID sets the "auto_site_id" field if the given value is not nil.
+func (_c *CertificateCreate) SetNillableAutoSiteID(v *uint64) *CertificateCreate {
+	if v != nil {
+		_c.SetAutoSiteID(*v)
+	}
+	return _c
+}
+
 // SetLastError sets the "last_error" field.
 func (_c *CertificateCreate) SetLastError(v string) *CertificateCreate {
 	_c.mutation.SetLastError(v)
@@ -367,6 +381,10 @@ func (_c *CertificateCreate) defaults() {
 		v := certificate.DefaultSiteBoundAuto
 		_c.mutation.SetSiteBoundAuto(v)
 	}
+	if _, ok := _c.mutation.AutoSiteID(); !ok {
+		v := certificate.DefaultAutoSiteID
+		_c.mutation.SetAutoSiteID(v)
+	}
 	if _, ok := _c.mutation.LastError(); !ok {
 		v := certificate.DefaultLastError
 		_c.mutation.SetLastError(v)
@@ -449,6 +467,9 @@ func (_c *CertificateCreate) check() error {
 	}
 	if _, ok := _c.mutation.SiteBoundAuto(); !ok {
 		return &ValidationError{Name: "site_bound_auto", err: errors.New(`ent: missing required field "Certificate.site_bound_auto"`)}
+	}
+	if _, ok := _c.mutation.AutoSiteID(); !ok {
+		return &ValidationError{Name: "auto_site_id", err: errors.New(`ent: missing required field "Certificate.auto_site_id"`)}
 	}
 	if _, ok := _c.mutation.LastError(); !ok {
 		return &ValidationError{Name: "last_error", err: errors.New(`ent: missing required field "Certificate.last_error"`)}
@@ -559,6 +580,10 @@ func (_c *CertificateCreate) createSpec() (*Certificate, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SiteBoundAuto(); ok {
 		_spec.SetField(certificate.FieldSiteBoundAuto, field.TypeBool, value)
 		_node.SiteBoundAuto = value
+	}
+	if value, ok := _c.mutation.AutoSiteID(); ok {
+		_spec.SetField(certificate.FieldAutoSiteID, field.TypeUint64, value)
+		_node.AutoSiteID = value
 	}
 	if value, ok := _c.mutation.LastError(); ok {
 		_spec.SetField(certificate.FieldLastError, field.TypeString, value)
@@ -793,6 +818,24 @@ func (u *CertificateUpsert) SetSiteBoundAuto(v bool) *CertificateUpsert {
 // UpdateSiteBoundAuto sets the "site_bound_auto" field to the value that was provided on create.
 func (u *CertificateUpsert) UpdateSiteBoundAuto() *CertificateUpsert {
 	u.SetExcluded(certificate.FieldSiteBoundAuto)
+	return u
+}
+
+// SetAutoSiteID sets the "auto_site_id" field.
+func (u *CertificateUpsert) SetAutoSiteID(v uint64) *CertificateUpsert {
+	u.Set(certificate.FieldAutoSiteID, v)
+	return u
+}
+
+// UpdateAutoSiteID sets the "auto_site_id" field to the value that was provided on create.
+func (u *CertificateUpsert) UpdateAutoSiteID() *CertificateUpsert {
+	u.SetExcluded(certificate.FieldAutoSiteID)
+	return u
+}
+
+// AddAutoSiteID adds v to the "auto_site_id" field.
+func (u *CertificateUpsert) AddAutoSiteID(v uint64) *CertificateUpsert {
+	u.Add(certificate.FieldAutoSiteID, v)
 	return u
 }
 
@@ -1120,6 +1163,27 @@ func (u *CertificateUpsertOne) SetSiteBoundAuto(v bool) *CertificateUpsertOne {
 func (u *CertificateUpsertOne) UpdateSiteBoundAuto() *CertificateUpsertOne {
 	return u.Update(func(s *CertificateUpsert) {
 		s.UpdateSiteBoundAuto()
+	})
+}
+
+// SetAutoSiteID sets the "auto_site_id" field.
+func (u *CertificateUpsertOne) SetAutoSiteID(v uint64) *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetAutoSiteID(v)
+	})
+}
+
+// AddAutoSiteID adds v to the "auto_site_id" field.
+func (u *CertificateUpsertOne) AddAutoSiteID(v uint64) *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.AddAutoSiteID(v)
+	})
+}
+
+// UpdateAutoSiteID sets the "auto_site_id" field to the value that was provided on create.
+func (u *CertificateUpsertOne) UpdateAutoSiteID() *CertificateUpsertOne {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateAutoSiteID()
 	})
 }
 
@@ -1630,6 +1694,27 @@ func (u *CertificateUpsertBulk) SetSiteBoundAuto(v bool) *CertificateUpsertBulk 
 func (u *CertificateUpsertBulk) UpdateSiteBoundAuto() *CertificateUpsertBulk {
 	return u.Update(func(s *CertificateUpsert) {
 		s.UpdateSiteBoundAuto()
+	})
+}
+
+// SetAutoSiteID sets the "auto_site_id" field.
+func (u *CertificateUpsertBulk) SetAutoSiteID(v uint64) *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.SetAutoSiteID(v)
+	})
+}
+
+// AddAutoSiteID adds v to the "auto_site_id" field.
+func (u *CertificateUpsertBulk) AddAutoSiteID(v uint64) *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.AddAutoSiteID(v)
+	})
+}
+
+// UpdateAutoSiteID sets the "auto_site_id" field to the value that was provided on create.
+func (u *CertificateUpsertBulk) UpdateAutoSiteID() *CertificateUpsertBulk {
+	return u.Update(func(s *CertificateUpsert) {
+		s.UpdateAutoSiteID()
 	})
 }
 

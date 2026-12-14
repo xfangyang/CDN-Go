@@ -77,6 +77,13 @@ export function issueCdnCertificate(row: CdnCertificate) {
     revision: row.revision,
   });
 }
+// M6-07 / R-CERT-04: one-click certificate for a site.
+export function applyCdnSiteCertificate(siteId: string) {
+  return cdnApiClient.certificateService.ApplySiteCertificate({
+    siteId,
+    type: 'CERTIFICATE_TYPE_LETSENCRYPT',
+  });
+}
 export function deleteCdnCertificate(row: CdnCertificate) {
   return cdnApiClient.certificateService.Delete({
     id: row.id,

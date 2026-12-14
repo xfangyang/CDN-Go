@@ -36,6 +36,9 @@ func (Certificate) Fields() []ent.Field {
 		field.String("issuer").MaxLen(512).Default(""),
 		field.String("fingerprint").MaxLen(64).Default(""),
 		field.Bool("site_bound_auto").Default(false),
+		// R-CERT-04: the site a one-click certificate belongs to and is
+		// bound to after issuance; 0 for every other certificate.
+		field.Uint64("auto_site_id").Default(0),
 		field.String("last_error").MaxLen(512).Default(""),
 		field.Uint64("revision").Positive().Default(1),
 		// R-CERT-05: a renewed CANDIDATE waits for these node/config
@@ -52,7 +55,7 @@ func (Certificate) Edges() []ent.Edge {
 	return []ent.Edge{edge.To("materials", CertificateMaterial.Type)}
 }
 func (Certificate) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("user_id", "id"), index.Fields("not_after")}
+	return []ent.Index{index.Fields("user_id", "id"), index.Fields("not_after"), index.Fields("auto_site_id")}
 }
 
 // CertificateMaterial holds sealed PEM per slot. A failed renewal never

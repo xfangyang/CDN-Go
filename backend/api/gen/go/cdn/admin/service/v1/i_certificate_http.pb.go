@@ -22,6 +22,7 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationCertificateServiceApplySiteCertificate = "/cdn.admin.service.v1.CertificateService/ApplySiteCertificate"
 const OperationCertificateServiceCreate = "/cdn.admin.service.v1.CertificateService/Create"
 const OperationCertificateServiceDelete = "/cdn.admin.service.v1.CertificateService/Delete"
 const OperationCertificateServiceGet = "/cdn.admin.service.v1.CertificateService/Get"
@@ -30,6 +31,7 @@ const OperationCertificateServiceList = "/cdn.admin.service.v1.CertificateServic
 const OperationCertificateServiceUpdate = "/cdn.admin.service.v1.CertificateService/Update"
 
 type CertificateServiceHTTPServer interface {
+	ApplySiteCertificate(context.Context, *v11.ApplySiteCertificateRequest) (*v11.Certificate, error)
 	Create(context.Context, *v11.CreateCertificateRequest) (*v11.Certificate, error)
 	Delete(context.Context, *v11.DeleteCertificateRequest) (*emptypb.Empty, error)
 	Get(context.Context, *v11.GetCertificateRequest) (*v11.Certificate, error)
@@ -46,6 +48,7 @@ func RegisterCertificateServiceHTTPServer(s *http.Server, srv CertificateService
 	r.PUT("/api/admin/v1/certificates/{id}", _CertificateService_Update2_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/certificates/{id}/delete", _CertificateService_Delete1_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/certificates/{id}/issue", _CertificateService_Issue0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/sites/{site_id}/certificate", _CertificateService_ApplySiteCertificate0_HTTP_Handler(srv))
 }
 
 func _CertificateService_List3_HTTP_Handler(srv CertificateServiceHTTPServer) func(ctx http.Context) error {
@@ -186,7 +189,33 @@ func _CertificateService_Issue0_HTTP_Handler(srv CertificateServiceHTTPServer) f
 	}
 }
 
+func _CertificateService_ApplySiteCertificate0_HTTP_Handler(srv CertificateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ApplySiteCertificateRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCertificateServiceApplySiteCertificate)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ApplySiteCertificate(ctx, req.(*v11.ApplySiteCertificateRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.Certificate)
+		return ctx.Result(200, reply)
+	}
+}
+
 type CertificateServiceHTTPClient interface {
+	ApplySiteCertificate(ctx context.Context, req *v11.ApplySiteCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
 	Create(ctx context.Context, req *v11.CreateCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
 	Delete(ctx context.Context, req *v11.DeleteCertificateRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	Get(ctx context.Context, req *v11.GetCertificateRequest, opts ...http.CallOption) (rsp *v11.Certificate, err error)
@@ -201,6 +230,19 @@ type CertificateServiceHTTPClientImpl struct {
 
 func NewCertificateServiceHTTPClient(client *http.Client) CertificateServiceHTTPClient {
 	return &CertificateServiceHTTPClientImpl{client}
+}
+
+func (c *CertificateServiceHTTPClientImpl) ApplySiteCertificate(ctx context.Context, in *v11.ApplySiteCertificateRequest, opts ...http.CallOption) (*v11.Certificate, error) {
+	var out v11.Certificate
+	pattern := "/api/admin/v1/sites/{site_id}/certificate"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCertificateServiceApplySiteCertificate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (c *CertificateServiceHTTPClientImpl) Create(ctx context.Context, in *v11.CreateCertificateRequest, opts ...http.CallOption) (*v11.Certificate, error) {

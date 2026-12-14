@@ -45,3 +45,15 @@ func TestM606ACMEErrorSummary(t *testing.T) {
 	require.Equal(t, "a b", ACMEErrorSummary(errors.New("a\n  b")))
 	require.Len(t, ACMEErrorSummary(errors.New(strings.Repeat("x", 900))), 500)
 }
+
+// R-CERT-04: one-click names are the site's non-wildcard domains; a CNAME
+// chain is accepted when it ends at the package CNAME or its line name.
+func TestRCERT04SiteCertificateDomainsAndCNAME(t *testing.T) {
+	require.Equal(t, []string{"a.example.test", "b.example.test"},
+		SiteCertificateDomains([]string{"B.example.test.", "*.c.example.test", "a.example.test", "b.example.test"}))
+	require.Empty(t, SiteCertificateDomains([]string{"*.c.example.test"}))
+	require.True(t, CNAMEReady("abc123def456.cdn.example.test.", "abc123def456.cdn.example.test", "line.cdn.example.test"))
+	require.True(t, CNAMEReady("LINE.cdn.example.test.", "abc123def456.cdn.example.test", "line.cdn.example.test"))
+	require.False(t, CNAMEReady("www.example.test.", "abc123def456.cdn.example.test", "line.cdn.example.test"))
+	require.False(t, CNAMEReady("", "abc123def456.cdn.example.test", "line.cdn.example.test"))
+}
