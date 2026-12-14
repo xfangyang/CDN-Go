@@ -84,3 +84,48 @@ func TestM602ParseSiteBatch(t *testing.T) {
 		t.Fatal("over-long batch")
 	}
 }
+
+// M6-03 A3 / §9.9 Gzip、上传限制、跨域与访问日志: normalised, validated and
+// round-tripped through the DTO.
+func TestM603NormalizeSiteTransfer(t *testing.T) {
+	in := &pb.SiteAdvanced{Gzip: &pb.SiteGzip{Types: []string{" Text/CSS ", "text/html", "text/css"}}, UploadLimitMb: 50,
+		Cors:      &pb.SiteCors{Origins: []string{"https://App.Test.Invalid/"}, Headers: []string{"X-Token"}, MaxAge: 600},
+		AccessLog: &pb.SiteAccessLog{RequestHeaders: true}}
+	out, err := NormalizeSiteAdvanced(in, false)
+	if err != nil || out.Gzip == nil || len(out.Gzip.Types) != 1 || out.Gzip.Types[0] != "text/css" || out.UploadLimitMB != 50 {
+		t.Fatal("transfer", out, err)
+	}
+	if out.CORS.Origins[0] != "https://app.test.invalid" || strings.Join(out.CORS.Methods, ",") != "GET,HEAD,POST" || SiteAdvancedIsEmpty(out) {
+		t.Fatal("cors defaults", out.CORS)
+	}
+	dto := SiteAdvancedDTO(out)
+	if dto.GetGzip().GetTypes()[0] != "text/css" || dto.GetUploadLimitMb() != 50 || dto.GetCors().GetMaxAge() != 600 {
+		t.Fatal("dto", dto)
+	}
+	only := &pb.SiteAdvanced{Gzip: &pb.SiteGzip{Types: []string{"text/html"}}}
+	if out, err = NormalizeSiteAdvanced(only, false); err != nil || out.Gzip.Types[0] != "text/plain" {
+		t.Fatal("html-only gzip falls back to text/plain", out.Gzip, err)
+	}
+	for name, bad := range map[string]*pb.SiteAdvanced{
+		"upload":      {UploadLimitMb: 20000},
+		"origin":      {Cors: &pb.SiteCors{Origins: []string{"https://a.test.invalid/path"}}},
+		"credentials": {Cors: &pb.SiteCors{Origins: []string{"*"}, Credentials: true}},
+		"method":      {Cors: &pb.SiteCors{Origins: []string{"*"}, Methods: []string{"TRACE"}}},
+		"mime":        {Gzip: &pb.SiteGzip{Types: []string{"not a type"}}},
+	} {
+		if _, err := NormalizeSiteAdvanced(bad, false); kerrors.Reason(err) != "SITE_INVALID_TRANSFER" {
+			t.Fatal(name, err)
+		}
+	}
+
+	l, err := NormalizeSiteAccessLog(in)
+	if err != nil || !l.RequestHeaders || l.RequestBodyLimitKiB != 4 || !SiteAccessLogDTO(l).GetRequestHeaders() {
+		t.Fatal("access log", l, err)
+	}
+	if l, err = NormalizeSiteAccessLog(&pb.SiteAdvanced{AccessLog: &pb.SiteAccessLog{}}); l != nil || err != nil {
+		t.Fatal("all-off log stays nil", l, err)
+	}
+	if _, err = NormalizeSiteAccessLog(&pb.SiteAdvanced{AccessLog: &pb.SiteAccessLog{RequestBody: true, RequestBodyLimitKib: 999}}); kerrors.Reason(err) != "SITE_INVALID_ACCESS_LOG" {
+		t.Fatal("body limit", err)
+	}
+}

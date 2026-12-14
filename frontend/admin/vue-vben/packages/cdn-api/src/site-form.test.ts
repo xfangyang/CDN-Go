@@ -229,6 +229,62 @@ describe('site form (M6-slice S7)', () => {
   });
 });
 
+describe('site transfer options (M6-03 A3 §9.9)', () => {
+  it('round-trips gzip, upload limit, CORS and access log', () => {
+    const site = formToSite(
+      form({
+        corsCredentials: true,
+        corsEnabled: true,
+        corsHeaders: 'X-Token',
+        corsMaxAge: '300',
+        corsMethods: 'get put',
+        corsOrigins: 'https://app.test',
+        gzipEnabled: true,
+        gzipTypes: 'Text/CSS application/json',
+        logBodyLimitKib: '8',
+        logRequestBody: true,
+        uploadLimitMb: '100',
+      }),
+    );
+    expect(site.advanced?.gzip).toEqual({
+      types: ['text/css', 'application/json'],
+    });
+    expect(site.advanced?.uploadLimitMb).toBe(100);
+    expect(site.advanced?.cors).toEqual({
+      credentials: true,
+      headers: ['X-Token'],
+      maxAge: 300,
+      methods: ['GET', 'PUT'],
+      origins: ['https://app.test'],
+    });
+    expect(site.advanced?.accessLog).toEqual({
+      requestBody: true,
+      requestBodyLimitKib: 8,
+      requestHeaders: false,
+      responseHeaders: false,
+    });
+    const back = siteToForm(site);
+    expect(back.gzipTypes).toBe('text/css application/json');
+    expect(back.corsMethods).toBe('GET PUT');
+    expect(back.uploadLimitMb).toBe('100');
+    expect(back.logBodyLimitKib).toBe('8');
+    const plain = formToSite(form({})).advanced;
+    expect([plain?.gzip, plain?.cors, plain?.accessLog]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(
+      formError(() => formToSite(form({ uploadLimitMb: '99999' }))),
+    ).toEqual(['uploadLimitMb', 0]);
+    expect(
+      formError(() =>
+        formToSite(form({ logBodyLimitKib: '65', logRequestBody: true })),
+      ),
+    ).toEqual(['logBodyLimitKib', 0]);
+  });
+});
+
 // R-SITE-02: a template round-trips through the form and only fills
 // template fields of a new site.
 describe('site defaults template', () => {

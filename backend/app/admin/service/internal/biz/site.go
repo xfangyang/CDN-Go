@@ -54,6 +54,10 @@ func SiteError(reason string) error {
 		return kerrors.BadRequest("SITE_"+reason, "请求头或响应头无效：名称只能含字母、数字和连字符，且不能改写 Host、Connection 等保留头")
 	case "INVALID_ERROR_PAGE":
 		return kerrors.BadRequest("SITE_"+reason, "自定义错误页无效：只支持 404 和 50x，每页不超过 64 KB")
+	case "INVALID_TRANSFER":
+		return kerrors.BadRequest("SITE_"+reason, "Gzip、上传限制或跨域设置无效：MIME 类型如 text/css，上传限制不超过 10240 MB，跨域来源须为 * 或完整的 http(s) 来源，* 不能与携带凭据同时使用")
+	case "INVALID_ACCESS_LOG":
+		return kerrors.BadRequest("SITE_"+reason, "访问日志设置无效：请求体记录上限为 1 到 64 KB")
 	default:
 		return kerrors.BadRequest("SITE_"+reason, "网站参数无效")
 	}

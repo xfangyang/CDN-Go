@@ -10,7 +10,13 @@ server {
     {{range .HTTPAddresses}}listen {{.}};
     {{end}}{{range .HTTPSAddresses}}listen {{.}} ssl;
     {{end}}server_name {{range .Site.Hosts}}{{.}} {{end}};
-    {{if .Site.CertificateID}}ssl_certificate '{{.Directory}}/conf/certs/{{.Site.CertificateID}}.pem';
+    {{if .GzipTypes}}gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_min_length 1024;
+    gzip_types{{range .GzipTypes}} {{.}}{{end}};
+    {{end}}{{if .UploadLimitMB}}client_max_body_size {{.UploadLimitMB}}m;
+    {{end}}    {{if .Site.CertificateID}}ssl_certificate '{{.Directory}}/conf/certs/{{.Site.CertificateID}}.pem';
     ssl_certificate_key '{{.Directory}}/conf/certs/{{.Site.CertificateID}}.key';
     ssl_protocols TLSv1.2 TLSv1.3;
     {{end}}{{with .Site.HTTPS}}{{if .HTTP2}}http2 on;

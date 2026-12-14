@@ -39,6 +39,8 @@ type SiteSettings struct {
 	HTTPS *SiteHTTPSSettings `json:"https,omitempty"`
 	// nil in sites saved before R2 means EmptySiteAdvanced. / M6-03
 	Advanced *configbundle.AdvancedOptions `json:"advanced,omitempty"`
+	// 访问日志 switches; nil logs no headers or body. / M6-03 A3
+	Log *configbundle.LogOptions `json:"log,omitempty"`
 }
 
 func originAddressKind(address string) (ip bool, ok bool) {

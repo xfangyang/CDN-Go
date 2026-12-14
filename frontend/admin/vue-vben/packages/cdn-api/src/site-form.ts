@@ -19,11 +19,21 @@ export type HotlinkMode = '' | 'ALLOW' | 'DENY';
 export type SiteFormValues = {
   cacheRules: string;
   certificateId: string;
+  /** CORS: origins ("*" or full origins), methods and allowed headers. */
+  corsCredentials: boolean;
+  corsEnabled: boolean;
+  corsHeaders: string;
+  corsMaxAge: string;
+  corsMethods: string;
+  corsOrigins: string;
   domains: string;
   fixedHost: string;
   forceHttps: boolean;
   /** Site group ID; empty for none. */
   groupId: string;
+  gzipEnabled: boolean;
+  /** MIME types besides text/html. */
+  gzipTypes: string;
   hostMode: SiteOriginHostMode;
   /** Hotlink protection: Referer hosts, one per line or space separated. */
   hotlinkAllowEmpty: boolean;
@@ -36,6 +46,11 @@ export type SiteFormValues = {
   httpsEnabled: boolean;
   httpsPorts: string;
   loadMethod: SiteLoadMethod;
+  /** 访问日志: request body limit in KB. */
+  logBodyLimitKib: string;
+  logRequestBody: boolean;
+  logRequestHeaders: boolean;
+  logResponseHeaders: boolean;
   origins: string;
   page50x: string;
   /** Custom error page HTML; empty uses the node default. */
@@ -48,6 +63,8 @@ export type SiteFormValues = {
   /** "Name: value" lines. */
   requestHeaders: string;
   responseHeaders: string;
+  /** Request body limit in MB; empty uses the node default. */
+  uploadLimitMb: string;
   /** Admin portal only: the owning customer. */
   userId: string;
   userPackageId: string;
@@ -81,13 +98,37 @@ const roles: Record<string, SiteOriginRole> = {
 };
 const units = { d: 86_400, h: 3600, m: 60, s: 1 } as const;
 
+const DEFAULT_GZIP_TYPES =
+  'text/plain text/css text/javascript application/javascript application/json application/xml image/svg+xml';
+
+/** Whole number in [min, max], or the SiteFormError for field. */
+function bounded(
+  text: string,
+  field: keyof SiteFormValues,
+  min: number,
+  max: number,
+): number {
+  const value = text.trim();
+  if (!/^\d+$/.test(value) || Number(value) < min || Number(value) > max)
+    throw new SiteFormError(field);
+  return Number(value);
+}
+
 export const emptySiteForm = (): SiteFormValues => ({
   cacheRules: '',
   certificateId: '',
+  corsCredentials: false,
+  corsEnabled: false,
+  corsHeaders: '',
+  corsMaxAge: '600',
+  corsMethods: 'GET HEAD POST',
+  corsOrigins: '',
   domains: '',
   fixedHost: '',
   forceHttps: false,
   groupId: '',
+  gzipEnabled: false,
+  gzipTypes: DEFAULT_GZIP_TYPES,
   hostMode: 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST',
   hotlinkAllowEmpty: true,
   hotlinkDomains: '',
@@ -99,6 +140,10 @@ export const emptySiteForm = (): SiteFormValues => ({
   httpsEnabled: false,
   httpsPorts: '443',
   loadMethod: 'SITE_LOAD_METHOD_ROUND_ROBIN',
+  logBodyLimitKib: '4',
+  logRequestBody: false,
+  logRequestHeaders: false,
+  logResponseHeaders: false,
   origins: '',
   page50x: '',
   page404: '',
@@ -109,6 +154,7 @@ export const emptySiteForm = (): SiteFormValues => ({
   // New sites tell the origin the visitor IP. / §9.9 高级设置
   requestHeaders: 'X-Real-IP: $client_ip',
   responseHeaders: '',
+  uploadLimitMb: '',
   userId: '',
   userPackageId: '',
   websocket: false,
@@ -288,8 +334,35 @@ function formToAdvanced(values: SiteFormValues): SiteAdvanced {
   )
     .filter(([, html]) => html.trim())
     .map(([code, html]) => ({ code, html }));
+  const upload = values.uploadLimitMb.trim();
+  const logged =
+    values.logRequestHeaders ||
+    values.logResponseHeaders ||
+    values.logRequestBody;
   return {
+    accessLog: logged
+      ? {
+          requestBody: values.logRequestBody,
+          requestBodyLimitKib: values.logRequestBody
+            ? bounded(values.logBodyLimitKib, 'logBodyLimitKib', 1, 64)
+            : 4,
+          requestHeaders: values.logRequestHeaders,
+          responseHeaders: values.logResponseHeaders,
+        }
+      : undefined,
+    cors: values.corsEnabled
+      ? {
+          credentials: values.corsCredentials,
+          headers: words(values.corsHeaders),
+          maxAge: bounded(values.corsMaxAge || '0', 'corsMaxAge', 0, 86_400),
+          methods: words(values.corsMethods.toUpperCase()),
+          origins: words(values.corsOrigins),
+        }
+      : undefined,
     errorPages: pages,
+    gzip: values.gzipEnabled
+      ? { types: words(values.gzipTypes.toLowerCase()) }
+      : undefined,
     hotlink: values.hotlinkMode
       ? {
           allowEmpty: values.hotlinkAllowEmpty,
@@ -300,6 +373,9 @@ function formToAdvanced(values: SiteFormValues): SiteAdvanced {
     redirects: parseRedirects(values.redirects),
     requestHeaders: parseHeaders(values.requestHeaders, 'requestHeaders'),
     responseHeaders: parseHeaders(values.responseHeaders, 'responseHeaders'),
+    uploadLimitMb: upload
+      ? bounded(upload, 'uploadLimitMb', 1, 10_240)
+      : undefined,
     websocket: values.websocket,
   };
 }
@@ -323,10 +399,22 @@ export function siteToForm(site: Site): SiteFormValues {
       site.certificateId && site.certificateId !== '0'
         ? site.certificateId
         : '',
+    corsCredentials: !!advanced?.cors?.credentials,
+    corsEnabled: !!advanced?.cors,
+    corsHeaders: (advanced?.cors?.headers ?? []).join(' '),
+    corsMaxAge: String(advanced?.cors?.maxAge ?? 600),
+    corsMethods: advanced?.cors
+      ? (advanced.cors.methods ?? []).join(' ')
+      : 'GET HEAD POST',
+    corsOrigins: (advanced?.cors?.origins ?? []).join('\n'),
     domains: (site.domains ?? []).join('\n'),
     fixedHost: origin?.fixedHost ?? '',
     forceHttps: !!site.https?.forceHttps,
     groupId: site.groupId && site.groupId !== '0' ? site.groupId : '',
+    gzipEnabled: !!advanced?.gzip,
+    gzipTypes: advanced?.gzip
+      ? (advanced.gzip.types ?? []).join(' ')
+      : DEFAULT_GZIP_TYPES,
     hostMode: origin?.hostMode ?? 'SITE_ORIGIN_HOST_MODE_REQUEST_HOST',
     hotlinkAllowEmpty: advanced?.hotlink?.allowEmpty ?? true,
     hotlinkDomains: (advanced?.hotlink?.domains ?? []).join('\n'),
@@ -338,6 +426,10 @@ export function siteToForm(site: Site): SiteFormValues {
     httpsEnabled: !!site.httpsEnabled,
     httpsPorts: (site.httpsPorts ?? []).join(' ') || '443',
     loadMethod: origin?.loadMethod ?? 'SITE_LOAD_METHOD_ROUND_ROBIN',
+    logBodyLimitKib: String(advanced?.accessLog?.requestBodyLimitKib || 4),
+    logRequestBody: !!advanced?.accessLog?.requestBody,
+    logRequestHeaders: !!advanced?.accessLog?.requestHeaders,
+    logResponseHeaders: !!advanced?.accessLog?.responseHeaders,
     origins: formatOrigins(origin?.servers, origin?.httpPort),
     page50x: page('50x'),
     page404: page('404'),
@@ -349,6 +441,9 @@ export function siteToForm(site: Site): SiteFormValues {
     remark: site.remark ?? '',
     requestHeaders: formatHeaders(advanced?.requestHeaders),
     responseHeaders: formatHeaders(advanced?.responseHeaders),
+    uploadLimitMb: advanced?.uploadLimitMb
+      ? String(advanced.uploadLimitMb)
+      : '',
     userId: site.userId && site.userId !== '0' ? site.userId : '',
     userPackageId: site.userPackageId ?? '',
     websocket: !!advanced?.websocket,
@@ -441,7 +536,15 @@ export function siteUpdatePaths(next: Site, previous: Site): string[] {
 /** The form fields a 默认设置 template carries. / R-SITE-02 */
 const templateFields = [
   'cacheRules',
+  'corsCredentials',
+  'corsEnabled',
+  'corsHeaders',
+  'corsMaxAge',
+  'corsMethods',
+  'corsOrigins',
   'fixedHost',
+  'gzipEnabled',
+  'gzipTypes',
   'hostMode',
   'hotlinkAllowEmpty',
   'hotlinkDomains',
@@ -451,12 +554,17 @@ const templateFields = [
   'httpEnabled',
   'httpPorts',
   'loadMethod',
+  'logBodyLimitKib',
+  'logRequestBody',
+  'logRequestHeaders',
+  'logResponseHeaders',
   'page50x',
   'page404',
   'protocol',
   'redirects',
   'requestHeaders',
   'responseHeaders',
+  'uploadLimitMb',
   'websocket',
 ] as const satisfies readonly (keyof SiteFormValues)[];
 

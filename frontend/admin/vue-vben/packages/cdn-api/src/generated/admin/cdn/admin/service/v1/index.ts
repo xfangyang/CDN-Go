@@ -7964,7 +7964,14 @@ export type cdnservicev1_SiteHTTPS = {
 };
 
 export type cdnservicev1_SiteAdvanced = {
+  // Absent logs no headers or body.
+  accessLog?: cdnservicev1_SiteAccessLog;
+  // Absent turns CORS off.
+  cors?: cdnservicev1_SiteCors;
   errorPages: cdnservicev1_SiteErrorPage[] | undefined;
+  // 请求与传输 / 跨域 / 访问日志. / M6-03 A3
+  // Absent turns Gzip off.
+  gzip?: cdnservicev1_SiteGzip;
   // Absent disables hotlink protection.
   hotlink?: cdnservicev1_SiteHotlink;
   // First match wins.
@@ -7973,6 +7980,8 @@ export type cdnservicev1_SiteAdvanced = {
   requestHeaders: cdnservicev1_SiteHeader[] | undefined;
   // Headers added to responses sent to visitors.
   responseHeaders: cdnservicev1_SiteHeader[] | undefined;
+  // Request body limit in MB; 0 keeps the node default.
+  uploadLimitMb: number | undefined;
   // Needs the package's WebSocket feature.
   websocket: boolean | undefined;
 };
@@ -8013,6 +8022,32 @@ export type cdnservicev1_SiteErrorPage = {
   // "404" or "50x".
   code: string | undefined;
   html: string | undefined;
+};
+
+export type cdnservicev1_SiteGzip = {
+  // MIME types to compress, e.g. "text/css"; text/html is always included.
+  types: string[] | undefined;
+};
+
+export type cdnservicev1_SiteCors = {
+  // Not allowed together with "*".
+  credentials: boolean | undefined;
+  // Request headers allowed in a preflight.
+  headers: string[] | undefined;
+  // Preflight cache in seconds, at most 86400.
+  maxAge: number | undefined;
+  // GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS.
+  methods: string[] | undefined;
+  // "*" or exact origins such as "https://app.example.com".
+  origins: string[] | undefined;
+};
+
+export type cdnservicev1_SiteAccessLog = {
+  requestBody: boolean | undefined;
+  // 1 to 64 KB; defaults to 4.
+  requestBodyLimitKib: number | undefined;
+  requestHeaders: boolean | undefined;
+  responseHeaders: boolean | undefined;
 };
 
 export type cdnservicev1_GetSiteRequest = {

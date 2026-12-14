@@ -89,7 +89,7 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 			ID: strconv.FormatUint(row.ID, 10), UserID: strconv.FormatUint(row.UserID, 10),
 			UserPackageID: strconv.FormatUint(row.UserPackageID, 10), Hosts: slices.Clone(hosts),
 			HTTPPorts: httpPorts, HTTPSPorts: httpsPorts, DisableReasons: reasons,
-			LogOptions: configbundle.LogOptions{RequestBodyLimitKiB: 4},
+			LogOptions: siteLogOptions(settings),
 		},
 		Origin: configbundle.OriginPolicy{Address: address, Protocol: o.Protocol, HTTPPort: o.HTTPPort,
 			HTTPSPort: o.HTTPSPort, HostMode: o.HostMode, FixedHost: o.FixedHost,
@@ -100,6 +100,14 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 		HTTPS:         siteHTTPSOptions(settings, certificate != ""),
 		Advanced:      siteAdvancedOptions(settings),
 	}, true
+}
+
+// siteLogOptions projects the 访问日志 switches. / M6-03 A3, §9.9 访问日志
+func siteLogOptions(settings biz.SiteSettings) configbundle.LogOptions {
+	if settings.Log == nil {
+		return configbundle.LogOptions{RequestBodyLimitKiB: 4}
+	}
+	return *settings.Log
 }
 
 // siteAdvancedOptions omits the 高级设置 block when nothing is set, so sites

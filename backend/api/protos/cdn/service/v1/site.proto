@@ -203,6 +203,41 @@ message SiteAdvanced {
   // Headers added to responses sent to visitors.
   repeated SiteHeader response_headers = 5 [json_name = "responseHeaders"];
   repeated SiteErrorPage error_pages = 6 [json_name = "errorPages"];
+  // 请求与传输 / 跨域 / 访问日志. / M6-03 A3
+  // Absent turns Gzip off.
+  optional SiteGzip gzip = 7;
+  // Request body limit in MB; 0 keeps the node default.
+  uint32 upload_limit_mb = 8 [json_name = "uploadLimitMb"];
+  // Absent turns CORS off.
+  optional SiteCors cors = 9;
+  // Absent logs no headers or body.
+  optional SiteAccessLog access_log = 10 [json_name = "accessLog"];
+}
+
+message SiteGzip {
+  // MIME types to compress, e.g. "text/css"; text/html is always included.
+  repeated string types = 1;
+}
+
+message SiteCors {
+  // "*" or exact origins such as "https://app.example.com".
+  repeated string origins = 1;
+  // GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS.
+  repeated string methods = 2;
+  // Request headers allowed in a preflight.
+  repeated string headers = 3;
+  // Not allowed together with "*".
+  bool credentials = 4;
+  // Preflight cache in seconds, at most 86400.
+  uint32 max_age = 5 [json_name = "maxAge"];
+}
+
+message SiteAccessLog {
+  bool request_headers = 1 [json_name = "requestHeaders"];
+  bool response_headers = 2 [json_name = "responseHeaders"];
+  bool request_body = 3 [json_name = "requestBody"];
+  // 1 to 64 KB; defaults to 4.
+  uint32 request_body_limit_kib = 4 [json_name = "requestBodyLimitKib"];
 }
 
 enum SiteCacheScope {

@@ -11,12 +11,21 @@ import (
 // hotlink protection, header rewriting and site error pages. / M6-03 R2
 const SiteAdvancedCapability = "site-advanced-v1"
 
+// SiteTransferCapability marks agents that also render Gzip, the upload size
+// limit and CORS; required only when one of them is set. / M6-03 A3
+const SiteTransferCapability = "site-transfer-v1"
+
 // Limits shared by the master validation and the node runtime contract.
 const (
 	MaxSiteRedirects    = 50
 	MaxSiteHeaders      = 20
 	MaxSiteHotlinkHosts = 100
 	MaxSiteErrorPage    = 64 << 10
+	MaxSiteGzipTypes    = 32
+	MaxSiteUploadMB     = 10240
+	MaxSiteCORSOrigins  = 50
+	MaxSiteCORSHeaders  = 32
+	MaxSiteCORSMaxAge   = 86400
 )
 
 // AdvancedOptions is the 高级设置 subset of §9.9 rendered on the node.
@@ -28,6 +37,87 @@ type AdvancedOptions struct {
 	RequestHeaders  []HeaderRule   `json:"request_headers"`
 	ResponseHeaders []HeaderRule   `json:"response_headers"`
 	ErrorPages      []ErrorPage    `json:"error_pages"`
+	// Request and transfer (M6-03 A3); zero values keep the R2 bytes.
+	Gzip          *GzipPolicy `json:"gzip,omitempty"`
+	UploadLimitMB int         `json:"upload_limit_mb,omitempty"`
+	CORS          *CORSPolicy `json:"cors,omitempty"`
+}
+
+// GzipPolicy compresses responses of the listed MIME types (text/html is
+// always compressed by Nginx once gzip is on).
+type GzipPolicy struct {
+	Types []string `json:"types"`
+}
+
+// CORSPolicy answers preflight requests on the node and adds the CORS
+// response headers. Origins are "*" or exact "scheme://host[:port]" values.
+type CORSPolicy struct {
+	Origins     []string `json:"origins"`
+	Methods     []string `json:"methods"`
+	Headers     []string `json:"headers"`
+	Credentials bool     `json:"credentials"`
+	MaxAge      int      `json:"max_age"`
+}
+
+// UsesTransfer reports whether the options need SiteTransferCapability.
+func (a AdvancedOptions) UsesTransfer() bool {
+	return a.Gzip != nil || a.UploadLimitMB != 0 || a.CORS != nil
+}
+
+var (
+	mimeType   = regexp.MustCompile(`^[a-z0-9][a-z0-9.+-]*/[a-z0-9*][a-z0-9.+*-]*$`)
+	corsMethod = map[string]bool{"GET": true, "POST": true, "PUT": true, "DELETE": true, "PATCH": true, "HEAD": true, "OPTIONS": true}
+)
+
+// ValidCORSOrigin accepts "*" or an http(s) origin without path.
+func ValidCORSOrigin(o string) bool {
+	if o == "*" {
+		return true
+	}
+	u, err := url.Parse(o)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != "" && u.User == nil &&
+		u.Path == "" && u.RawQuery == "" && u.Fragment == "" && o == strings.ToLower(o) && printable(o, 260)
+}
+
+func (g GzipPolicy) validate() bool {
+	if len(g.Types) == 0 || len(g.Types) > MaxSiteGzipTypes {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, t := range g.Types {
+		if len(t) > 128 || !mimeType.MatchString(t) || seen[t] {
+			return false
+		}
+		seen[t] = true
+	}
+	return true
+}
+
+func (c CORSPolicy) validate() bool {
+	if len(c.Origins) == 0 || len(c.Origins) > MaxSiteCORSOrigins || len(c.Methods) == 0 || c.Headers == nil ||
+		len(c.Headers) > MaxSiteCORSHeaders || c.MaxAge < 0 || c.MaxAge > MaxSiteCORSMaxAge {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, o := range c.Origins {
+		if !ValidCORSOrigin(o) || seen[o] || (o == "*" && c.Credentials) {
+			return false
+		}
+		seen[o] = true
+	}
+	for _, m := range c.Methods {
+		if !corsMethod[m] || seen[m] {
+			return false
+		}
+		seen[m] = true
+	}
+	for _, h := range c.Headers {
+		if !headerName.MatchString(h) || seen["h:"+strings.ToLower(h)] {
+			return false
+		}
+		seen["h:"+strings.ToLower(h)] = true
+	}
+	return true
 }
 
 // HotlinkPolicy checks the Referer host. ALLOW also admits the site's own
@@ -188,6 +278,10 @@ func (a AdvancedOptions) Validate() error {
 				return ErrInvalid
 			}
 		}
+	}
+	if (a.Gzip != nil && !a.Gzip.validate()) || a.UploadLimitMB < 0 || a.UploadLimitMB > MaxSiteUploadMB ||
+		(a.CORS != nil && !a.CORS.validate()) {
+		return ErrInvalid
 	}
 	seen := map[string]bool{}
 	for _, p := range a.ErrorPages {

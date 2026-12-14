@@ -1317,6 +1317,8 @@ func (m *SiteAdvanced) validate(all bool) error {
 
 	}
 
+	// no validation rules for UploadLimitMb
+
 	if m.Hotlink != nil {
 
 		if all {
@@ -1342,6 +1344,105 @@ func (m *SiteAdvanced) validate(all bool) error {
 			if err := v.Validate(); err != nil {
 				return SiteAdvancedValidationError{
 					field:  "Hotlink",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if m.Gzip != nil {
+
+		if all {
+			switch v := interface{}(m.GetGzip()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  "Gzip",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  "Gzip",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetGzip()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteAdvancedValidationError{
+					field:  "Gzip",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if m.Cors != nil {
+
+		if all {
+			switch v := interface{}(m.GetCors()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  "Cors",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  "Cors",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetCors()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteAdvancedValidationError{
+					field:  "Cors",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if m.AccessLog != nil {
+
+		if all {
+			switch v := interface{}(m.GetAccessLog()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  "AccessLog",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteAdvancedValidationError{
+						field:  "AccessLog",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetAccessLog()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteAdvancedValidationError{
+					field:  "AccessLog",
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -1426,6 +1527,316 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SiteAdvancedValidationError{}
+
+// Validate checks the field values on SiteGzip with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteGzip) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteGzip with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteGzipMultiError, or nil
+// if none found.
+func (m *SiteGzip) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteGzip) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if len(errors) > 0 {
+		return SiteGzipMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteGzipMultiError is an error wrapping multiple validation errors returned
+// by SiteGzip.ValidateAll() if the designated constraints aren't met.
+type SiteGzipMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteGzipMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteGzipMultiError) AllErrors() []error { return m }
+
+// SiteGzipValidationError is the validation error returned by
+// SiteGzip.Validate if the designated constraints aren't met.
+type SiteGzipValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteGzipValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteGzipValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteGzipValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteGzipValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteGzipValidationError) ErrorName() string { return "SiteGzipValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteGzipValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteGzip.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteGzipValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteGzipValidationError{}
+
+// Validate checks the field values on SiteCors with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteCors) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteCors with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteCorsMultiError, or nil
+// if none found.
+func (m *SiteCors) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteCors) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Credentials
+
+	// no validation rules for MaxAge
+
+	if len(errors) > 0 {
+		return SiteCorsMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteCorsMultiError is an error wrapping multiple validation errors returned
+// by SiteCors.ValidateAll() if the designated constraints aren't met.
+type SiteCorsMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteCorsMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteCorsMultiError) AllErrors() []error { return m }
+
+// SiteCorsValidationError is the validation error returned by
+// SiteCors.Validate if the designated constraints aren't met.
+type SiteCorsValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteCorsValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteCorsValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteCorsValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteCorsValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteCorsValidationError) ErrorName() string { return "SiteCorsValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteCorsValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteCors.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteCorsValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteCorsValidationError{}
+
+// Validate checks the field values on SiteAccessLog with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteAccessLog) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteAccessLog with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteAccessLogMultiError, or
+// nil if none found.
+func (m *SiteAccessLog) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteAccessLog) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for RequestHeaders
+
+	// no validation rules for ResponseHeaders
+
+	// no validation rules for RequestBody
+
+	// no validation rules for RequestBodyLimitKib
+
+	if len(errors) > 0 {
+		return SiteAccessLogMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteAccessLogMultiError is an error wrapping multiple validation errors
+// returned by SiteAccessLog.ValidateAll() if the designated constraints
+// aren't met.
+type SiteAccessLogMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteAccessLogMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteAccessLogMultiError) AllErrors() []error { return m }
+
+// SiteAccessLogValidationError is the validation error returned by
+// SiteAccessLog.Validate if the designated constraints aren't met.
+type SiteAccessLogValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteAccessLogValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteAccessLogValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteAccessLogValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteAccessLogValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteAccessLogValidationError) ErrorName() string { return "SiteAccessLogValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteAccessLogValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteAccessLog.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteAccessLogValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteAccessLogValidationError{}
 
 // Validate checks the field values on SiteCacheBypass with the rules defined
 // in the proto definition for this message. If any rules are violated, the

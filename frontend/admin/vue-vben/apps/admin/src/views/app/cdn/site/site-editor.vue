@@ -266,6 +266,85 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             data-testid="site-response-headers"
           />
         </FormItem>
+        <FormItem :label="$t('site.gzipEnabled')">
+          <Switch v-model:checked="model.gzipEnabled" data-testid="site-gzip" />
+        </FormItem>
+        <FormItem
+          v-if="model.gzipEnabled"
+          :label="$t('site.gzipTypes')"
+          :extra="$t('site.gzipTypesHelp')"
+        >
+          <Textarea
+            v-model:value="model.gzipTypes"
+            :auto-size="{ minRows: 2, maxRows: 6 }"
+            data-testid="site-gzip-types"
+          />
+        </FormItem>
+        <FormItem
+          :label="$t('site.uploadLimitMb')"
+          :extra="$t('site.uploadLimitHelp')"
+        >
+          <Input
+            v-model:value="model.uploadLimitMb"
+            data-testid="site-upload-limit"
+          />
+        </FormItem>
+        <FormItem :label="$t('site.corsEnabled')">
+          <Switch v-model:checked="model.corsEnabled" data-testid="site-cors" />
+        </FormItem>
+        <template v-if="model.corsEnabled">
+          <FormItem
+            :label="$t('site.corsOrigins')"
+            :extra="$t('site.corsOriginsHelp')"
+          >
+            <Textarea
+              v-model:value="model.corsOrigins"
+              :auto-size="{ minRows: 2, maxRows: 6 }"
+              data-testid="site-cors-origins"
+            />
+          </FormItem>
+          <FormItem :label="$t('site.corsMethods')">
+            <Input v-model:value="model.corsMethods" />
+          </FormItem>
+          <FormItem :label="$t('site.corsHeaders')">
+            <Input v-model:value="model.corsHeaders" />
+          </FormItem>
+          <FormItem
+            :label="$t('site.corsCredentials')"
+            :extra="$t('site.corsCredentialsHelp')"
+          >
+            <Switch v-model:checked="model.corsCredentials" />
+          </FormItem>
+          <FormItem :label="$t('site.corsMaxAge')">
+            <Input v-model:value="model.corsMaxAge" />
+          </FormItem>
+        </template>
+        <FormItem :label="$t('site.accessLog')">
+          <Switch
+            v-model:checked="model.logRequestHeaders"
+            :checked-children="$t('site.logRequestHeaders')"
+            :un-checked-children="$t('site.logRequestHeaders')"
+            class="mr-2"
+            data-testid="site-log-request-headers"
+          />
+          <Switch
+            v-model:checked="model.logResponseHeaders"
+            :checked-children="$t('site.logResponseHeaders')"
+            :un-checked-children="$t('site.logResponseHeaders')"
+            class="mr-2"
+          />
+          <Switch
+            v-model:checked="model.logRequestBody"
+            :checked-children="$t('site.logRequestBody')"
+            :un-checked-children="$t('site.logRequestBody')"
+          />
+        </FormItem>
+        <FormItem
+          v-if="model.logRequestBody"
+          :label="$t('site.logBodyLimitKib')"
+        >
+          <Input v-model:value="model.logBodyLimitKib" />
+        </FormItem>
         <FormItem :label="$t('site.page404')" :extra="$t('site.pageHelp')">
           <Textarea
             v-model:value="model.page404"

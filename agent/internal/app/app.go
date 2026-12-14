@@ -117,7 +117,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: []string{"config.apply.v1", "nginx-settings-v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability, configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability, configbundle.StreamCapability}, SupportedSchemaVersions: []uint32{1, 2}}
+	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: []string{"config.apply.v1", "nginx-settings-v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability, configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability, configbundle.SiteTransferCapability, configbundle.StreamCapability}, SupportedSchemaVersions: []uint32{1, 2}}
 	identity, pending, err := store.Prepare(template, a.Repair)
 	if err != nil {
 		return err
@@ -200,7 +200,7 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.En
 		sampleCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		metrics, err := sample(sampleCtx, a.Config.Root)
 		if err == nil {
-			req := &pb.HeartbeatRequest{Capabilities: []string{"config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability, configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability, configbundle.StreamCapability}, SupportedSchemaVersions: []uint32{1, 2}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion}
+			req := &pb.HeartbeatRequest{Capabilities: []string{"config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability, configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability, configbundle.SiteTransferCapability, configbundle.StreamCapability}, SupportedSchemaVersions: []uint32{1, 2}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion}
 			a.samplePackageActivity(sampleCtx, engine, runtimeMeter, req)
 			_, err = c.Heartbeat(sampleCtx, req)
 			if err == nil {

@@ -88,6 +88,12 @@ func NormalizeSiteDefaults(in *pb.Site, allowedPort func(int) bool) (*pb.Site, e
 	if err != nil {
 		return nil, err
 	}
+	accessLog, err := NormalizeSiteAccessLog(in.Advanced)
+	if err != nil {
+		return nil, err
+	}
+	advancedDTO := SiteAdvancedDTO(advanced)
+	advancedDTO.AccessLog = SiteAccessLogDTO(accessLog)
 	outOrigin := SiteOriginDTO(normalizedOrigin)
 	outOrigin.Servers = nil
 	outPorts := make([]uint32, 0, len(ports.HTTPPorts))
@@ -95,7 +101,7 @@ func NormalizeSiteDefaults(in *pb.Site, allowedPort func(int) bool) (*pb.Site, e
 		outPorts = append(outPorts, uint32(p))
 	}
 	return &pb.Site{HttpEnabled: &ports.HTTPEnabled, HttpPorts: outPorts, Origin: outOrigin,
-		CacheRules: SiteCacheDTO(cache), Https: SiteHTTPSDTO(normalizedHTTPS), Advanced: SiteAdvancedDTO(advanced)}, nil
+		CacheRules: SiteCacheDTO(cache), Https: SiteHTTPSDTO(normalizedHTTPS), Advanced: advancedDTO}, nil
 }
 
 // ApplySiteDefaults returns a copy of a create request with every template

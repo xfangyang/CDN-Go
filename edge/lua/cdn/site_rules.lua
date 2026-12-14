@@ -72,6 +72,33 @@ function M.error_page(advanced, status)
     return nil
 end
 
+-- cors_origin returns the Access-Control-Allow-Origin value for a request
+-- Origin, or nil when the policy does not admit it. / M6-03 A3
+function M.cors_origin(policy, origin)
+    if not policy or type(origin) ~= 'string' or origin == '' then return nil end
+    for _, o in ipairs(policy.origins) do
+        if o == '*' then return '*' end
+        if o == origin:lower() then return origin end
+    end
+    return nil
+end
+
+-- cors_headers lists the headers for an admitted origin; preflight adds the
+-- allowed methods, headers and max age.
+function M.cors_headers(policy, origin, preflight)
+    local allowed = M.cors_origin(policy, origin)
+    if not allowed then return nil end
+    local out = { ['Access-Control-Allow-Origin'] = allowed }
+    if allowed ~= '*' then out['Vary'] = 'Origin' end
+    if policy.credentials then out['Access-Control-Allow-Credentials'] = 'true' end
+    if preflight then
+        out['Access-Control-Allow-Methods'] = table.concat(policy.methods, ', ')
+        if #policy.headers > 0 then out['Access-Control-Allow-Headers'] = table.concat(policy.headers, ', ') end
+        if policy.max_age > 0 then out['Access-Control-Max-Age'] = tostring(policy.max_age) end
+    end
+    return out
+end
+
 -- access runs on the client-facing node before routing to the origin.
 -- Returns true when the request was answered here.
 function M.access(site, request)
@@ -90,6 +117,15 @@ function M.access(site, request)
         require('cdn.error_page').respond('403')
         return true
     end
+    -- A CORS preflight is answered here and never reaches the origin.
+    if a.cors and ngx.req.get_method() == 'OPTIONS' and ngx.var.http_access_control_request_method then
+        local headers = M.cors_headers(a.cors, ngx.var.http_origin, true)
+        if headers then
+            ngx.ctx.cdn_billable = false
+            for name, value in pairs(headers) do ngx.header[name] = value end
+            return ngx.exit(204) or true
+        end
+    end
     local vars = { client_ip = request.ip, host = ngx.var.host, scheme = ngx.var.scheme,
         request_uri = ngx.var.request_uri }
     for _, h in ipairs(a.request_headers) do ngx.req.set_header(h.name, M.expand(h.value, vars)) end
@@ -100,6 +136,8 @@ function M.headers(site)
     local a = site and site.advanced
     if not a then return end
     for _, h in ipairs(a.response_headers) do ngx.header[h.name] = h.value end
+    local cors = a.cors and M.cors_headers(a.cors, ngx.var.http_origin, false)
+    for name, value in pairs(cors or {}) do ngx.header[name] = value end
 end
 
 -- page answers the error_page named locations rendered for the site.

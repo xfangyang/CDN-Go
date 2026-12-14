@@ -24198,6 +24198,19 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
+        SiteAccessLog:
+            type: object
+            properties:
+                requestHeaders:
+                    type: boolean
+                responseHeaders:
+                    type: boolean
+                requestBody:
+                    type: boolean
+                requestBodyLimitKib:
+                    type: integer
+                    description: 1 to 64 KB; defaults to 4.
+                    format: uint32
         SiteAdvanced:
             type: object
             properties:
@@ -24227,6 +24240,24 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SiteErrorPage'
+                gzip:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteGzip'
+                    description: |-
+                        请求与传输 / 跨域 / 访问日志. / M6-03 A3
+                         Absent turns Gzip off.
+                uploadLimitMb:
+                    type: integer
+                    description: Request body limit in MB; 0 keeps the node default.
+                    format: uint32
+                cors:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteCors'
+                    description: Absent turns CORS off.
+                accessLog:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteAccessLog'
+                    description: Absent logs no headers or body.
         SiteCacheBypass:
             type: object
             properties:
@@ -24273,6 +24304,31 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SiteCacheBypass'
+        SiteCors:
+            type: object
+            properties:
+                origins:
+                    type: array
+                    items:
+                        type: string
+                    description: '"*" or exact origins such as "https://app.example.com".'
+                methods:
+                    type: array
+                    items:
+                        type: string
+                    description: GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS.
+                headers:
+                    type: array
+                    items:
+                        type: string
+                    description: Request headers allowed in a preflight.
+                credentials:
+                    type: boolean
+                    description: Not allowed together with "*".
+                maxAge:
+                    type: integer
+                    description: Preflight cache in seconds, at most 86400.
+                    format: uint32
         SiteDefaults:
             type: object
             properties:
@@ -24339,6 +24395,14 @@ components:
                 siteCount:
                     type: string
             description: '分组管理: a user''s own labels. / §9.9, M6-05'
+        SiteGzip:
+            type: object
+            properties:
+                types:
+                    type: array
+                    items:
+                        type: string
+                    description: MIME types to compress, e.g. "text/css"; text/html is always included.
         SiteHTTPS:
             type: object
             properties:

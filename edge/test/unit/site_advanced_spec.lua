@@ -95,4 +95,52 @@ describe('M6-03 R2 site advanced runtime', function()
             assert.has_error(function() schema.validate(bundle(a), id, hostname) end)
         end
     end)
+
+    -- M6-03 A3 / §9.9 跨域、请求与传输.
+    it('answers CORS only for admitted origins', function()
+        local policy = { origins = { 'https://app.test.invalid' }, methods = { 'GET', 'POST' },
+            headers = { 'Content-Type' }, credentials = true, max_age = 600 }
+        assert.is_nil(rules.cors_headers(policy, 'https://evil.test.invalid', true))
+        assert.is_nil(rules.cors_headers(policy, nil, false))
+        local simple = rules.cors_headers(policy, 'https://APP.test.invalid', false)
+        assert.equals('https://APP.test.invalid', simple['Access-Control-Allow-Origin'])
+        assert.equals('Origin', simple['Vary'])
+        assert.equals('true', simple['Access-Control-Allow-Credentials'])
+        assert.is_nil(simple['Access-Control-Allow-Methods'])
+        local preflight = rules.cors_headers(policy, 'https://app.test.invalid', true)
+        assert.equals('GET, POST', preflight['Access-Control-Allow-Methods'])
+        assert.equals('Content-Type', preflight['Access-Control-Allow-Headers'])
+        assert.equals('600', preflight['Access-Control-Max-Age'])
+        local any = rules.cors_headers({ origins = { '*' }, methods = { 'GET' }, headers = {},
+            credentials = false, max_age = 0 }, 'https://x.test.invalid', true)
+        assert.equals('*', any['Access-Control-Allow-Origin'])
+        assert.is_nil(any['Vary'])
+        assert.is_nil(any['Access-Control-Max-Age'])
+    end)
+
+    it('validates the transfer options in the node contract', function()
+        local function transfer()
+            local a = advanced()
+            a.gzip = { types = { 'text/css', 'application/json' } }
+            a.upload_limit_mb = 100
+            a.cors = { origins = { 'https://app.test.invalid' }, methods = { 'GET' }, headers = {},
+                credentials = true, max_age = 600 }
+            return a
+        end
+        schema.validate(bundle(transfer()), id, hostname)
+        for _, mutate in ipairs({
+            function(a) a.gzip.types = {} end,
+            function(a) a.gzip.types = { 'text/css;' } end,
+            function(a) a.upload_limit_mb = 0 end,
+            function(a) a.upload_limit_mb = 10241 end,
+            function(a) a.cors.origins = { '*' } end,
+            function(a) a.cors.methods = { 'TRACE' } end,
+            function(a) a.cors.max_age = -1 end,
+            function(a) a.cors.extra = true end,
+        }) do
+            local a = transfer()
+            mutate(a)
+            assert.has_error(function() schema.validate(bundle(a), id, hostname) end)
+        end
+    end)
 end)

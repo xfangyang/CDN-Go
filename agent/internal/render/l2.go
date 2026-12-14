@@ -50,6 +50,9 @@ type httpSiteData struct {
 	// WebSocket and ErrorStatuses come from the 高级设置 block. / M6-03 R2
 	WebSocket     bool
 	ErrorStatuses []int
+	// Gzip MIME types and the upload limit. / M6-03 A3
+	GzipTypes     []string
+	UploadLimitMB int
 }
 
 func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData) error {
@@ -122,6 +125,10 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 			TrustedCA: trustedCA, Origins: []originUpstream{}, Locations: []proxyLocation{{}}}
 		if a := site.Advanced; a != nil {
 			value.WebSocket = a.WebSocket
+			value.UploadLimitMB = a.UploadLimitMB
+			if a.Gzip != nil {
+				value.GzipTypes = a.Gzip.Types
+			}
 			for _, page := range a.ErrorPages {
 				value.ErrorStatuses = append(value.ErrorStatuses, configbundle.ErrorPageCodes(page.Code)...)
 			}

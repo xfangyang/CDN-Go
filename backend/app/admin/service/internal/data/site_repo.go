@@ -172,11 +172,13 @@ func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.S
 	certificate, remark := row.CertificateID, row.Remark
 	userID, packageID := row.UserID, row.UserPackageID
 	httpEnabled, httpsEnabled := row.HTTPEnabled, row.HTTPSEnabled
+	advanced := biz.SiteAdvancedDTO(advancedSettings(settings))
+	advanced.AccessLog = biz.SiteAccessLogDTO(settings.Log)
 	return &pb.Site{
 		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, Status: status,
 		DisableReasons: reasons, Domains: domains, HttpEnabled: &httpEnabled, HttpPorts: toUint32s(row.HTTPPorts),
 		HttpsEnabled: &httpsEnabled, HttpsPorts: toUint32s(row.HTTPSPorts), CertificateId: &certificate,
-		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Https: biz.SiteHTTPSDTO(httpsSettings(settings)), Advanced: biz.SiteAdvancedDTO(advancedSettings(settings)), Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
+		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Https: biz.SiteHTTPSDTO(httpsSettings(settings)), Advanced: advanced, Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
 		CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt),
 	}, nil
 }
@@ -444,7 +446,11 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 	if err != nil {
 		return nil, err
 	}
-	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https, Advanced: &advanced})
+	accessLog, err := biz.NormalizeSiteAccessLog(d.Advanced)
+	if err != nil {
+		return nil, err
+	}
+	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https, Advanced: &advanced, Log: accessLog})
 	if err != nil {
 		return nil, err
 	}
@@ -572,6 +578,9 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 					return err
 				}
 				settings.Advanced = &advanced
+				if settings.Log, err = biz.NormalizeSiteAccessLog(req.Data.GetAdvanced()); err != nil {
+					return err
+				}
 			case "group_id", "groupId":
 				if err = checkSiteGroup(ctx, tx.Client(), req.Data.GetGroupId(), row.UserID); err != nil {
 					return err

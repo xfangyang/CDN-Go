@@ -25,7 +25,7 @@ func EmptySiteAdvanced() configbundle.AdvancedOptions {
 // SiteAdvancedIsEmpty reports options that need no node rendering.
 func SiteAdvancedIsEmpty(a configbundle.AdvancedOptions) bool {
 	return !a.WebSocket && a.Hotlink == nil && len(a.Redirects) == 0 && len(a.RequestHeaders) == 0 &&
-		len(a.ResponseHeaders) == 0 && len(a.ErrorPages) == 0
+		len(a.ResponseHeaders) == 0 && len(a.ErrorPages) == 0 && !a.UsesTransfer()
 }
 
 func headers(in []*pb.SiteHeader, variables bool) ([]configbundle.HeaderRule, error) {
@@ -101,12 +101,101 @@ func NormalizeSiteAdvanced(in *pb.SiteAdvanced, websocketAllowed bool) (configbu
 	if probe.Validate() != nil {
 		return out, SiteError("INVALID_ERROR_PAGE")
 	}
+	if err = normalizeSiteTransfer(in, &out); err != nil {
+		return out, err
+	}
 	return out, nil
+}
+
+// normalizeSiteTransfer fills Gzip, the upload limit and CORS. / M6-03 A3
+func normalizeSiteTransfer(in *pb.SiteAdvanced, out *configbundle.AdvancedOptions) error {
+	if g := in.GetGzip(); g != nil {
+		policy := &configbundle.GzipPolicy{Types: []string{}}
+		for _, raw := range g.GetTypes() {
+			t := strings.ToLower(strings.TrimSpace(raw))
+			if t != "" && t != "text/html" && !slices.Contains(policy.Types, t) {
+				policy.Types = append(policy.Types, t)
+			}
+		}
+		if len(policy.Types) == 0 {
+			policy.Types = []string{"text/plain"}
+		}
+		out.Gzip = policy
+	}
+	out.UploadLimitMB = int(in.GetUploadLimitMb())
+	if c := in.GetCors(); c != nil {
+		policy := &configbundle.CORSPolicy{Origins: []string{}, Methods: []string{}, Headers: []string{},
+			Credentials: c.GetCredentials(), MaxAge: int(c.GetMaxAge())}
+		for _, raw := range c.GetOrigins() {
+			o := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(raw)), "/")
+			if o != "" && !slices.Contains(policy.Origins, o) {
+				policy.Origins = append(policy.Origins, o)
+			}
+		}
+		for _, raw := range c.GetMethods() {
+			m := strings.ToUpper(strings.TrimSpace(raw))
+			if m != "" && !slices.Contains(policy.Methods, m) {
+				policy.Methods = append(policy.Methods, m)
+			}
+		}
+		if len(policy.Methods) == 0 {
+			policy.Methods = []string{"GET", "HEAD", "POST"}
+		}
+		for _, raw := range c.GetHeaders() {
+			if h := strings.TrimSpace(raw); h != "" {
+				policy.Headers = append(policy.Headers, h)
+			}
+		}
+		out.CORS = policy
+	}
+	probe := EmptySiteAdvanced()
+	probe.Gzip, probe.UploadLimitMB, probe.CORS = out.Gzip, out.UploadLimitMB, out.CORS
+	if probe.Validate() != nil {
+		return SiteError("INVALID_TRANSFER")
+	}
+	return nil
+}
+
+// NormalizeSiteAccessLog reads the 访问日志 switches; nil logs no headers or
+// body. Bodies are capped at 1 to 64 KB (default 4). / §9.9 访问日志
+func NormalizeSiteAccessLog(in *pb.SiteAdvanced) (*configbundle.LogOptions, error) {
+	l := in.GetAccessLog()
+	if l == nil {
+		return nil, nil
+	}
+	out := &configbundle.LogOptions{RequestHeaders: l.GetRequestHeaders(), ResponseHeaders: l.GetResponseHeaders(),
+		RequestBody: l.GetRequestBody(), RequestBodyLimitKiB: int(l.GetRequestBodyLimitKib())}
+	if out.RequestBodyLimitKiB == 0 {
+		out.RequestBodyLimitKiB = 4
+	}
+	if out.Validate() != nil {
+		return nil, SiteError("INVALID_ACCESS_LOG")
+	}
+	if !out.RequestHeaders && !out.ResponseHeaders && !out.RequestBody {
+		return nil, nil
+	}
+	return out, nil
+}
+
+// SiteAccessLogDTO converts stored log switches back to the API shape.
+func SiteAccessLogDTO(l *configbundle.LogOptions) *pb.SiteAccessLog {
+	if l == nil {
+		return nil
+	}
+	return &pb.SiteAccessLog{RequestHeaders: l.RequestHeaders, ResponseHeaders: l.ResponseHeaders,
+		RequestBody: l.RequestBody, RequestBodyLimitKib: uint32(l.RequestBodyLimitKiB)}
 }
 
 // SiteAdvancedDTO converts stored settings back to the API shape.
 func SiteAdvancedDTO(a configbundle.AdvancedOptions) *pb.SiteAdvanced {
-	out := &pb.SiteAdvanced{Websocket: a.WebSocket}
+	out := &pb.SiteAdvanced{Websocket: a.WebSocket, UploadLimitMb: uint32(a.UploadLimitMB)}
+	if a.Gzip != nil {
+		out.Gzip = &pb.SiteGzip{Types: slices.Clone(a.Gzip.Types)}
+	}
+	if c := a.CORS; c != nil {
+		out.Cors = &pb.SiteCors{Origins: slices.Clone(c.Origins), Methods: slices.Clone(c.Methods),
+			Headers: slices.Clone(c.Headers), Credentials: c.Credentials, MaxAge: uint32(c.MaxAge)}
+	}
 	if h := a.Hotlink; h != nil {
 		mode := pb.SiteHotlinkMode_SITE_HOTLINK_MODE_ALLOW
 		if h.Mode == "DENY" {

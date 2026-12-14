@@ -86,3 +86,64 @@ func TestM603AdvancedCapability(t *testing.T) {
 		t.Fatal("invalid advanced site accepted")
 	}
 }
+
+// M6-03 A3 / §9.9 请求与传输、跨域: Gzip, the upload limit and CORS are validated
+// on both sides and need their own capability only when set.
+func TestM603TransferOptions(t *testing.T) {
+	a := r2Advanced()
+	a.Gzip = &GzipPolicy{Types: []string{"text/css", "application/json", "image/svg+xml"}}
+	a.UploadLimitMB = 100
+	a.CORS = &CORSPolicy{Origins: []string{"https://app.test.invalid", "http://a.test.invalid:8080"},
+		Methods: []string{"GET", "POST"}, Headers: []string{"Content-Type"}, Credentials: true, MaxAge: 600}
+	if err := a.Validate(); err != nil {
+		t.Fatal("valid transfer options rejected", err)
+	}
+	bad := []func(*AdvancedOptions){
+		func(a *AdvancedOptions) { a.Gzip.Types = nil },
+		func(a *AdvancedOptions) { a.Gzip.Types = []string{"text/css;"} },
+		func(a *AdvancedOptions) { a.Gzip.Types = []string{"text/css", "text/css"} },
+		func(a *AdvancedOptions) { a.UploadLimitMB = -1 },
+		func(a *AdvancedOptions) { a.UploadLimitMB = MaxSiteUploadMB + 1 },
+		func(a *AdvancedOptions) { a.CORS.Origins = []string{"*"} },
+		func(a *AdvancedOptions) { a.CORS.Origins = []string{"https://a.test.invalid/path"} },
+		func(a *AdvancedOptions) { a.CORS.Origins = []string{"HTTPS://A.test"} },
+		func(a *AdvancedOptions) { a.CORS.Methods = []string{"TRACE"} },
+		func(a *AdvancedOptions) { a.CORS.Headers = []string{"Bad Header"} },
+		func(a *AdvancedOptions) { a.CORS.Headers = nil },
+		func(a *AdvancedOptions) { a.CORS.MaxAge = MaxSiteCORSMaxAge + 1 },
+	}
+	for i, mutate := range bad {
+		b := a
+		g, c := *a.Gzip, *a.CORS
+		b.Gzip, b.CORS = &g, &c
+		mutate(&b)
+		if b.Validate() == nil {
+			t.Fatal("invalid transfer options accepted", i)
+		}
+	}
+	any := *a.CORS
+	any.Origins, any.Credentials = []string{"*"}, false
+	a.CORS = &any
+	if err := a.Validate(); err != nil {
+		t.Fatal("wildcard origin without credentials rejected", err)
+	}
+
+	site := l2TestSite()
+	plain := r2Advanced()
+	site.Advanced = &plain
+	b := l2TestBundle()
+	raw, _ := json.Marshal(site)
+	b.Sites = []json.RawMessage{raw}
+	if slices.Contains(RequiredCapabilities(b), SiteTransferCapability) {
+		t.Fatal("R2 options must not require the transfer capability")
+	}
+	site.Advanced = &a
+	raw, _ = json.Marshal(site)
+	b.Sites = []json.RawMessage{raw}
+	if !slices.Contains(RequiredCapabilities(b), SiteTransferCapability) {
+		t.Fatal("transfer options must require the capability")
+	}
+	if _, err := ParseV2Site(raw); err != nil {
+		t.Fatal("site with transfer options rejected", err)
+	}
+}

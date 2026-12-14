@@ -50,8 +50,17 @@ func TestM603RenderAdvancedOptions(t *testing.T) {
 	if strings.Contains(conf, "<p>TEST ONLY</p>") {
 		t.Fatal("page HTML must stay in the policy, never in nginx config")
 	}
+	// M6-03 A3: Gzip and the upload limit sit in the server block.
+	conf = render("transfer", &configbundle.AdvancedOptions{Redirects: []configbundle.RedirectRule{},
+		RequestHeaders: []configbundle.HeaderRule{}, ResponseHeaders: []configbundle.HeaderRule{}, ErrorPages: []configbundle.ErrorPage{},
+		Gzip: &configbundle.GzipPolicy{Types: []string{"text/css", "application/json"}}, UploadLimitMB: 50})
+	for _, want := range []string{"gzip on;", "gzip_types text/css application/json;", "client_max_body_size 50m;"} {
+		if !strings.Contains(conf, want) {
+			t.Fatal("missing transfer directive", want, conf)
+		}
+	}
 	conf = render("off", nil)
-	for _, absent := range []string{"cdn_ws_upgrade", "proxy_intercept_errors", "error_page", "proxy_http_version"} {
+	for _, absent := range []string{"cdn_ws_upgrade", "proxy_intercept_errors", "error_page", "proxy_http_version", "gzip", "client_max_body_size"} {
 		if strings.Contains(conf, absent) {
 			t.Fatal("site without advanced options rendered", absent)
 		}

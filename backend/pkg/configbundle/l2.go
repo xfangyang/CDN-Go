@@ -367,7 +367,7 @@ func RequiredCapabilities(b Bundle) []string {
 		return []string{}
 	}
 	out := []string{L2Capability}
-	limit, pool, https, advanced := false, false, false, false
+	limit, pool, https, advanced, transfer := false, false, false, false, false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
@@ -375,7 +375,11 @@ func RequiredCapabilities(b Bundle) []string {
 				Servers []json.RawMessage `json:"servers"`
 			} `json:"origin"`
 			HTTPS    *json.RawMessage `json:"https"`
-			Advanced *json.RawMessage `json:"advanced"`
+			Advanced *struct {
+				Gzip          *json.RawMessage `json:"gzip"`
+				UploadLimitMB int              `json:"upload_limit_mb"`
+				CORS          *json.RawMessage `json:"cors"`
+			} `json:"advanced"`
 		}
 		// Encode validates the complete site before publication. Here only the
 		// feature fields are needed for the capability check.
@@ -384,6 +388,7 @@ func RequiredCapabilities(b Bundle) []string {
 			pool = pool || len(site.Origin.Servers) > 0
 			https = https || site.HTTPS != nil
 			advanced = advanced || site.Advanced != nil
+			transfer = transfer || (site.Advanced != nil && (site.Advanced.Gzip != nil || site.Advanced.UploadLimitMB != 0 || site.Advanced.CORS != nil))
 		}
 	}
 	if limit {
@@ -397,6 +402,9 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if advanced {
 		out = append(out, SiteAdvancedCapability)
+	}
+	if transfer {
+		out = append(out, SiteTransferCapability)
 	}
 	if len(b.Streams) > 0 {
 		out = append(out, StreamCapability)

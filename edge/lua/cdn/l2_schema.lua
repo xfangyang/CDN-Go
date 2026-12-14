@@ -44,7 +44,36 @@ local function list(value, maximum)
 end
 local function advanced(a)
     keys(a, { websocket = true, hotlink = true, redirects = true, request_headers = true,
-        response_headers = true, error_pages = true })
+        response_headers = true, error_pages = true, gzip = true, upload_limit_mb = true, cors = true })
+    -- M6-03 A3: request and transfer options, absent unless set.
+    if present(a.gzip) then
+        keys(a.gzip, { types = true })
+        assert(#list(a.gzip.types, 32) >= 1, 'SITE_ADVANCED_INVALID')
+        for _, t in ipairs(a.gzip.types) do
+            assert(text(t, 128) and t:match('^[a-z0-9][a-z0-9.+-]*/[a-z0-9*][a-z0-9.+*-]*$'), 'SITE_ADVANCED_INVALID')
+        end
+    end
+    if present(a.upload_limit_mb) then
+        assert(integer(a.upload_limit_mb, 10240), 'SITE_ADVANCED_INVALID')
+    end
+    if present(a.cors) then
+        local c = a.cors
+        keys(c, { origins = true, methods = true, headers = true, credentials = true, max_age = true })
+        assert(#list(c.origins, 50) >= 1 and #list(c.methods, 7) >= 1 and type(c.credentials) == 'boolean'
+            and type(c.max_age) == 'number' and c.max_age % 1 == 0 and c.max_age >= 0 and c.max_age <= 86400,
+            'SITE_ADVANCED_INVALID')
+        for _, o in ipairs(c.origins) do
+            assert(o == '*' and not c.credentials or text(o, 260) and o:match('^https?://[a-z0-9.:%[%]-]+$'),
+                'SITE_ADVANCED_INVALID')
+        end
+        for _, m in ipairs(c.methods) do
+            local known = { GET = 1, POST = 1, PUT = 1, DELETE = 1, PATCH = 1, HEAD = 1, OPTIONS = 1 }
+            assert(known[m], 'SITE_ADVANCED_INVALID')
+        end
+        for _, h in ipairs(list(c.headers, 32)) do
+            assert(text(h, 64) and h:match('^[%w-]+$'), 'SITE_ADVANCED_INVALID')
+        end
+    end
     assert(type(a.websocket) == 'boolean', 'SITE_ADVANCED_INVALID')
     if present(a.hotlink) then
         keys(a.hotlink, { mode = true, domains = true, allow_empty = true })
