@@ -76,10 +76,10 @@ done
 
 echo "== Frontend dependencies"
 # The repository .npmrc points at a mainland China mirror; use the official registry from overseas hosts.
-export npm_config_registry=${CDN_S8_NPM_REGISTRY:-https://registry.npmjs.org}
-export npm_config_fetch_timeout=600000 npm_config_fetch_retries=5
+# pnpm 11 ignores npm_config_* variables here, so pass the settings as flags.
+registry=${CDN_S8_NPM_REGISTRY:-https://registry.npmjs.org/}
 attempt=1
-until pnpm --dir "$repo_dir/frontend/admin/vue-vben" install --frozen-lockfile > "$state/pnpm-install.log" 2>&1; do
+until pnpm --dir "$repo_dir/frontend/admin/vue-vben" install --frozen-lockfile --registry="$registry" --fetch-timeout=600000 --fetch-retries=5 > "$state/pnpm-install.log" 2>&1; do
   [ "$attempt" -lt 3 ] || { tail -n 30 "$state/pnpm-install.log" >&2; echo "pnpm install failed; log: $state/pnpm-install.log" >&2; exit 1; }
   attempt=$((attempt + 1)); echo "pnpm install retry $attempt"; sleep 10
 done
