@@ -24,6 +24,10 @@ if [ -e "$state/admin-login.txt" ]; then
   exit 1
 fi
 umask 077
+# A failed earlier attempt left no login file: discard its partial output, keep downloads.
+if [ -d "$state" ]; then
+  find "$state" -mindepth 1 -maxdepth 1 ! -name cache ! -name postgres-password ! -name postgres.env -exec rm -rf {} +
+fi
 mkdir -p "$state/cache"
 chmod 700 "$state"
 
@@ -64,8 +68,21 @@ until docker exec cdn-s8-postgres pg_isready -U cdn -d cdn_master >/dev/null 2>&
   i=$((i + 1)); [ "$i" -lt 60 ] || { echo "PostgreSQL did not start" >&2; exit 1; }; sleep 1
 done
 sleep 2
-docker exec cdn-s8-postgres psql -U cdn -d cdn_master -tAc "SELECT 1 FROM pg_database WHERE datname='cdn_license'" | grep -q 1 ||
-  docker exec cdn-s8-postgres psql -U cdn -d cdn_master -qc "CREATE DATABASE cdn_license"
+# Never prepared (no login file): recreate both TEST ONLY databases empty.
+for db in cdn_master cdn_license; do
+  docker exec cdn-s8-postgres psql -U cdn -d postgres -qc "DROP DATABASE IF EXISTS $db WITH (FORCE)"
+  docker exec cdn-s8-postgres psql -U cdn -d postgres -qc "CREATE DATABASE $db"
+done
+
+echo "== Frontend dependencies"
+# The repository .npmrc points at a mainland China mirror; use the official registry from overseas hosts.
+export npm_config_registry=${CDN_S8_NPM_REGISTRY:-https://registry.npmjs.org}
+export npm_config_fetch_timeout=600000 npm_config_fetch_retries=5
+attempt=1
+until pnpm --dir "$repo_dir/frontend/admin/vue-vben" install --frozen-lockfile > "$state/pnpm-install.log" 2>&1; do
+  [ "$attempt" -lt 3 ] || { tail -n 30 "$state/pnpm-install.log" >&2; echo "pnpm install failed; log: $state/pnpm-install.log" >&2; exit 1; }
+  attempt=$((attempt + 1)); echo "pnpm install retry $attempt"; sleep 10
+done
 
 echo "== Build, sign node release, migrate, activate (takes several minutes)"
 export CDN_S8_STATE="$state" CDN_S8_SOURCE_ROOT="$repo_dir" CDN_S8_VERSION="$version"
