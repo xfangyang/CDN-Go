@@ -432,6 +432,9 @@ export function siteUpdatePaths(next: Site, previous: Site): string[] {
   const same =
     (next.domains ?? []).join('\n').toLowerCase() ===
     (previous.domains ?? []).join('\n').toLowerCase();
+  // 切换套餐 only when the package changed. / R-SITE-04
+  if (next.userPackageId && next.userPackageId !== previous.userPackageId)
+    paths.push('userPackageId');
   return same ? paths : ['domains', ...paths];
 }
 

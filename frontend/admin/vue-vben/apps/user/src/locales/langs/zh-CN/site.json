@@ -172,5 +172,6 @@
   "dnsCheckedAt": "检测时间",
   "export": "导出",
   "exportFailed": "导出失败",
-  "batchUpdateNone": "请先在列表中勾选网站"
+  "batchUpdateNone": "请先在列表中勾选网站",
+  "switchPackageHelp": "切换套餐后网站的 CNAME 改为新套餐的 CNAME，额度计入新套餐；请同步修改域名解析。"
 }

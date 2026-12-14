@@ -172,5 +172,6 @@
   "dnsCheckedAt": "Checked at",
   "export": "Export",
   "exportFailed": "Export failed",
-  "batchUpdateNone": "Select sites in the list first"
+  "batchUpdateNone": "Select sites in the list first",
+  "switchPackageHelp": "Switching package changes the site CNAME to the new package and moves its quota usage; update your DNS records."
 }

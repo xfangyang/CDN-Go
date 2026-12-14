@@ -527,8 +527,17 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 			httpsIn = biz.SiteHTTPSDTO(*settings.HTTPS)
 		}
 		update := tx.Site.UpdateOneID(row.ID)
+		oldPkg := pkg
 		for _, path := range req.GetUpdateMask().GetPaths() {
 			switch path {
+			case "user_package_id", "userPackageId":
+				// 切换套餐: the site moves to another package of the same owner;
+				// its CNAME follows the new package and its quota usage moves
+				// with it. / R-SITE-04
+				if pkg, err = r.writablePackage(ctx, tx.Client(), req.Data.GetUserPackageId(), uint32(row.UserID)); err != nil {
+					return err
+				}
+				update.SetUserPackageID(pkg.ID)
 			case "domains":
 				if newDomains, err = biz.ParseSiteDomains(req.Data.Domains, policy.domainLimit); err != nil {
 					return err
@@ -610,7 +619,18 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 		now := r.nodes().Now()
 		// Domain and port changes count against the package; other edits stay
 		// possible after a downgrade left the package over its limits. / R-PKG-12
-		changed := newDomains != nil || !slices.Equal(ports.HTTPPorts, row.HTTPPorts) || !slices.Equal(ports.HTTPSPorts, row.HTTPSPorts)
+		moved := pkg.ID != oldPkg.ID
+		changed := moved || newDomains != nil || !slices.Equal(ports.HTTPPorts, row.HTTPPorts) || !slices.Equal(ports.HTTPSPorts, row.HTTPSPorts)
+		if moved {
+			advanced := biz.EmptySiteAdvanced()
+			if settings.Advanced != nil {
+				advanced = *settings.Advanced
+			}
+			// The new package must allow what the site already uses. / R-PKG-17
+			if err = checkSiteWebSocket(pkg, advanced); err != nil {
+				return err
+			}
+		}
 		if changed {
 			if err = r.checkQuota(ctx, tx, pkg, row.ID, names, ports); err != nil {
 				return err
@@ -634,6 +654,12 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 		}
 		if err = r.recordSiteConfig(ctx, tx, pkg, row.ID, "SITE_UPDATED", now); err != nil {
 			return err
+		}
+		// The old package's nodes drop the site. / R-SITE-04
+		if moved {
+			if err = r.recordSiteConfig(ctx, tx, oldPkg, row.ID, "SITE_UPDATED", now); err != nil {
+				return err
+			}
 		}
 		result, err = r.dto(ctx, tx.Client(), row)
 		return err

@@ -303,3 +303,14 @@ describe('site batch update and export', () => {
     );
   });
 });
+
+// R-SITE-04 切换套餐 is sent only when the package changed.
+describe('site package switch', () => {
+  it('adds userPackageId to the mask on change', () => {
+    const previous = { domains: ['a.test'], userPackageId: '1' } as Site;
+    expect(
+      siteUpdatePaths({ ...previous, userPackageId: '2' }, previous),
+    ).toContain('userPackageId');
+    expect(siteUpdatePaths(previous, previous)).not.toContain('userPackageId');
+  });
+});

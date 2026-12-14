@@ -60,18 +60,20 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             data-testid="site-user-id"
           />
         </FormItem>
-        <FormItem :label="$t('site.package')" required>
+        <FormItem
+          :label="$t('site.package')"
+          :extra="creating ? undefined : $t('site.switchPackageHelp')"
+          required
+        >
           <Select
             v-if="packages"
             v-model:value="model.userPackageId"
-            :disabled="!creating"
             :options="packages"
             data-testid="site-package"
           />
           <Input
             v-else
             v-model:value="model.userPackageId"
-            :disabled="!creating"
             data-testid="site-package"
           />
         </FormItem>
