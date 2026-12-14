@@ -12,6 +12,7 @@ import type {
   cdnservicev1_SiteOriginRole as SiteOriginRole,
   cdnservicev1_SiteOriginServer as SiteOriginServer,
   cdnservicev1_SiteRedirect as SiteRedirect,
+  cdnservicev1_SiteSslMode as SiteSslMode,
 } from './generated/user/cdn/user/service/v1/index';
 
 export type HotlinkMode = '' | 'ALLOW' | 'DENY';
@@ -19,6 +20,8 @@ export type HotlinkMode = '' | 'ALLOW' | 'DENY';
 export type SiteFormValues = {
   cacheRules: string;
   certificateId: string;
+  /** 回源: connect and read timeouts in seconds; empty uses 60. */
+  connectTimeout: string;
   /** CORS: origins ("*" or full origins), methods and allowed headers. */
   corsCredentials: boolean;
   corsEnabled: boolean;
@@ -52,17 +55,23 @@ export type SiteFormValues = {
   httpPorts: string;
   httpsEnabled: boolean;
   httpsPorts: string;
+  keepalive: boolean;
   loadMethod: SiteLoadMethod;
   /** 访问日志: request body limit in KB. */
   logBodyLimitKib: string;
   logRequestBody: boolean;
   logRequestHeaders: boolean;
   logResponseHeaders: boolean;
+  /** OCSP Stapling for the site certificate. */
+  ocspStapling: boolean;
   origins: string;
+  /** 回源 SSL 协议, space separated; empty uses the node default. */
+  originSslProtocols: string;
   page50x: string;
   /** Custom error page HTML; empty uses the node default. */
   page404: string;
   protocol: SiteOriginProtocol;
+  readTimeout: string;
   redirectPort: string;
   /** URL redirect lines: code target [keep-path] [host=h[:port]] [path=regex]. */
   redirects: string;
@@ -70,6 +79,10 @@ export type SiteFormValues = {
   /** "Name: value" lines. */
   requestHeaders: string;
   responseHeaders: string;
+  /** SSL 配置: custom uses sslProtocols and sslCiphers. */
+  sslCiphers: string;
+  sslMode: SiteSslMode;
+  sslProtocols: string;
   /** Request body limit in MB; empty uses the node default. */
   uploadLimitMb: string;
   /** Admin portal only: the owning customer. */
@@ -124,6 +137,7 @@ function bounded(
 export const emptySiteForm = (): SiteFormValues => ({
   cacheRules: '',
   certificateId: '',
+  connectTimeout: '',
   corsCredentials: false,
   corsEnabled: false,
   corsHeaders: '',
@@ -151,21 +165,28 @@ export const emptySiteForm = (): SiteFormValues => ({
   httpPorts: '80',
   httpsEnabled: false,
   httpsPorts: '443',
+  keepalive: false,
   loadMethod: 'SITE_LOAD_METHOD_ROUND_ROBIN',
   logBodyLimitKib: '4',
   logRequestBody: false,
   logRequestHeaders: false,
   logResponseHeaders: false,
+  ocspStapling: false,
   origins: '',
+  originSslProtocols: '',
   page50x: '',
   page404: '',
   protocol: 'SITE_ORIGIN_PROTOCOL_HTTP',
+  readTimeout: '',
   redirectPort: '',
   redirects: '',
   remark: '',
   // New sites tell the origin the visitor IP. / §9.9 高级设置
   requestHeaders: 'X-Real-IP: $client_ip',
   responseHeaders: '',
+  sslCiphers: '',
+  sslMode: 'SITE_SSL_MODE_RECOMMENDED',
+  sslProtocols: 'TLSv1.2 TLSv1.3',
   uploadLimitMb: '',
   userId: '',
   userPackageId: '',
@@ -411,6 +432,7 @@ export function siteToForm(site: Site): SiteFormValues {
       site.certificateId && site.certificateId !== '0'
         ? site.certificateId
         : '',
+    connectTimeout: origin?.connectTimeout ? String(origin.connectTimeout) : '',
     corsCredentials: !!advanced?.cors?.credentials,
     corsEnabled: !!advanced?.cors,
     corsHeaders: (advanced?.cors?.headers ?? []).join(' '),
@@ -442,15 +464,19 @@ export function siteToForm(site: Site): SiteFormValues {
     httpPorts: (site.httpPorts ?? []).join(' '),
     httpsEnabled: !!site.httpsEnabled,
     httpsPorts: (site.httpsPorts ?? []).join(' ') || '443',
+    keepalive: !!origin?.keepalive,
     loadMethod: origin?.loadMethod ?? 'SITE_LOAD_METHOD_ROUND_ROBIN',
     logBodyLimitKib: String(advanced?.accessLog?.requestBodyLimitKib || 4),
     logRequestBody: !!advanced?.accessLog?.requestBody,
     logRequestHeaders: !!advanced?.accessLog?.requestHeaders,
     logResponseHeaders: !!advanced?.accessLog?.responseHeaders,
+    ocspStapling: !!site.https?.ocspStapling,
     origins: formatOrigins(origin?.servers, origin?.httpPort),
+    originSslProtocols: (origin?.sslProtocols ?? []).join(' '),
     page50x: page('50x'),
     page404: page('404'),
     protocol: origin?.protocol ?? 'SITE_ORIGIN_PROTOCOL_HTTP',
+    readTimeout: origin?.readTimeout ? String(origin.readTimeout) : '',
     redirectPort: site.https?.redirectPort
       ? String(site.https.redirectPort)
       : '',
@@ -458,6 +484,14 @@ export function siteToForm(site: Site): SiteFormValues {
     remark: site.remark ?? '',
     requestHeaders: formatHeaders(advanced?.requestHeaders),
     responseHeaders: formatHeaders(advanced?.responseHeaders),
+    sslCiphers: site.https?.sslCiphers ?? '',
+    sslMode:
+      !site.https?.sslMode || site.https.sslMode === 'SITE_SSL_MODE_UNSPECIFIED'
+        ? 'SITE_SSL_MODE_RECOMMENDED'
+        : site.https.sslMode,
+    sslProtocols: site.https?.sslProtocols?.length
+      ? site.https.sslProtocols.join(' ')
+      : 'TLSv1.2 TLSv1.3',
     uploadLimitMb: advanced?.uploadLimitMb
       ? String(advanced.uploadLimitMb)
       : '',
@@ -492,10 +526,20 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
       hsts: values.hsts,
       http2: values.http2,
       http3: values.httpsEnabled && values.http3,
+      ocspStapling: values.ocspStapling,
       redirectPort:
         values.forceHttps && redirect
           ? parsePorts(redirect, 'redirectPort')[0]
           : undefined,
+      sslCiphers:
+        values.sslMode === 'SITE_SSL_MODE_CUSTOM'
+          ? values.sslCiphers.trim()
+          : '',
+      sslMode: values.sslMode,
+      sslProtocols:
+        values.sslMode === 'SITE_SSL_MODE_CUSTOM'
+          ? words(values.sslProtocols)
+          : [],
     },
     httpsEnabled: values.httpsEnabled,
     httpsPorts: values.httpsEnabled
@@ -503,6 +547,9 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
       : [],
     id: previous?.id,
     origin: {
+      connectTimeout: values.connectTimeout.trim()
+        ? bounded(values.connectTimeout, 'connectTimeout', 1, 75)
+        : 0,
       fixedHost:
         values.hostMode === 'SITE_ORIGIN_HOST_MODE_FIXED'
           ? values.fixedHost.trim()
@@ -520,9 +567,14 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
       // The HTTP origin port comes from "address:port"; HTTPS keeps its value.
       httpPort: pool.port,
       httpsPort: previous?.origin?.httpsPort,
+      keepalive: values.keepalive,
       loadMethod: values.loadMethod,
       protocol: values.protocol,
+      readTimeout: values.readTimeout.trim()
+        ? bounded(values.readTimeout, 'readTimeout', 1, 3600)
+        : 0,
       servers: pool.servers,
+      sslProtocols: words(values.originSslProtocols),
     },
     remark: values.remark,
     revision: previous?.revision,
@@ -580,8 +632,12 @@ const templateFields = [
   'hotlinkAllowEmpty',
   'hotlinkDomains',
   'hotlinkMode',
+  'connectTimeout',
   'hsts',
   'http2',
+  'keepalive',
+  'originSslProtocols',
+  'readTimeout',
   'httpEnabled',
   'httpPorts',
   'loadMethod',
@@ -640,11 +696,15 @@ export function formToSiteTemplate(
       hsts: values.hsts,
       http2: values.http2,
       http3: false,
+      ocspStapling: false,
+      sslCiphers: '',
+      sslMode: 'SITE_SSL_MODE_RECOMMENDED',
+      sslProtocols: [],
     },
     httpsEnabled: undefined,
     httpsPorts: undefined,
     id: undefined,
-    origin: {
+    origin: site.origin && {
       ...site.origin,
       httpPort: previous?.origin?.httpPort,
       servers: [],

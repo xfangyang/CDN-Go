@@ -25,6 +25,23 @@ const OriginHealthCapability = "origin-health-v1"
 // HTTP3Capability marks agents whose OpenResty was built with QUIC. / M6-03 A3, §15.3
 const HTTP3Capability = "http3"
 
+// OriginTuningCapability marks agents that render more load methods, origin
+// timeouts, keepalive and origin TLS protocols. / M6-03 A3
+const OriginTuningCapability = "origin-tuning-v1"
+
+// SiteTLSCapability marks agents that render site TLS protocols, ciphers and
+// OCSP stapling. / M6-03 A3
+const SiteTLSCapability = "site-tls-v1"
+
+// OriginLoadMethods are the pool balancing methods. / §9.9 负载方式
+var OriginLoadMethods = []string{"ROUND_ROBIN", "IP_HASH", "URL_HASH", "LEAST_CONN", "RANDOM"}
+
+// Limits of the origin timeouts in seconds; Nginx caps connect at 75.
+const (
+	MaxOriginConnectTimeout = 75
+	MaxOriginReadTimeout    = 3600
+)
+
 // SiteHTTPSCapability marks agents that render force HTTPS, HSTS and HTTP/2. / M6-slice S6
 const SiteHTTPSCapability = "site-https-v1"
 

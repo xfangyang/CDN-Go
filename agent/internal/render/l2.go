@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"text/template"
 )
 
@@ -31,10 +32,17 @@ type l2RuntimePolicy struct {
 	Nodes         []configbundle.L2Node `json:"nodes"`
 }
 type originUpstream struct {
-	Port    int
-	IPHash  bool
-	Servers []string // "address:port weight=N [backup]"
+	Port int
+	// Balance is the Nginx balancing directive; empty is round robin.
+	Balance   string
+	Keepalive bool
+	Servers   []string // "address:port weight=N [backup]"
 }
+
+// balanceDirectives maps load methods to Nginx upstream directives. / M6-03 A3
+var balanceDirectives = map[string]string{"IP_HASH": "ip_hash;", "URL_HASH": "hash $request_uri consistent;",
+	"LEAST_CONN": "least_conn;", "RANDOM": "random;"}
+
 type proxyLocation struct {
 	Index int
 	TTL   uint32
@@ -56,6 +64,13 @@ type httpSiteData struct {
 	// QUICListens are "address quic [reuseport]" for HTTP/3; reuseport goes
 	// on the first site per address, as Nginx allows it once. / M6-03 A3
 	QUICListens []string
+	// Origin timeouts (0: Nginx default), keepalive and origin TLS; visitor
+	// TLS protocols and ciphers. / M6-03 A3
+	ConnectTimeout, ReadTimeout      int
+	Keepalive                        bool
+	OriginSSLProtocols, SSLProtocols string
+	SSLCiphers                       string
+	OCSPStapling                     bool
 }
 
 func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData) error {
@@ -137,6 +152,14 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 			}
 			slices.Sort(value.ErrorStatuses)
 		}
+		value.ConnectTimeout, value.ReadTimeout, value.Keepalive = site.Origin.ConnectTimeout, site.Origin.ReadTimeout, site.Origin.Keepalive
+		value.OriginSSLProtocols, value.SSLProtocols = strings.Join(site.Origin.SSLProtocols, " "), "TLSv1.2 TLSv1.3"
+		if h := site.HTTPS; h != nil {
+			if len(h.SSLProtocols) > 0 {
+				value.SSLProtocols = strings.Join(h.SSLProtocols, " ")
+			}
+			value.SSLCiphers, value.OCSPStapling = h.SSLCiphers, h.OCSPStapling
+		}
 		if site.HTTPS != nil && site.HTTPS.ForceHTTPS && site.HTTPS.RedirectPort != 443 {
 			value.RedirectSuffix = ":" + strconv.Itoa(site.HTTPS.RedirectPort)
 		}
@@ -197,7 +220,7 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 
 // originPool renders the M4 single address or the M6 weighted pool. / M6-slice S4
 func originPool(origin configbundle.OriginPolicy, port int) originUpstream {
-	out := originUpstream{Port: port, IPHash: origin.LoadMethod == "IP_HASH"}
+	out := originUpstream{Port: port, Balance: balanceDirectives[origin.LoadMethod], Keepalive: origin.Keepalive}
 	if len(origin.Servers) == 0 {
 		out.Servers = []string{net.JoinHostPort(origin.Address, strconv.Itoa(port))}
 		return out

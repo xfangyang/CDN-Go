@@ -93,7 +93,8 @@ func hasHTTP3(versionOutput []byte) bool {
 func siteCapabilities(http3 bool, base ...string) []string {
 	out := append(base, configbundle.L2Capability, configbundle.PackageConnectionLimitCapability,
 		configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability,
-		configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.StreamCapability)
+		configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.OriginTuningCapability,
+		configbundle.SiteTLSCapability, configbundle.StreamCapability)
 	if http3 {
 		out = append(out, configbundle.HTTP3Capability)
 	}

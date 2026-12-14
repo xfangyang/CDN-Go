@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net"
 	"net/netip"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -67,7 +68,22 @@ type HTTPSOptions struct {
 	HTTP2        bool `json:"http2"`
 	// HTTP3 adds QUIC listeners on the HTTPS ports; needs HTTP3Capability. / M6-03 A3
 	HTTP3 bool `json:"http3,omitempty"`
+	// TLS for visitors (M6-03 A3); empty keeps TLSv1.2/1.3 with OpenSSL's
+	// default ciphers. Any of them needs SiteTLSCapability.
+	SSLProtocols []string `json:"ssl_protocols,omitempty"`
+	SSLCiphers   string   `json:"ssl_ciphers,omitempty"`
+	OCSPStapling bool     `json:"ocsp_stapling,omitempty"`
 }
+
+var sslCiphers = regexp.MustCompile(`^[A-Za-z0-9:+!@=_.-]+$`)
+
+// UsesTLS reports whether the options need SiteTLSCapability.
+func (h HTTPSOptions) UsesTLS() bool {
+	return len(h.SSLProtocols) > 0 || h.SSLCiphers != "" || h.OCSPStapling
+}
+
+// ValidateHTTPS checks the HTTPS tab against the site's ports.
+func (v HTTPSitePolicy) ValidateHTTPS() error { return v.validateHTTPS() }
 
 func (v HTTPSitePolicy) validateHTTPS() error {
 	h := v.HTTPS
@@ -82,6 +98,11 @@ func (v HTTPSitePolicy) validateHTTPS() error {
 			return ErrInvalid
 		}
 	} else if h.RedirectPort != 0 {
+		return ErrInvalid
+	}
+	// QUIC only speaks TLS 1.3.
+	if (h.SSLProtocols != nil && (!validProtocols(h.SSLProtocols) || (h.HTTP3 && !slices.Contains(h.SSLProtocols, "TLSv1.3")))) ||
+		(h.SSLCiphers != "" && (len(h.SSLCiphers) > 1024 || !sslCiphers.MatchString(h.SSLCiphers))) {
 		return ErrInvalid
 	}
 	return nil
@@ -101,6 +122,37 @@ type OriginPolicy struct {
 	// HealthCheck probes every origin upstream; nil keeps earlier bytes and
 	// needs no capability. / M6-03 A3, §9.9 健康检查
 	HealthCheck *OriginHealthCheck `json:"health_check,omitempty"`
+	// Origin tuning (M6-03 A3): seconds, 0 keeps the Nginx default of 60;
+	// keepalive reuses origin connections; SSLProtocols limits HTTPS origins.
+	// Any of them, or URL_HASH/LEAST_CONN/RANDOM, needs OriginTuningCapability.
+	ConnectTimeout int      `json:"connect_timeout,omitempty"`
+	ReadTimeout    int      `json:"read_timeout,omitempty"`
+	Keepalive      bool     `json:"keepalive,omitempty"`
+	SSLProtocols   []string `json:"ssl_protocols,omitempty"`
+}
+
+// TLSProtocols are the protocol names Nginx accepts, oldest first.
+var TLSProtocols = []string{"TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"}
+
+// validProtocols accepts a non-empty, duplicate-free subset of TLSProtocols.
+func validProtocols(values []string) bool {
+	if len(values) == 0 || len(values) > len(TLSProtocols) {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, v := range values {
+		if !slices.Contains(TLSProtocols, v) || seen[v] {
+			return false
+		}
+		seen[v] = true
+	}
+	return true
+}
+
+// UsesTuning reports whether the origin needs OriginTuningCapability.
+func (v OriginPolicy) UsesTuning() bool {
+	return v.ConnectTimeout != 0 || v.ReadTimeout != 0 || v.Keepalive || len(v.SSLProtocols) > 0 ||
+		(v.LoadMethod != "" && v.LoadMethod != "ROUND_ROBIN" && v.LoadMethod != "IP_HASH")
 }
 
 // OriginHealthCheck sends "GET Path" with Host (empty: the site's first
@@ -170,6 +222,10 @@ func (v OriginPolicy) Validate() error {
 	if v.HealthCheck != nil && v.HealthCheck.Validate() != nil {
 		return ErrInvalid
 	}
+	if v.ConnectTimeout < 0 || v.ConnectTimeout > MaxOriginConnectTimeout || v.ReadTimeout < 0 ||
+		v.ReadTimeout > MaxOriginReadTimeout || (v.SSLProtocols != nil && !validProtocols(v.SSLProtocols)) {
+		return ErrInvalid
+	}
 	switch v.HostMode {
 	case "REQUEST_HOST", "REQUEST_HOST_PORT":
 		if v.FixedHost != "" {
@@ -193,13 +249,15 @@ func (v OriginPolicy) validatePool() error {
 		}
 		return nil
 	}
-	if len(v.Servers) > 64 || (v.LoadMethod != "ROUND_ROBIN" && v.LoadMethod != "IP_HASH") {
+	if len(v.Servers) > 64 || !slices.Contains(OriginLoadMethods, v.LoadMethod) {
 		return ErrInvalid
 	}
+	// Nginx hash, ip_hash and random have no backup servers.
+	noBackup := v.LoadMethod == "IP_HASH" || v.LoadMethod == "URL_HASH" || v.LoadMethod == "RANDOM"
 	seen, primary, domains := map[string]bool{}, "", 0
 	for _, server := range v.Servers {
 		if !validAddress(server.Address) || seen[server.Address] || server.Weight < 1 || server.Weight > 100 ||
-			(server.Backup && v.LoadMethod == "IP_HASH") {
+			(server.Backup && noBackup) {
 			return ErrInvalid
 		}
 		seen[server.Address] = true
@@ -407,16 +465,24 @@ func RequiredCapabilities(b Bundle) []string {
 		return []string{}
 	}
 	out := []string{L2Capability}
-	limit, pool, https, advanced, transfer, health, http3 := false, false, false, false, false, false, false
+	limit, pool, https, advanced, transfer, health, http3, tuning, tls := false, false, false, false, false, false, false, false, false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
 			Origin                 struct {
-				Servers     []json.RawMessage `json:"servers"`
-				HealthCheck *json.RawMessage  `json:"health_check"`
+				Servers        []json.RawMessage `json:"servers"`
+				HealthCheck    *json.RawMessage  `json:"health_check"`
+				LoadMethod     string            `json:"load_method"`
+				ConnectTimeout int               `json:"connect_timeout"`
+				ReadTimeout    int               `json:"read_timeout"`
+				Keepalive      bool              `json:"keepalive"`
+				SSLProtocols   []string          `json:"ssl_protocols"`
 			} `json:"origin"`
-			HTTPS    *struct {
-				HTTP3 bool `json:"http3"`
+			HTTPS *struct {
+				HTTP3        bool     `json:"http3"`
+				SSLProtocols []string `json:"ssl_protocols"`
+				SSLCiphers   string   `json:"ssl_ciphers"`
+				OCSPStapling bool     `json:"ocsp_stapling"`
 			} `json:"https"`
 			Advanced *struct {
 				Gzip          *json.RawMessage `json:"gzip"`
@@ -432,6 +498,11 @@ func RequiredCapabilities(b Bundle) []string {
 			health = health || site.Origin.HealthCheck != nil
 			https = https || site.HTTPS != nil
 			http3 = http3 || (site.HTTPS != nil && site.HTTPS.HTTP3)
+			o := OriginPolicy{LoadMethod: site.Origin.LoadMethod, ConnectTimeout: site.Origin.ConnectTimeout,
+				ReadTimeout: site.Origin.ReadTimeout, Keepalive: site.Origin.Keepalive, SSLProtocols: site.Origin.SSLProtocols}
+			tuning = tuning || o.UsesTuning()
+			tls = tls || (site.HTTPS != nil && (HTTPSOptions{SSLProtocols: site.HTTPS.SSLProtocols,
+				SSLCiphers: site.HTTPS.SSLCiphers, OCSPStapling: site.HTTPS.OCSPStapling}).UsesTLS())
 			advanced = advanced || site.Advanced != nil
 			transfer = transfer || (site.Advanced != nil && (site.Advanced.Gzip != nil || site.Advanced.UploadLimitMB != 0 || site.Advanced.CORS != nil))
 		}
@@ -447,6 +518,12 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if http3 {
 		out = append(out, HTTP3Capability)
+	}
+	if tuning {
+		out = append(out, OriginTuningCapability)
+	}
+	if tls {
+		out = append(out, SiteTLSCapability)
 	}
 	if https {
 		out = append(out, SiteHTTPSCapability)

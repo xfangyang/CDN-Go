@@ -201,6 +201,12 @@ func (m *SiteOrigin) validate(all bool) error {
 
 	}
 
+	// no validation rules for ConnectTimeout
+
+	// no validation rules for ReadTimeout
+
+	// no validation rules for Keepalive
+
 	if m.Protocol != nil {
 		// no validation rules for Protocol
 	}
@@ -791,6 +797,12 @@ func (m *SiteHTTPS) validate(all bool) error {
 	// no validation rules for Hsts
 
 	// no validation rules for Http3
+
+	// no validation rules for SslMode
+
+	// no validation rules for SslCiphers
+
+	// no validation rules for OcspStapling
 
 	if m.RedirectPort != nil {
 		// no validation rules for RedirectPort

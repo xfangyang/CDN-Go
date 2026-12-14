@@ -42,6 +42,14 @@ const hostModes = [
 const loadMethods = [
   'SITE_LOAD_METHOD_ROUND_ROBIN',
   'SITE_LOAD_METHOD_IP_HASH',
+  'SITE_LOAD_METHOD_URL_HASH',
+  'SITE_LOAD_METHOD_LEAST_CONN',
+  'SITE_LOAD_METHOD_RANDOM',
+].map((value) => ({ label: $t(`site.enum.${value}`), value }));
+const sslModes = [
+  'SITE_SSL_MODE_RECOMMENDED',
+  'SITE_SSL_MODE_COMPATIBLE',
+  'SITE_SSL_MODE_CUSTOM',
 ].map((value) => ({ label: $t(`site.enum.${value}`), value }));
 const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
   label: $t(`site.hotlink${value || 'Off'}`),
@@ -138,6 +146,32 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             />
           </InputGroup>
         </FormItem>
+        <FormItem
+          :label="$t('site.connectTimeout')"
+          :extra="$t('site.timeoutHelp')"
+        >
+          <InputGroup compact>
+            <Input
+              v-model:value="model.connectTimeout"
+              :placeholder="$t('site.connectTimeout')"
+              style="width: 50%"
+            />
+            <Input
+              v-model:value="model.readTimeout"
+              :placeholder="$t('site.readTimeout')"
+              style="width: 50%"
+            />
+          </InputGroup>
+        </FormItem>
+        <FormItem :label="$t('site.keepalive')">
+          <Switch v-model:checked="model.keepalive" />
+        </FormItem>
+        <FormItem
+          :label="$t('site.originSslProtocols')"
+          :extra="$t('site.originSslProtocolsHelp')"
+        >
+          <Input v-model:value="model.originSslProtocols" />
+        </FormItem>
         <FormItem :label="$t('site.healthEnabled')">
           <Switch
             v-model:checked="model.healthEnabled"
@@ -213,6 +247,26 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
           </FormItem>
           <FormItem :label="$t('site.http3')" :extra="$t('site.http3Help')">
             <Switch v-model:checked="model.http3" data-testid="site-http3" />
+          </FormItem>
+          <FormItem :label="$t('site.sslMode')">
+            <Select v-model:value="model.sslMode" :options="sslModes" />
+          </FormItem>
+          <template v-if="model.sslMode === 'SITE_SSL_MODE_CUSTOM'">
+            <FormItem
+              :label="$t('site.sslProtocols')"
+              :extra="$t('site.sslProtocolsHelp')"
+            >
+              <Input v-model:value="model.sslProtocols" />
+            </FormItem>
+            <FormItem
+              :label="$t('site.sslCiphers')"
+              :extra="$t('site.sslCiphersHelp')"
+            >
+              <Input v-model:value="model.sslCiphers" />
+            </FormItem>
+          </template>
+          <FormItem :label="$t('site.ocspStapling')">
+            <Switch v-model:checked="model.ocspStapling" />
           </FormItem>
         </template>
         <template v-if="template">

@@ -137,6 +137,10 @@ func ApplySiteDefaults(in, template *pb.Site, websocketAllowed bool) *pb.Site {
 		if o.LoadMethod == nil {
 			o.LoadMethod = t.LoadMethod
 		}
+		if o.ConnectTimeout == 0 && o.ReadTimeout == 0 && !o.Keepalive && len(o.SslProtocols) == 0 {
+			o.ConnectTimeout, o.ReadTimeout, o.Keepalive = t.ConnectTimeout, t.ReadTimeout, t.Keepalive
+			o.SslProtocols = append([]string(nil), t.SslProtocols...)
+		}
 		if o.HealthCheck == nil && t.HealthCheck != nil {
 			o.HealthCheck = proto.Clone(t.HealthCheck).(*pb.SiteHealthCheck)
 		}

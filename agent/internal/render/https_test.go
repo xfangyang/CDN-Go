@@ -46,7 +46,8 @@ func TestS6RenderHTTPSOptions(t *testing.T) {
 	}
 	site.L2ConfigID, site.Origin.Protocol = "", "HTTP"
 	site.HTTPSPorts, site.CertificateID = []int{443, 8443}, "1"
-	site.HTTPS = &configbundle.HTTPSOptions{ForceHTTPS: true, RedirectPort: 8443, HSTS: true, HTTP2: true, HTTP3: true}
+	site.HTTPS = &configbundle.HTTPSOptions{ForceHTTPS: true, RedirectPort: 8443, HSTS: true, HTTP2: true, HTTP3: true,
+		SSLProtocols: []string{"TLSv1.1", "TLSv1.2", "TLSv1.3"}, SSLCiphers: "DEFAULT:@SECLEVEL=0", OCSPStapling: true}
 	raw, err := json.Marshal(site)
 	if err != nil {
 		t.Fatal(err)
@@ -72,7 +73,8 @@ func TestS6RenderHTTPSOptions(t *testing.T) {
 	for _, want := range []string{"http2 on;", "return 301 https://$host:8443$request_uri;",
 		`set $cdn_hsts "max-age=31536000";`, "add_header Strict-Transport-Security $cdn_hsts always;",
 		"listen 0.0.0.0:443 quic reuseport;", "listen 0.0.0.0:8443 quic reuseport;", "http3 on;",
-		`add_header Alt-Svc 'h3=":$server_port"; ma=86400' always;`} {
+		`add_header Alt-Svc 'h3=":$server_port"; ma=86400' always;`,
+		"ssl_protocols TLSv1.1 TLSv1.2 TLSv1.3;", "ssl_ciphers 'DEFAULT:@SECLEVEL=0';", "ssl_stapling on;"} {
 		if !strings.Contains(string(conf), want) {
 			t.Fatal("missing HTTPS directive", want, string(conf))
 		}
@@ -96,7 +98,8 @@ func TestS6RenderHTTPSOptions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(conf), "return 301 https://$host$request_uri;") || strings.Contains(string(conf), "http2 on;") || strings.Contains(string(conf), "Strict-Transport-Security") || strings.Contains(string(conf), "quic") {
+	if !strings.Contains(string(conf), "return 301 https://$host$request_uri;") || strings.Contains(string(conf), "http2 on;") || strings.Contains(string(conf), "Strict-Transport-Security") || strings.Contains(string(conf), "quic") ||
+		!strings.Contains(string(conf), "ssl_protocols TLSv1.2 TLSv1.3;") || strings.Contains(string(conf), "ssl_stapling") {
 		t.Fatal("443 redirect or disabled options", string(conf))
 	}
 }

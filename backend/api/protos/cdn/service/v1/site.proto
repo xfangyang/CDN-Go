@@ -94,6 +94,11 @@ enum SiteLoadMethod {
   SITE_LOAD_METHOD_UNSPECIFIED = 0;
   SITE_LOAD_METHOD_ROUND_ROBIN = 1;
   SITE_LOAD_METHOD_IP_HASH = 2;
+  // Consistent hash of the request URI; no backup servers.
+  SITE_LOAD_METHOD_URL_HASH = 3;
+  SITE_LOAD_METHOD_LEAST_CONN = 4;
+  // No backup servers.
+  SITE_LOAD_METHOD_RANDOM = 5;
 }
 
 message SiteOriginServer {
@@ -113,6 +118,22 @@ message SiteOrigin {
   optional SiteLoadMethod load_method = 7 [json_name = "loadMethod"];
   // Active origin health check; unset means none. / §9.9 健康检查
   optional SiteHealthCheck health_check = 8 [json_name = "healthCheck"];
+  // Seconds; 0 uses 60. Connect is at most 75, read at most 3600.
+  uint32 connect_timeout = 9 [json_name = "connectTimeout"];
+  uint32 read_timeout = 10 [json_name = "readTimeout"];
+  // Reuse origin connections (回源长连接).
+  bool keepalive = 11;
+  // 回源 SSL 协议, e.g. "TLSv1.2"; empty uses the node default.
+  repeated string ssl_protocols = 12 [json_name = "sslProtocols"];
+}
+
+enum SiteSslMode {
+  SITE_SSL_MODE_UNSPECIFIED = 0;
+  // TLS 1.2 and 1.3 with strong ciphers.
+  SITE_SSL_MODE_RECOMMENDED = 1;
+  // Also TLS 1.0 and 1.1 for old clients.
+  SITE_SSL_MODE_COMPATIBLE = 2;
+  SITE_SSL_MODE_CUSTOM = 3;
 }
 
 message SiteHealthCheck {
@@ -162,6 +183,12 @@ message SiteHTTPS {
   optional bool http2 = 4;
   // QUIC on the HTTPS ports; needs the package HTTP/3 feature. / §9.9
   bool http3 = 5;
+  // SSL 配置; custom uses ssl_protocols and ssl_ciphers.
+  SiteSslMode ssl_mode = 6 [json_name = "sslMode"];
+  repeated string ssl_protocols = 7 [json_name = "sslProtocols"];
+  // OpenSSL cipher list; empty uses the OpenSSL default.
+  string ssl_ciphers = 8 [json_name = "sslCiphers"];
+  bool ocsp_stapling = 9 [json_name = "ocspStapling"];
 }
 
 enum SiteHotlinkMode {

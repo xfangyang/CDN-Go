@@ -24420,6 +24420,24 @@ components:
                 http3:
                     type: boolean
                     description: QUIC on the HTTPS ports; needs the package HTTP/3 feature. / §9.9
+                sslMode:
+                    enum:
+                        - SITE_SSL_MODE_UNSPECIFIED
+                        - SITE_SSL_MODE_RECOMMENDED
+                        - SITE_SSL_MODE_COMPATIBLE
+                        - SITE_SSL_MODE_CUSTOM
+                    type: string
+                    description: SSL 配置; custom uses ssl_protocols and ssl_ciphers.
+                    format: enum
+                sslProtocols:
+                    type: array
+                    items:
+                        type: string
+                sslCiphers:
+                    type: string
+                    description: OpenSSL cipher list; empty uses the OpenSSL default.
+                ocspStapling:
+                    type: boolean
         SiteHeader:
             type: object
             properties:
@@ -24497,12 +24515,30 @@ components:
                         - SITE_LOAD_METHOD_UNSPECIFIED
                         - SITE_LOAD_METHOD_ROUND_ROBIN
                         - SITE_LOAD_METHOD_IP_HASH
+                        - SITE_LOAD_METHOD_URL_HASH
+                        - SITE_LOAD_METHOD_LEAST_CONN
+                        - SITE_LOAD_METHOD_RANDOM
                     type: string
                     format: enum
                 healthCheck:
                     allOf:
                         - $ref: '#/components/schemas/SiteHealthCheck'
                     description: Active origin health check; unset means none. / §9.9 健康检查
+                connectTimeout:
+                    type: integer
+                    description: Seconds; 0 uses 60. Connect is at most 75, read at most 3600.
+                    format: uint32
+                readTimeout:
+                    type: integer
+                    format: uint32
+                keepalive:
+                    type: boolean
+                    description: Reuse origin connections (回源长连接).
+                sslProtocols:
+                    type: array
+                    items:
+                        type: string
+                    description: 回源 SSL 协议, e.g. "TLSv1.2"; empty uses the node default.
         SiteOriginServer:
             type: object
             properties:

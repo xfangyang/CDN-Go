@@ -33,7 +33,9 @@ describe('M6-slice S4 origin pool runtime contract', function()
             origin({ { address = '192.0.2.20', weight = 1, backup = false },
                 { address = '192.0.2.21', weight = 1, backup = true } }, 'IP_HASH'),
             origin({ { address = '192.0.2.21', weight = 1, backup = false } }, 'ROUND_ROBIN'),
-            origin({ { address = '192.0.2.20', weight = 1, backup = false } }, 'RANDOM'),
+            origin({ { address = '192.0.2.20', weight = 1, backup = false } }, 'FASTEST'),
+            origin({ { address = '192.0.2.20', weight = 1, backup = false },
+                { address = '192.0.2.21', weight = 1, backup = true } }, 'URL_HASH'),
             origin(nil, 'ROUND_ROBIN'),
         }
         for _, value in ipairs(cases) do

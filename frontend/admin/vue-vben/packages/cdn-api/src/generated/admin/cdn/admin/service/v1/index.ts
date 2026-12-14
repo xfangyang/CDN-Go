@@ -7885,15 +7885,22 @@ export type cdnservicev1_SiteDisableReason =
   | 'SITE_DISABLE_REASON_UNSPECIFIED'
   | 'SITE_DISABLE_REASON_USER';
 export type cdnservicev1_SiteOrigin = {
+  // Seconds; 0 uses 60. Connect is at most 75, read at most 3600.
+  connectTimeout: number | undefined;
   fixedHost?: string;
   // Active origin health check; unset means none. / §9.9 健康检查
   healthCheck?: cdnservicev1_SiteHealthCheck;
   hostMode?: cdnservicev1_SiteOriginHostMode;
   httpPort?: number;
   httpsPort?: number;
+  // Reuse origin connections (回源长连接).
+  keepalive: boolean | undefined;
   loadMethod?: cdnservicev1_SiteLoadMethod;
   protocol?: cdnservicev1_SiteOriginProtocol;
+  readTimeout: number | undefined;
   servers: cdnservicev1_SiteOriginServer[] | undefined;
+  // 回源 SSL 协议, e.g. "TLSv1.2"; empty uses the node default.
+  sslProtocols: string[] | undefined;
 };
 
 export type cdnservicev1_SiteOriginServer = {
@@ -7921,8 +7928,13 @@ export type cdnservicev1_SiteOriginHostMode =
   | 'SITE_ORIGIN_HOST_MODE_UNSPECIFIED';
 export type cdnservicev1_SiteLoadMethod =
   | 'SITE_LOAD_METHOD_IP_HASH'
+  | 'SITE_LOAD_METHOD_LEAST_CONN'
+  // No backup servers.
+  | 'SITE_LOAD_METHOD_RANDOM'
   | 'SITE_LOAD_METHOD_ROUND_ROBIN'
-  | 'SITE_LOAD_METHOD_UNSPECIFIED';
+  | 'SITE_LOAD_METHOD_UNSPECIFIED'
+  // Consistent hash of the request URI; no backup servers.
+  | 'SITE_LOAD_METHOD_URL_HASH';
 export type cdnservicev1_SiteHealthCheck = {
   // Host header of the probe; empty uses the site's first domain.
   host: string | undefined;
@@ -7972,10 +7984,23 @@ export type cdnservicev1_SiteHTTPS = {
   http2?: boolean;
   // QUIC on the HTTPS ports; needs the package HTTP/3 feature. / §9.9
   http3: boolean | undefined;
+  ocspStapling: boolean | undefined;
   // One of https_ports; defaults to the first HTTPS port.
   redirectPort?: number;
+  // OpenSSL cipher list; empty uses the OpenSSL default.
+  sslCiphers: string | undefined;
+  // SSL 配置; custom uses ssl_protocols and ssl_ciphers.
+  sslMode: cdnservicev1_SiteSslMode | undefined;
+  sslProtocols: string[] | undefined;
 };
 
+export type cdnservicev1_SiteSslMode =
+  // Also TLS 1.0 and 1.1 for old clients.
+  | 'SITE_SSL_MODE_COMPATIBLE'
+  | 'SITE_SSL_MODE_CUSTOM'
+  // TLS 1.2 and 1.3 with strong ciphers.
+  | 'SITE_SSL_MODE_RECOMMENDED'
+  | 'SITE_SSL_MODE_UNSPECIFIED';
 export type cdnservicev1_SiteAdvanced = {
   // Absent logs no headers or body.
   accessLog?: cdnservicev1_SiteAccessLog;

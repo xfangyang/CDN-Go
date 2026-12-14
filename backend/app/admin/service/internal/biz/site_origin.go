@@ -31,6 +31,11 @@ type SiteOriginSettings struct {
 	LoadMethod string             `json:"load_method"`
 	// HealthCheck is the §9.9 健康检查 probe; nil means none. / M6-03 A3
 	HealthCheck *configbundle.OriginHealthCheck `json:"health_check,omitempty"`
+	// Timeouts in seconds (0: Nginx default), keepalive and origin TLS. / M6-03 A3
+	ConnectTimeout int      `json:"connect_timeout,omitempty"`
+	ReadTimeout    int      `json:"read_timeout,omitempty"`
+	Keepalive      bool     `json:"keepalive,omitempty"`
+	SSLProtocols   []string `json:"ssl_protocols,omitempty"`
 }
 
 // SiteSettings is the stored settings document. Later tabs add sections.
@@ -148,14 +153,28 @@ func NormalizeSiteOrigin(in *pb.SiteOrigin, allowPrivate bool) (SiteOriginSettin
 	}
 	switch in.GetLoadMethod() {
 	case pb.SiteLoadMethod_SITE_LOAD_METHOD_UNSPECIFIED, pb.SiteLoadMethod_SITE_LOAD_METHOD_ROUND_ROBIN:
-	case pb.SiteLoadMethod_SITE_LOAD_METHOD_IP_HASH:
-		out.LoadMethod = "IP_HASH"
+	case pb.SiteLoadMethod_SITE_LOAD_METHOD_IP_HASH, pb.SiteLoadMethod_SITE_LOAD_METHOD_URL_HASH,
+		pb.SiteLoadMethod_SITE_LOAD_METHOD_LEAST_CONN, pb.SiteLoadMethod_SITE_LOAD_METHOD_RANDOM:
+		out.LoadMethod = strings.TrimPrefix(in.GetLoadMethod().String(), "SITE_LOAD_METHOD_")
 	default:
 		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN")
 	}
-	// Nginx ip_hash has no backup servers; say so instead of dropping them. / M6-slice S4
-	if out.LoadMethod == "IP_HASH" && slices.ContainsFunc(out.Servers, func(s SiteOriginServer) bool { return s.Role == "BACKUP" }) {
+	// Nginx ip_hash, hash and random have no backup servers; say so instead
+	// of dropping them. / M6-slice S4, M6-03 A3
+	noBackup := out.LoadMethod == "IP_HASH" || out.LoadMethod == "URL_HASH" || out.LoadMethod == "RANDOM"
+	if noBackup && slices.ContainsFunc(out.Servers, func(s SiteOriginServer) bool { return s.Role == "BACKUP" }) {
 		return SiteOriginSettings{}, SiteError("ORIGIN_BACKUP_WITH_IP_HASH")
+	}
+	out.ConnectTimeout, out.ReadTimeout, out.Keepalive = int(in.GetConnectTimeout()), int(in.GetReadTimeout()), in.GetKeepalive()
+	if out.ConnectTimeout > configbundle.MaxOriginConnectTimeout || out.ReadTimeout > configbundle.MaxOriginReadTimeout {
+		return SiteOriginSettings{}, SiteError("INVALID_ORIGIN_TUNING")
+	}
+	if len(in.GetSslProtocols()) > 0 {
+		protocols, err := normalizeTLSProtocols(in.GetSslProtocols())
+		if err != nil {
+			return SiteOriginSettings{}, SiteError("INVALID_ORIGIN_TUNING")
+		}
+		out.SSLProtocols = protocols
 	}
 	if h := in.GetHealthCheck(); h != nil {
 		check, err := normalizeSiteHealthCheck(h)
@@ -211,6 +230,8 @@ func SiteOriginDTO(s SiteOriginSettings) *pb.SiteOrigin {
 	httpPort, httpsPort, fixed := uint32(s.HTTPPort), uint32(s.HTTPSPort), s.FixedHost
 	out.Protocol, out.HostMode, out.LoadMethod = &protocol, &hostMode, &load
 	out.HttpPort, out.HttpsPort, out.FixedHost = &httpPort, &httpsPort, &fixed
+	out.ConnectTimeout, out.ReadTimeout, out.Keepalive = uint32(s.ConnectTimeout), uint32(s.ReadTimeout), s.Keepalive
+	out.SslProtocols = slices.Clone(s.SSLProtocols)
 	if h := s.HealthCheck; h != nil {
 		out.HealthCheck = &pb.SiteHealthCheck{Host: h.Host, Path: h.Path}
 		for _, code := range h.Statuses {
@@ -227,6 +248,49 @@ type SiteHTTPSSettings struct {
 	HSTS         bool `json:"hsts"`
 	HTTP2        bool `json:"http2"`
 	HTTP3        bool `json:"http3,omitempty"`
+	// SSL 配置 (M6-03 A3): "" or RECOMMENDED, COMPATIBLE, CUSTOM; custom
+	// keeps its own protocols and ciphers.
+	SSLMode      string   `json:"ssl_mode,omitempty"`
+	SSLProtocols []string `json:"ssl_protocols,omitempty"`
+	SSLCiphers   string   `json:"ssl_ciphers,omitempty"`
+	OCSPStapling bool     `json:"ocsp_stapling,omitempty"`
+}
+
+// CompatibleSSLCiphers re-enables the legacy suites TLS 1.0 and 1.1 need.
+const CompatibleSSLCiphers = "DEFAULT:@SECLEVEL=0"
+
+// normalizeTLSProtocols orders and validates protocol names.
+func normalizeTLSProtocols(in []string) ([]string, error) {
+	seen := map[string]bool{}
+	for _, raw := range in {
+		i := slices.IndexFunc(configbundle.TLSProtocols, func(p string) bool { return strings.EqualFold(strings.TrimSpace(raw), p) })
+		if i < 0 || seen[configbundle.TLSProtocols[i]] {
+			return nil, SiteError("INVALID_HTTPS")
+		}
+		seen[configbundle.TLSProtocols[i]] = true
+	}
+	out := []string{}
+	for _, p := range configbundle.TLSProtocols {
+		if seen[p] {
+			out = append(out, p)
+		}
+	}
+	if len(out) == 0 {
+		return nil, SiteError("INVALID_HTTPS")
+	}
+	return out, nil
+}
+
+// SiteTLSOptions returns the protocols and ciphers sent to the node; empty
+// keeps the node default (TLS 1.2 and 1.3). / M6-03 A3
+func (s SiteHTTPSSettings) SiteTLSOptions() ([]string, string) {
+	switch s.SSLMode {
+	case "COMPATIBLE":
+		return slices.Clone(configbundle.TLSProtocols), CompatibleSSLCiphers
+	case "CUSTOM":
+		return slices.Clone(s.SSLProtocols), s.SSLCiphers
+	}
+	return nil, ""
 }
 
 // DefaultSiteHTTPS matches R-CERT-04: HTTP/2 on, no force HTTPS, no HSTS.
@@ -239,7 +303,28 @@ func NormalizeSiteHTTPS(in *pb.SiteHTTPS, ports SitePorts) (SiteHTTPSSettings, e
 	if in == nil {
 		return out, nil
 	}
-	out.HSTS, out.HTTP3 = in.GetHsts(), in.GetHttp3()
+	out.HSTS, out.HTTP3, out.OCSPStapling = in.GetHsts(), in.GetHttp3(), in.GetOcspStapling()
+	switch in.GetSslMode() {
+	case pb.SiteSslMode_SITE_SSL_MODE_UNSPECIFIED, pb.SiteSslMode_SITE_SSL_MODE_RECOMMENDED:
+	case pb.SiteSslMode_SITE_SSL_MODE_COMPATIBLE:
+		out.SSLMode = "COMPATIBLE"
+	case pb.SiteSslMode_SITE_SSL_MODE_CUSTOM:
+		protocols, err := normalizeTLSProtocols(in.GetSslProtocols())
+		if err != nil {
+			return SiteHTTPSSettings{}, err
+		}
+		out.SSLMode, out.SSLProtocols, out.SSLCiphers = "CUSTOM", protocols, strings.TrimSpace(in.GetSslCiphers())
+		probe := configbundle.HTTPSitePolicy{SitePolicy: configbundle.SitePolicy{HTTPSPorts: []int{443}},
+			HTTPS: &configbundle.HTTPSOptions{SSLProtocols: protocols, SSLCiphers: out.SSLCiphers}}
+		if probe.ValidateHTTPS() != nil {
+			return SiteHTTPSSettings{}, SiteError("INVALID_HTTPS")
+		}
+	default:
+		return SiteHTTPSSettings{}, SiteError("INVALID_HTTPS")
+	}
+	if protocols, _ := out.SiteTLSOptions(); out.HTTP3 && protocols != nil && !slices.Contains(protocols, "TLSv1.3") {
+		return SiteHTTPSSettings{}, SiteError("INVALID_HTTPS")
+	}
 	if out.HTTP3 && (!ports.HTTPSEnabled || len(ports.HTTPSPorts) == 0) {
 		return SiteHTTPSSettings{}, SiteError("INVALID_HTTPS")
 	}
@@ -267,7 +352,14 @@ func NormalizeSiteHTTPS(in *pb.SiteHTTPS, ports SitePorts) (SiteHTTPSSettings, e
 
 // SiteHTTPSDTO converts stored settings back to the API shape.
 func SiteHTTPSDTO(s SiteHTTPSSettings) *pb.SiteHTTPS {
-	out := &pb.SiteHTTPS{ForceHttps: s.ForceHTTPS, Hsts: s.HSTS, Http2: &s.HTTP2, Http3: s.HTTP3}
+	out := &pb.SiteHTTPS{ForceHttps: s.ForceHTTPS, Hsts: s.HSTS, Http2: &s.HTTP2, Http3: s.HTTP3,
+		SslMode: pb.SiteSslMode_SITE_SSL_MODE_RECOMMENDED, OcspStapling: s.OCSPStapling}
+	if s.SSLMode != "" {
+		out.SslMode = pb.SiteSslMode(pb.SiteSslMode_value["SITE_SSL_MODE_"+s.SSLMode])
+	}
+	if s.SSLMode == "CUSTOM" {
+		out.SslProtocols, out.SslCiphers = slices.Clone(s.SSLProtocols), s.SSLCiphers
+	}
 	if s.ForceHTTPS {
 		port := uint32(s.RedirectPort)
 		out.RedirectPort = &port

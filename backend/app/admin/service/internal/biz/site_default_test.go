@@ -19,7 +19,7 @@ func TestRSITE02NormalizeAndApplyDefaults(t *testing.T) {
 
 	tpl, err := NormalizeSiteDefaults(&pb.Site{Domains: []string{"x.test"}, HttpPorts: []uint32{8080},
 		Origin: &pb.SiteOrigin{Servers: []*pb.SiteOriginServer{{Address: "192.0.2.1"}}, LoadMethod: pb.SiteLoadMethod_SITE_LOAD_METHOD_IP_HASH.Enum(),
-			HealthCheck: &pb.SiteHealthCheck{Path: "/ping"}},
+			HealthCheck: &pb.SiteHealthCheck{Path: "/ping"}, ReadTimeout: 120, Keepalive: true},
 		Https:    &pb.SiteHTTPS{ForceHttps: true, Hsts: true},
 		Advanced: &pb.SiteAdvanced{Websocket: true}}, any)
 	require.NoError(t, err)
@@ -35,6 +35,8 @@ func TestRSITE02NormalizeAndApplyDefaults(t *testing.T) {
 	require.Equal(t, pb.SiteOriginProtocol_SITE_ORIGIN_PROTOCOL_HTTPS, out.Origin.GetProtocol(), "set fields win")
 	require.Equal(t, pb.SiteLoadMethod_SITE_LOAD_METHOD_IP_HASH, out.Origin.GetLoadMethod())
 	require.Equal(t, "/ping", out.Origin.GetHealthCheck().GetPath(), "M6-03 A3: the template carries the health check")
+	require.EqualValues(t, 120, out.Origin.GetReadTimeout(), "M6-03 A3: and the origin tuning")
+	require.True(t, out.Origin.GetKeepalive())
 	require.True(t, out.Https.Hsts)
 	require.False(t, out.Advanced.Websocket, "the package has no WebSocket")
 	require.True(t, ApplySiteDefaults(req, tpl, true).Advanced.Websocket)

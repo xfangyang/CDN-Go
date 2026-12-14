@@ -137,7 +137,11 @@ describe('site form (M6-slice S7)', () => {
       hsts: false,
       http2: true,
       http3: false,
+      ocspStapling: false,
       redirectPort: 8443,
+      sslCiphers: '',
+      sslMode: 'SITE_SSL_MODE_RECOMMENDED',
+      sslProtocols: [],
     });
     const values = siteToForm(site);
     expect(values.domains).toBe('a.example.test\nb.example.test');
@@ -323,6 +327,41 @@ describe('site HTTP/3 (M6-03 A3 §9.9)', () => {
   });
 });
 
+describe('site origin tuning and SSL mode (M6-03 A3 §9.9)', () => {
+  it('round-trips timeouts, keepalive and the custom TLS settings', () => {
+    const site = formToSite(
+      form({
+        connectTimeout: '10',
+        httpsEnabled: true,
+        keepalive: true,
+        loadMethod: 'SITE_LOAD_METHOD_LEAST_CONN',
+        ocspStapling: true,
+        originSslProtocols: 'TLSv1.2 TLSv1.3',
+        readTimeout: '300',
+        sslCiphers: 'ECDHE-RSA-AES128-GCM-SHA256',
+        sslMode: 'SITE_SSL_MODE_CUSTOM',
+        sslProtocols: 'TLSv1.2',
+      }),
+    );
+    expect(site.origin?.connectTimeout).toBe(10);
+    expect(site.origin?.readTimeout).toBe(300);
+    expect(site.origin?.sslProtocols).toEqual(['TLSv1.2', 'TLSv1.3']);
+    expect(site.https?.sslProtocols).toEqual(['TLSv1.2']);
+    const back = siteToForm(site);
+    expect([back.keepalive, back.readTimeout, back.sslMode]).toEqual([
+      true,
+      '300',
+      'SITE_SSL_MODE_CUSTOM',
+    ]);
+    const plain = formToSite(form({}));
+    expect(plain.https?.sslProtocols).toEqual([]);
+    expect(plain.origin?.connectTimeout).toBe(0);
+    expect(formError(() => formToSite(form({ connectTimeout: '90' })))).toEqual(
+      ['connectTimeout', 0],
+    );
+  });
+});
+
 // R-SITE-02: a template round-trips through the form and only fills
 // template fields of a new site.
 describe('site defaults template', () => {
@@ -349,10 +388,17 @@ describe('site defaults template', () => {
       origins: '192.0.2.10',
       userPackageId: '7',
     };
-    const filled = applySiteTemplate(typed, {
-      cacheRules: [{ scope: 'SITE_CACHE_SCOPE_ALL', ttlSeconds: 60 }],
-      origin: { loadMethod: 'SITE_LOAD_METHOD_IP_HASH', servers: [] },
-    } as Site);
+    const filled = applySiteTemplate(
+      typed,
+      formToSite(
+        form({
+          cacheRules: 'ALL 1m',
+          domains: 'template.test',
+          loadMethod: 'SITE_LOAD_METHOD_IP_HASH',
+          origins: '192.0.2.99',
+        }),
+      ),
+    );
     expect(filled.domains).toBe('a.test');
     expect(filled.origins).toBe('192.0.2.10');
     expect(filled.userPackageId).toBe('7');

@@ -58,6 +58,10 @@ func SiteError(reason string) error {
 		return kerrors.BadRequest("SITE_"+reason, "自定义错误页无效：只支持 404 和 50x，每页不超过 64 KB")
 	case "INVALID_TRANSFER":
 		return kerrors.BadRequest("SITE_"+reason, "Gzip、上传限制或跨域设置无效：MIME 类型如 text/css，上传限制不超过 10240 MB，跨域来源须为 * 或完整的 http(s) 来源，* 不能与携带凭据同时使用")
+	case "INVALID_HTTPS":
+		return kerrors.BadRequest("SITE_"+reason, "HTTPS 设置无效：强制 HTTPS 需同时开启 HTTP 和 HTTPS，跳转端口须是网站的 HTTPS 端口；HTTP/3 需要开启 HTTPS 且协议包含 TLSv1.3；自定义 SSL 配置须选择协议，加密套件只能含字母、数字和 :+!@=_.-")
+	case "INVALID_ORIGIN_TUNING":
+		return kerrors.BadRequest("SITE_"+reason, "回源超时或回源 SSL 协议无效：连接超时不超过 75 秒，回源超时不超过 3600 秒，协议只能是 TLSv1、TLSv1.1、TLSv1.2、TLSv1.3")
 	case "INVALID_HEALTH_CHECK":
 		return kerrors.BadRequest("SITE_"+reason, "健康检查设置无效：路径须以 / 开头且不含空格，检查域名须为有效域名，有效状态码为 100 到 599，最多 16 个")
 	case "INVALID_ACCESS_LOG":

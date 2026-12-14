@@ -31,7 +31,7 @@ func TestS4OriginPoolValidationAndCapability(t *testing.T) {
 	bad := []OriginPolicy{
 		pool("ROUND_ROBIN"), // method without servers
 		pool("", OriginServer{Address: "192.0.2.20", Weight: 1}),
-		pool("RANDOM", OriginServer{Address: "192.0.2.20", Weight: 1}),
+		pool("FASTEST", OriginServer{Address: "192.0.2.20", Weight: 1}),
 		pool("ROUND_ROBIN", OriginServer{Address: "192.0.2.20", Weight: 0}),
 		pool("ROUND_ROBIN", OriginServer{Address: "192.0.2.20", Weight: 101}),
 		pool("ROUND_ROBIN", OriginServer{Address: "192.0.2.20", Weight: 1}, OriginServer{Address: "192.0.2.20", Weight: 1}),

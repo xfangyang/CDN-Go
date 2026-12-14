@@ -52,4 +52,20 @@ describe('M6-03 A3 origin health check (§9.9 健康检查)', function()
         assert.equal('origin.test', ports[3].sni)
         assert.truthy(ports[3].request:find('Host: origin.test:8443', 1, true))
     end)
+    it('accepts origin tuning and rejects bad timeouts or protocols (M6-03 A3)', function()
+        local value = site('HTTP', nil)
+        value.origin.connect_timeout, value.origin.read_timeout = 10, 300
+        value.origin.keepalive, value.origin.ssl_protocols = true, { 'TLSv1.2', 'TLSv1.3' }
+        schema.validate(bundle(value), id, hostname)
+        for _, change in ipairs({
+            function(o) o.connect_timeout = 76 end,
+            function(o) o.read_timeout = 0 end,
+            function(o) o.ssl_protocols = { 'SSLv3' } end,
+            function(o) o.keepalive = 'yes' end,
+        }) do
+            local bad = site('HTTP', nil)
+            change(bad.origin)
+            assert.has_error(function() schema.validate(bundle(bad), id, hostname) end)
+        end
+    end)
 end)

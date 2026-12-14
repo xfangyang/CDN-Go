@@ -72,4 +72,26 @@ func TestM603PostgresSiteHTTP3(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, site.HTTPS.HTTP3)
 	require.True(t, slices.Contains(required, configbundle.HTTP3Capability))
+	require.False(t, slices.Contains(required, configbundle.SiteTLSCapability), "recommended TLS keeps the node default")
+
+	// SSL 配置、OCSP and origin tuning reach the node with their capabilities. / M6-03 A3
+	origin := updated.Origin
+	origin.LoadMethod, origin.ConnectTimeout, origin.ReadTimeout = pb.SiteLoadMethod_SITE_LOAD_METHOD_LEAST_CONN.Enum(), 10, 300
+	origin.Keepalive, origin.SslProtocols = true, []string{"TLSv1.2", "TLSv1.3"}
+	updated, err = sites.Update(f.ctx, m506Customer, &pb.UpdateSiteRequest{Id: created.Id, Revision: updated.Revision,
+		Data: &pb.Site{Origin: origin, Https: &pb.SiteHTTPS{Http3: true, SslMode: pb.SiteSslMode_SITE_SSL_MODE_COMPATIBLE, OcspStapling: true}},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"origin", "https"}}})
+	require.NoError(t, err)
+	require.Equal(t, pb.SiteSslMode_SITE_SSL_MODE_COMPATIBLE, updated.Https.GetSslMode())
+	require.True(t, updated.Origin.GetKeepalive())
+	b, required, err = configs.snapshotInputs(f.ctx, f.c, node, configbundle.Keys{})
+	require.NoError(t, err)
+	site, err = configbundle.ParseV2Site(b.Sites[0])
+	require.NoError(t, err)
+	require.Equal(t, configbundle.TLSProtocols, site.HTTPS.SSLProtocols)
+	require.True(t, site.HTTPS.OCSPStapling)
+	require.Equal(t, "LEAST_CONN", site.Origin.LoadMethod)
+	require.Equal(t, 300, site.Origin.ReadTimeout)
+	require.True(t, slices.Contains(required, configbundle.SiteTLSCapability))
+	require.True(t, slices.Contains(required, configbundle.OriginTuningCapability))
 }

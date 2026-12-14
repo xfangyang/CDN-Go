@@ -93,7 +93,8 @@ func siteBundlePolicy(row *ent.Site, hosts []string, settings biz.SiteSettings) 
 		},
 		Origin: configbundle.OriginPolicy{Address: address, Protocol: o.Protocol, HTTPPort: o.HTTPPort,
 			HTTPSPort: o.HTTPSPort, HostMode: o.HostMode, FixedHost: o.FixedHost,
-			Servers: servers, LoadMethod: o.LoadMethod, HealthCheck: o.HealthCheck},
+			Servers: servers, LoadMethod: o.LoadMethod, HealthCheck: o.HealthCheck,
+			ConnectTimeout: o.ConnectTimeout, ReadTimeout: o.ReadTimeout, Keepalive: o.Keepalive, SSLProtocols: o.SSLProtocols},
 		Cache:         configbundle.CachePolicy{Rules: rules},
 		L2ConfigID:    l2,
 		CertificateID: certificate,
@@ -125,7 +126,9 @@ func siteHTTPSOptions(settings biz.SiteSettings, https bool) *configbundle.HTTPS
 		return nil
 	}
 	h := httpsSettings(settings)
-	return &configbundle.HTTPSOptions{ForceHTTPS: h.ForceHTTPS, RedirectPort: h.RedirectPort, HSTS: h.HSTS, HTTP2: h.HTTP2, HTTP3: h.HTTP3}
+	protocols, ciphers := h.SiteTLSOptions()
+	return &configbundle.HTTPSOptions{ForceHTTPS: h.ForceHTTPS, RedirectPort: h.RedirectPort, HSTS: h.HSTS, HTTP2: h.HTTP2, HTTP3: h.HTTP3,
+		SSLProtocols: protocols, SSLCiphers: ciphers, OCSPStapling: h.OCSPStapling}
 }
 
 // dropHTTPS serves a site over HTTP only when its certificate cannot be sent.

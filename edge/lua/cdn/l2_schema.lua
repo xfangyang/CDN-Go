@@ -42,6 +42,22 @@ local function list(value, maximum)
     for key in pairs(value) do assert(integer(key, maximum), 'SITE_ADVANCED_INVALID') end
     return value
 end
+-- M6-03 A3: pool methods, and the ones Nginx runs without backup servers.
+local LOAD_METHODS = { ROUND_ROBIN = true, IP_HASH = true, URL_HASH = true, LEAST_CONN = true, RANDOM = true }
+local NO_BACKUP = { IP_HASH = true, URL_HASH = true, RANDOM = true }
+local TLS = { ['TLSv1'] = true, ['TLSv1.1'] = true, ['TLSv1.2'] = true, ['TLSv1.3'] = true }
+local function protocols(values)
+    if type(values) ~= 'table' or #values < 1 or #values > 4 then return false end
+    local seen = {}
+    for key, value in pairs(values) do
+        if type(key) ~= 'number' or not TLS[value] or seen[value] then return false end
+        seen[value] = true
+    end
+    return true
+end
+local function seconds(value, maximum)
+    return not present(value) or integer(value, maximum)
+end
 local function advanced(a)
     keys(a, { websocket = true, hotlink = true, redirects = true, request_headers = true,
         response_headers = true, error_pages = true, gzip = true, upload_limit_mb = true, cors = true })
@@ -251,8 +267,12 @@ function M.validate(value, id, hostname)
     end
     for _, site in ipairs(value.sites) do
         keys(site.origin, { address = true, protocol = true, http_port = true, https_port = true,
-            host_mode = true, fixed_host = true, servers = true, load_method = true, health_check = true })
+            host_mode = true, fixed_host = true, servers = true, load_method = true, health_check = true,
+            connect_timeout = true, read_timeout = true, keepalive = true, ssl_protocols = true })
         local origin = site.origin
+        assert(seconds(origin.connect_timeout, 75) and seconds(origin.read_timeout, 3600)
+            and (not present(origin.keepalive) or type(origin.keepalive) == 'boolean')
+            and (not present(origin.ssl_protocols) or protocols(origin.ssl_protocols)), 'ORIGIN_TUNING_INVALID')
         -- M6-03 A3: optional health check; the Go signer enforces the rest.
         if present(origin.health_check) then
             local h = origin.health_check
@@ -267,13 +287,13 @@ function M.validate(value, id, hostname)
         -- M6-slice S4: optional weighted pool; the Go signer enforces the rest.
         if present(origin.servers) then
             assert(type(origin.servers) == 'table' and #origin.servers > 0
-                and (origin.load_method == 'ROUND_ROBIN' or origin.load_method == 'IP_HASH'), 'ORIGIN_POOL_INVALID')
+                and LOAD_METHODS[origin.load_method], 'ORIGIN_POOL_INVALID')
             local seen, primary = {}, nil
             for _, server in ipairs(origin.servers) do
                 keys(server, { address = true, weight = true, backup = true })
                 assert(endpoint(server.address, hostname) and not seen[server.address]
                     and integer(server.weight, 100) and type(server.backup) == 'boolean'
-                    and not (server.backup and origin.load_method == 'IP_HASH'), 'ORIGIN_POOL_INVALID')
+                    and not (server.backup and NO_BACKUP[origin.load_method]), 'ORIGIN_POOL_INVALID')
                 seen[server.address] = true
                 if not server.backup and not primary then primary = server.address end
             end
@@ -294,9 +314,14 @@ function M.validate(value, id, hostname)
         cache(site.cache)
         -- M6-slice S6: HTTPS options are rendered by Nginx; Lua only checks the shape.
         if present(site.https) then
-            keys(site.https, { force_https = true, redirect_port = true, hsts = true, http2 = true, http3 = true })
+            keys(site.https, { force_https = true, redirect_port = true, hsts = true, http2 = true, http3 = true,
+                ssl_protocols = true, ssl_ciphers = true, ocsp_stapling = true })
             local h = site.https
-            assert(not present(h.http3) or type(h.http3) == 'boolean', 'SITE_HTTPS_INVALID')
+            assert((not present(h.http3) or type(h.http3) == 'boolean')
+                and (not present(h.ocsp_stapling) or type(h.ocsp_stapling) == 'boolean')
+                and (not present(h.ssl_protocols) or protocols(h.ssl_protocols))
+                and (not present(h.ssl_ciphers) or text(h.ssl_ciphers, 1024)
+                    and h.ssl_ciphers:match('^[%w:+!@=_.-]+$')), 'SITE_HTTPS_INVALID')
             assert(#site.https_ports > 0 and type(h.force_https) == 'boolean' and type(h.hsts) == 'boolean'
                 and type(h.http2) == 'boolean' and type(h.redirect_port) == 'number', 'SITE_HTTPS_INVALID')
             if h.force_https then

@@ -1,6 +1,7 @@
 package biz
 
 import (
+	"strings"
 	"testing"
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
@@ -50,5 +51,55 @@ func TestM603NormalizeSiteHTTP3(t *testing.T) {
 	}
 	if _, err = NormalizeSiteHTTPS(&pb.SiteHTTPS{Http3: true}, SitePorts{HTTPEnabled: true, HTTPPorts: []int{80}}); kerrors.Reason(err) != "SITE_INVALID_HTTPS" {
 		t.Fatal("HTTP/3 without HTTPS", err)
+	}
+}
+
+// M6-03 A3 / §9.9 负载方式、回源超时、长连接、回源 SSL 协议与 SSL 配置.
+func TestM603OriginTuningAndSSLMode(t *testing.T) {
+	backup := pb.SiteOriginRole_SITE_ORIGIN_ROLE_BACKUP
+	origin := &pb.SiteOrigin{Servers: []*pb.SiteOriginServer{{Address: "203.0.113.10"}, {Address: "203.0.113.11", Role: &backup}},
+		LoadMethod: pb.SiteLoadMethod_SITE_LOAD_METHOD_LEAST_CONN.Enum(), ConnectTimeout: 10, ReadTimeout: 300, Keepalive: true,
+		SslProtocols: []string{"tlsv1.3", "TLSv1.2"}}
+	out, err := NormalizeSiteOrigin(origin, false)
+	if err != nil || out.LoadMethod != "LEAST_CONN" || out.ConnectTimeout != 10 || !out.Keepalive || strings.Join(out.SSLProtocols, ",") != "TLSv1.2,TLSv1.3" {
+		t.Fatal("tuning", out, err)
+	}
+	dto := SiteOriginDTO(out)
+	if dto.GetLoadMethod() != pb.SiteLoadMethod_SITE_LOAD_METHOD_LEAST_CONN || dto.GetReadTimeout() != 300 || len(dto.GetSslProtocols()) != 2 {
+		t.Fatal("dto", dto)
+	}
+	origin.LoadMethod = pb.SiteLoadMethod_SITE_LOAD_METHOD_URL_HASH.Enum()
+	if _, err = NormalizeSiteOrigin(origin, false); kerrors.Reason(err) != "SITE_ORIGIN_BACKUP_WITH_IP_HASH" {
+		t.Fatal("URL hash has no backup", err)
+	}
+	origin.LoadMethod, origin.ConnectTimeout = nil, 76
+	if _, err = NormalizeSiteOrigin(origin, false); kerrors.Reason(err) != "SITE_INVALID_ORIGIN_TUNING" {
+		t.Fatal("connect timeout", err)
+	}
+	origin.ConnectTimeout, origin.SslProtocols = 0, []string{"SSLv3"}
+	if _, err = NormalizeSiteOrigin(origin, false); kerrors.Reason(err) != "SITE_INVALID_ORIGIN_TUNING" {
+		t.Fatal("origin protocol", err)
+	}
+
+	ports := SitePorts{HTTPEnabled: true, HTTPPorts: []int{80}, HTTPSEnabled: true, HTTPSPorts: []int{443}}
+	h, err := NormalizeSiteHTTPS(&pb.SiteHTTPS{SslMode: pb.SiteSslMode_SITE_SSL_MODE_COMPATIBLE, OcspStapling: true}, ports)
+	if p, c := h.SiteTLSOptions(); err != nil || len(p) != 4 || c != CompatibleSSLCiphers || !h.OCSPStapling {
+		t.Fatal("compatible", h, err)
+	}
+	if p, c := DefaultSiteHTTPS().SiteTLSOptions(); p != nil || c != "" || SiteHTTPSDTO(DefaultSiteHTTPS()).GetSslMode() != pb.SiteSslMode_SITE_SSL_MODE_RECOMMENDED {
+		t.Fatal("recommended keeps the node default")
+	}
+	h, err = NormalizeSiteHTTPS(&pb.SiteHTTPS{SslMode: pb.SiteSslMode_SITE_SSL_MODE_CUSTOM, SslProtocols: []string{"TLSv1.2"}, SslCiphers: "ECDHE-RSA-AES128-GCM-SHA256"}, ports)
+	if err != nil || SiteHTTPSDTO(h).GetSslCiphers() != "ECDHE-RSA-AES128-GCM-SHA256" {
+		t.Fatal("custom", h, err)
+	}
+	for name, bad := range map[string]*pb.SiteHTTPS{
+		"no protocols": {SslMode: pb.SiteSslMode_SITE_SSL_MODE_CUSTOM},
+		"cipher":       {SslMode: pb.SiteSslMode_SITE_SSL_MODE_CUSTOM, SslProtocols: []string{"TLSv1.2"}, SslCiphers: "a b"},
+		"quic tls12":   {SslMode: pb.SiteSslMode_SITE_SSL_MODE_CUSTOM, SslProtocols: []string{"TLSv1.2"}, Http3: true},
+	} {
+		if _, err := NormalizeSiteHTTPS(bad, ports); kerrors.Reason(err) != "SITE_INVALID_HTTPS" {
+			t.Fatal(name, err)
+		}
 	}
 }
