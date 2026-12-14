@@ -47,17 +47,21 @@ function M.resolve()
     end
     return exact or wildcard
 end
+-- R-SITE-12: the first disable reason picks the page; ARREARS, USER and
+-- ADMIN_LOCK all show 站点锁定.
+function M.disable_page(reasons)
+    local reason = reasons and reasons[1]
+    if not reason then return nil end
+    return ({ PACKAGE_EXPIRED = 'package_expired', TRAFFIC_EXHAUSTED = 'traffic_exhausted' })[reason]
+        or 'site_locked'
+end
 function M.access()
     local site = M.resolve()
     if not site then return M.reject() end
     ngx.ctx.cdn_resource = site
     require('cdn.metering').enter('site', site)
-    local reason = site.disable_reasons[1]
-    local page
-    if reason then
-        page = ({ PACKAGE_EXPIRED = 'package_expired',
-            TRAFFIC_EXHAUSTED = 'traffic_exhausted' })[reason] or 'site_locked'
-    elseif not require('cdn.package_limit').enter(site) then
+    local page = M.disable_page(site.disable_reasons)
+    if not page and not require('cdn.package_limit').enter(site) then
         page = 'connection_limit'
     end
     require('cdn.logger').prepare(site)

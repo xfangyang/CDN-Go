@@ -54,3 +54,13 @@ func TestM603NormalizeSiteAdvanced(t *testing.T) {
 		t.Fatal("response headers are literal", err)
 	}
 }
+
+// R-PKG-12: root domains follow the public suffix list.
+func TestM604SiteRootDomain(t *testing.T) {
+	for in, want := range map[string]string{"www.example.com": "example.com", "*.a.example.co.uk": "example.co.uk",
+		"example.com": "example.com", "img.example.com.cn": "example.com.cn"} {
+		if got := SiteRootDomain(in); got != want {
+			t.Fatal(in, got, want)
+		}
+	}
+}
