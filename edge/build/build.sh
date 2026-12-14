@@ -24,7 +24,7 @@ cd openresty-1.31.1.1
 ./configure --prefix=/opt/cdn-openresty --with-luajit=/opt/cdn-openresty/luajit \
   --with-openssl=/build/work/openssl-3.5.9 --with-openssl-opt='no-shared no-tests no-module' \
   --with-pcre=/build/work/pcre2-10.49 --with-pcre-jit --with-zlib=/build/work/zlib-1.3.2 \
-  --with-http_ssl_module --with-http_v2_module --with-stream_ssl_module \
+  --with-http_ssl_module --with-http_v2_module --with-http_v3_module --with-stream_ssl_module \
   --with-stream_ssl_preread_module --with-threads \
   --without-http_auth_basic_module \
   --with-cc-opt='-O2 -march=x86-64 -mtune=generic -ffile-prefix-map=/build=.' \

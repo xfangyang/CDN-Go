@@ -46,12 +46,19 @@ func TestS6RenderHTTPSOptions(t *testing.T) {
 	}
 	site.L2ConfigID, site.Origin.Protocol = "", "HTTP"
 	site.HTTPSPorts, site.CertificateID = []int{443, 8443}, "1"
-	site.HTTPS = &configbundle.HTTPSOptions{ForceHTTPS: true, RedirectPort: 8443, HSTS: true, HTTP2: true}
+	site.HTTPS = &configbundle.HTTPSOptions{ForceHTTPS: true, RedirectPort: 8443, HSTS: true, HTTP2: true, HTTP3: true}
 	raw, err := json.Marshal(site)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b.Certificates, b.Sites = []json.RawMessage{cert}, []json.RawMessage{raw}
+	// M6-03 A3: a second HTTP/3 site on the same ports must not repeat reuseport.
+	other := site
+	other.ID, other.Hosts = "6", []string{"other.test.invalid"}
+	otherRaw, err := json.Marshal(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.Certificates, b.Sites = []json.RawMessage{cert}, []json.RawMessage{raw, otherRaw}
 	work := t.TempDir()
 	r := Renderer{EdgeRoot: filepath.Join(work, "edge"), RuntimeHome: filepath.Join(work, "runtime")}
 	dir := filepath.Join(work, "generation")
@@ -63,10 +70,19 @@ func TestS6RenderHTTPSOptions(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{"http2 on;", "return 301 https://$host:8443$request_uri;",
-		`set $cdn_hsts "max-age=31536000";`, "add_header Strict-Transport-Security $cdn_hsts always;"} {
+		`set $cdn_hsts "max-age=31536000";`, "add_header Strict-Transport-Security $cdn_hsts always;",
+		"listen 0.0.0.0:443 quic reuseport;", "listen 0.0.0.0:8443 quic reuseport;", "http3 on;",
+		`add_header Alt-Svc 'h3=":$server_port"; ma=86400' always;`} {
 		if !strings.Contains(string(conf), want) {
 			t.Fatal("missing HTTPS directive", want, string(conf))
 		}
+	}
+	second, err := os.ReadFile(filepath.Join(dir, "conf/sites/6.conf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(second), "listen 0.0.0.0:443 quic;") || strings.Contains(string(second), "reuseport") {
+		t.Fatal("reuseport must appear once per address", string(second))
 	}
 
 	// 443 is omitted from the redirect; options off render nothing.
@@ -80,7 +96,7 @@ func TestS6RenderHTTPSOptions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(conf), "return 301 https://$host$request_uri;") || strings.Contains(string(conf), "http2 on;") || strings.Contains(string(conf), "Strict-Transport-Security") {
+	if !strings.Contains(string(conf), "return 301 https://$host$request_uri;") || strings.Contains(string(conf), "http2 on;") || strings.Contains(string(conf), "Strict-Transport-Security") || strings.Contains(string(conf), "quic") {
 		t.Fatal("443 redirect or disabled options", string(conf))
 	}
 }

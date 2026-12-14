@@ -790,6 +790,8 @@ func (m *SiteHTTPS) validate(all bool) error {
 
 	// no validation rules for Hsts
 
+	// no validation rules for Http3
+
 	if m.RedirectPort != nil {
 		// no validation rules for RedirectPort
 	}

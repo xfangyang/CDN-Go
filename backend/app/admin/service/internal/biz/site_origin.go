@@ -226,6 +226,7 @@ type SiteHTTPSSettings struct {
 	RedirectPort int  `json:"redirect_port"`
 	HSTS         bool `json:"hsts"`
 	HTTP2        bool `json:"http2"`
+	HTTP3        bool `json:"http3,omitempty"`
 }
 
 // DefaultSiteHTTPS matches R-CERT-04: HTTP/2 on, no force HTTPS, no HSTS.
@@ -238,7 +239,10 @@ func NormalizeSiteHTTPS(in *pb.SiteHTTPS, ports SitePorts) (SiteHTTPSSettings, e
 	if in == nil {
 		return out, nil
 	}
-	out.HSTS = in.GetHsts()
+	out.HSTS, out.HTTP3 = in.GetHsts(), in.GetHttp3()
+	if out.HTTP3 && (!ports.HTTPSEnabled || len(ports.HTTPSPorts) == 0) {
+		return SiteHTTPSSettings{}, SiteError("INVALID_HTTPS")
+	}
 	if in.Http2 != nil {
 		out.HTTP2 = in.GetHttp2()
 	}
@@ -263,7 +267,7 @@ func NormalizeSiteHTTPS(in *pb.SiteHTTPS, ports SitePorts) (SiteHTTPSSettings, e
 
 // SiteHTTPSDTO converts stored settings back to the API shape.
 func SiteHTTPSDTO(s SiteHTTPSSettings) *pb.SiteHTTPS {
-	out := &pb.SiteHTTPS{ForceHttps: s.ForceHTTPS, Hsts: s.HSTS, Http2: &s.HTTP2}
+	out := &pb.SiteHTTPS{ForceHttps: s.ForceHTTPS, Hsts: s.HSTS, Http2: &s.HTTP2, Http3: s.HTTP3}
 	if s.ForceHTTPS {
 		port := uint32(s.RedirectPort)
 		out.RedirectPort = &port

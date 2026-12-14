@@ -1065,7 +1065,9 @@ type SiteHTTPS struct {
 	RedirectPort *uint32 `protobuf:"varint,2,opt,name=redirect_port,json=redirectPort,proto3,oneof" json:"redirect_port,omitempty"`
 	Hsts         bool    `protobuf:"varint,3,opt,name=hsts,proto3" json:"hsts,omitempty"`
 	// Defaults to on. / R-CERT-04 defaults
-	Http2         *bool `protobuf:"varint,4,opt,name=http2,proto3,oneof" json:"http2,omitempty"`
+	Http2 *bool `protobuf:"varint,4,opt,name=http2,proto3,oneof" json:"http2,omitempty"`
+	// QUIC on the HTTPS ports; needs the package HTTP/3 feature. / §9.9
+	Http3         bool `protobuf:"varint,5,opt,name=http3,proto3" json:"http3,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1124,6 +1126,13 @@ func (x *SiteHTTPS) GetHsts() bool {
 func (x *SiteHTTPS) GetHttp2() bool {
 	if x != nil && x.Http2 != nil {
 		return *x.Http2
+	}
+	return false
+}
+
+func (x *SiteHTTPS) GetHttp3() bool {
+	if x != nil {
+		return x.Http3
 	}
 	return false
 }
@@ -3367,13 +3376,14 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\a_originB\t\n" +
 	"\a_remarkB\b\n" +
 	"\x06_httpsB\v\n" +
-	"\t_advanced\"\xa1\x01\n" +
+	"\t_advanced\"\xb7\x01\n" +
 	"\tSiteHTTPS\x12\x1f\n" +
 	"\vforce_https\x18\x01 \x01(\bR\n" +
 	"forceHttps\x12(\n" +
 	"\rredirect_port\x18\x02 \x01(\rH\x00R\fredirectPort\x88\x01\x01\x12\x12\n" +
 	"\x04hsts\x18\x03 \x01(\bR\x04hsts\x12\x19\n" +
-	"\x05http2\x18\x04 \x01(\bH\x01R\x05http2\x88\x01\x01B\x10\n" +
+	"\x05http2\x18\x04 \x01(\bH\x01R\x05http2\x88\x01\x01\x12\x14\n" +
+	"\x05http3\x18\x05 \x01(\bR\x05http3B\x10\n" +
 	"\x0e_redirect_portB\b\n" +
 	"\x06_http2\"}\n" +
 	"\vSiteHotlink\x123\n" +

@@ -136,6 +136,7 @@ describe('site form (M6-slice S7)', () => {
       forceHttps: true,
       hsts: false,
       http2: true,
+      http3: false,
       redirectPort: 8443,
     });
     const values = siteToForm(site);
@@ -310,6 +311,15 @@ describe('site origin health check (M6-03 A3 §9.9 健康检查)', () => {
         formToSite(form({ healthEnabled: true, healthStatuses: '700' })),
       ),
     ).toEqual(['healthStatuses', 0]);
+  });
+});
+
+describe('site HTTP/3 (M6-03 A3 §9.9)', () => {
+  it('sends HTTP/3 only with HTTPS on', () => {
+    const on = formToSite(form({ http3: true, httpsEnabled: true }));
+    expect(on.https?.http3).toBe(true);
+    expect(siteToForm(on).http3).toBe(true);
+    expect(formToSite(form({ http3: true })).https?.http3).toBe(false);
   });
 });
 

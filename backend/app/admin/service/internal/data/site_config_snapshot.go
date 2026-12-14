@@ -125,7 +125,7 @@ func siteHTTPSOptions(settings biz.SiteSettings, https bool) *configbundle.HTTPS
 		return nil
 	}
 	h := httpsSettings(settings)
-	return &configbundle.HTTPSOptions{ForceHTTPS: h.ForceHTTPS, RedirectPort: h.RedirectPort, HSTS: h.HSTS, HTTP2: h.HTTP2}
+	return &configbundle.HTTPSOptions{ForceHTTPS: h.ForceHTTPS, RedirectPort: h.RedirectPort, HSTS: h.HSTS, HTTP2: h.HTTP2, HTTP3: h.HTTP3}
 }
 
 // dropHTTPS serves a site over HTTP only when its certificate cannot be sent.

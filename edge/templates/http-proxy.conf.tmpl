@@ -9,6 +9,7 @@ server {
     set $cdn_cache_bypass 1;
     {{range .HTTPAddresses}}listen {{.}};
     {{end}}{{range .HTTPSAddresses}}listen {{.}} ssl;
+    {{end}}{{range .QUICListens}}listen {{.}};
     {{end}}server_name {{range .Site.Hosts}}{{.}} {{end}};
     {{if .GzipTypes}}gzip on;
     gzip_vary on;
@@ -20,6 +21,8 @@ server {
     ssl_certificate_key '{{.Directory}}/conf/certs/{{.Site.CertificateID}}.key';
     ssl_protocols TLSv1.2 TLSv1.3;
     {{end}}{{with .Site.HTTPS}}{{if .HTTP2}}http2 on;
+    {{end}}{{if .HTTP3}}http3 on;
+    add_header Alt-Svc 'h3=":$server_port"; ma=86400' always;
     {{end}}{{if .ForceHTTPS}}if ($scheme = http) { return 301 https://$host{{$.RedirectSuffix}}$request_uri; }
     {{end}}{{if .HSTS}}set $cdn_hsts "";
     if ($scheme = https) { set $cdn_hsts "max-age=31536000"; }

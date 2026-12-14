@@ -46,6 +46,8 @@ export type SiteFormValues = {
   hotlinkMode: HotlinkMode;
   hsts: boolean;
   http2: boolean;
+  /** HTTP/3 (QUIC); needs the package feature and HTTPS. */
+  http3: boolean;
   httpEnabled: boolean;
   httpPorts: string;
   httpsEnabled: boolean;
@@ -144,6 +146,7 @@ export const emptySiteForm = (): SiteFormValues => ({
   hotlinkMode: '',
   hsts: false,
   http2: true,
+  http3: false,
   httpEnabled: true,
   httpPorts: '80',
   httpsEnabled: false,
@@ -434,6 +437,7 @@ export function siteToForm(site: Site): SiteFormValues {
     hotlinkMode: hotlinkModes[advanced?.hotlink?.mode ?? ''] ?? '',
     hsts: !!site.https?.hsts,
     http2: site.https?.http2 ?? true,
+    http3: !!site.https?.http3,
     httpEnabled: site.httpEnabled ?? true,
     httpPorts: (site.httpPorts ?? []).join(' '),
     httpsEnabled: !!site.httpsEnabled,
@@ -487,6 +491,7 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
       forceHttps: values.forceHttps,
       hsts: values.hsts,
       http2: values.http2,
+      http3: values.httpsEnabled && values.http3,
       redirectPort:
         values.forceHttps && redirect
           ? parsePorts(redirect, 'redirectPort')[0]
@@ -630,7 +635,12 @@ export function formToSiteTemplate(
     certificateId: undefined,
     domains: undefined,
     groupId: undefined,
-    https: { forceHttps: false, hsts: values.hsts, http2: values.http2 },
+    https: {
+      forceHttps: false,
+      hsts: values.hsts,
+      http2: values.http2,
+      http3: false,
+    },
     httpsEnabled: undefined,
     httpsPorts: undefined,
     id: undefined,

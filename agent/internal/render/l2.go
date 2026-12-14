@@ -53,6 +53,9 @@ type httpSiteData struct {
 	// Gzip MIME types and the upload limit. / M6-03 A3
 	GzipTypes     []string
 	UploadLimitMB int
+	// QUICListens are "address quic [reuseport]" for HTTP/3; reuseport goes
+	// on the first site per address, as Nginx allows it once. / M6-03 A3
+	QUICListens []string
 }
 
 func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData) error {
@@ -115,7 +118,7 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 	if err = renderStreams(dir, httpIP, b); err != nil {
 		return err
 	}
-	rejectPorts := map[int]bool{}
+	rejectPorts, quicSeen := map[int]bool{}, map[string]bool{}
 	for _, raw := range b.Sites {
 		site, e := configbundle.ParseV2Site(raw)
 		if e != nil {
@@ -141,7 +144,16 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 			value.HTTPAddresses = append(value.HTTPAddresses, net.JoinHostPort(httpIP, strconv.Itoa(port)))
 		}
 		for _, port := range site.HTTPSPorts {
-			value.HTTPSAddresses = append(value.HTTPSAddresses, net.JoinHostPort(httpsIP, strconv.Itoa(port)))
+			address := net.JoinHostPort(httpsIP, strconv.Itoa(port))
+			value.HTTPSAddresses = append(value.HTTPSAddresses, address)
+			if site.HTTPS != nil && site.HTTPS.HTTP3 {
+				listen := address + " quic"
+				if !quicSeen[address] {
+					listen += " reuseport"
+				}
+				quicSeen[address] = true
+				value.QUICListens = append(value.QUICListens, listen)
+			}
 			if strconv.Itoa(port) != httpsDefaultPort {
 				rejectPorts[port] = true
 			}

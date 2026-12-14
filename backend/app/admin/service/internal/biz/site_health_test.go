@@ -40,3 +40,15 @@ func TestM603NormalizeSiteHealthCheck(t *testing.T) {
 		}
 	}
 }
+
+// M6-03 A3 / §9.9 HTTP/3 needs HTTPS listeners and round-trips through the DTO.
+func TestM603NormalizeSiteHTTP3(t *testing.T) {
+	ports := SitePorts{HTTPEnabled: true, HTTPPorts: []int{80}, HTTPSEnabled: true, HTTPSPorts: []int{443}}
+	out, err := NormalizeSiteHTTPS(&pb.SiteHTTPS{Http3: true}, ports)
+	if err != nil || !out.HTTP3 || !SiteHTTPSDTO(out).GetHttp3() {
+		t.Fatal("http3", out, err)
+	}
+	if _, err = NormalizeSiteHTTPS(&pb.SiteHTTPS{Http3: true}, SitePorts{HTTPEnabled: true, HTTPPorts: []int{80}}); kerrors.Reason(err) != "SITE_INVALID_HTTPS" {
+		t.Fatal("HTTP/3 without HTTPS", err)
+	}
+}

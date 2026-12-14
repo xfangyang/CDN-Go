@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"cdn-go/agent/internal/apply"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/config"
@@ -68,17 +69,35 @@ func localIPs() ([]string, error) {
 	sort.Strings(result)
 	return result, nil
 }
-func version(ctx context.Context, binary string) (string, error) {
+
+// version reads "openresty -V": the release and whether QUIC was compiled in.
+func version(ctx context.Context, binary string) (string, bool, error) {
 	command := exec.CommandContext(ctx, binary, "-V")
 	raw, err := command.CombinedOutput()
 	if err != nil {
-		return "", fmt.Errorf("AGENT_OPENRESTY_VERSION_UNAVAILABLE")
+		return "", false, fmt.Errorf("AGENT_OPENRESTY_VERSION_UNAVAILABLE")
 	}
 	match := openRestyVersion.FindSubmatch(raw)
 	if len(match) != 2 {
-		return "", fmt.Errorf("AGENT_OPENRESTY_VERSION_INVALID")
+		return "", false, fmt.Errorf("AGENT_OPENRESTY_VERSION_INVALID")
 	}
-	return string(match[1]), nil
+	return string(match[1]), hasHTTP3(raw), nil
+}
+
+// hasHTTP3 reports an OpenResty built with the QUIC module. / M6-03 A3
+func hasHTTP3(versionOutput []byte) bool {
+	return bytes.Contains(versionOutput, []byte("--with-http_v3_module"))
+}
+
+// siteCapabilities lists what this Agent renders; HTTP/3 only with a QUIC build.
+func siteCapabilities(http3 bool, base ...string) []string {
+	out := append(base, configbundle.L2Capability, configbundle.PackageConnectionLimitCapability,
+		configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability,
+		configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.StreamCapability)
+	if http3 {
+		out = append(out, configbundle.HTTP3Capability)
+	}
+	return out
 }
 func (a *App) Run(ctx context.Context) (err error) {
 	if err = a.Config.Validate(); err != nil {
@@ -112,12 +131,12 @@ func (a *App) Run(ctx context.Context) (err error) {
 		return err
 	}
 	probeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	edgeVersion, err := version(probeCtx, a.Config.OpenRestyBinary)
+	edgeVersion, http3, err := version(probeCtx, a.Config.OpenRestyBinary)
 	cancel()
 	if err != nil {
 		return err
 	}
-	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: []string{"config.apply.v1", "nginx-settings-v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability, configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability, configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.StreamCapability}, SupportedSchemaVersions: []uint32{1, 2}}
+	template := &pb.RegisterRequest{InstallToken: a.Token, Hostname: hostname, MainIp: a.Config.MainIP, Ips: ips, Os: runtime.GOOS, Arch: runtime.GOARCH, AgentVersion: a.Version, OpenrestyVersion: edgeVersion, Capabilities: siteCapabilities(http3, "config.apply.v1", "nginx-settings-v1"), SupportedSchemaVersions: []uint32{1, 2}}
 	identity, pending, err := store.Prepare(template, a.Repair)
 	if err != nil {
 		return err
@@ -175,7 +194,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	runtimeMeter := &metering.LocalSource{Directory: filepath.Join(a.Config.EdgeRoot, "run")}
 	meter := &metering.Worker{Source: runtimeMeter, Spool: spooled, Reporter: c, Now: time.Now, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}
 	done := make(chan error, 4)
-	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion, runtimeMeter) }()
+	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion, http3, runtimeMeter) }()
 	go func() { done <- a.poll(groupCtx, c, store, engine) }()
 	go func() { done <- meter.Run(groupCtx) }()
 	go func() { done <- a.esCredentials(groupCtx, c, store, engine.LogDirectory) }()
@@ -189,7 +208,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	}
 	return errors.Join(err, other, third, fourth)
 }
-func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string, runtimeMeter *metering.LocalSource) error {
+func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string, http3 bool, runtimeMeter *metering.LocalSource) error {
 	sample := a.Sample
 	if sample == nil {
 		sample = metrics.New().Collect
@@ -200,7 +219,7 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.En
 		sampleCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		metrics, err := sample(sampleCtx, a.Config.Root)
 		if err == nil {
-			req := &pb.HeartbeatRequest{Capabilities: []string{"config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1", configbundle.L2Capability, configbundle.PackageConnectionLimitCapability, configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability, configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.StreamCapability}, SupportedSchemaVersions: []uint32{1, 2}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion}
+			req := &pb.HeartbeatRequest{Capabilities: siteCapabilities(http3, "config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1"), SupportedSchemaVersions: []uint32{1, 2}, Metrics: metrics, AgentVersion: a.Version, OpenrestyVersion: edgeVersion}
 			a.samplePackageActivity(sampleCtx, engine, runtimeMeter, req)
 			_, err = c.Heartbeat(sampleCtx, req)
 			if err == nil {

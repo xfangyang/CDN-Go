@@ -7970,6 +7970,8 @@ export type cdnservicev1_SiteHTTPS = {
   hsts: boolean | undefined;
   // Defaults to on. / R-CERT-04 defaults
   http2?: boolean;
+  // QUIC on the HTTPS ports; needs the package HTTP/3 feature. / §9.9
+  http3: boolean | undefined;
   // One of https_ports; defaults to the first HTTPS port.
   redirectPort?: number;
 };

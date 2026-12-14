@@ -46,6 +46,8 @@ func SiteError(reason string) error {
 		return kerrors.BadRequest("SITE_"+reason, "证书尚未签发成功，暂不能用于网站")
 	case "WEBSOCKET_NOT_ALLOWED":
 		return kerrors.Forbidden("SITE_"+reason, "当前套餐不支持 WebSocket")
+	case "HTTP3_NOT_ALLOWED":
+		return kerrors.Forbidden("SITE_"+reason, "当前套餐不支持 HTTP/3")
 	case "INVALID_REDIRECT":
 		return kerrors.BadRequest("SITE_"+reason, "URL 转向规则无效：目标须为完整的 http(s) 地址，状态码为 301 或 302，匹配规则须为有效的正则表达式")
 	case "INVALID_HOTLINK":

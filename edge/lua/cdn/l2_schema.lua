@@ -294,8 +294,9 @@ function M.validate(value, id, hostname)
         cache(site.cache)
         -- M6-slice S6: HTTPS options are rendered by Nginx; Lua only checks the shape.
         if present(site.https) then
-            keys(site.https, { force_https = true, redirect_port = true, hsts = true, http2 = true })
+            keys(site.https, { force_https = true, redirect_port = true, hsts = true, http2 = true, http3 = true })
             local h = site.https
+            assert(not present(h.http3) or type(h.http3) == 'boolean', 'SITE_HTTPS_INVALID')
             assert(#site.https_ports > 0 and type(h.force_https) == 'boolean' and type(h.hsts) == 'boolean'
                 and type(h.http2) == 'boolean' and type(h.redirect_port) == 'number', 'SITE_HTTPS_INVALID')
             if h.force_https then

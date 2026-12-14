@@ -35,6 +35,8 @@
   "redirectPortHelp": "留空使用 443",
   "hsts": "HSTS",
   "http2": "HTTP/2",
+  "http3": "HTTP/3",
+  "http3Help": "需要套餐支持 HTTP/3，节点需开放 UDP 端口。",
   "cacheRules": "缓存规则",
   "cacheHelp": "每行一条，自上而下首条命中生效：范围 [值] 时长 [ignore-query]。范围为 ALL、HOME、DIR、SUFFIX、PATH，时长可写 3600、10m、2h、7d。例如 SUFFIX .jpg 7d。",
   "tabAdvanced": "高级设置",

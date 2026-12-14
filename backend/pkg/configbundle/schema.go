@@ -22,6 +22,9 @@ const OriginPoolCapability = "origin-pool-v1"
 // OriginHealthCapability marks agents that run active origin health checks. / M6-03 A3
 const OriginHealthCapability = "origin-health-v1"
 
+// HTTP3Capability marks agents whose OpenResty was built with QUIC. / M6-03 A3, §15.3
+const HTTP3Capability = "http3"
+
 // SiteHTTPSCapability marks agents that render force HTTPS, HSTS and HTTP/2. / M6-slice S6
 const SiteHTTPSCapability = "site-https-v1"
 

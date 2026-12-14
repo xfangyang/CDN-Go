@@ -211,6 +211,9 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
           <FormItem :label="$t('site.http2')">
             <Switch v-model:checked="model.http2" />
           </FormItem>
+          <FormItem :label="$t('site.http3')" :extra="$t('site.http3Help')">
+            <Switch v-model:checked="model.http3" data-testid="site-http3" />
+          </FormItem>
         </template>
         <template v-if="template">
           <FormItem :label="$t('site.hsts')">

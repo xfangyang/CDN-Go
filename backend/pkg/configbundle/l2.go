@@ -65,6 +65,8 @@ type HTTPSOptions struct {
 	RedirectPort int  `json:"redirect_port"`
 	HSTS         bool `json:"hsts"`
 	HTTP2        bool `json:"http2"`
+	// HTTP3 adds QUIC listeners on the HTTPS ports; needs HTTP3Capability. / M6-03 A3
+	HTTP3 bool `json:"http3,omitempty"`
 }
 
 func (v HTTPSitePolicy) validateHTTPS() error {
@@ -405,7 +407,7 @@ func RequiredCapabilities(b Bundle) []string {
 		return []string{}
 	}
 	out := []string{L2Capability}
-	limit, pool, https, advanced, transfer, health := false, false, false, false, false, false
+	limit, pool, https, advanced, transfer, health, http3 := false, false, false, false, false, false, false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
@@ -413,7 +415,9 @@ func RequiredCapabilities(b Bundle) []string {
 				Servers     []json.RawMessage `json:"servers"`
 				HealthCheck *json.RawMessage  `json:"health_check"`
 			} `json:"origin"`
-			HTTPS    *json.RawMessage `json:"https"`
+			HTTPS    *struct {
+				HTTP3 bool `json:"http3"`
+			} `json:"https"`
 			Advanced *struct {
 				Gzip          *json.RawMessage `json:"gzip"`
 				UploadLimitMB int              `json:"upload_limit_mb"`
@@ -427,6 +431,7 @@ func RequiredCapabilities(b Bundle) []string {
 			pool = pool || len(site.Origin.Servers) > 0
 			health = health || site.Origin.HealthCheck != nil
 			https = https || site.HTTPS != nil
+			http3 = http3 || (site.HTTPS != nil && site.HTTPS.HTTP3)
 			advanced = advanced || site.Advanced != nil
 			transfer = transfer || (site.Advanced != nil && (site.Advanced.Gzip != nil || site.Advanced.UploadLimitMB != 0 || site.Advanced.CORS != nil))
 		}
@@ -439,6 +444,9 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if health {
 		out = append(out, OriginHealthCapability)
+	}
+	if http3 {
+		out = append(out, HTTP3Capability)
 	}
 	if https {
 		out = append(out, SiteHTTPSCapability)

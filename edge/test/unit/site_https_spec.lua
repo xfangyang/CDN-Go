@@ -21,12 +21,16 @@ describe('M6-slice S6 HTTPS options runtime contract', function()
         schema.validate(bundle(nil), id, hostname)
         schema.validate(bundle({ force_https = true, redirect_port = 443, hsts = true, http2 = true }), id, hostname)
         schema.validate(bundle({ force_https = false, redirect_port = 0, hsts = false, http2 = true }), id, hostname)
+        -- M6-03 A3: HTTP/3 is an optional boolean.
+        schema.validate(bundle({ force_https = false, redirect_port = 0, hsts = false, http2 = true, http3 = true }),
+            id, hostname)
     end)
     it('rejects unknown fields and redirect ports outside the site', function()
         for _, value in ipairs({
             { force_https = true, redirect_port = 8443, hsts = false, http2 = false },
             { force_https = false, redirect_port = 443, hsts = false, http2 = false },
-            { force_https = false, redirect_port = 0, hsts = false, http2 = false, http3 = true },
+            { force_https = false, redirect_port = 0, hsts = false, http2 = false, http3 = 'yes' },
+            { force_https = false, redirect_port = 0, hsts = false, http2 = false, http4 = true },
         }) do
             assert.has_error(function() schema.validate(bundle(value), id, hostname) end)
         end

@@ -293,8 +293,9 @@ func siteUsageRoots(ctx context.Context, c *ent.Client, owner, packageID, except
 			roots[biz.SiteRootDomain(d)] = true
 		}
 		usage.NonstdPorts += nonstdPorts(row.HTTPPorts, row.HTTPSPorts)
-		if settings, err := siteSettings(row); err == nil && advancedSettings(settings).WebSocket {
-			usage.WebSocket = true
+		if settings, err := siteSettings(row); err == nil {
+			usage.WebSocket = usage.WebSocket || advancedSettings(settings).WebSocket
+			usage.HTTP3 = usage.HTTP3 || httpsSettings(settings).HTTP3
 		}
 	}
 	usage.RootDomains = uint64(len(roots))
@@ -386,6 +387,21 @@ func checkSiteWebSocket(pkg *ent.UserPackage, a configbundle.AdvancedOptions) er
 	return nil
 }
 
+// checkSiteHTTP3 requires the package's HTTP/3 feature. / §9.9 HTTPS 设置, M6-03 A3
+func checkSiteHTTP3(pkg *ent.UserPackage, h biz.SiteHTTPSSettings) error {
+	if !h.HTTP3 {
+		return nil
+	}
+	snapshot, err := soldPackageBaseSnapshot(pkg)
+	if err != nil {
+		return err
+	}
+	if !snapshot.GetHttp3() {
+		return biz.SiteError("HTTP3_NOT_ALLOWED")
+	}
+	return nil
+}
+
 func advancedSettings(s biz.SiteSettings) configbundle.AdvancedOptions {
 	if s.Advanced == nil {
 		return biz.EmptySiteAdvanced()
@@ -461,6 +477,9 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 			return err
 		}
 		if err = checkSiteWebSocket(pkg, advanced); err != nil {
+			return err
+		}
+		if err = checkSiteHTTP3(pkg, https); err != nil {
 			return err
 		}
 		if err = checkSiteGroup(ctx, tx.Client(), d.GetGroupId(), uint64(owner)); err != nil {
@@ -606,6 +625,7 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 		if err != nil {
 			return err
 		}
+		http3Added := https.HTTP3 && !httpsSettings(settings).HTTP3
 		settings.HTTPS = &https
 		names, err := siteDomains(ctx, tx.Client(), row.ID)
 		if err != nil {
@@ -637,6 +657,11 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 			}
 			// The new package must allow what the site already uses. / R-PKG-17
 			if err = checkSiteWebSocket(pkg, advanced); err != nil {
+				return err
+			}
+		}
+		if moved || http3Added {
+			if err = checkSiteHTTP3(pkg, https); err != nil {
 				return err
 			}
 		}

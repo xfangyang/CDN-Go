@@ -24417,6 +24417,9 @@ components:
                 http2:
                     type: boolean
                     description: Defaults to on. / R-CERT-04 defaults
+                http3:
+                    type: boolean
+                    description: QUIC on the HTTPS ports; needs the package HTTP/3 feature. / §9.9
         SiteHeader:
             type: object
             properties:

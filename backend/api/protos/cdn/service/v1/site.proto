@@ -160,6 +160,8 @@ message SiteHTTPS {
   bool hsts = 3;
   // Defaults to on. / R-CERT-04 defaults
   optional bool http2 = 4;
+  // QUIC on the HTTPS ports; needs the package HTTP/3 feature. / §9.9
+  bool http3 = 5;
 }
 
 enum SiteHotlinkMode {
