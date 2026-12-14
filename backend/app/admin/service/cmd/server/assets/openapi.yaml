@@ -911,6 +911,100 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminBalanceTxn'
+    /api/admin/v1/cache-tasks:
+        get:
+            tags:
+                - CacheTaskService
+            operationId: CacheTaskService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCacheTasksResponse'
+        post:
+            tags:
+                - CacheTaskService
+            operationId: CacheTaskService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCacheTaskRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CacheTask'
     /api/admin/v1/captcha:
         get:
             tags:
@@ -12517,6 +12611,112 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListBalanceTxnsResponse'
+    /api/user/v1/cache-tasks:
+        get:
+            tags:
+                - MyCacheTaskService
+            operationId: MyCacheTaskService_List
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCacheTasksResponse'
+        post:
+            tags:
+                - MyCacheTaskService
+            operationId: MyCacheTaskService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCacheTaskRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CacheTask'
+    /api/user/v1/cache-tasks/quota:
+        get:
+            tags:
+                - MyCacheTaskService
+            operationId: MyCacheTaskService_Quota
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CacheQuota'
     /api/user/v1/captcha:
         get:
             tags:
@@ -15333,6 +15533,69 @@ components:
                 code:
                     type: string
                     description: 验证码
+        CacheQuota:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CacheQuotaItem'
+        CacheQuotaItem:
+            type: object
+            properties:
+                type:
+                    enum:
+                        - CACHE_TASK_TYPE_UNSPECIFIED
+                        - CACHE_TASK_TYPE_PURGE_URL
+                        - CACHE_TASK_TYPE_PURGE_DIR
+                        - CACHE_TASK_TYPE_PRELOAD_URL
+                    type: string
+                    format: enum
+                limit:
+                    type: string
+                used:
+                    type: string
+                remaining:
+                    type: string
+        CacheTask:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                type:
+                    enum:
+                        - CACHE_TASK_TYPE_UNSPECIFIED
+                        - CACHE_TASK_TYPE_PURGE_URL
+                        - CACHE_TASK_TYPE_PURGE_DIR
+                        - CACHE_TASK_TYPE_PRELOAD_URL
+                    type: string
+                    format: enum
+                targets:
+                    type: array
+                    items:
+                        type: string
+                status:
+                    enum:
+                        - CACHE_TASK_STATUS_UNSPECIFIED
+                        - CACHE_TASK_STATUS_RUNNING
+                        - CACHE_TASK_STATUS_SUCCEEDED
+                        - CACHE_TASK_STATUS_FAILED
+                    type: string
+                    format: enum
+                nodeTotal:
+                    type: integer
+                    format: uint32
+                nodeDone:
+                    type: integer
+                    format: uint32
+                nodeFailed:
+                    type: integer
+                    format: uint32
+                createdAt:
+                    type: string
+                    format: date-time
         CancelRechargeRequest:
             type: object
             properties:
@@ -15909,6 +16172,23 @@ components:
             properties:
                 data:
                     $ref: '#/components/schemas/Area'
+        CreateCacheTaskRequest:
+            type: object
+            properties:
+                type:
+                    enum:
+                        - CACHE_TASK_TYPE_UNSPECIFIED
+                        - CACHE_TASK_TYPE_PURGE_URL
+                        - CACHE_TASK_TYPE_PURGE_DIR
+                        - CACHE_TASK_TYPE_PRELOAD_URL
+                    type: string
+                    format: enum
+                targets:
+                    type: string
+                    description: One complete URL per line; blank lines are ignored.
+                userId:
+                    type: string
+                    description: 'Admin portal only: the user the task is submitted for.'
         CreateCertificateRequest:
             type: object
             properties:
@@ -17885,6 +18165,15 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/BalanceTxn'
+                total:
+                    type: string
+        ListCacheTasksResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CacheTask'
                 total:
                     type: string
         ListCertificatesResponse:
@@ -24205,6 +24494,7 @@ tags:
     - name: AreaService
     - name: AuthenticationService
       description: 用户后台登录认证服务
+    - name: CacheTaskService
     - name: CdnAdminPortalService
     - name: CdnSystemTaskService
     - name: CertificateService
@@ -24265,6 +24555,7 @@ tags:
     - name: MonitorSettingsService
     - name: MonitorSwitchLogService
     - name: MonitorTargetService
+    - name: MyCacheTaskService
     - name: MyCertificateService
     - name: MyFinanceService
     - name: MyPackageChangeService

@@ -4,7 +4,7 @@ import { userMenus, userPageCatalog, userPageMeta } from './catalog';
 
 it('m2-07 R-AUTH-08 accepts only exact registered user portal pages and permission points', () => {
   const items = userPageCatalog.map((item) => ({ ...item }));
-  expect(userMenus(items, 'user')).toHaveLength(15);
+  expect(userMenus(items, 'user')).toHaveLength(16);
   expect(userMenus(items, 'admin')).toEqual([]);
   expect(
     userMenus(
@@ -67,6 +67,12 @@ it('m5-09 lists package usage for the exact own-package read grant', () => {
     portal: 'user',
     requiresAuth: true,
     title: 'packageUsage.usageTitle',
+  });
+});
+
+it('m6-08 lists the purge/preload page for its own view grant', () => {
+  expect(userPageMeta('my-cache-tasks')).toMatchObject({
+    permission: 'cdn:my-cache-task:view',
   });
 });
 

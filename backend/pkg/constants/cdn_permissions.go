@@ -25,7 +25,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		},
 		PermissionBusinessRead: {
 			"cdn:dns:view", "cdn:monitor:view",
-			"cdn:line:view", "cdn:l2:view", "cdn:package:view", "cdn:user-package:view", "cdn:site:view", "cdn:certificate:view",
+			"cdn:line:view", "cdn:l2:view", "cdn:package:view", "cdn:user-package:view", "cdn:site:view", "cdn:certificate:view", "cdn:cache-task:view",
 			"cdn:area:view", "cdn:node:view", "cdn:config:view",
 			"cdn:task:view",
 			"cdn:announcement:view", "cdn:message:view", "cdn:notification:view",
@@ -35,7 +35,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		},
 		PermissionBusinessWrite: {
 			"cdn:dns:manage", "cdn:monitor:manage",
-			"cdn:line:manage", "cdn:l2:manage", "cdn:package:manage", "cdn:user-package:manage", "cdn:site:manage", "cdn:certificate:manage",
+			"cdn:line:manage", "cdn:l2:manage", "cdn:package:manage", "cdn:user-package:manage", "cdn:site:manage", "cdn:certificate:manage", "cdn:cache-task:manage",
 			"cdn:area:manage", "cdn:node:manage", "cdn:node:install", "cdn:config:manage",
 			"cdn:task:cancel",
 			"cdn:announcement:manage",
@@ -68,7 +68,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 			"cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read",
 			"cdn:my-subscription:view", "cdn:my-subscription:manage", "cdn:my-package-catalog:view",
 			"cdn:my-user-package:view", "cdn:my-user-package:manage", "cdn:my-user-package:purchase", "cdn:my-finance:view", "cdn:my-finance:manage",
-			"cdn:my-site:view", "cdn:my-site:manage", "cdn:my-certificate:view", "cdn:my-certificate:manage",
+			"cdn:my-site:view", "cdn:my-site:manage", "cdn:my-certificate:view", "cdn:my-certificate:manage", "cdn:my-cache-task:view", "cdn:my-cache-task:manage",
 		},
 	}
 	result := make(map[string]PermissionClass)

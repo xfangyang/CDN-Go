@@ -1,0 +1,39 @@
+{
+  "title": "刷新预热",
+  "type": "操作类型",
+  "targets": "URL",
+  "progress": "节点进度",
+  "status": "状态",
+  "createdAt": "提交时间",
+  "records": "操作记录",
+  "refresh": "刷新列表",
+  "submit": "提交",
+  "submitFailed": "提交失败，请稍后重试",
+  "empty": "请至少填写一个 URL",
+  "emptyRecords": "还没有操作记录",
+  "remaining": "今日剩余 {n} 次。",
+  "more": "等共 {n} 条",
+  "progressText": "成功 {done} / 失败 {failed} / 共 {total}",
+  "userId": "用户 ID",
+  "userIdRequired": "请填写用户 ID",
+  "placeholder": {
+    "CACHE_TASK_TYPE_PURGE_URL": "https://www.example.com/index.html",
+    "CACHE_TASK_TYPE_PURGE_DIR": "https://www.example.com/static/",
+    "CACHE_TASK_TYPE_PRELOAD_URL": "https://www.example.com/app.js"
+  },
+  "help": {
+    "CACHE_TASK_TYPE_PURGE_URL": "每行一个完整 URL，域名必须属于该用户的网站。HTTP 和 HTTPS 的缓存会一起清除。",
+    "CACHE_TASK_TYPE_PURGE_DIR": "每行一个以 / 结尾的目录 URL，会清除该目录下的全部缓存。",
+    "CACHE_TASK_TYPE_PRELOAD_URL": "每行一个完整 URL，节点会各请求一次，回源后写入缓存。"
+  },
+  "enum": {
+    "CACHE_TASK_TYPE_PURGE_URL": "刷新 URL",
+    "CACHE_TASK_TYPE_PURGE_DIR": "刷新目录",
+    "CACHE_TASK_TYPE_PRELOAD_URL": "预热 URL",
+    "CACHE_TASK_TYPE_UNSPECIFIED": "未知",
+    "CACHE_TASK_STATUS_RUNNING": "进行中",
+    "CACHE_TASK_STATUS_SUCCEEDED": "已完成",
+    "CACHE_TASK_STATUS_FAILED": "部分失败",
+    "CACHE_TASK_STATUS_UNSPECIFIED": "未知"
+  }
+}

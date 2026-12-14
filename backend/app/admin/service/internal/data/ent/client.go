@@ -18,6 +18,9 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/area"
 	"cdn-go/app/admin/service/internal/data/ent/balancetxn"
+	"cdn-go/app/admin/service/internal/data/ent/cachequotausage"
+	"cdn-go/app/admin/service/internal/data/ent/cachetask"
+	"cdn-go/app/admin/service/internal/data/ent/cachetasknode"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/certificate"
@@ -172,6 +175,12 @@ type Client struct {
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
 	CDNSetting *CDNSettingClient
+	// CacheQuotaUsage is the client for interacting with the CacheQuotaUsage builders.
+	CacheQuotaUsage *CacheQuotaUsageClient
+	// CacheTask is the client for interacting with the CacheTask builders.
+	CacheTask *CacheTaskClient
+	// CacheTaskNode is the client for interacting with the CacheTaskNode builders.
+	CacheTaskNode *CacheTaskNodeClient
 	// Certificate is the client for interacting with the Certificate builders.
 	Certificate *CertificateClient
 	// CertificateMaterial is the client for interacting with the CertificateMaterial builders.
@@ -432,6 +441,9 @@ func (c *Client) init() {
 	c.BalanceTxn = NewBalanceTxnClient(c.config)
 	c.CDNMessage = NewCDNMessageClient(c.config)
 	c.CDNSetting = NewCDNSettingClient(c.config)
+	c.CacheQuotaUsage = NewCacheQuotaUsageClient(c.config)
+	c.CacheTask = NewCacheTaskClient(c.config)
+	c.CacheTaskNode = NewCacheTaskNodeClient(c.config)
 	c.Certificate = NewCertificateClient(c.config)
 	c.CertificateMaterial = NewCertificateMaterialClient(c.config)
 	c.ChangeOutbox = NewChangeOutboxClient(c.config)
@@ -653,6 +665,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		BalanceTxn:               NewBalanceTxnClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
+		CacheQuotaUsage:          NewCacheQuotaUsageClient(cfg),
+		CacheTask:                NewCacheTaskClient(cfg),
+		CacheTaskNode:            NewCacheTaskNodeClient(cfg),
 		Certificate:              NewCertificateClient(cfg),
 		CertificateMaterial:      NewCertificateMaterialClient(cfg),
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
@@ -801,6 +816,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		BalanceTxn:               NewBalanceTxnClient(cfg),
 		CDNMessage:               NewCDNMessageClient(cfg),
 		CDNSetting:               NewCDNSettingClient(cfg),
+		CacheQuotaUsage:          NewCacheQuotaUsageClient(cfg),
+		CacheTask:                NewCacheTaskClient(cfg),
+		CacheTaskNode:            NewCacheTaskNodeClient(cfg),
 		Certificate:              NewCertificateClient(cfg),
 		CertificateMaterial:      NewCertificateMaterialClient(cfg),
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
@@ -951,11 +969,12 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
-		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.Certificate, c.CertificateMaterial,
-		c.ChangeOutbox, c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage,
-		c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState,
-		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
-		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.CacheQuotaUsage, c.CacheTask,
+		c.CacheTaskNode, c.Certificate, c.CertificateMaterial, c.ChangeOutbox,
+		c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile,
+		c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask,
+		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
+		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
 		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
@@ -989,11 +1008,12 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
-		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.Certificate, c.CertificateMaterial,
-		c.ChangeOutbox, c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage,
-		c.CustomerProfile, c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState,
-		c.DNSRecordTask, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
-		c.DictType, c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
+		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.CacheQuotaUsage, c.CacheTask,
+		c.CacheTaskNode, c.Certificate, c.CertificateMaterial, c.ChangeOutbox,
+		c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile,
+		c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask,
+		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
+		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
 		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
@@ -1043,6 +1063,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CDNMessage.mutate(ctx, m)
 	case *CDNSettingMutation:
 		return c.CDNSetting.mutate(ctx, m)
+	case *CacheQuotaUsageMutation:
+		return c.CacheQuotaUsage.mutate(ctx, m)
+	case *CacheTaskMutation:
+		return c.CacheTask.mutate(ctx, m)
+	case *CacheTaskNodeMutation:
+		return c.CacheTaskNode.mutate(ctx, m)
 	case *CertificateMutation:
 		return c.Certificate.mutate(ctx, m)
 	case *CertificateMaterialMutation:
@@ -2500,6 +2526,405 @@ func (c *CDNSettingClient) mutate(ctx context.Context, m *CDNSettingMutation) (V
 		return (&CDNSettingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown CDNSetting mutation op: %q", m.Op())
+	}
+}
+
+// CacheQuotaUsageClient is a client for the CacheQuotaUsage schema.
+type CacheQuotaUsageClient struct {
+	config
+}
+
+// NewCacheQuotaUsageClient returns a client for the CacheQuotaUsage from the given config.
+func NewCacheQuotaUsageClient(c config) *CacheQuotaUsageClient {
+	return &CacheQuotaUsageClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cachequotausage.Hooks(f(g(h())))`.
+func (c *CacheQuotaUsageClient) Use(hooks ...Hook) {
+	c.hooks.CacheQuotaUsage = append(c.hooks.CacheQuotaUsage, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cachequotausage.Intercept(f(g(h())))`.
+func (c *CacheQuotaUsageClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CacheQuotaUsage = append(c.inters.CacheQuotaUsage, interceptors...)
+}
+
+// Create returns a builder for creating a CacheQuotaUsage entity.
+func (c *CacheQuotaUsageClient) Create() *CacheQuotaUsageCreate {
+	mutation := newCacheQuotaUsageMutation(c.config, OpCreate)
+	return &CacheQuotaUsageCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CacheQuotaUsage entities.
+func (c *CacheQuotaUsageClient) CreateBulk(builders ...*CacheQuotaUsageCreate) *CacheQuotaUsageCreateBulk {
+	return &CacheQuotaUsageCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CacheQuotaUsageClient) MapCreateBulk(slice any, setFunc func(*CacheQuotaUsageCreate, int)) *CacheQuotaUsageCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CacheQuotaUsageCreateBulk{err: fmt.Errorf("calling to CacheQuotaUsageClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CacheQuotaUsageCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CacheQuotaUsageCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CacheQuotaUsage.
+func (c *CacheQuotaUsageClient) Update() *CacheQuotaUsageUpdate {
+	mutation := newCacheQuotaUsageMutation(c.config, OpUpdate)
+	return &CacheQuotaUsageUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CacheQuotaUsageClient) UpdateOne(_m *CacheQuotaUsage) *CacheQuotaUsageUpdateOne {
+	mutation := newCacheQuotaUsageMutation(c.config, OpUpdateOne, withCacheQuotaUsage(_m))
+	return &CacheQuotaUsageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CacheQuotaUsageClient) UpdateOneID(id uint64) *CacheQuotaUsageUpdateOne {
+	mutation := newCacheQuotaUsageMutation(c.config, OpUpdateOne, withCacheQuotaUsageID(id))
+	return &CacheQuotaUsageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CacheQuotaUsage.
+func (c *CacheQuotaUsageClient) Delete() *CacheQuotaUsageDelete {
+	mutation := newCacheQuotaUsageMutation(c.config, OpDelete)
+	return &CacheQuotaUsageDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CacheQuotaUsageClient) DeleteOne(_m *CacheQuotaUsage) *CacheQuotaUsageDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CacheQuotaUsageClient) DeleteOneID(id uint64) *CacheQuotaUsageDeleteOne {
+	builder := c.Delete().Where(cachequotausage.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CacheQuotaUsageDeleteOne{builder}
+}
+
+// Query returns a query builder for CacheQuotaUsage.
+func (c *CacheQuotaUsageClient) Query() *CacheQuotaUsageQuery {
+	return &CacheQuotaUsageQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCacheQuotaUsage},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CacheQuotaUsage entity by its id.
+func (c *CacheQuotaUsageClient) Get(ctx context.Context, id uint64) (*CacheQuotaUsage, error) {
+	return c.Query().Where(cachequotausage.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CacheQuotaUsageClient) GetX(ctx context.Context, id uint64) *CacheQuotaUsage {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CacheQuotaUsageClient) Hooks() []Hook {
+	return c.hooks.CacheQuotaUsage
+}
+
+// Interceptors returns the client interceptors.
+func (c *CacheQuotaUsageClient) Interceptors() []Interceptor {
+	return c.inters.CacheQuotaUsage
+}
+
+func (c *CacheQuotaUsageClient) mutate(ctx context.Context, m *CacheQuotaUsageMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CacheQuotaUsageCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CacheQuotaUsageUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CacheQuotaUsageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CacheQuotaUsageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CacheQuotaUsage mutation op: %q", m.Op())
+	}
+}
+
+// CacheTaskClient is a client for the CacheTask schema.
+type CacheTaskClient struct {
+	config
+}
+
+// NewCacheTaskClient returns a client for the CacheTask from the given config.
+func NewCacheTaskClient(c config) *CacheTaskClient {
+	return &CacheTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cachetask.Hooks(f(g(h())))`.
+func (c *CacheTaskClient) Use(hooks ...Hook) {
+	c.hooks.CacheTask = append(c.hooks.CacheTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cachetask.Intercept(f(g(h())))`.
+func (c *CacheTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CacheTask = append(c.inters.CacheTask, interceptors...)
+}
+
+// Create returns a builder for creating a CacheTask entity.
+func (c *CacheTaskClient) Create() *CacheTaskCreate {
+	mutation := newCacheTaskMutation(c.config, OpCreate)
+	return &CacheTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CacheTask entities.
+func (c *CacheTaskClient) CreateBulk(builders ...*CacheTaskCreate) *CacheTaskCreateBulk {
+	return &CacheTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CacheTaskClient) MapCreateBulk(slice any, setFunc func(*CacheTaskCreate, int)) *CacheTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CacheTaskCreateBulk{err: fmt.Errorf("calling to CacheTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CacheTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CacheTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CacheTask.
+func (c *CacheTaskClient) Update() *CacheTaskUpdate {
+	mutation := newCacheTaskMutation(c.config, OpUpdate)
+	return &CacheTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CacheTaskClient) UpdateOne(_m *CacheTask) *CacheTaskUpdateOne {
+	mutation := newCacheTaskMutation(c.config, OpUpdateOne, withCacheTask(_m))
+	return &CacheTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CacheTaskClient) UpdateOneID(id uint64) *CacheTaskUpdateOne {
+	mutation := newCacheTaskMutation(c.config, OpUpdateOne, withCacheTaskID(id))
+	return &CacheTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CacheTask.
+func (c *CacheTaskClient) Delete() *CacheTaskDelete {
+	mutation := newCacheTaskMutation(c.config, OpDelete)
+	return &CacheTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CacheTaskClient) DeleteOne(_m *CacheTask) *CacheTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CacheTaskClient) DeleteOneID(id uint64) *CacheTaskDeleteOne {
+	builder := c.Delete().Where(cachetask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CacheTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for CacheTask.
+func (c *CacheTaskClient) Query() *CacheTaskQuery {
+	return &CacheTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCacheTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CacheTask entity by its id.
+func (c *CacheTaskClient) Get(ctx context.Context, id uint64) (*CacheTask, error) {
+	return c.Query().Where(cachetask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CacheTaskClient) GetX(ctx context.Context, id uint64) *CacheTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CacheTaskClient) Hooks() []Hook {
+	return c.hooks.CacheTask
+}
+
+// Interceptors returns the client interceptors.
+func (c *CacheTaskClient) Interceptors() []Interceptor {
+	return c.inters.CacheTask
+}
+
+func (c *CacheTaskClient) mutate(ctx context.Context, m *CacheTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CacheTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CacheTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CacheTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CacheTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CacheTask mutation op: %q", m.Op())
+	}
+}
+
+// CacheTaskNodeClient is a client for the CacheTaskNode schema.
+type CacheTaskNodeClient struct {
+	config
+}
+
+// NewCacheTaskNodeClient returns a client for the CacheTaskNode from the given config.
+func NewCacheTaskNodeClient(c config) *CacheTaskNodeClient {
+	return &CacheTaskNodeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cachetasknode.Hooks(f(g(h())))`.
+func (c *CacheTaskNodeClient) Use(hooks ...Hook) {
+	c.hooks.CacheTaskNode = append(c.hooks.CacheTaskNode, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cachetasknode.Intercept(f(g(h())))`.
+func (c *CacheTaskNodeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CacheTaskNode = append(c.inters.CacheTaskNode, interceptors...)
+}
+
+// Create returns a builder for creating a CacheTaskNode entity.
+func (c *CacheTaskNodeClient) Create() *CacheTaskNodeCreate {
+	mutation := newCacheTaskNodeMutation(c.config, OpCreate)
+	return &CacheTaskNodeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CacheTaskNode entities.
+func (c *CacheTaskNodeClient) CreateBulk(builders ...*CacheTaskNodeCreate) *CacheTaskNodeCreateBulk {
+	return &CacheTaskNodeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CacheTaskNodeClient) MapCreateBulk(slice any, setFunc func(*CacheTaskNodeCreate, int)) *CacheTaskNodeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CacheTaskNodeCreateBulk{err: fmt.Errorf("calling to CacheTaskNodeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CacheTaskNodeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CacheTaskNodeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CacheTaskNode.
+func (c *CacheTaskNodeClient) Update() *CacheTaskNodeUpdate {
+	mutation := newCacheTaskNodeMutation(c.config, OpUpdate)
+	return &CacheTaskNodeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CacheTaskNodeClient) UpdateOne(_m *CacheTaskNode) *CacheTaskNodeUpdateOne {
+	mutation := newCacheTaskNodeMutation(c.config, OpUpdateOne, withCacheTaskNode(_m))
+	return &CacheTaskNodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CacheTaskNodeClient) UpdateOneID(id uint64) *CacheTaskNodeUpdateOne {
+	mutation := newCacheTaskNodeMutation(c.config, OpUpdateOne, withCacheTaskNodeID(id))
+	return &CacheTaskNodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CacheTaskNode.
+func (c *CacheTaskNodeClient) Delete() *CacheTaskNodeDelete {
+	mutation := newCacheTaskNodeMutation(c.config, OpDelete)
+	return &CacheTaskNodeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CacheTaskNodeClient) DeleteOne(_m *CacheTaskNode) *CacheTaskNodeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CacheTaskNodeClient) DeleteOneID(id uint64) *CacheTaskNodeDeleteOne {
+	builder := c.Delete().Where(cachetasknode.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CacheTaskNodeDeleteOne{builder}
+}
+
+// Query returns a query builder for CacheTaskNode.
+func (c *CacheTaskNodeClient) Query() *CacheTaskNodeQuery {
+	return &CacheTaskNodeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCacheTaskNode},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CacheTaskNode entity by its id.
+func (c *CacheTaskNodeClient) Get(ctx context.Context, id uint64) (*CacheTaskNode, error) {
+	return c.Query().Where(cachetasknode.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CacheTaskNodeClient) GetX(ctx context.Context, id uint64) *CacheTaskNode {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CacheTaskNodeClient) Hooks() []Hook {
+	return c.hooks.CacheTaskNode
+}
+
+// Interceptors returns the client interceptors.
+func (c *CacheTaskNodeClient) Interceptors() []Interceptor {
+	return c.inters.CacheTaskNode
+}
+
+func (c *CacheTaskNodeClient) mutate(ctx context.Context, m *CacheTaskNodeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CacheTaskNodeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CacheTaskNodeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CacheTaskNodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CacheTaskNodeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CacheTaskNode mutation op: %q", m.Op())
 	}
 }
 
@@ -19361,59 +19786,59 @@ func (c *UserUpgradePackClient) mutate(ctx context.Context, m *UserUpgradePackMu
 type (
 	hooks struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
-		CDNMessage, CDNSetting, Certificate, CertificateMaterial, ChangeOutbox,
-		ConfigBlob, ConfigState, Coupon, CouponUsage, CustomerProfile, DNSAccount,
-		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
-		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
-		InstallToken, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
-		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
-		LoginPolicy, MarketingRule, Membership, MembershipOrgUnit, MembershipPosition,
-		MembershipRole, Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
-		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
-		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
-		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
-		NodePackageActivity, NodeTask, NotificationChannel, NotificationDelivery,
-		NotificationRule, NotificationSubscription, NotificationTask,
-		OperationAuditLog, Order, OrgUnit, Outbox, PackageChange, PackageGroup,
-		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
-		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
-		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
-		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
-		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDomain,
-		SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
-		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		CDNMessage, CDNSetting, CacheQuotaUsage, CacheTask, CacheTaskNode, Certificate,
+		CertificateMaterial, ChangeOutbox, ConfigBlob, ConfigState, Coupon,
+		CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState,
+		DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n, DictType,
+		EmailVerification, File, IdempotencyRecord, InstallToken, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
+		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
+		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
+		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
+		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
+		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
+		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
+		NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
+		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
+		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
+		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
+		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
+		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
+		User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
 		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
-		CDNMessage, CDNSetting, Certificate, CertificateMaterial, ChangeOutbox,
-		ConfigBlob, ConfigState, Coupon, CouponUsage, CustomerProfile, DNSAccount,
-		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
-		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
-		InstallToken, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
-		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
-		LoginPolicy, MarketingRule, Membership, MembershipOrgUnit, MembershipPosition,
-		MembershipRole, Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
-		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
-		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
-		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
-		NodePackageActivity, NodeTask, NotificationChannel, NotificationDelivery,
-		NotificationRule, NotificationSubscription, NotificationTask,
-		OperationAuditLog, Order, OrgUnit, Outbox, PackageChange, PackageGroup,
-		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
-		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
-		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
-		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
-		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
-		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDomain,
-		SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
-		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
-		UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		CDNMessage, CDNSetting, CacheQuotaUsage, CacheTask, CacheTaskNode, Certificate,
+		CertificateMaterial, ChangeOutbox, ConfigBlob, ConfigState, Coupon,
+		CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState,
+		DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n, DictType,
+		EmailVerification, File, IdempotencyRecord, InstallToken, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
+		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
+		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
+		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
+		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
+		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
+		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
+		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
+		NotificationChannel, NotificationDelivery, NotificationRule,
+		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
+		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
+		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
+		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
+		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
+		SiteDomain, SiteGroup, SysConfig, SystemTask, TelemetryDocument, Tenant,
+		TrafficPack, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
+		User, UserCredential, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
 		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Interceptor
 	}

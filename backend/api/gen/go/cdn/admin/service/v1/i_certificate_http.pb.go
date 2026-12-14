@@ -38,14 +38,14 @@ type CertificateServiceHTTPServer interface {
 
 func RegisterCertificateServiceHTTPServer(s *http.Server, srv CertificateServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/certificates", _CertificateService_List2_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/certificates", _CertificateService_List3_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/certificates/{id}", _CertificateService_Get2_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/certificates", _CertificateService_Create2_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/certificates", _CertificateService_Create3_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/certificates/{id}", _CertificateService_Update2_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/certificates/{id}/delete", _CertificateService_Delete1_HTTP_Handler(srv))
 }
 
-func _CertificateService_List2_HTTP_Handler(srv CertificateServiceHTTPServer) func(ctx http.Context) error {
+func _CertificateService_List3_HTTP_Handler(srv CertificateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -86,7 +86,7 @@ func _CertificateService_Get2_HTTP_Handler(srv CertificateServiceHTTPServer) fun
 	}
 }
 
-func _CertificateService_Create2_HTTP_Handler(srv CertificateServiceHTTPServer) func(ctx http.Context) error {
+func _CertificateService_Create3_HTTP_Handler(srv CertificateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateCertificateRequest
 		if err := ctx.Bind(&in); err != nil {
