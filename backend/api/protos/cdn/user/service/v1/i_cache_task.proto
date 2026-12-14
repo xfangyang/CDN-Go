@@ -1,0 +1,18 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/cache_task.proto";
+import "google/api/annotations.proto";
+import "pagination/v1/pagination.proto";
+
+service MyCacheTaskService {
+  rpc List(pagination.PagingRequest) returns (cdn.service.v1.ListCacheTasksResponse) {
+    option (google.api.http) = {get: "/api/user/v1/cache-tasks"};
+  }
+  rpc Create(cdn.service.v1.CreateCacheTaskRequest) returns (cdn.service.v1.CacheTask) {
+    option (google.api.http) = {post: "/api/user/v1/cache-tasks" body: "*"};
+  }
+  rpc Quota(cdn.service.v1.GetCacheQuotaRequest) returns (cdn.service.v1.CacheQuota) {
+    option (google.api.http) = {get: "/api/user/v1/cache-tasks/quota"};
+  }
+}

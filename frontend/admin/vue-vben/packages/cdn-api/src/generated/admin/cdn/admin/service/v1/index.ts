@@ -556,6 +556,135 @@ export type cdnservicev1_UpdateAreaRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface CacheTaskService {
+  List(
+    request: pagination_PagingRequest,
+  ): Promise<cdnservicev1_ListCacheTasksResponse>;
+  Create(
+    request: cdnservicev1_CreateCacheTaskRequest,
+  ): Promise<cdnservicev1_CacheTask>;
+}
+
+export function createCacheTaskServiceClient(
+  transport: ClientTransport,
+): CacheTaskService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/cache-tasks`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CacheTaskService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListCacheTasksResponse>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/cache-tasks`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'CacheTaskService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_CacheTask>;
+    },
+  };
+}
+export type cdnservicev1_ListCacheTasksResponse = {
+  items: cdnservicev1_CacheTask[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_CacheTask = {
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  nodeDone: number | undefined;
+  nodeFailed: number | undefined;
+  nodeTotal: number | undefined;
+  status: cdnservicev1_CacheTaskStatus | undefined;
+  targets: string[] | undefined;
+  type: cdnservicev1_CacheTaskType | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_CacheTaskType =
+  | 'CACHE_TASK_TYPE_PRELOAD_URL'
+  | 'CACHE_TASK_TYPE_PURGE_DIR'
+  | 'CACHE_TASK_TYPE_PURGE_URL'
+  | 'CACHE_TASK_TYPE_UNSPECIFIED';
+export type cdnservicev1_CacheTaskStatus =
+  // Every node reported and at least one failed.
+  | 'CACHE_TASK_STATUS_FAILED'
+  // Some node has not reported yet.
+  | 'CACHE_TASK_STATUS_RUNNING'
+  // Every node reported success.
+  | 'CACHE_TASK_STATUS_SUCCEEDED'
+  | 'CACHE_TASK_STATUS_UNSPECIFIED';
+export type cdnservicev1_CreateCacheTaskRequest = {
+  // One complete URL per line; blank lines are ignored.
+  targets: string | undefined;
+  type: cdnservicev1_CacheTaskType | undefined;
+  // Admin portal only: the user the task is submitted for.
+  userId: string | undefined;
+};
+
 export interface CertificateService {
   List(
     request: pagination_PagingRequest,
@@ -8832,6 +8961,7 @@ export class ApiClient {
   private _accountSecurityService?: AccountSecurityService;
   private _announcementService?: AnnouncementService;
   private _areaService?: AreaService;
+  private _cacheTaskService?: CacheTaskService;
   private _cdnAdminPortalService?: CdnAdminPortalService;
   private _cdnSystemTaskService?: CdnSystemTaskService;
   private _certificateService?: CertificateService;
@@ -8890,6 +9020,10 @@ export class ApiClient {
 
   get areaService(): AreaService {
     return this._areaService ??= createAreaServiceClient(this._transport);
+  }
+
+  get cacheTaskService(): CacheTaskService {
+    return this._cacheTaskService ??= createCacheTaskServiceClient(this._transport);
   }
 
   get cdnAdminPortalService(): CdnAdminPortalService {

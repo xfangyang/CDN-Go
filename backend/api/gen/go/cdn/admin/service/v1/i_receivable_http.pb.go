@@ -33,12 +33,12 @@ type ReceivableServiceHTTPServer interface {
 
 func RegisterReceivableServiceHTTPServer(s *http.Server, srv ReceivableServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/receivables", _ReceivableService_List25_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/receivables", _ReceivableService_Create16_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/receivables", _ReceivableService_List26_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/receivables", _ReceivableService_Create17_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/receivables/{id}/settle", _ReceivableService_Settle0_HTTP_Handler(srv))
 }
 
-func _ReceivableService_List25_HTTP_Handler(srv ReceivableServiceHTTPServer) func(ctx http.Context) error {
+func _ReceivableService_List26_HTTP_Handler(srv ReceivableServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -57,7 +57,7 @@ func _ReceivableService_List25_HTTP_Handler(srv ReceivableServiceHTTPServer) fun
 	}
 }
 
-func _ReceivableService_Create16_HTTP_Handler(srv ReceivableServiceHTTPServer) func(ctx http.Context) error {
+func _ReceivableService_Create17_HTTP_Handler(srv ReceivableServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateReceivableRequest
 		if err := ctx.Bind(&in); err != nil {

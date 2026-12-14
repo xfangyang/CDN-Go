@@ -32,6 +32,12 @@ type Tx struct {
 	CDNMessage *CDNMessageClient
 	// CDNSetting is the client for interacting with the CDNSetting builders.
 	CDNSetting *CDNSettingClient
+	// CacheQuotaUsage is the client for interacting with the CacheQuotaUsage builders.
+	CacheQuotaUsage *CacheQuotaUsageClient
+	// CacheTask is the client for interacting with the CacheTask builders.
+	CacheTask *CacheTaskClient
+	// CacheTaskNode is the client for interacting with the CacheTaskNode builders.
+	CacheTaskNode *CacheTaskNodeClient
 	// Certificate is the client for interacting with the Certificate builders.
 	Certificate *CertificateClient
 	// CertificateMaterial is the client for interacting with the CertificateMaterial builders.
@@ -412,6 +418,9 @@ func (tx *Tx) init() {
 	tx.BalanceTxn = NewBalanceTxnClient(tx.config)
 	tx.CDNMessage = NewCDNMessageClient(tx.config)
 	tx.CDNSetting = NewCDNSettingClient(tx.config)
+	tx.CacheQuotaUsage = NewCacheQuotaUsageClient(tx.config)
+	tx.CacheTask = NewCacheTaskClient(tx.config)
+	tx.CacheTaskNode = NewCacheTaskNodeClient(tx.config)
 	tx.Certificate = NewCertificateClient(tx.config)
 	tx.CertificateMaterial = NewCertificateMaterialClient(tx.config)
 	tx.ChangeOutbox = NewChangeOutboxClient(tx.config)

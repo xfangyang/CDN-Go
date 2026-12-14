@@ -33,6 +33,15 @@ type CDNMessage func(*sql.Selector)
 // CDNSetting is the predicate function for cdnsetting builders.
 type CDNSetting func(*sql.Selector)
 
+// CacheQuotaUsage is the predicate function for cachequotausage builders.
+type CacheQuotaUsage func(*sql.Selector)
+
+// CacheTask is the predicate function for cachetask builders.
+type CacheTask func(*sql.Selector)
+
+// CacheTaskNode is the predicate function for cachetasknode builders.
+type CacheTaskNode func(*sql.Selector)
+
 // Certificate is the predicate function for certificate builders.
 type Certificate func(*sql.Selector)
 

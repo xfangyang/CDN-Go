@@ -381,6 +381,70 @@ var (
 			},
 		},
 	}
+	// CdnCacheQuotaUsageColumns holds the columns for the "cdn_cache_quota_usage" table.
+	CdnCacheQuotaUsageColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "date", Type: field.TypeString, Size: 10},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"PURGE_URL", "PURGE_DIR", "PRELOAD_URL"}},
+		{Name: "count", Type: field.TypeInt64, Default: 0},
+	}
+	// CdnCacheQuotaUsageTable holds the schema information for the "cdn_cache_quota_usage" table.
+	CdnCacheQuotaUsageTable = &schema.Table{
+		Name:       "cdn_cache_quota_usage",
+		Columns:    CdnCacheQuotaUsageColumns,
+		PrimaryKey: []*schema.Column{CdnCacheQuotaUsageColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cachequotausage_user_id_date_type",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCacheQuotaUsageColumns[1], CdnCacheQuotaUsageColumns[2], CdnCacheQuotaUsageColumns[3]},
+			},
+		},
+	}
+	// CdnCacheTaskColumns holds the columns for the "cdn_cache_task" table.
+	CdnCacheTaskColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"PURGE_URL", "PURGE_DIR", "PRELOAD_URL"}},
+		{Name: "targets", Type: field.TypeJSON},
+		{Name: "node_total", Type: field.TypeUint32, Default: 0},
+	}
+	// CdnCacheTaskTable holds the schema information for the "cdn_cache_task" table.
+	CdnCacheTaskTable = &schema.Table{
+		Name:       "cdn_cache_task",
+		Columns:    CdnCacheTaskColumns,
+		PrimaryKey: []*schema.Column{CdnCacheTaskColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cachetask_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCacheTaskColumns[3], CdnCacheTaskColumns[0]},
+			},
+		},
+	}
+	// CdnCacheTaskNodeColumns holds the columns for the "cdn_cache_task_node" table.
+	CdnCacheTaskNodeColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "cache_task_id", Type: field.TypeUint64},
+		{Name: "node_id", Type: field.TypeUint64},
+		{Name: "node_task_id", Type: field.TypeUint64},
+	}
+	// CdnCacheTaskNodeTable holds the schema information for the "cdn_cache_task_node" table.
+	CdnCacheTaskNodeTable = &schema.Table{
+		Name:       "cdn_cache_task_node",
+		Columns:    CdnCacheTaskNodeColumns,
+		PrimaryKey: []*schema.Column{CdnCacheTaskNodeColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cachetasknode_cache_task_id_node_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCacheTaskNodeColumns[1], CdnCacheTaskNodeColumns[2]},
+			},
+		},
+	}
 	// CdnCertificateColumns holds the columns for the "cdn_certificate" table.
 	CdnCertificateColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -5938,6 +6002,9 @@ var (
 		CdnBalanceTxnTable,
 		CdnMessageTable,
 		CdnSettingTable,
+		CdnCacheQuotaUsageTable,
+		CdnCacheTaskTable,
+		CdnCacheTaskNodeTable,
 		CdnCertificateTable,
 		CdnCertificateMaterialTable,
 		CdnChangeOutboxTable,
@@ -6112,6 +6179,18 @@ func init() {
 	}
 	CdnSettingTable.Annotation.Checks = map[string]string{
 		"cdn_setting_revision_positive": "revision > 0",
+	}
+	CdnCacheQuotaUsageTable.Annotation = &entsql.Annotation{
+		Table: "cdn_cache_quota_usage",
+	}
+	CdnCacheQuotaUsageTable.Annotation.Checks = map[string]string{
+		"cdn_cache_quota_usage_count": "count >= 0",
+	}
+	CdnCacheTaskTable.Annotation = &entsql.Annotation{
+		Table: "cdn_cache_task",
+	}
+	CdnCacheTaskNodeTable.Annotation = &entsql.Annotation{
+		Table: "cdn_cache_task_node",
 	}
 	CdnCertificateTable.Annotation = &entsql.Annotation{
 		Table: "cdn_certificate",

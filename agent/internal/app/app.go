@@ -286,7 +286,7 @@ func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store, en
 					if task.Type == "UPGRADE_AGENT" {
 						err = a.upgradeTask(ctx, store, c, task)
 					} else {
-						err = tasks.Handle(ctx, store, c, task)
+						err = (&tasks.Executor{CacheDir: engine.CacheDirectory}).Handle(ctx, store, c, task)
 					}
 					if err != nil {
 						break

@@ -1,0 +1,39 @@
+{
+  "title": "Purge & Preload",
+  "type": "Operation",
+  "targets": "URLs",
+  "progress": "Node progress",
+  "status": "Status",
+  "createdAt": "Submitted",
+  "records": "History",
+  "refresh": "Refresh",
+  "submit": "Submit",
+  "submitFailed": "Submission failed, please try again later",
+  "empty": "Enter at least one URL",
+  "emptyRecords": "No records yet",
+  "remaining": "{n} left today.",
+  "more": "{n} more",
+  "progressText": "{done} succeeded / {failed} failed / {total} total",
+  "userId": "User ID",
+  "userIdRequired": "Enter the user ID",
+  "placeholder": {
+    "CACHE_TASK_TYPE_PURGE_URL": "https://www.example.com/index.html",
+    "CACHE_TASK_TYPE_PURGE_DIR": "https://www.example.com/static/",
+    "CACHE_TASK_TYPE_PRELOAD_URL": "https://www.example.com/app.js"
+  },
+  "help": {
+    "CACHE_TASK_TYPE_PURGE_URL": "One complete URL per line; the domain must belong to the user's site. HTTP and HTTPS copies are purged together.",
+    "CACHE_TASK_TYPE_PURGE_DIR": "One directory URL ending in / per line; everything cached under it is purged.",
+    "CACHE_TASK_TYPE_PRELOAD_URL": "One complete URL per line; every node requests it once and caches the response."
+  },
+  "enum": {
+    "CACHE_TASK_TYPE_PURGE_URL": "Purge URL",
+    "CACHE_TASK_TYPE_PURGE_DIR": "Purge directory",
+    "CACHE_TASK_TYPE_PRELOAD_URL": "Preload URL",
+    "CACHE_TASK_TYPE_UNSPECIFIED": "Unknown",
+    "CACHE_TASK_STATUS_RUNNING": "Running",
+    "CACHE_TASK_STATUS_SUCCEEDED": "Done",
+    "CACHE_TASK_STATUS_FAILED": "Partly failed",
+    "CACHE_TASK_STATUS_UNSPECIFIED": "Unknown"
+  }
+}
