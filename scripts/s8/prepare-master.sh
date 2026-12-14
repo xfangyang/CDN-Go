@@ -84,6 +84,10 @@ until pnpm --dir "$repo_dir/frontend/admin/vue-vben" install --frozen-lockfile -
   attempt=$((attempt + 1)); echo "pnpm install retry $attempt"; sleep 10
 done
 
+echo "== Frontend portals (slow on small hosts; later steps reuse the turbo cache)"
+"$repo_dir/scripts/build.sh" --prepare-web > "$state/web-build.log" 2>&1 ||
+  { tail -n 30 "$state/web-build.log" >&2; echo "frontend build failed; log: $state/web-build.log" >&2; exit 1; }
+
 echo "== Build, sign node release, migrate, activate (takes several minutes)"
 export CDN_S8_STATE="$state" CDN_S8_SOURCE_ROOT="$repo_dir" CDN_S8_VERSION="$version"
 export CDN_S8_DSN="postgres://cdn:$pg_password@127.0.0.1:5432/cdn_master?sslmode=disable"
@@ -91,7 +95,7 @@ export CDN_S8_LICENSE_DSN="postgres://cdn:$pg_password@127.0.0.1:5432/cdn_licens
 export CDN_S8_REDIS=127.0.0.1:6379 CDN_S8_ADMIN_DOMAIN="$admin_domain" CDN_S8_USER_DOMAIN="$user_domain"
 export CDN_S8_COMM_URL="$comm_url" CDN_S8_CERT_IPS="$public_ip,$private_ip"
 export CDN_S8_RUNTIME="$runtime" CDN_S8_FILEBEAT="$filebeat"
-(cd "$repo_dir/backend" && go test -count=1 -timeout 50m -tags integration,s8_testenv -run '^TestS8PrepareTestEnvironment$' ./tools/e2e/) > "$state/prepare.log" 2>&1 ||
+(cd "$repo_dir/backend" && go test -count=1 -timeout 180m -tags integration,s8_testenv -run '^TestS8PrepareTestEnvironment$' ./tools/e2e/) > "$state/prepare.log" 2>&1 ||
   { tail -n 40 "$state/prepare.log" >&2; echo "prepare failed; full log: $state/prepare.log" >&2; exit 1; }
 unset CDN_S8_DSN CDN_S8_LICENSE_DSN
 

@@ -102,7 +102,7 @@ func s8Load(t *testing.T) s8Settings {
 // TestS8PrepareTestEnvironment prepares a fresh master + license center for the
 // S8 real-server test. It refuses to reuse a state directory or a non-empty database.
 func TestS8PrepareTestEnvironment(t *testing.T) {
-	ctx, cancel := context.WithTimeout(t.Context(), 40*time.Minute)
+	ctx, cancel := context.WithTimeout(t.Context(), 150*time.Minute)
 	defer cancel()
 	s := s8Load(t)
 	_, err := os.Lstat(filepath.Join(s.State, "admin-login.txt"))
