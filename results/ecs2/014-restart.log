@@ -1,0 +1,10 @@
+active
+inactive
+inactive
+Stopping cdn-agent.service - CDN Go node agent...
+cdn-agent.service: Deactivated successfully.
+Stopped cdn-agent.service - CDN Go node agent.
+cdn-agent.service: Consumed 1.167s CPU time.
+Started cdn-agent.service - CDN Go node agent.
+2026/12/16 15:07:37 Agent operation failed: AGENT_HTTP_500_REJECTED
+ls: cannot access '/var/log/cdn-go': No such file or directory
