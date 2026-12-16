@@ -1,0 +1,8 @@
+881cd9f6 S8: 执行器任务带上 HOME 和工具链 PATH
+go version go1.26.4 linux/amd64
+11.18.0
+== Filebeat 9.5.4
+== PostgreSQL and Redis (Docker, loopback only)
+== Frontend dependencies
+== Frontend portals (slow on small hosts; later steps reuse the turbo cache)
+== Build, sign node release, migrate, activate (takes several minutes)
