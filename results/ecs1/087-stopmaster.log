@@ -1,0 +1,7 @@
+master: inactive
+http  code=200 ver=1.1
+https code=200 ver=2
+http  code=200 ver=1.1
+https code=200 ver=2
+http  code=200 ver=1.1
+https code=200 ver=2
