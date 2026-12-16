@@ -20,6 +20,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/rootdomain"
 	"cdn-go/pkg/dnsprovider"
 	appViewer "cdn-go/pkg/entgo/viewer"
+	klog "github.com/go-kratos/kratos/v2/log"
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -52,7 +53,10 @@ func dnsCredentialAAD(id uint64) string {
 }
 
 // Retain the cause without exposing a provider response or credential parser text.
+// The provider Error type carries only a classified kind and a sanitized code,
+// so logging it is safe and makes provider failures diagnosable on a real node.
 func dnsProviderFailure(err error) error {
+	klog.Warnf("dns provider failure: %v", err)
 	return errors.Join(biz.DNSError("PROVIDER_UNAVAILABLE"), &biz.TaskExecutionError{Cause: err})
 }
 func dnsAccountRow(ctx context.Context, c *ent.Client, id uint64) (*ent.DNSAccount, error) {
