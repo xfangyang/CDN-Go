@@ -1,0 +1,4 @@
+nginx version: openresty/1.31.1.1
+nginx: the configuration file /opt/cdn-go/agent/bundles/1/runtime/conf/nginx.conf syntax is ok
+nginx: [emerg] open() "/var/log/cdn-go/error.log" failed (2: No such file or directory)
+nginx: configuration file /opt/cdn-go/agent/bundles/1/runtime/conf/nginx.conf test failed
