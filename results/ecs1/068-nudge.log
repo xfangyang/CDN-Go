@@ -1,1 +1,15 @@
 UPDATE 1
+ id |       name        |    type     | status  | err 
+----+-------------------+-------------+---------+-----
+  1 | awm.pulsescdn.com | LETSENCRYPT | ISSUING | 
+(1 row)
+
+ status | attempts |        next_attempt_at        |             left             
+--------+----------+-------------------------------+------------------------------
+ RETRY  |        5 | 2026-12-16 15:55:22.008633+00 | NOTIFICATION_DELIVERY_FAILED
+(1 row)
+
+"Obtaining bundled SAN certificate." domains=awm.pulsescdn.com
+"Validations succeeded; requesting certificates." domains=awm.pulsescdn.com
+"Server responded with a certificate." domains=awm.pulsescdn.com
+"[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled"
