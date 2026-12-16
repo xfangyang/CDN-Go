@@ -1,0 +1,27 @@
+total 44
+drwx------ 11 root   root 4096 Dec 16 22:08 .
+drwx------  5 root   root 4096 Dec 16 14:48 ..
+drwx------  2 nobody root 4096 Dec 16 15:15 client_body_temp
+drwx------  2 root   root 4096 Dec 16 14:48 conf
+lrwxrwxrwx  1 root   root   35 Dec 16 22:08 current -> /opt/cdn-go/agent/bundles/6/runtime
+drwx------  2 nobody root 4096 Dec 16 15:15 fastcgi_temp
+drwx------  2 root   root 4096 Dec 16 15:15 logs
+drwx------  2 nobody root 4096 Dec 16 15:15 proxy_temp
+drwx------  2 root   root 4096 Dec 16 15:15 run
+drwx------  9 root   root 4096 Dec 16 14:48 runtime
+drwx------  2 nobody root 4096 Dec 16 15:15 scgi_temp
+drwx------  2 nobody root 4096 Dec 16 15:15 uwsgi_temp
+ls: cannot access '/opt/cdn-go/edge/proxy_temp/*': No such file or directory
+drwx------ 2 nobody root 4096 Dec 16 15:15 /opt/cdn-go/edge/proxy_temp
+ExecStart=/opt/cdn-go/agent/bin/cdn-agent --edge-start --config /opt/cdn-go/agent/conf/agent.yaml
+ExecStop=/opt/cdn-go/agent/bin/cdn-agent --edge-stop --config /opt/cdn-go/agent/conf/agent.yaml
+WantedBy=multi-user.target
+root       46895 nginx: master process /opt/cdn-go/edge/runtime/nginx/sbin/nginx -p /opt/cdn-go/edge/ -c conf/nginx.conf
+nobody     90328 nginx: worker process
+nobody     90329 nginx: worker process
+nobody     90330 nginx: cache manager process
+2
+3
+4
+5
+6
