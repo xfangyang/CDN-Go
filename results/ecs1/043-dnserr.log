@@ -1,0 +1,1 @@
+code=503 reason=DNS_PROVIDER_UNAVAILABLE stack="error: code = 503 reason = DNS_PROVIDER_UNAVAILABLE message = DNS 服务商校验失败，请核对权限和任务状态 metadata = map[] cause = <nil>\nTASK_EXECUTION_FAILED: persistent retry scheduled" latency=0.582723667
