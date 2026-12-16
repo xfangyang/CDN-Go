@@ -1,0 +1,30 @@
+iZt4nii02z9tkgqhtnibclZ
+root
+ 10:58:47 up 1 day, 20:52,  1 user,  load average: 0.12, 0.03, 0.01
+Mem:            3627         568        1528           4        1800        3058
+/dev/vda3        40G   16G   22G  41% /
+active
+cdn-s8-redis Up 41 hours
+cdn-s8-postgres Up 41 hours
+bin
+cache
+license-test-only-keys.json
+license-test-only-release.pem
+license-test-only-signing.pem
+license-tls
+master-test-only-config-signing.pem
+master-test-only-file-url.key
+master-test-only-keys.json
+master-tls
+node-artifacts
+pnpm-install.log
+postgres.env
+postgres-password
+prepare.log
+test-only-browser-ca.pem
+test-only-node-artifacts
+        	Messages:   	build production master and license center
+FAIL
+FAIL	cdn-go/tools/e2e	2701.857s
+FAIL
+prepare failed; full log: /opt/cdn-go-s8/prepare.log
