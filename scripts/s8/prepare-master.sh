@@ -89,6 +89,8 @@ echo "== Frontend portals (slow on small hosts; later steps reuse the turbo cach
   { tail -n 30 "$state/web-build.log" >&2; echo "frontend build failed; log: $state/web-build.log" >&2; exit 1; }
 
 echo "== Build, sign node release, migrate, activate (takes several minutes)"
+# 3.5 GB hosts thrash compiling the large generated Ent package: collect garbage aggressively and compile one package at a time.
+export GOGC=${GOGC:-20} GOFLAGS="${GOFLAGS:-} -p=1"
 export CDN_S8_STATE="$state" CDN_S8_SOURCE_ROOT="$repo_dir" CDN_S8_VERSION="$version"
 export CDN_S8_DSN="postgres://cdn:$pg_password@127.0.0.1:5432/cdn_master?sslmode=disable"
 export CDN_S8_LICENSE_DSN="postgres://cdn:$pg_password@127.0.0.1:5432/cdn_license?sslmode=disable"
