@@ -1,0 +1,16 @@
+cdn_cache_task
+cdn_cache_task_node
+cdn_dns_record_task
+cdn_node
+cdn_node_agent
+cdn_node_config_state
+cdn_node_config_version
+cdn_node_es_key
+cdn_node_ip
+cdn_node_lifecycle_operation
+cdn_node_package_activity
+cdn_node_task
+cdn_node_upgrade_batch
+cdn_node_upgrade_target
+cdn_notification_task
+cdn_system_task
