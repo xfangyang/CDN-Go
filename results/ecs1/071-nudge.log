@@ -1,1 +1,14 @@
 UPDATE 1
+  id  | status | attempts |             left             
+------+--------+----------+------------------------------
+ 1905 | RETRY  |        6 | NOTIFICATION_DELIVERY_FAILED
+(1 row)
+
+ id | status  | left 
+----+---------+------
+  1 | ISSUING | 
+(1 row)
+
+"Validations succeeded; requesting certificates." domains=awm.pulsescdn.com
+"Server responded with a certificate." domains=awm.pulsescdn.com
+"certificate issue attempt failed (*fmt.wrapError): sql: converting argument $8 type: unsupported type map[string]interface {}, a map"
