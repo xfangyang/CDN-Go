@@ -1,0 +1,14 @@
+Wed Dec 16 02:10:46 PM UTC 2026
+master rebuilt and restarted (TEST ONLY)
+UPDATE 1
+active
+active
+LISTEN 0      4096               *:443              *:*          
+LISTEN 0      4096               *:80               *:*          
+LISTEN 0      4096               *:18443            *:*          
+Dec 16 22:10:28 iZt4nii02z9tkgqhtnibclZ cdn-master[101945]: [2026-12-16T22:10:28+08:00] CdnGo AdminService (pid:101945@iZt4nii02z9tkgqhtnibclZ)
+Dec 16 22:10:28 iZt4nii02z9tkgqhtnibclZ cdn-master[101945]:   Version: 1.0.0
+Dec 16 22:10:28 iZt4nii02z9tkgqhtnibclZ cdn-master[101945]:   AppId: admin-service
+Dec 16 22:10:28 iZt4nii02z9tkgqhtnibclZ cdn-master[101945]:   InstanceId: cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dch9nl776jv0hfv8i40g
+Dec 16 22:10:28 iZt4nii02z9tkgqhtnibclZ cdn-master[101945]: DEBUG msg=config loaded: fixture.yaml format: yaml
+Dec 16 22:10:37 iZt4nii02z9tkgqhtnibclZ cdn-master[101945]: 2026/12/16 22:10:37 http: TLS handshake error from 188.253.121.98:43610: remote error: tls: unknown certificate
