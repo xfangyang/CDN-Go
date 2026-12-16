@@ -1,0 +1,16 @@
+ id |       name        |    type     | status  | err |          updated_at           
+----+-------------------+-------------+---------+-----+-------------------------------
+  1 | awm.pulsescdn.com | LETSENCRYPT | ISSUING |     | 2026-12-16 15:03:09.361225+00
+(1 row)
+
+ERROR:  column "status" does not exist
+LINE 1: select id,name,type,status,failures,started_at from cdn_syst...
+                            ^
+"Obtaining bundled SAN certificate." domains=awm.pulsescdn.com
+"Deactivating authorization." url=https://acme-v02.api.letsencrypt.org/acme/authz/4124777802/838692634642
+"Obtaining bundled SAN certificate." domains=awm.pulsescdn.com
+"Deactivating authorization." url=https://acme-v02.api.letsencrypt.org/acme/authz/4124781952/838693098232
+"Obtaining bundled SAN certificate." domains=awm.pulsescdn.com
+"Deactivating authorization." url=https://acme-v02.api.letsencrypt.org/acme/authz/4124798672/838695057602
+"Obtaining bundled SAN certificate." domains=awm.pulsescdn.com
+"Deactivating authorization." url=https://acme-v02.api.letsencrypt.org/acme/authz/4124853812/838700929692
