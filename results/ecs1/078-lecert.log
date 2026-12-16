@@ -1,0 +1,19 @@
+certbot 2.9.0
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+Account registered.
+Requesting a certificate for admin.47-237-111-116.sslip.io and user.47-237-111-116.sslip.io
+
+Successfully received certificate.
+Certificate is saved at: /etc/letsencrypt/live/s8-portal/fullchain.pem
+Key is saved at:         /etc/letsencrypt/live/s8-portal/privkey.pem
+This certificate expires on 2027-03-16.
+These files will be updated when the certificate renews.
+Certbot has set up a scheduled task to automatically renew this certificate in the background.
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+If you like Certbot, please consider supporting our work by:
+ * Donating to ISRG / Let's Encrypt:   https://letsencrypt.org/donate
+ * Donating to EFF:                    https://eff.org/donate-le
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+  tls_cert_file: "/etc/letsencrypt/live/s8-portal/fullchain.pem"
+  tls_key_file: "/etc/letsencrypt/live/s8-portal/privkey.pem"
