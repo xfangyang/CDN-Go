@@ -1,0 +1,12 @@
+master rebuilt and restarted (TEST ONLY)
+Wed Dec 16 03:42:48 PM UTC 2026
+  id  | status | attempts |        next_attempt_at        
+------+--------+----------+-------------------------------
+ 1905 | RETRY  |        5 | 2026-12-16 15:55:22.008633+00
+(1 row)
+
+ id | status  | left 
+----+---------+------
+  1 | ISSUING | 
+(1 row)
+
