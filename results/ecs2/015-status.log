@@ -1,0 +1,20 @@
+active
+inactive
+inactive
+2026/12/16 14:57:09 Agent operation failed: CONFIG_SYNTAX_FAILED: configuration application failed at CONFIG_SYNTAX_FAILED
+Stopping cdn-agent.service - CDN Go node agent...
+cdn-agent.service: Deactivated successfully.
+Stopped cdn-agent.service - CDN Go node agent.
+cdn-agent.service: Consumed 1.167s CPU time.
+Started cdn-agent.service - CDN Go node agent.
+ls: cannot access '/var/log/cdn-go': No such file or directory
+/opt/cdn-go/agent/:
+bin
+bundles
+conf
+install
+state
+usage-spool
+
+/opt/cdn-go/agent/bundles:
+1
