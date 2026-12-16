@@ -17,6 +17,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"syscall"
 	"text/template"
 )
 
@@ -153,6 +154,22 @@ func loopback(address string) string {
 	return net.JoinHostPort(host, port)
 }
 
+// safeDirectoryMode accepts a directory nobody but root-controlled principals can write.
+// World-writable is never accepted. Group-writable is accepted only when root owns the
+// directory and the group is a system group (gid < 1000), because stock Ubuntu ships
+// /var/log as root:syslog 0775; a user-created group-writable directory stays rejected.
+func safeDirectoryMode(info os.FileInfo) bool {
+	perm := info.Mode().Perm()
+	if perm&0002 != 0 {
+		return false
+	}
+	if perm&0020 == 0 {
+		return true
+	}
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	return ok && stat.Uid == 0 && stat.Gid < 1000
+}
+
 // EnsureLogDirectory rejects symlinks at every component and unsafe log destinations.
 // 日志位于不可切换的目录，不随版本清理，也不允许链接到秘密文件。
 func EnsureLogDirectory(path string) error {
@@ -175,7 +192,7 @@ func EnsureLogDirectory(path string) error {
 				}
 			}
 		}
-		if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0022 != 0 {
+		if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !safeDirectoryMode(info) {
 			return fmt.Errorf("CONFIG_LOG_DIRECTORY_UNSAFE")
 		}
 	}
@@ -245,7 +262,7 @@ func EnsureCacheDirectory(path string) error {
 				}
 			}
 		}
-		if e != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || info.Mode().Perm()&0022 != 0 {
+		if e != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !safeDirectoryMode(info) {
 			return fmt.Errorf("CONFIG_CACHE_DIRECTORY_UNSAFE")
 		}
 	}

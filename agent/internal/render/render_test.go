@@ -95,3 +95,27 @@ func TestM305LoggingAndPhaseRendering(t *testing.T) {
 		t.Fatal("HTML interpreted as nginx configuration")
 	}
 }
+
+// S8: stock Ubuntu ships /var/log as root:syslog 0775; world-writable and user-owned group-writable stay unsafe.
+func TestS8SafeDirectoryModeAcceptsSystemGroupWritable(t *testing.T) {
+	dir := t.TempDir()
+	for name, tc := range map[string]struct {
+		mode os.FileMode
+		want bool
+	}{"private": {0o700, true}, "group readable": {0o755, true}, "world writable": {0o777, false}, "group writable current user": {0o775, os.Geteuid() == 0 && os.Getgid() < 1000}} {
+		path := filepath.Join(dir, strings.ReplaceAll(name, " ", "-"))
+		if err := os.Mkdir(path, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(path, tc.mode); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Lstat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := safeDirectoryMode(info); got != tc.want {
+			t.Fatalf("%s: got %v want %v", name, got, tc.want)
+		}
+	}
+}
