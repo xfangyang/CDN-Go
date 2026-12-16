@@ -1,0 +1,6 @@
+import http.server, functools
+class H(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "public, max-age=60")
+        super().end_headers()
+http.server.ThreadingHTTPServer(("0.0.0.0", 8081), functools.partial(H, directory="/opt/s9-origin")).serve_forever()
