@@ -1,2 +1,12 @@
 master rebuilt and restarted (TEST ONLY)
 UPDATE 1
+  id  |  status   | attempts | left 
+------+-----------+----------+------
+ 1905 | SUCCEEDED |        7 | 
+(1 row)
+
+ id | status |       not_after        | left 
+----+--------+------------------------+------
+  1 | VALID  | 2027-03-16 14:59:30+00 | 
+(1 row)
+
