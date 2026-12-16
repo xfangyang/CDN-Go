@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -21,6 +22,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/pkg/acmeclient"
 	appViewer "cdn-go/pkg/entgo/viewer"
+	klog "github.com/go-kratos/kratos/v2/log"
 )
 
 // certificateIssuePayload is the CERT_ISSUE outbox payload.
@@ -342,6 +344,22 @@ func (a *CertificateACME) saveAccount(ctx context.Context, kind certificate.Type
 // ExecuteIssue performs one issuance attempt. Failures keep the error and
 // retry on the §6.5 schedule, up to biz.MaxACMEAttempts. / §13, R-CERT-01
 func (a *CertificateACME) ExecuteIssue(ctx context.Context, job *biz.TaskJob) error {
+	err := a.executeIssue(ctx, job)
+	if err != nil {
+		var cancel *biz.TaskCancellation
+		if !errors.As(err, &cancel) {
+			// Operators otherwise only see "persistent retry scheduled"; no key material is in these errors.
+			msg := err.Error()
+			if len(msg) > 240 {
+				msg = msg[:240]
+			}
+			klog.Warnf("certificate issue attempt failed (%T): %s", err, msg)
+		}
+	}
+	return err
+}
+
+func (a *CertificateACME) executeIssue(ctx context.Context, job *biz.TaskJob) error {
 	if job == nil || job.Kind != biz.CertificateIssueTask || a.System == nil {
 		return fmt.Errorf("CERT_ISSUE_TASK_INVALID")
 	}
