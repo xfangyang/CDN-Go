@@ -1,0 +1,1 @@
+journalctl -u cdn-s8-master-task --since "-40min" --no-pager 2>&1 | grep -i "acme\|authoriz\|challenge\|unauthorized\|invalid\|error" | grep -vi "heartbeat\|ES_PROJECT" | tail -12 | sed 's/.*msg=//;s/ service.id.*//' | cut -c1-400
