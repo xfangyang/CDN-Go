@@ -1,0 +1,9 @@
+cat: /opt/cdn-go-s8/master-configs/portal.yaml: No such file or directory
+total 20
+drwx------  2 root root 4096 Dec 16 13:47 .
+drwx------ 14 root root 4096 Dec 16 17:19 ..
+-rw-------  1 root root  574 Dec 16 13:47 test-only-ca.pem
+-rw-------  1 root root  749 Dec 16 13:47 test-only-cert.pem
+-rw-------  1 root root  241 Dec 16 13:47 test-only-key.pem
+LISTEN 0      4096               *:443              *:*    users:(("cdn-master",pid=130943,fd=12))                
+LISTEN 0      4096               *:80               *:*    users:(("cdn-master",pid=130943,fd=13))                
