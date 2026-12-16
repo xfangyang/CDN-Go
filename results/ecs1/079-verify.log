@@ -1,0 +1,16 @@
+activating
+active
+== admin.47-237-111-116.sslip.io
+code=000 verify=0
+Could not read certificate from <stdin>
+Unable to load certificate
+== user.47-237-111-116.sslip.io
+code=000 verify=0
+Could not read certificate from <stdin>
+Unable to load certificate
+== node comm 18443 still test CA
+Could not read certificate from <stdin>
+Unable to load certificate
+Dec 17 00:10:17 iZt4nii02z9tkgqhtnibclZ cdn-master[137437]:     key_file: "/opt/cdn-go-s8/master-tls/test-only-key.pem"
+Dec 17 00:10:17 iZt4nii02z9tkgqhtnibclZ cdn-master[137437]: ERROR msg=failed to merge config source: unsupported key: fixture.yaml.bak-testca format: bak-testca
+Dec 17 00:10:17 iZt4nii02z9tkgqhtnibclZ cdn-master[137437]: Error: unsupported key: fixture.yaml.bak-testca format: bak-testca
