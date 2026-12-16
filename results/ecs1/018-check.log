@@ -1,0 +1,22 @@
+== Build, sign node release, migrate, activate (takes several minutes)
+== systemd services
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-license-api.service → /etc/systemd/system/cdn-s8-license-api.service.
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-master-api.service → /etc/systemd/system/cdn-s8-master-api.service.
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-master-task.service → /etc/systemd/system/cdn-s8-master-task.service.
+curl: (7) Failed to connect to admin.47-237-111-116.sslip.io port 443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to admin.47-237-111-116.sslip.io port 443 after 0 ms: Couldn't connect to server
+
+S8 master is running (TEST ONLY).
+Admin portal:  https://admin.47-237-111-116.sslip.io/admin/
+User portal:   https://user.47-237-111-116.sslip.io/
+Login details: cat /opt/cdn-go-s8/admin-login.txt   (root only; do not paste the password anywhere)
+Node communication URL: https://172.31.192.1:18443
+Communication CA SHA-256: 7b3c9e3307459f96927a56dd6fa0ed4aa44e18043623435c083777e22d39b141
+Node bootstrap files: /opt/cdn-go-s8/node-bootstrap/ (communication-ca.pem, release-public.pem; both public)
+active
+active
+active
+    PID     ELAPSED %CPU   RSS COMMAND
+   3582       05:19  2.0 115960 /opt/cdn-go-s8/bin/cdn-master task --conf /opt/cdn-go-s8/master-configs
+   2106       10:26  1.0 27928 /usr/local/aegis/aegis_client/aegis_12_93/AliYunDunMonitor
+Mem:            7526         754        2795          47        4314        6772
