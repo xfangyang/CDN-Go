@@ -1,0 +1,18 @@
+/opt/cdn-go/edge/runtime/bin:
+md2pod.pl
+nginx-xml2pod
+opm
+resty
+restydoc
+restydoc-index
+
+/opt/cdn-go/edge/runtime/nginx:
+conf
+html
+sbin
+bin=/opt/cdn-go/edge/runtime/nginx/sbin/nginx
+/opt/cdn-go/edge/runtime/nginx/sbin/nginx
+4:ConditionPathExists=/opt/cdn-go/edge/current/conf/nginx.conf
+9:PIDFile=/opt/cdn-go/edge/run/nginx.pid
+10:ExecStart=/opt/cdn-go/agent/bin/cdn-agent --edge-start --config /opt/cdn-go/agent/conf/agent.yaml
+11:ExecStop=/opt/cdn-go/agent/bin/cdn-agent --edge-stop --config /opt/cdn-go/agent/conf/agent.yaml
