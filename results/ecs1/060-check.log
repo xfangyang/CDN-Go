@@ -1,0 +1,11 @@
+master rebuilt and restarted (TEST ONLY)
+UPDATE 1
+== 84a82q70l2qf.pulsehighspeedcdn.com
+== 0wqt0dgqosq6.pulsehighspeedcdn.com
+47.236.205.175
+msg="dns provider failure: dnsprovider aliyun UpsertRecord: PRECONDITION_FAILED (WEIGHT_GROUP_DISABLED)" 
+  id  | status | attempts |       next_attempt_at        
+------+--------+----------+------------------------------
+ 1526 | RETRY  |        6 | 2026-12-16 14:21:23.51589+00
+(1 row)
+
