@@ -1,0 +1,1 @@
+journalctl -u cdn-s8-master-api --since "-20min" --no-pager 2>&1 | grep "CustomerService/Create" | tail -2 | sed 's/.*operation=/operation=/' | sed 's/password:[^ ]*/password:<redacted>/' | cut -c1-900
