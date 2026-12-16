@@ -1,0 +1,5 @@
+== Filebeat 9.5.4
+== PostgreSQL and Redis (Docker, loopback only)
+== Frontend dependencies
+== Frontend portals (slow on small hosts; later steps reuse the turbo cache)
+== Build, sign node release, migrate, activate (takes several minutes)
