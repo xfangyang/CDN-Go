@@ -17,3 +17,6 @@ If you like Certbot, please consider supporting our work by:
 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   tls_cert_file: "/etc/letsencrypt/live/s8-portal/fullchain.pem"
   tls_key_file: "/etc/letsencrypt/live/s8-portal/privkey.pem"
+activating
+Could not read certificate from <stdin>
+Unable to load certificate
