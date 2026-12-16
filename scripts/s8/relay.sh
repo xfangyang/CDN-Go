@@ -49,7 +49,7 @@ loop() {
       [ -f "$work/results/$host/$id.exit" ] && continue
       [ -f "$base/run/$id.exit" ] && { publish "$host" "$id" final; continue; }
       cp "$job" "$base/run/$id.sh"
-      (rc=0; cd /root && timeout 4h sh "$base/run/$id.sh" > "$base/run/$id.log" 2>&1 || rc=$?; echo "$rc" > "$base/run/$id.exit.tmp"; mv "$base/run/$id.exit.tmp" "$base/run/$id.exit") &
+      (rc=0; export HOME=/root; [ -f /etc/profile.d/cdn-go.sh ] && . /etc/profile.d/cdn-go.sh; cd /root && timeout 4h sh "$base/run/$id.sh" > "$base/run/$id.log" 2>&1 || rc=$?; echo "$rc" > "$base/run/$id.exit.tmp"; mv "$base/run/$id.exit.tmp" "$base/run/$id.exit") &
       pid=$!
       n=0
       while kill -0 "$pid" 2>/dev/null; do
