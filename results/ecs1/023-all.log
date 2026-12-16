@@ -1,0 +1,15 @@
+time=2026-12-16T14:50:22.333+08:00 level=WARN msg="[asynq] Retry exhausted for task id=3a12df94-7d87-4491-a17c-a1dc3faa8209" caller=logger@v0.1.3/adapter.go:125
+time=2026-12-16T14:50:24.922+08:00 level=INFO msg="" caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.036424778
+time=2026-12-16T14:50:33.804+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" caller=logger@v0.1.3/adapter.go:130
+time=2026-12-16T14:50:33.804+08:00 level=WARN msg="[asynq] Retry exhausted for task id=0e74c98b-5ac6-4925-885c-d05fc654e16c" caller=logger@v0.1.3/adapter.go:125
+time=2026-12-16T14:50:33.812+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" caller=logger@v0.1.3/adapter.go:130
+time=2026-12-16T14:50:33.812+08:00 level=WARN msg="[asynq] Retry exhausted for task id=037fb0f6-9d80-46a2-a690-49a3a4eaf394" caller=logger@v0.1.3/adapter.go:125
+time=2026-12-16T14:50:49.803+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" caller=logger@v0.1.3/adapter.go:130
+time=2026-12-16T14:50:49.803+08:00 level=WARN msg="[asynq] Retry exhausted for task id=498efb61-d757-4482-98b1-30c82e18dcf3" caller=logger@v0.1.3/adapter.go:125
+time=2026-12-16T14:50:49.809+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" caller=logger@v0.1.3/adapter.go:130
+time=2026-12-16T14:50:49.809+08:00 level=WARN msg="[asynq] Retry exhausted for task id=9c5b2c72-2ec0-4474-b84d-e5831851c3a7" caller=logger@v0.1.3/adapter.go:125
+time=2026-12-16T14:50:55.131+08:00 level=INFO msg="" caller=logger@v0.1.3/adapter.go:120 kind=server component=http operation=/cdn.admin.service.v1.MasterLicenseService/Get args="" code=200 reason="" stack="" latency=0.079324285
+time=2026-12-16T14:51:03.868+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" caller=logger@v0.1.3/adapter.go:130
+time=2026-12-16T14:51:03.868+08:00 level=WARN msg="[asynq] Retry exhausted for task id=28b621d1-24fe-49a1-ab41-0615c5e5009f" caller=logger@v0.1.3/adapter.go:125
+time=2026-12-16T14:51:03.873+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" caller=logger@v0.1.3/adapter.go:130
+time=2026-12-16T14:51:03.873+08:00 level=WARN msg="[asynq] Retry exhausted for task id=bb2ac52a-8d38-4201-ac5a-be6d2e64690c" caller=logger@v0.1.3/adapter.go:125
