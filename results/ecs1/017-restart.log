@@ -1,0 +1,10 @@
+4
+Mem:            7526         516        6816           2         429        7009
+Swap:           4095           0        4095
+cdn-s8-redis Up Less than a second
+cdn-s8-postgres Up Less than a second
+b1e169ee S8: 小内存主机编译时收紧 GC 并串行编译
+== Filebeat 9.5.4
+== PostgreSQL and Redis (Docker, loopback only)
+== Frontend dependencies
+== Frontend portals (slow on small hosts; later steps reuse the turbo cache)
