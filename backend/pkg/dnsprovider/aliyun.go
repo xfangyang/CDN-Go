@@ -9,6 +9,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
+	klog "github.com/go-kratos/kratos/v2/log"
 	"net/url"
 	"sort"
 	"strconv"
@@ -208,6 +210,7 @@ func (d *aliyun) weightReady(ctx context.Context, z Zone, r Record) error {
 				Items []struct {
 					Name       string `json:"SubDomain"`
 					Type       string `json:"Type"`
+					Count      int    `json:"RecordCount"`
 					Open       bool   `json:"Open"`
 					Algorithms struct {
 						Items []struct {
@@ -240,6 +243,15 @@ func (d *aliyun) weightReady(ctx context.Context, z Zone, r Record) error {
 			}
 		}
 		if page*100 >= *out.Total {
+			// Structure only (names, flags, counts): no credentials or record values.
+			for _, row := range out.Rows.Items {
+				lines := []string{}
+				for _, alg := range row.Algorithms.Items {
+					lines = append(lines, fmt.Sprintf("%s=%t", alg.Line, alg.Open))
+				}
+				klog.Warnf("aliyun weight switch not on: want=%s/%s/%s total=%d row=%s type=%s records=%d open=%t lines=%v", r.Name, r.Type, r.NativeLineID, *out.Total, row.Name, row.Type, row.Count, row.Open, lines)
+			}
+			klog.Warnf("aliyun weight switch not on: want=%s/%s/%s total=%d rows=%d", r.Name, r.Type, r.NativeLineID, *out.Total, len(out.Rows.Items))
 			return failure("aliyun", "UpsertRecord", Precondition, "WEIGHT_GROUP_DISABLED")
 		}
 		if len(out.Rows.Items) == 0 {
