@@ -1,0 +1,19 @@
+activating
+activating
+fixture.yaml
+Dec 17 00:12:13 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Main process exited, code=exited, status=1/FAILURE
+Dec 17 00:12:13 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Failed with result 'exit-code'.
+Dec 17 00:12:19 iZt4nii02z9tkgqhtnibclZ cdn-master[138297]: Error: secret maintenance INVALID_CIPHERTEXT: scope=settings id=73
+Dec 17 00:12:19 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Main process exited, code=exited, status=1/FAILURE
+Dec 17 00:12:19 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Failed with result 'exit-code'.
+== admin.47-237-111-116.sslip.io
+code=000 verify=0
+Could not read certificate from <stdin>
+Unable to load certificate
+== user.47-237-111-116.sslip.io
+code=000 verify=0
+Could not read certificate from <stdin>
+Unable to load certificate
+== node comm 18443
+Could not read certificate from <stdin>
+Unable to load certificate
