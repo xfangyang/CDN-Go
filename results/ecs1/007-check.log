@@ -1,0 +1,10 @@
+== Filebeat 9.5.4
+== PostgreSQL and Redis (Docker, loopback only)
+== Frontend dependencies
+== Frontend portals (slow on small hosts; later steps reuse the turbo cache)
+== Build, sign node release, migrate, activate (takes several minutes)
+inactive
+inactive
+inactive
+86070 /tmp/go-build1378007124/b001/e2e.test -test.paniconexit0 -test.count=1 -test.timeout
+86242 go -C /opt/cdn-go-src/backend build -tags=production -trimpath -ldflags=-s -w -X cdn
