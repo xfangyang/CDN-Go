@@ -1,0 +1,8 @@
+CA sha256: 7b3c9e3307459f96927a56dd6fa0ed4aa44e18043623435c083777e22d39b141
+CA_MATCH
+master install.sh from node: 200
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+Python 3.12.3
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39
+80/443 free
