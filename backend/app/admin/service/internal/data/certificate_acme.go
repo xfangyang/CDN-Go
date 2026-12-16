@@ -337,7 +337,8 @@ func (a *CertificateACME) saveAccount(ctx context.Context, kind certificate.Type
 	return a.client().CDNSetting.Create().SetSection("acme").SetKey("account:" + string(kind)).
 		SetValueJSON(map[string]any{"email": account.Email}).SetSecretCiphertext(sealed).
 		OnConflictColumns(cdnsetting.FieldSection, cdnsetting.FieldKey).
-		Update(func(u *ent.CDNSettingUpsert) { u.SetValueJSON(map[string]any{"email": account.Email}).SetSecretCiphertext(sealed).AddRevision(1) }).
+		// UpdateValueJSON reuses the inserted JSON: a map set in an upsert is not marshalled and PostgreSQL rejects it.
+		Update(func(u *ent.CDNSettingUpsert) { u.UpdateValueJSON().SetSecretCiphertext(sealed).AddRevision(1) }).
 		Exec(ctx)
 }
 
