@@ -1,0 +1,20 @@
+ id | section |         key         | length 
+----+---------+---------------------+--------
+  4 | acme    | default             |       
+ 73 | acme    | account:LETSENCRYPT |    579
+(2 rows)
+
+DELETE 1
+activating
+active
+== admin.47-237-111-116.sslip.io
+code=000 verify=0
+Could not read certificate from <stdin>
+Unable to load certificate
+== user.47-237-111-116.sslip.io
+code=000 verify=0
+Could not read certificate from <stdin>
+Unable to load certificate
+== node comm 18443
+Could not read certificate from <stdin>
+Unable to load certificate
