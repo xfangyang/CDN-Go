@@ -1,1 +1,9 @@
 UPDATE 1
+  id  | status | attempts |        next_attempt_at        |       left        
+------+--------+----------+-------------------------------+-------------------
+ 1526 | RETRY  |        5 | 2026-12-16 14:13:52.225418+00 | DNS_RECORD_FAILED
+(1 row)
+
+msg="dns provider failure: dnsprovider aliyun SetDNSSLBStatus: PROVIDER_ERROR (PROVIDER_REJECTED)" 
+== 84a82q70l2qf.pulsehighspeedcdn.com
+== 0wqt0dgqosq6.pulsehighspeedcdn.com
