@@ -64,6 +64,10 @@ func Apply(dir string, p Payload, now time.Time) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
+	// The Agent runs with UMask=0077; OpenResty workers (another user) must be able to enter it.
+	if err := os.Chmod(dir, 0o755); err != nil {
+		return err
+	}
 	path := filepath.Join(dir, p.Token)
 	if p.Remove {
 		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {

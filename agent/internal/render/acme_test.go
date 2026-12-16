@@ -33,7 +33,7 @@ func TestRCERT03RenderACMEChallenge(t *testing.T) {
 			t.Fatalf("%s lacks the ACME location", name)
 		}
 	}
-	if !strings.Contains(read("conf/nginx.conf"), "map $host $cdn_acme_dir { default '"+edge+"/acme'; }") {
+	if !strings.Contains(read("conf/nginx.conf"), "map $host $cdn_acme_dir { default '/var/cache/cdn-go/acme'; }") {
 		t.Fatal("nginx.conf lacks the ACME directory")
 	}
 }

@@ -4,6 +4,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -79,4 +81,17 @@ func TestRCERT03PruneStaleACMEToken(t *testing.T) {
 	}
 	_, err := os.Stat(filepath.Join(dir, token))
 	must(t, err)
+}
+
+// S8: the Agent runs with UMask=0077, but OpenResty workers must enter the token directory.
+func TestS8TokenDirectoryStaysWorkerReadableUnderUmask077(t *testing.T) {
+	old := syscall.Umask(0o077)
+	defer syscall.Umask(old)
+	dir := filepath.Join(t.TempDir(), "acme")
+	name := strings.Repeat("a", 24)
+	must(t, Apply(dir, Payload{Token: name, KeyAuthorization: name + "." + strings.Repeat("b", 43)}, time.Now()))
+	info, err := os.Stat(dir)
+	if err != nil || info.Mode().Perm() != 0o755 {
+		t.Fatalf("directory %v %v", info, err)
+	}
 }
