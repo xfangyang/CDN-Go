@@ -1,0 +1,5 @@
+Mem:            3627         466        3127           3         282        3160
+Swap:          12287         164       12123
+b1e169ee S8: 小内存主机编译时收紧 GC 并串行编译
+== Filebeat 9.5.4
+== PostgreSQL and Redis (Docker, loopback only)
