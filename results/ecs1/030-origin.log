@@ -1,0 +1,7 @@
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s9-origin.service → /etc/systemd/system/cdn-s9-origin.service.
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.3
+Date: Wed, 16 Dec 2026 07:36:02 GMT
+Content-type: text/html
+Content-Length: 34
+S9 origin v1 2026-12-16T07:35:59Z
