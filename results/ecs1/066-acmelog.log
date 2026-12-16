@@ -1,0 +1,8 @@
+"Deactivating authorization." url=https://acme-v02.api.letsencrypt.org/acme/authz/4124777802/838692634642
+"[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled"
+"Deactivating authorization." url=https://acme-v02.api.letsencrypt.org/acme/authz/4124781952/838693098232
+"[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled"
+"Deactivating authorization." url=https://acme-v02.api.letsencrypt.org/acme/authz/4124798672/838695057602
+"[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled"
+"Deactivating authorization." url=https://acme-v02.api.letsencrypt.org/acme/authz/4124853812/838700929692
+"[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled"
