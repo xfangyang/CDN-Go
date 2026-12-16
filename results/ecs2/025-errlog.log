@@ -1,0 +1,16 @@
+error.log
+/opt/cdn-go/agent/bundles/4/runtime/logs/error.log
+/opt/cdn-go/agent/bundles/5/runtime/logs/error.log
+/opt/cdn-go/agent/bundles/6/runtime/logs/error.log
+/opt/cdn-go/agent/bundles/3/runtime/logs/error.log
+/opt/cdn-go/agent/bundles/2/runtime/logs/error.log
+== /opt/cdn-go/agent/bundles/6/runtime/logs/error.log
+== /var/log/cdn-go/error.log
+2026/12/16 22:09:17 [crit] 90328#90328: *55910 open() "/opt/cdn-go/edge/proxy_temp/1/00/0000000001" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:09:18 [crit] 90328#90328: *55916 open() "/opt/cdn-go/edge/proxy_temp/2/00/0000000002" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:09:19 [crit] 90328#90328: *55920 open() "/opt/cdn-go/edge/proxy_temp/3/00/0000000003" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:10:10 [crit] 90328#90328: *56043 open() "/opt/cdn-go/edge/proxy_temp/4/00/0000000004" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:10:11 [crit] 90328#90328: *56047 open() "/opt/cdn-go/edge/proxy_temp/5/00/0000000005" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:10:12 [crit] 90328#90328: *56052 open() "/opt/cdn-go/edge/proxy_temp/6/00/0000000006" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:10:49 [crit] 90328#90328: *56141 open() "/opt/cdn-go/edge/proxy_temp/7/00/0000000007" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+-- No entries --
