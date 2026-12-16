@@ -105,17 +105,22 @@ func (d *aliyun) verify(ctx context.Context) error {
 	}
 	return d.call(ctx, "DescribeDomains", url.Values{"PageSize": {"1"}, "PageNumber": {"1"}}, &out, false)
 }
-func (d *aliyun) info(ctx context.Context, name string) (aliZone, error) {
+func (d *aliyun) info(ctx context.Context, name string, detail bool) (aliZone, error) {
 	var out aliZone
-	err := d.call(ctx, "DescribeDomainInfo", url.Values{"DomainName": {name}}, &out, false)
+	params := url.Values{"DomainName": {name}}
+	if detail {
+		// Without this flag Aliyun omits RecordLines and RecordLineTreeJson.
+		params.Set("NeedDetailAttributes", "true")
+	}
+	err := d.call(ctx, "DescribeDomainInfo", params, &out, false)
 	return out, err
 }
 func (d *aliyun) findZone(ctx context.Context, name string) (Zone, error) {
-	out, err := d.info(ctx, name)
+	out, err := d.info(ctx, name, false)
 	return Zone{Provider: "aliyun", ID: out.ID, Name: strings.ToLower(strings.TrimSuffix(out.Name, "."))}, err
 }
 func (d *aliyun) lines(ctx context.Context, z Zone) ([]Line, error) {
-	out, err := d.info(ctx, z.Name)
+	out, err := d.info(ctx, z.Name, true)
 	if err != nil {
 		return nil, err
 	}

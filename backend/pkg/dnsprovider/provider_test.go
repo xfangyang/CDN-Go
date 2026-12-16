@@ -554,3 +554,22 @@ func TestM606TXTRecords(t *testing.T) {
 		t.Fatalf("quoted TXT readback %v", got.Values)
 	}
 }
+
+// S8 (R-DNS-05): Aliyun returns the line tree only when asked for detail attributes.
+func TestS8AliyunLinesRequestDetailAttributes(t *testing.T) {
+	p, router, z := newReplay(t, "aliyun")
+	if _, err := p.Lines(context.Background(), z); err != nil {
+		t.Fatal(err)
+	}
+	router.mu.Lock()
+	defer router.mu.Unlock()
+	found := false
+	for _, q := range router.requests {
+		if q.Action == "DescribeDomainInfo" && q.Form.Get("NeedDetailAttributes") == "true" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("Lines must request NeedDetailAttributes=true")
+	}
+}
