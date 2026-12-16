@@ -1,0 +1,39 @@
+/opt/cdn-go:
+agent
+edge
+filebeat
+
+/opt/cdn-go/edge:
+conf
+run
+runtime
+/opt/cdn-go/agent/bundles/1/runtime/conf/nginx.conf
+/opt/cdn-go/edge/runtime/nginx/conf/nginx.conf
+/opt/cdn-go/edge/conf/nginx.conf
+== /opt/cdn-go/edge/conf/
+nginx.conf
+== /opt/cdn-go/edge/run/
+== /opt/cdn-go/edge/runtime/
+bin
+build-rpms.txt
+bundled-components.lock.json
+COPYRIGHT
+deps.lock.json
+final-link.txt
+images.lock.json
+lib
+licenses
+luajit
+Started cdn-agent.service - CDN Go node agent.
+2026/12/16 14:48:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:49:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:50:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:51:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:52:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:53:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:54:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:55:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:56:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:57:09 Agent operation failed: CONFIG_SYNTAX_FAILED: configuration application failed at CONFIG_SYNTAX_FAILED
+2026/12/16 14:57:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:58:47 Agent operation failed: AGENT_HTTP_500_REJECTED
