@@ -1,0 +1,5 @@
+ node_id | desired_version | applied_version | status | last_error 
+---------+-----------------+-----------------+--------+------------
+       1 |               2 |               2 | SYNCED | 
+(1 row)
+
