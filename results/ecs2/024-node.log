@@ -1,0 +1,11 @@
+*   Trying 127.0.0.1:80...
+* Connected to 127.0.0.1 (127.0.0.1) port 80
+> GET / HTTP/1.1
+> Host: awm.pulsescdn.com
+> User-Agent: curl/8.5.0
+> Accept: */*
+> 
+* Empty reply from server
+* Closing connection
+LISTEN 0      511          0.0.0.0:80         0.0.0.0:*          
+LISTEN 0      511          0.0.0.0:443        0.0.0.0:*          
