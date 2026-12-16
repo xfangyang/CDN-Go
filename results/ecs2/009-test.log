@@ -1,0 +1,17 @@
+bin=
+conf
+logs
+lua
+pages
+policy
+certs
+default-http.conf
+default-https.conf
+hooks
+http-logging.conf
+nginx.conf
+sites
+stream-logging.conf
+streams
+/opt/cdn-relay/run/009-test.sh: 5: -V: not found
+/opt/cdn-relay/run/009-test.sh: 6: -t: not found
