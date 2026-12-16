@@ -15,6 +15,9 @@ http {
     proxy_request_buffering {{on .Settings.Values.proxy_request_buffering}};
     proxy_buffering {{on .Settings.Values.proxy_buffering}};
     proxy_cache_path '{{.Settings.Values.cache_dir}}' keys_zone=cdn_cache:10m max_size={{.Settings.Values.proxy_cache_max_size}};
+    # S8: the Edge prefix is root-only, so worker temp files live in the worker-owned cache directory.
+    proxy_temp_path '{{.Settings.Values.cache_dir}}/proxy_temp';
+    client_body_temp_path '{{.Settings.Values.cache_dir}}/client_body_temp';
     proxy_cache_methods {{join .Settings.Values.proxy_cache_methods}};
     proxy_http_version {{.Settings.Values.proxy_http_version}};
     proxy_max_temp_file_size {{.Settings.Values.proxy_max_temp_file_size}};

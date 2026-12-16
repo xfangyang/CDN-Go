@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -116,6 +117,31 @@ func TestS8SafeDirectoryModeAcceptsSystemGroupWritable(t *testing.T) {
 		}
 		if got := safeDirectoryMode(info); got != tc.want {
 			t.Fatalf("%s: got %v want %v", name, got, tc.want)
+		}
+	}
+}
+
+// S8: the Edge prefix is root-only (0700), so a worker (nobody) cannot reach
+// <prefix>/proxy_temp; proxy and body temp files must live in the cache directory.
+func TestS8WorkerTempPathsLiveInCacheDirectory(t *testing.T) {
+	work := t.TempDir()
+	dir := filepath.Join(work, "rendered")
+	r := Renderer{EdgeRoot: filepath.Join(work, "edge"), RuntimeHome: filepath.Join(work, "openresty")}
+	b := configbundle.Empty(configbundle.Node{ID: "1", AreaID: "1", Type: "L1", IPs: []string{"192.0.2.40"}}, configbundle.Keys{Day: "2026-10-21", Current: base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{0x54}, 32))})
+	if _, err := r.Render(dir, b, configbundle.Metadata{NodeID: 1, Version: 1, Schema: 1, SHA256: strings.Repeat("a", 64)}); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "conf/nginx.conf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cache := regexp.MustCompile(`proxy_cache_path '([^']+)'`).FindStringSubmatch(string(raw))
+	if cache == nil {
+		t.Fatal("no proxy_cache_path")
+	}
+	for _, want := range []string{"proxy_temp_path '" + cache[1] + "/proxy_temp';", "client_body_temp_path '" + cache[1] + "/client_body_temp';"} {
+		if !strings.Contains(string(raw), want) {
+			t.Fatal("missing worker-accessible temp path", want)
 		}
 	}
 }
