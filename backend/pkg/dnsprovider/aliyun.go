@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/url"
 	"sort"
 	"strconv"
@@ -247,9 +248,37 @@ func (d *aliyun) weightReady(ctx context.Context, z Zone, r Record) error {
 	}
 	return failure("aliyun", "UpsertRecord", Protocol, "PAGINATION_LIMIT")
 }
+func isWeightGroupDisabled(err error) bool {
+	var e *Error
+	return errors.As(err, &e) && e.Kind == Precondition && e.Code == "WEIGHT_GROUP_DISABLED"
+}
+
+// enableWeight opens Aliyun's weight (DNS SLB) switch for one subdomain, type and
+// line. Owner decision 2026-12-16 (supersedes the "never open it implicitly"
+// part of U-054/U-060): without it a fresh line-group label can never get a
+// weighted record, because the switch cannot be opened before the first use.
+func (d *aliyun) enableWeight(ctx context.Context, z Zone, r Record) error {
+	sub := r.Name
+	if r.Name == z.Name {
+		sub = "@." + z.Name
+	}
+	var out struct {
+		Request string `json:"RequestId"`
+	}
+	return d.call(ctx, "SetDNSSLBStatus", url.Values{"DomainName": {z.Name}, "SubDomain": {sub}, "Type": {r.Type}, "Line": {r.NativeLineID}, "Open": {"true"}}, &out, true)
+}
 func (d *aliyun) write(ctx context.Context, z Zone, r Record, create bool) (Record, error) {
 	if err := d.weightReady(ctx, z, r); err != nil {
-		return Record{}, err
+		if !isWeightGroupDisabled(err) {
+			return Record{}, err
+		}
+		if err = d.enableWeight(ctx, z, r); err != nil {
+			return Record{}, err
+		}
+		// Read back: the switch must really be on before any record is written.
+		if err = d.weightReady(ctx, z, r); err != nil {
+			return Record{}, err
+		}
 	}
 	action := "UpdateDomainRecord"
 	v := url.Values{"RR": {relative(r.Name, z)}, "Type": {r.Type}, "Value": {r.Values[0]}, "TTL": {strconv.FormatInt(r.TTL, 10)}, "Line": {r.NativeLineID}}

@@ -59,6 +59,10 @@
         "Domain": []
       }
     },
+    "weight_enable": {
+      "RequestId": "FAKE_M401_REQUEST",
+      "RecordCount": 0
+    },
     "weight_on": {
       "RequestId": "FAKE_M401_REQUEST",
       "TotalCount": 1,

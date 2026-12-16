@@ -143,7 +143,7 @@ func (r *replay) roundTrip(req *http.Request) (*http.Response, error) {
 }
 func (r *replay) phase(q request) string {
 	if r.profile == "aliyun" {
-		return map[string]string{"DescribeDomainInfo": "zone", "DescribeDomains": "verify", "DescribeDomainRecords": "page", "DescribeDomainRecordInfo": "get", "AddDomainRecord": "write", "UpdateDomainRecord": "write", "DeleteDomainRecord": "delete", "DescribeDNSSLBSubDomains": "weight_on", "UpdateDNSSLBWeight": "weight"}[q.Action]
+		return map[string]string{"DescribeDomainInfo": "zone", "DescribeDomains": "verify", "DescribeDomainRecords": "page", "DescribeDomainRecordInfo": "get", "AddDomainRecord": "write", "UpdateDomainRecord": "write", "DeleteDomainRecord": "delete", "DescribeDNSSLBSubDomains": "weight_on", "SetDNSSLBStatus": "weight_enable", "UpdateDNSSLBWeight": "weight"}[q.Action]
 	}
 	if r.profile == "dnspod_tc" {
 		return map[string]string{"DescribeDomain": "zone", "DescribeDomainList": "verify", "DescribeRecordLineList": "lines", "DescribeRecordList": "page", "DescribeRecord": "get", "CreateRecord": "write", "ModifyRecord": "write", "DeleteRecord": "delete"}[q.Action]
@@ -192,7 +192,7 @@ func (r *replay) mutations() []request {
 	rows := []request{}
 	for _, q := range r.requests {
 		phase := r.phase(q)
-		if phase == "write" || phase == "delete" || phase == "weight" {
+		if phase == "write" || phase == "delete" || phase == "weight" || phase == "weight_enable" {
 			rows = append(rows, q)
 		}
 	}
@@ -438,8 +438,43 @@ func TestM401NoImplicitAdoptionOrGroupSwitch(t *testing.T) {
 	}
 	_, err := p.UpsertRecord(context.Background(), z, Record{Name: "m401." + testDomain, Type: "A", Values: []string{"192.0.2.20"}, TTL: 600, Weight: &weight})
 	e := requireKind(t, err, Precondition)
-	if e.Uncertain || len(router.mutations()) != 0 {
-		t.Fatal("weight prerequisite changed provider state")
+	// S8 owner decision: the switch is opened once, but no record is written
+	// while the read-back still says it is off.
+	if e.Uncertain || len(router.mutations()) != 1 || router.phase(router.mutations()[0]) != "weight_enable" {
+		t.Fatal("weight prerequisite wrote records before the switch was confirmed on")
+	}
+}
+
+// S8 (U-054 amended): a disabled weight group is opened automatically, then the record is written.
+func TestS8AliyunOpensWeightGroupBeforeWeightedWrite(t *testing.T) {
+	p, router, z := newReplay(t, "aliyun")
+	weight := int64(1)
+	opened := false
+	router.override = func(q request, phase string, raw json.RawMessage) (int, []byte) {
+		switch phase {
+		case "weight_enable":
+			opened = true
+			if q.Form.Get("Open") != "true" || q.Form.Get("Type") != "A" || q.Form.Get("DomainName") == "" || q.Form.Get("SubDomain") == "" {
+				t.Errorf("bad SetDNSSLBStatus request %v", q.Form)
+			}
+		case "weight_on":
+			if !opened {
+				doc := jsonObject(t, raw)
+				doc["SlbSubDomains"].(map[string]any)["SlbSubDomain"].([]any)[0].(map[string]any)["Open"] = false
+				return 200, encodeObject(t, doc)
+			}
+		}
+		return 200, raw
+	}
+	if _, err := p.UpsertRecord(context.Background(), z, Record{Name: "m401." + testDomain, Type: "A", Values: []string{"192.0.2.20"}, TTL: 600, Weight: &weight}); err != nil {
+		t.Fatal(err)
+	}
+	phases := []string{}
+	for _, q := range router.mutations() {
+		phases = append(phases, router.phase(q))
+	}
+	if strings.Join(phases, ",") != "weight_enable,write,weight" {
+		t.Fatalf("unexpected mutation order %v", phases)
 	}
 }
 
