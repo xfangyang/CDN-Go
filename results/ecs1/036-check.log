@@ -1,0 +1,6 @@
+Elasticsearch is running at https://172.31.192.1:9200 and the master was restarted (TEST ONLY).
+ok  	cdn-go/tools/e2e	77.505s
+cdn-s8-es Up 7 minutes
+cdn-s8-redis Up 4 hours
+cdn-s8-postgres Up 4 hours
+INITIALIZE|ENSURE_KEY|WAITING|LIFECYCLE_STAGE_FAILED
