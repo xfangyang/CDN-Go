@@ -1,0 +1,4 @@
+ExecStart=/opt/cdn-go-s8/bin/cdn-master api --conf /opt/cdn-go-s8/master-configs
+admin-login.txt bin cache cdn-s8-license-api.env cdn-s8-master-api.env cdn-s8-master-task.env es-ca.pem es.env files license-configs license-releases license-test-only-initial.txt license-test-only-keys.json license-test-only-release.pem license-test-only-signing.pem license-tls master-configs master-test-only-config-signing.pem master-test-only-file-url.key master-test-only-keys.json master-tls node-artifacts node-bootstrap pnpm-install.log postgres.env postgres-password prepare-es.log prepare.log systemd test-only-browser-ca.pem test-only-node-artifacts web-build.log 
+conf dir: /opt/cdn-go-s8/master-configs
+fixture.yaml
