@@ -1,0 +1,3 @@
+Started cdn-agent.service - CDN Go node agent.
+2026/12/16 14:48:47 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/16 14:49:47 Agent operation failed: AGENT_HTTP_500_REJECTED
