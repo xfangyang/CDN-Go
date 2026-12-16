@@ -1,0 +1,24 @@
+--- FAIL: TestS8PrepareES (848.69s)
+    s8_es_test.go:114: 
+        	Error Trace:	/opt/cdn-go-src/backend/tools/e2e/s8_es_test.go:114
+        	Error:      	Received unexpected error:
+        	            	browser Elasticsearch TLS request failed
+        	Test:       	TestS8PrepareES
+FAIL
+FAIL	cdn-go/tools/e2e	848.730s
+FAIL
+ES preparation failed; log: /opt/cdn-go-s8/prepare-es.log
+--- FAIL: TestS8PrepareES (848.69s)
+    s8_es_test.go:114: 
+        	Error Trace:	/opt/cdn-go-src/backend/tools/e2e/s8_es_test.go:114
+        	Error:      	Received unexpected error:
+        	            	browser Elasticsearch TLS request failed
+        	Test:       	TestS8PrepareES
+FAIL
+FAIL	cdn-go/tools/e2e	848.730s
+FAIL
+cdn-s8-es Up 45 minutes
+cdn-s8-redis Up 3 hours
+cdn-s8-postgres Up 3 hours
+INITIALIZE|ENSURE_KEY|WAITING|LIFECYCLE_STAGE_FAILED
+Mem:            7526        2320         134          55        5433        5206
