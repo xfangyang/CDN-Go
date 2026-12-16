@@ -1,0 +1,20 @@
+ERROR:  column "node_type" does not exist
+LINE 1: select id,status,node_type,enabled,last_heartbeat_at from cd...
+                         ^
+-[ RECORD 1 ]--------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+id                   | 1
+created_at           | 2026-12-16 06:57:01.496254+00
+updated_at           | 2026-12-16 06:57:10.148484+00
+node_id              | 1
+desired_version      | 1
+applied_version      | 0
+requested_generation | 1
+built_generation     | 1
+status               | FAILED
+last_error           | CONFIG_SYNTAX_FAILED
+key_day              | 2026-12-16
+keys_ciphertext      | enc:v1:test-only:DbtA1otBRwh-7SBHwW1LLdzZy4oOjLnBGDpcY915jo2WYf0KgYg8VGYunSigweW2yz370D1D1OpuP3POfWPBHL-L_S7OrC7KhYL7WBu5QH0MJ-CO-ibdmraqhFPcaWIix7pT_J9UjuUNuzUhBb4DJ64swRoLYw
+
+ERROR:  column "type" does not exist
+LINE 1: select id,type,status,left(coalesce(last_error,''),120) from...
+                  ^
