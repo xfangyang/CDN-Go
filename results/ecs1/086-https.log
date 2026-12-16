@@ -1,0 +1,15 @@
+master rebuilt and restarted (TEST ONLY)
+-- http
+code=200 ver=1.1
+-- https h1.1
+code=200 ver=1.1 verify=0
+-- https h2
+HTTP/2 200 
+via: L1:1
+x-cache-status: HIT from L1:1
+-- h2 again
+code=200 ver=2
+-- cert
+issuer=C = US, O = Let's Encrypt, CN = YE2
+ALPN protocol: h2
+Verify return code: 0 (ok)
