@@ -1,0 +1,8 @@
+2026/12/16 22:18:33 [crit] 90328#90328: *57226 open() "/opt/cdn-go/edge/proxy_temp/8/00/0000000008" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:18:34 [crit] 90328#90328: *57230 open() "/opt/cdn-go/edge/proxy_temp/9/00/0000000009" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:18:35 [crit] 90328#90328: *57234 open() "/opt/cdn-go/edge/proxy_temp/0/01/0000000010" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:19:10 [crit] 90328#90328: *57321 open() "/opt/cdn-go/edge/proxy_temp/1/01/0000000011" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+drwx--x--x 11 root   root 4096 Dec 16 22:08 /opt/cdn-go/edge
+drwx------  2 nobody root 4096 Dec 16 15:15 /opt/cdn-go/edge/proxy_temp
+drwxr-xr-x 7 root root 4096 Dec 16 14:48 /opt
+drwx------ 5 root root 4096 Dec 16 14:48 /opt/cdn-go
