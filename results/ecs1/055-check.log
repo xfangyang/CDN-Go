@@ -1,0 +1,4 @@
+master rebuilt and restarted (TEST ONLY)
+== 84a82q70l2qf.pulsehighspeedcdn.com
+== 0wqt0dgqosq6.pulsehighspeedcdn.com
+msg="dns provider failure: dnsprovider aliyun UpsertRecord: PRECONDITION_FAILED (WEIGHT_GROUP_DISABLED)" service.id=admin-service service.instance=cdn-go-admin-
