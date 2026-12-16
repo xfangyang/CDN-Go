@@ -1,0 +1,9 @@
+-- request 1
+curl exit=0
+-- request 2
+curl exit=0
+-- request 3
+curl exit=0
+active
+active
+Dec 16 22:10:07 iZt4nii02z9tkgqhtnibckZ cdn-agent[46209]: 2026/12/16 22:10:07 Agent operation failed: Post "https://172.31.192.1:18443/agent/v1/heartbeat": dial tcp 172.31.192.1:18443: connect: connection refused
