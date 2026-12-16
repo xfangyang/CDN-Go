@@ -1,0 +1,15 @@
+== Filebeat 9.5.4
+== PostgreSQL and Redis (Docker, loopback only)
+== Frontend dependencies
+== Frontend portals (slow on small hosts; later steps reuse the turbo cache)
+== Build, sign node release, migrate, activate (takes several minutes)
+83576 /bin/sh /opt/cdn-relay/relay.sh loop
+85452 go test -count=1 -timeout 180m -tags integration,s8_testenv -run ^TestS8PrepareTestEnvironment$ ./tools/
+86070 /tmp/go-build1378007124/b001/e2e.test -test.paniconexit0 -test.count=1 -test.timeout=3h0m0s -test.run=^T
+86242 go -C /opt/cdn-go-src/backend build -tags=production -trimpath -ldflags=-s -w -X cdn-go/pkg/licenseclien
+90626 /bin/sh /opt/cdn-relay/relay.sh loop
+90627 timeout 4h sh /opt/cdn-relay/run/006-check.sh
+90629 sh /opt/cdn-relay/run/006-check.sh
+inactive
+inactive
+inactive
