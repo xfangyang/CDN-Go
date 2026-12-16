@@ -1,0 +1,16 @@
+  tls_cert_file: "/opt/cdn-go-s8/portal-tls/fullchain.pem"
+  tls_key_file: "/opt/cdn-go-s8/portal-tls/privkey.pem"
+active
+active
+Dec 17 00:16:38 iZt4nii02z9tkgqhtnibclZ cdn-master[140154]: Error: private material requires a bounded regular 0600 file
+Dec 17 00:16:44 iZt4nii02z9tkgqhtnibclZ cdn-master[140164]: Error: private material requires a bounded regular 0600 file
+== admin.47-237-111-116.sslip.io
+code=404 verify=0
+issuer=C = US, O = Let's Encrypt, CN = YE1
+notAfter=Mar 16 15:11:03 2027 GMT
+== user.47-237-111-116.sslip.io
+code=200 verify=0
+issuer=C = US, O = Let's Encrypt, CN = YE1
+notAfter=Mar 16 15:11:03 2027 GMT
+== node comm 18443
+issuer=CN = TEST ONLY S8 master CA
