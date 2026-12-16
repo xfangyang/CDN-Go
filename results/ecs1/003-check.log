@@ -1,0 +1,8 @@
+== Filebeat 9.5.4
+== PostgreSQL and Redis (Docker, loopback only)
+== Frontend dependencies
+== Frontend portals (slow on small hosts; later steps reuse the turbo cache)
+go: module cache not found: neither GOMODCACHE nor GOPATH is set
+frontend build failed; log: /opt/cdn-go-s8/web-build.log
+go: module cache not found: neither GOMODCACHE nor GOPATH is set
+Mem:            3627         589        1396          30        1938        3037
