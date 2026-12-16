@@ -1,0 +1,6 @@
+755 root:root /
+755 root:root /var
+775 root:syslog /var/log
+755 root:root /opt
+700 root:root /opt/cdn-go
+ls: cannot access '/var/log/cdn-go': No such file or directory
