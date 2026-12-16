@@ -268,15 +268,17 @@ func (d *aliyun) enableWeight(ctx context.Context, z Zone, r Record) error {
 	return d.call(ctx, "SetDNSSLBStatus", url.Values{"DomainName": {z.Name}, "SubDomain": {sub}, "Type": {r.Type}, "Line": {r.NativeLineID}, "Open": {"true"}}, &out, true)
 }
 func (d *aliyun) write(ctx context.Context, z Zone, r Record, create bool) (Record, error) {
+	// Aliyun can only open the weight switch for a subdomain that already has a
+	// record (S8 real-account run: SetDNSSLBStatus is rejected otherwise), so a
+	// new record is written first and the switch is opened afterwards.
+	openAfterWrite := false
 	if err := d.weightReady(ctx, z, r); err != nil {
 		if !isWeightGroupDisabled(err) {
 			return Record{}, err
 		}
-		if err = d.enableWeight(ctx, z, r); err != nil {
-			return Record{}, err
-		}
-		// Read back: the switch must really be on before any record is written.
-		if err = d.weightReady(ctx, z, r); err != nil {
+		if create {
+			openAfterWrite = true
+		} else if err = d.openWeight(ctx, z, r); err != nil {
 			return Record{}, err
 		}
 	}
@@ -301,19 +303,34 @@ func (d *aliyun) write(ctx context.Context, z Zone, r Record, create bool) (Reco
 	}
 	r.ID = result.ID
 	if r.Weight != nil {
-		if err := d.call(ctx, "UpdateDNSSLBWeight", url.Values{"RecordId": {r.ID}, "Weight": {strconv.FormatInt(*r.Weight, 10)}}, &result, true); err != nil {
-			if e, ok := err.(*Error); ok {
+		partial := func(err error) (Record, error) {
+			var e *Error
+			if errors.As(err, &e) {
 				e.Uncertain, e.PartialRecordID = true, r.ID
 			}
 			return r, err
 		}
+		if openAfterWrite {
+			if err := d.openWeight(ctx, z, r); err != nil {
+				return partial(err)
+			}
+		}
+		if err := d.call(ctx, "UpdateDNSSLBWeight", url.Values{"RecordId": {r.ID}, "Weight": {strconv.FormatInt(*r.Weight, 10)}}, &result, true); err != nil {
+			return partial(err)
+		}
 		if result.ID != r.ID {
-			e := failure("aliyun", "UpdateDNSSLBWeight", Protocol, "RECORD_ID")
-			e.Uncertain, e.PartialRecordID = true, r.ID
-			return r, e
+			return partial(failure("aliyun", "UpdateDNSSLBWeight", Protocol, "RECORD_ID"))
 		}
 	}
 	return r, nil // Provider acknowledgement only; M4-02 must read back.
+}
+
+// openWeight opens the switch and reads it back; the caller decides when it is safe to call.
+func (d *aliyun) openWeight(ctx context.Context, z Zone, r Record) error {
+	if err := d.enableWeight(ctx, z, r); err != nil {
+		return err
+	}
+	return d.weightReady(ctx, z, r)
 }
 func (d *aliyun) remove(ctx context.Context, _ Zone, id string) error {
 	var result struct {

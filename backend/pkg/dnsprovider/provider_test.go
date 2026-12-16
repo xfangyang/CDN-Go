@@ -438,14 +438,18 @@ func TestM401NoImplicitAdoptionOrGroupSwitch(t *testing.T) {
 	}
 	_, err := p.UpsertRecord(context.Background(), z, Record{Name: "m401." + testDomain, Type: "A", Values: []string{"192.0.2.20"}, TTL: 600, Weight: &weight})
 	e := requireKind(t, err, Precondition)
-	// S8 owner decision: the switch is opened once, but no record is written
-	// while the read-back still says it is off.
-	if e.Uncertain || len(router.mutations()) != 1 || router.phase(router.mutations()[0]) != "weight_enable" {
-		t.Fatal("weight prerequisite wrote records before the switch was confirmed on")
+	// S8 owner decision: a new record is written, the switch is opened once, and a
+	// switch that still reads back off is reported as a partial effect to read back.
+	phases := []string{}
+	for _, q := range router.mutations() {
+		phases = append(phases, router.phase(q))
+	}
+	if !e.Uncertain || e.PartialRecordID != testRecordID || strings.Join(phases, ",") != "write,weight_enable" {
+		t.Fatalf("weight prerequisite not reported as partial effect: %v %v", phases, e)
 	}
 }
 
-// S8 (U-054 amended): a disabled weight group is opened automatically, then the record is written.
+// S8 (U-054 amended): a disabled weight group is opened automatically after the new record exists.
 func TestS8AliyunOpensWeightGroupBeforeWeightedWrite(t *testing.T) {
 	p, router, z := newReplay(t, "aliyun")
 	weight := int64(1)
@@ -473,7 +477,7 @@ func TestS8AliyunOpensWeightGroupBeforeWeightedWrite(t *testing.T) {
 	for _, q := range router.mutations() {
 		phases = append(phases, router.phase(q))
 	}
-	if strings.Join(phases, ",") != "weight_enable,write,weight" {
+	if strings.Join(phases, ",") != "write,weight_enable,weight" {
 		t.Fatalf("unexpected mutation order %v", phases)
 	}
 }
