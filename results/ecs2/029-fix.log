@@ -1,0 +1,14 @@
+-- request 1
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=60
+X-Cache-Status: MISS from L1:1
+-- request 2
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=60
+X-Cache-Status: HIT from L1:1
+-- request 3
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=60
+X-Cache-Status: HIT from L1:1
+2026/12/16 22:18:35 [crit] 90328#90328: *57234 open() "/opt/cdn-go/edge/proxy_temp/0/01/0000000010" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
+2026/12/16 22:19:10 [crit] 90328#90328: *57321 open() "/opt/cdn-go/edge/proxy_temp/1/01/0000000011" failed (13: Permission denied) while reading upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8081/", host: "awm.pulsescdn.com"
