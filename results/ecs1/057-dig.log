@@ -1,0 +1,8 @@
+== 84a82q70l2qf.pulsehighspeedcdn.com
+== 0wqt0dgqosq6.pulsehighspeedcdn.com
+  id  | status | attempts |        next_attempt_at        |       left        
+------+--------+----------+-------------------------------+-------------------
+ 1526 | RETRY  |        4 | 2026-12-16 13:59:50.331714+00 | DNS_RECORD_FAILED
+(1 row)
+
+Wed Dec 16 01:42:41 PM UTC 2026
