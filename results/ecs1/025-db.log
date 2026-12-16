@@ -1,0 +1,60 @@
+-[ RECORD 1 ]------------+-----------------------------------------------------------------------------
+id                       | 18
+created_at               | 2026-12-16 06:53:03.072618+00
+updated_at               | 2026-12-16 06:53:03.192362+00
+idempotency_key          | telemetry:7c6ef49fff5b54186b0dae8a934741498191ae9e220bcb93c488a1ab9ee08cc9:1
+name                     | 同步节点统计到 ES
+type                     | ES_PROJECT
+resource_type            | node
+resource_id              | 1
+depends_on               | null
+priority                 | 0
+started_at               | 2026-12-16 06:53:03.173762+00
+cancel_requested_at      | 
+failure_alert            | f
+failures                 | 1
+outbox_id                | 18
+license_wait_started_at  | 
+license_wait_nanoseconds | 0
+-[ RECORD 2 ]------------+-----------------------------------------------------------------------------
+id                       | 17
+created_at               | 2026-12-16 06:52:48.077332+00
+updated_at               | 2026-12-16 06:52:49.180727+00
+idempotency_key          | telemetry:e5e61121378a28697b1292960c87962bbe0167d6a73dba1f0466870c0d33b02a:1
+name                     | 同步节点统计到 ES
+type                     | ES_PROJECT
+resource_type            | node
+resource_id              | 1
+depends_on               | null
+priority                 | 0
+started_at               | 2026-12-16 06:52:49.161115+00
+cancel_requested_at      | 
+failure_alert            | f
+failures                 | 1
+outbox_id                | 17
+license_wait_started_at  | 
+license_wait_nanoseconds | 0
+-[ RECORD 3 ]------------+-----------------------------------------------------------------------------
+id                       | 16
+created_at               | 2026-12-16 06:52:33.069476+00
+updated_at               | 2026-12-16 06:52:33.617494+00
+idempotency_key          | telemetry:5087b2444c7ba8113f05f0c1db2abd6c8886cd25947d79a5356a2410b88b6ac0:1
+name                     | 同步节点统计到 ES
+type                     | ES_PROJECT
+resource_type            | node
+resource_id              | 1
+depends_on               | null
+priority                 | 0
+started_at               | 2026-12-16 06:52:33.593918+00
+cancel_requested_at      | 
+failure_alert            | f
+failures                 | 1
+outbox_id                | 16
+license_wait_started_at  | 
+license_wait_nanoseconds | 0
+
+-[ RECORD 1 ]-----------
+id      | 1
+status  | PENDING_INIT
+main_ip | 47.236.205.175
+
