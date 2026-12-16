@@ -1,0 +1,8 @@
+acme.lua cache.lua error_page.lua fingerprint.lua health.lua init.lua l2.lua l2_schema.lua l2_select.lua logger.lua metering.lua metering_rpc.lua package_limit.lua package_monitor.lua policy.lua proxy.lua redact.lua router.lua site_rules.lua waf 
+cache.lua error_page.lua init.lua l2.lua l2_schema.lua l2_select.lua logger.lua metering.lua metering_rpc.lua policy.lua proxy.lua redact.lua router.lua 
+drwx------ 9 root root 4096 Dec 16 14:48 /opt/cdn-go/edge/runtime
+drwx------ 7 root root 4096 Dec 16 14:48 /opt/cdn-go/edge/runtime/lualib
+drwx------ 3 root root 4096 Dec 16 14:48 /opt/cdn-go/edge/runtime/lualib/cdn
+111:2026/12/16 23:03:13 [error] 90329#90329: *63508 lua entry thread aborted: runtime error: content_by_lua(...t/bundles/6/runtime/conf/sites/1.conf:13):1: module 'cdn.acme' not found:
+144:2026/12/16 23:16:41 [error] 90328#90328: *65399 lua entry thread aborted: runtime error: content_by_lua(...t/bundles/6/runtime/conf/sites/1.conf:13):1: module 'cdn.acme' not found:
+177:2026/12/16 23:17:50 [error] 90328#90328: *65559 lua entry thread aborted: runtime error: content_by_lua(...t/bundles/6/runtime/conf/sites/1.conf:13):1: module 'cdn.acme' not found:
