@@ -5,3 +5,5 @@ http  code=200 ver=1.1
 https code=200 ver=2
 http  code=200 ver=1.1
 https code=200 ver=2
+master after: active active
+portal code=200 verify=0
