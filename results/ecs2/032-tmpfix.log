@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+Date: Wed, 16 Dec 2026 15:23:39 GMT
+Content-Type: text/plain
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-store
+Server: cdn-go
+
+abcdefghijklmnop_0123-XYZ.thumbprintthumbprintthumbprint1234
