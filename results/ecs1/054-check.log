@@ -1,0 +1,4 @@
+88977 sh scripts/s8/rebuild-master.sh
+91126 /usr/local/go/pkg/tool/linux_amd64/compile -o /tmp/go-build1767882335/b001/_pkg_.a -trimpath /opt/cdn-go-src/backe
+-rwx------ 1 root root 263934114 2026-12-16 18:59:33.247098350 +0800 /opt/cdn-go-s8/bin/cdn-master
+Wed Dec 16 09:30:45 PM CST 2026
