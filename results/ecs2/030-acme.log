@@ -1,0 +1,18 @@
+drwx------ 2 root root 4096 Dec 16 23:03 /opt/cdn-go/edge/acme
+total 8
+drwx------  2 root root 4096 Dec 16 23:03 .
+drwx--x--x 12 root root 4096 Dec 16 22:41 ..
+-- local probe
+HTTP/1.1 500 Internal Server Error
+Date: Wed, 16 Dec 2026 15:16:41 GMT
+Content-Type: text/html
+Content-Length: 174
+Connection: close
+Server: cdn-go
+
+<html>
+-- error log
+	no file '/opt/cdn-openresty/lualib/cdn/acme.so'
+	no file './cdn/acme.so'
+	no file '/usr/local/lib/lua/5.1/cdn/acme.so'
+	content_by_lua(...t/bundles/6/runtime/conf/sites/1.conf:13):1: in main chunk, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET /.well-known/acme-challenge/probe HTTP/1.1", host: "awm.pulsescdn.com"
