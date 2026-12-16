@@ -43,7 +43,10 @@ type acmeTokenPayload struct {
 
 const acmeSettingSecretAAD = "master:settings:acme:secret"
 
-func acmeAccountAAD(kind string) string { return "master:acme:account:" + kind }
+// The startup secret maintenance (secret_rotation_repo.go) opens every cdn_setting
+// secret with the section-level AAD, so account rows must use it too; the row key
+// already separates the CAs.
+func acmeAccountAAD(string) string { return acmeSettingSecretAAD }
 
 func isACMEType(t certificate.Type) bool {
 	return t == certificate.TypeLETSENCRYPT || t == certificate.TypeZEROSSL
