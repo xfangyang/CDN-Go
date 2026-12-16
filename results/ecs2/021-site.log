@@ -1,0 +1,28 @@
+-- request 1
+HTTP/1.1 200 OK
+Date: Wed, 16 Dec 2026 14:04:10 GMT
+Content-Type: text/html
+Content-Length: 34
+Connection: keep-alive
+Last-Modified: Wed, 16 Dec 2026 07:35:59 GMT
+Cache-Control: public, max-age=60
+Server: cdn-go
+Via: L1:1
+X-Cache-Status: MISS from L1:1
+
+-- request 2
+HTTP/1.1 200 OK
+Date: Wed, 16 Dec 2026 14:04:11 GMT
+Content-Type: text/html
+Content-Length: 34
+Connection: keep-alive
+Last-Modified: Wed, 16 Dec 2026 07:35:59 GMT
+Cache-Control: public, max-age=60
+Server: cdn-go
+Via: L1:1
+X-Cache-Status: MISS from L1:1
+
+-- body
+S9 origin v1 2026-12-16T07:35:59Z
+-- https/h2
+code=000 ver=0
