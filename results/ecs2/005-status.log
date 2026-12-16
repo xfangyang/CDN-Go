@@ -1,0 +1,7 @@
+active
+inactive
+inactive
+  cdn-agent.service loaded active running CDN Go node agent
+  cdn-relay.service loaded active running CDN-Go S8 test job relay (remove after S8/S9)
+Started cdn-agent.service - CDN Go node agent.
+2026/12/16 14:48:47 Agent operation failed: AGENT_HTTP_500_REJECTED
