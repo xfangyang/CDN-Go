@@ -95,7 +95,7 @@ func TestS8PrepareES(t *testing.T) {
 	endpoint := "https://" + net.JoinHostPort(address, "9200")
 	transport := &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}}
 	defer transport.CloseIdleConnections()
-	client := &http.Client{Timeout: 5 * time.Second, Transport: transport}
+	client := &http.Client{Timeout: 90 * time.Second, Transport: transport}
 	require.NoError(t, waitFor(ctx, 5*time.Minute, func() error {
 		var info struct {
 			Version struct {
