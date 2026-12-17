@@ -1,7 +1,9 @@
 package biz
 
 import (
+	"encoding/json"
 	"net/netip"
+	"os"
 	"strings"
 	"testing"
 )
@@ -119,5 +121,60 @@ func TestRACL03StreamACLAcceptsOnlyIPAndRanges(t *testing.T) {
 	}
 	if _, err = NormalizeStreamACL(good, 1); err == nil {
 		t.Error("the rule limit must be enforced")
+	}
+}
+
+type aclFixtureFile struct {
+	Request map[string]any `json:"request"`
+	Cases   []struct {
+		Name       string         `json:"name"`
+		Request    map[string]any `json:"request"`
+		Conditions []CCCondition  `json:"conditions"`
+		Want       bool           `json:"want"`
+	} `json:"cases"`
+}
+
+func aclRequestFrom(t *testing.T, m map[string]any) ACLRequest {
+	t.Helper()
+	str := func(k string) string { v, _ := m[k].(string); return v }
+	req := ACLRequest{Host: str("host"), URI: str("uri"), URIPath: str("uri_path"), Method: str("method"), UA: str("ua"),
+		Referer: str("referer"), Country: str("country"), ASN: str("asn"), Province: str("province"), City: str("city"),
+		ISP: str("isp"), HTTPVersion: str("http_version"), AcceptLanguage: str("accept_language"), TLSFingerprint: str("tls_fingerprint"),
+		Headers: map[string]string{}}
+	if ip := str("ip"); ip != "" {
+		req.IP = netip.MustParseAddr(ip)
+	}
+	if h, ok := m["headers"].(map[string]any); ok {
+		for k, v := range h {
+			req.Headers[k], _ = v.(string)
+		}
+	}
+	return req
+}
+
+// M7-02: the Go reference and the node Lua matcher answer the shared cases the same way.
+func TestM702SharedConditionFixtures(t *testing.T) {
+	raw, err := os.ReadFile("../../../../../../edge/test/fixtures/cc-conditions.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file aclFixtureFile
+	if err = json.Unmarshal(raw, &file); err != nil {
+		t.Fatal(err)
+	}
+	if len(file.Cases) < 30 {
+		t.Fatalf("fixture shrank to %d cases", len(file.Cases))
+	}
+	for _, c := range file.Cases {
+		merged := map[string]any{}
+		for k, v := range file.Request {
+			merged[k] = v
+		}
+		for k, v := range c.Request {
+			merged[k] = v
+		}
+		if got := MatchACLConditions(c.Conditions, aclRequestFrom(t, merged)); got != c.Want {
+			t.Errorf("%s: got %v want %v", c.Name, got, c.Want)
+		}
 	}
 }

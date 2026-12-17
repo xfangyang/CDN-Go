@@ -24,3 +24,4 @@ files["lua/cdn/metering_rpc.lua"] = { globals = { "ngx" } }
 for _, module in ipairs({ "acme", "cache", "l2", "l2_schema", "proxy", "site_rules" }) do
     files["lua/cdn/" .. module .. ".lua"] = { globals = { "ngx" } }
 end
+files["lua/cdn/cc/*.lua"] = { globals = { "ngx" } }
