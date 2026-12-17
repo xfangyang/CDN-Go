@@ -149,7 +149,7 @@ type StreamService struct {
 }
 
 var (
-	_ admin.StreamServiceHTTPServer   = (*StreamService)(nil)
+	_ admin.StreamServiceHTTPServer  = (*StreamService)(nil)
 	_ user.MyStreamServiceHTTPServer = (*MyStreamService)(nil)
 )
 

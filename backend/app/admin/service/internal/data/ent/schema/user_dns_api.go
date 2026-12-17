@@ -20,7 +20,9 @@ func (UserDNSAPI) Annotations() []schema.Annotation {
 		Checks: map[string]string{"cdn_user_dns_api_revision_positive": "revision > 0"},
 	}}
 }
-func (UserDNSAPI) Mixin() []ent.Mixin { return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}} }
+func (UserDNSAPI) Mixin() []ent.Mixin {
+	return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}}
+}
 func (UserDNSAPI) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("user_id").Positive().Immutable(),

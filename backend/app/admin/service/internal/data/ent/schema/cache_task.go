@@ -17,7 +17,9 @@ type CacheTask struct{ ent.Schema }
 func (CacheTask) Annotations() []schema.Annotation {
 	return []schema.Annotation{entsql.Annotation{Table: "cdn_cache_task"}}
 }
-func (CacheTask) Mixin() []ent.Mixin { return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}} }
+func (CacheTask) Mixin() []ent.Mixin {
+	return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}}
+}
 func (CacheTask) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("user_id").Positive().Immutable(),

@@ -38,6 +38,14 @@ type Tx struct {
 	CacheTask *CacheTaskClient
 	// CacheTaskNode is the client for interacting with the CacheTaskNode builders.
 	CacheTaskNode *CacheTaskNodeClient
+	// CcFilter is the client for interacting with the CcFilter builders.
+	CcFilter *CcFilterClient
+	// CcMatcher is the client for interacting with the CcMatcher builders.
+	CcMatcher *CcMatcherClient
+	// CcRule is the client for interacting with the CcRule builders.
+	CcRule *CcRuleClient
+	// CcRuleGroup is the client for interacting with the CcRuleGroup builders.
+	CcRuleGroup *CcRuleGroupClient
 	// Certificate is the client for interacting with the Certificate builders.
 	Certificate *CertificateClient
 	// CertificateMaterial is the client for interacting with the CertificateMaterial builders.
@@ -433,6 +441,10 @@ func (tx *Tx) init() {
 	tx.CacheQuotaUsage = NewCacheQuotaUsageClient(tx.config)
 	tx.CacheTask = NewCacheTaskClient(tx.config)
 	tx.CacheTaskNode = NewCacheTaskNodeClient(tx.config)
+	tx.CcFilter = NewCcFilterClient(tx.config)
+	tx.CcMatcher = NewCcMatcherClient(tx.config)
+	tx.CcRule = NewCcRuleClient(tx.config)
+	tx.CcRuleGroup = NewCcRuleGroupClient(tx.config)
 	tx.Certificate = NewCertificateClient(tx.config)
 	tx.CertificateMaterial = NewCertificateMaterialClient(tx.config)
 	tx.ChangeOutbox = NewChangeOutboxClient(tx.config)

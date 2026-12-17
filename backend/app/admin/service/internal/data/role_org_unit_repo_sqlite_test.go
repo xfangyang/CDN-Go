@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
+	"cdn-go/app/admin/service/internal/data/enttest"
 	"github.com/stretchr/testify/require"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
-	"cdn-go/app/admin/service/internal/data/enttest"
 )
 
 // newRoleOrgUnitRepoSqlite 用 enttest helper 构造一个可直接做关联 CRUD 的 RoleOrgUnitRepo。

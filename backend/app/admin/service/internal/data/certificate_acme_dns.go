@@ -126,7 +126,9 @@ func newDNSTXT01(p dnsprovider.Provider, ttl int64) *dnsTXT01 {
 }
 
 // Timeout leaves room for slow provider propagation.
-func (p *dnsTXT01) Timeout() (timeout, interval time.Duration) { return 10 * time.Minute, 10 * time.Second }
+func (p *dnsTXT01) Timeout() (timeout, interval time.Duration) {
+	return 10 * time.Minute, 10 * time.Second
+}
 
 func (p *dnsTXT01) Present(ctx context.Context, domain, _, keyAuth string) error {
 	info := dns01.GetChallengeInfo(ctx, domain, keyAuth)

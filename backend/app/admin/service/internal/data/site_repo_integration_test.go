@@ -109,7 +109,7 @@ func TestS2PostgresSiteLifecycle(t *testing.T) {
 		Data: &pb.Site{Remark: trans.Ptr("x")}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"remark"}}})
 	require.Equal(t, "SITE_CONFLICT_REVISION", s2Reason(t, err))
 	updated, err := sites.Update(f.ctx, m506Customer, &pb.UpdateSiteRequest{Id: created.Id, Revision: created.Revision,
-		Data: &pb.Site{Domains: []string{"www.example.test", "api.example.test"}, HttpsEnabled: trans.Ptr(true)},
+		Data:       &pb.Site{Domains: []string{"www.example.test", "api.example.test"}, HttpsEnabled: trans.Ptr(true)},
 		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"domains", "https_enabled"}}})
 	require.NoError(t, err)
 	require.Equal(t, []string{"www.example.test", "api.example.test"}, updated.Domains)

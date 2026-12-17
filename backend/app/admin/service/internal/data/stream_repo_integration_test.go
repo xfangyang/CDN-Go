@@ -104,7 +104,7 @@ func TestRSTREAMPostgresRules(t *testing.T) {
 		Data: &pb.Stream{Listen: trans.Ptr("9100 9102")}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"listen"}}})
 	require.Equal(t, "STREAM_QUOTA_EXCEEDED", s2Reason(t, err))
 	fifth, err = streams.Update(f.ctx, m506Customer, &pb.UpdateStreamRequest{Id: fifth.Id, Revision: fifth.Revision,
-		Data: &pb.Stream{Listen: trans.Ptr("9102"), Balance: pb.StreamBalance_STREAM_BALANCE_HASH_CLIENT_IP.Enum()},
+		Data:       &pb.Stream{Listen: trans.Ptr("9102"), Balance: pb.StreamBalance_STREAM_BALANCE_HASH_CLIENT_IP.Enum()},
 		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"listen", "balance"}}})
 	require.NoError(t, err)
 	require.Equal(t, "9102/tcp", fifth.GetListen())

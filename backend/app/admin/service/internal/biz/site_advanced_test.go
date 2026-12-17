@@ -19,8 +19,8 @@ func TestM603NormalizeSiteAdvanced(t *testing.T) {
 		t.Fatal("empty detection")
 	}
 	in := &pb.SiteAdvanced{Websocket: true,
-		Hotlink:   &pb.SiteHotlink{Mode: pb.SiteHotlinkMode_SITE_HOTLINK_MODE_DENY, Domains: []string{" Evil.Test.Invalid. ", "evil.test.invalid"}},
-		Redirects: []*pb.SiteRedirect{{Host: "Old.Test.Invalid", Pattern: "^/a", Target: " https://new.test.invalid ", Code: 302, KeepPath: true}},
+		Hotlink:    &pb.SiteHotlink{Mode: pb.SiteHotlinkMode_SITE_HOTLINK_MODE_DENY, Domains: []string{" Evil.Test.Invalid. ", "evil.test.invalid"}},
+		Redirects:  []*pb.SiteRedirect{{Host: "Old.Test.Invalid", Pattern: "^/a", Target: " https://new.test.invalid ", Code: 302, KeepPath: true}},
 		ErrorPages: []*pb.SiteErrorPage{{Code: "50x", Html: "<p>x</p>"}, {Code: "404", Html: "<p>y</p>"}}}
 	if _, err := NormalizeSiteAdvanced(in, false); kerrors.Reason(err) != "SITE_WEBSOCKET_NOT_ALLOWED" {
 		t.Fatal("WebSocket needs the package feature", err)

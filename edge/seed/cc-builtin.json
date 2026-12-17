@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "note": "阈值为本项目自定默认值（CDNFly 未公开），见 docs/UNKNOWN.md；种子只在内置规则组不存在时写入，管理员可在管理端修改阈值，重启不会覆盖。",
+  "matchers": [
+    {
+      "code": "ALL",
+      "name": "[内置] 所有请求",
+      "conditions": [
+        {
+          "field": "uri_path",
+          "op": "prefix",
+          "values": [
+            "/"
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "code": "RATE_LOOSE",
+      "name": "[内置] 请求频率（宽松）",
+      "type": "RATE",
+      "params": {
+        "window_seconds": 10,
+        "total_threshold": 200,
+        "url_threshold": 60
+      }
+    },
+    {
+      "code": "JS",
+      "name": "[内置] 无感验证（JS）",
+      "type": "JS",
+      "params": {
+        "window_seconds": 60,
+        "allowed_failures": 3
+      }
+    },
+    {
+      "code": "SHIELD5",
+      "name": "[内置] 5 秒盾",
+      "type": "SHIELD5",
+      "params": {
+        "window_seconds": 60,
+        "allowed_failures": 3
+      }
+    },
+    {
+      "code": "CLICK",
+      "name": "[内置] 点击验证",
+      "type": "CLICK",
+      "params": {
+        "window_seconds": 60,
+        "allowed_failures": 3
+      }
+    },
+    {
+      "code": "CLICK_SIMPLE",
+      "name": "[内置] 点击验证（简单）",
+      "type": "CLICK_SIMPLE",
+      "params": {
+        "window_seconds": 60,
+        "allowed_failures": 3
+      }
+    },
+    {
+      "code": "SLIDE",
+      "name": "[内置] 滑动验证",
+      "type": "SLIDE",
+      "params": {
+        "window_seconds": 60,
+        "allowed_failures": 3
+      }
+    },
+    {
+      "code": "SLIDE_SIMPLE",
+      "name": "[内置] 滑动验证（简单）",
+      "type": "SLIDE_SIMPLE",
+      "params": {
+        "window_seconds": 60,
+        "allowed_failures": 3
+      }
+    },
+    {
+      "code": "CAPTCHA",
+      "name": "[内置] 验证码",
+      "type": "CAPTCHA",
+      "params": {
+        "window_seconds": 60,
+        "allowed_failures": 3
+      }
+    },
+    {
+      "code": "ROTATE",
+      "name": "[内置] 旋转图片",
+      "type": "ROTATE",
+      "params": {
+        "window_seconds": 60,
+        "allowed_failures": 3
+      }
+    }
+  ],
+  "groups": [
+    {
+      "code": "LOOSE",
+      "name": "[内置] 宽松",
+      "sort": 1,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "RATE_LOOSE",
+          "filter2": "SLIDE",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    },
+    {
+      "code": "JS",
+      "name": "[内置] JS 验证",
+      "sort": 2,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "JS",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    },
+    {
+      "code": "SHIELD5",
+      "name": "[内置] 5 秒盾",
+      "sort": 3,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "SHIELD5",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    },
+    {
+      "code": "CLICK",
+      "name": "[内置] 点击验证",
+      "sort": 4,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "CLICK",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    },
+    {
+      "code": "CLICK_SIMPLE",
+      "name": "[内置] 点击验证（简单）",
+      "sort": 5,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "CLICK_SIMPLE",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    },
+    {
+      "code": "SLIDE",
+      "name": "[内置] 滑动验证",
+      "sort": 6,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "SLIDE",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    },
+    {
+      "code": "SLIDE_SIMPLE",
+      "name": "[内置] 滑动验证（简单）",
+      "sort": 7,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "SLIDE_SIMPLE",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    },
+    {
+      "code": "CAPTCHA",
+      "name": "[内置] 验证码",
+      "sort": 8,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "CAPTCHA",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    },
+    {
+      "code": "ROTATE",
+      "name": "[内置] 旋转图片",
+      "sort": 9,
+      "rules": [
+        {
+          "matcher": "ALL",
+          "filter1": "ROTATE",
+          "action": "BLOCK",
+          "match_mode": "STOP"
+        }
+      ]
+    }
+  ]
+}

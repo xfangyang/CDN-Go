@@ -19,7 +19,9 @@ type SiteGroup struct{ ent.Schema }
 func (SiteGroup) Annotations() []schema.Annotation {
 	return []schema.Annotation{entsql.Annotation{Table: "cdn_site_group"}}
 }
-func (SiteGroup) Mixin() []ent.Mixin { return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}} }
+func (SiteGroup) Mixin() []ent.Mixin {
+	return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}}
+}
 func (SiteGroup) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("user_id").Positive().Immutable(),
@@ -88,7 +90,9 @@ type SiteDomain struct{ ent.Schema }
 func (SiteDomain) Annotations() []schema.Annotation {
 	return []schema.Annotation{entsql.Annotation{Table: "cdn_site_domain"}}
 }
-func (SiteDomain) Mixin() []ent.Mixin { return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}} }
+func (SiteDomain) Mixin() []ent.Mixin {
+	return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}}
+}
 func (SiteDomain) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("site_id").Positive().Immutable(),

@@ -445,6 +445,191 @@ var (
 			},
 		},
 	}
+	// CdnCcFilterColumns holds the columns for the "cdn_cc_filter" table.
+	CdnCcFilterColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "name", Type: field.TypeString, Size: 64},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"RATE", "JS", "SHIELD5", "CLICK", "CLICK_SIMPLE", "SLIDE", "SLIDE_SIMPLE", "CAPTCHA", "ROTATE", "REDIRECT302", "URL_AUTH"}},
+		{Name: "params", Type: field.TypeJSON},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "remark", Type: field.TypeString, Size: 255, Default: ""},
+	}
+	// CdnCcFilterTable holds the schema information for the "cdn_cc_filter" table.
+	CdnCcFilterTable = &schema.Table{
+		Name:       "cdn_cc_filter",
+		Columns:    CdnCcFilterColumns,
+		PrimaryKey: []*schema.Column{CdnCcFilterColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ccfilter_user_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCcFilterColumns[3], CdnCcFilterColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "ccfilter_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCcFilterColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NULL",
+				},
+			},
+		},
+	}
+	// CdnCcMatcherColumns holds the columns for the "cdn_cc_matcher" table.
+	CdnCcMatcherColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "name", Type: field.TypeString, Size: 64},
+		{Name: "conditions", Type: field.TypeJSON},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "remark", Type: field.TypeString, Size: 255, Default: ""},
+	}
+	// CdnCcMatcherTable holds the schema information for the "cdn_cc_matcher" table.
+	CdnCcMatcherTable = &schema.Table{
+		Name:       "cdn_cc_matcher",
+		Columns:    CdnCcMatcherColumns,
+		PrimaryKey: []*schema.Column{CdnCcMatcherColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ccmatcher_user_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCcMatcherColumns[3], CdnCcMatcherColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "ccmatcher_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCcMatcherColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NULL",
+				},
+			},
+		},
+	}
+	// CdnCcRuleColumns holds the columns for the "cdn_cc_rule" table.
+	CdnCcRuleColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "action", Type: field.TypeEnum, Enums: []string{"BLOCK", "LOG"}},
+		{Name: "match_mode", Type: field.TypeEnum, Enums: []string{"CONTINUE", "STOP"}, Default: "CONTINUE"},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "sort", Type: field.TypeInt, Default: 0},
+		{Name: "rule_group_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "matcher_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "filter1_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "filter2_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnCcRuleTable holds the schema information for the "cdn_cc_rule" table.
+	CdnCcRuleTable = &schema.Table{
+		Name:       "cdn_cc_rule",
+		Columns:    CdnCcRuleColumns,
+		PrimaryKey: []*schema.Column{CdnCcRuleColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_cc_rule_cdn_cc_rule_group_group",
+				Columns:    []*schema.Column{CdnCcRuleColumns[7]},
+				RefColumns: []*schema.Column{CdnCcRuleGroupColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "cdn_cc_rule_cdn_cc_matcher_matcher",
+				Columns:    []*schema.Column{CdnCcRuleColumns[8]},
+				RefColumns: []*schema.Column{CdnCcMatcherColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_cc_rule_cdn_cc_filter_filter1",
+				Columns:    []*schema.Column{CdnCcRuleColumns[9]},
+				RefColumns: []*schema.Column{CdnCcFilterColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_cc_rule_cdn_cc_filter_filter2",
+				Columns:    []*schema.Column{CdnCcRuleColumns[10]},
+				RefColumns: []*schema.Column{CdnCcFilterColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ccrule_rule_group_id_sort",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCcRuleColumns[7], CdnCcRuleColumns[6]},
+			},
+			{
+				Name:    "ccrule_matcher_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCcRuleColumns[8]},
+			},
+			{
+				Name:    "ccrule_filter1_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCcRuleColumns[9]},
+			},
+			{
+				Name:    "ccrule_filter2_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnCcRuleColumns[10]},
+			},
+		},
+	}
+	// CdnCcRuleGroupColumns holds the columns for the "cdn_cc_rule_group" table.
+	CdnCcRuleGroupColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "name", Type: field.TypeString, Size: 64},
+		{Name: "builtin_code", Type: field.TypeString, Nullable: true, Size: 32},
+		{Name: "visible", Type: field.TypeBool, Default: true},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "sort", Type: field.TypeInt, Default: 0},
+		{Name: "remark", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnCcRuleGroupTable holds the schema information for the "cdn_cc_rule_group" table.
+	CdnCcRuleGroupTable = &schema.Table{
+		Name:       "cdn_cc_rule_group",
+		Columns:    CdnCcRuleGroupColumns,
+		PrimaryKey: []*schema.Column{CdnCcRuleGroupColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ccrulegroup_user_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCcRuleGroupColumns[3], CdnCcRuleGroupColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "ccrulegroup_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCcRuleGroupColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NULL",
+				},
+			},
+			{
+				Name:    "ccrulegroup_builtin_code",
+				Unique:  true,
+				Columns: []*schema.Column{CdnCcRuleGroupColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "builtin_code IS NOT NULL",
+				},
+			},
+		},
+	}
 	// CdnCertificateColumns holds the columns for the "cdn_certificate" table.
 	CdnCertificateColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -6196,6 +6381,10 @@ var (
 		CdnCacheQuotaUsageTable,
 		CdnCacheTaskTable,
 		CdnCacheTaskNodeTable,
+		CdnCcFilterTable,
+		CdnCcMatcherTable,
+		CdnCcRuleTable,
+		CdnCcRuleGroupTable,
 		CdnCertificateTable,
 		CdnCertificateMaterialTable,
 		CdnChangeOutboxTable,
@@ -6388,6 +6577,28 @@ func init() {
 	}
 	CdnCacheTaskNodeTable.Annotation = &entsql.Annotation{
 		Table: "cdn_cache_task_node",
+	}
+	CdnCcFilterTable.Annotation = &entsql.Annotation{
+		Table: "cdn_cc_filter",
+	}
+	CdnCcMatcherTable.Annotation = &entsql.Annotation{
+		Table: "cdn_cc_matcher",
+	}
+	CdnCcRuleTable.ForeignKeys[0].RefTable = CdnCcRuleGroupTable
+	CdnCcRuleTable.ForeignKeys[1].RefTable = CdnCcMatcherTable
+	CdnCcRuleTable.ForeignKeys[2].RefTable = CdnCcFilterTable
+	CdnCcRuleTable.ForeignKeys[3].RefTable = CdnCcFilterTable
+	CdnCcRuleTable.Annotation = &entsql.Annotation{
+		Table: "cdn_cc_rule",
+	}
+	CdnCcRuleTable.Annotation.Checks = map[string]string{
+		"cdn_cc_rule_filters_differ": "filter2_id IS NULL OR filter2_id <> filter1_id",
+	}
+	CdnCcRuleGroupTable.Annotation = &entsql.Annotation{
+		Table: "cdn_cc_rule_group",
+	}
+	CdnCcRuleGroupTable.Annotation.Checks = map[string]string{
+		"cdn_cc_rule_group_builtin_system": "builtin_code IS NULL OR user_id IS NULL",
 	}
 	CdnCertificateTable.Annotation = &entsql.Annotation{
 		Table: "cdn_certificate",

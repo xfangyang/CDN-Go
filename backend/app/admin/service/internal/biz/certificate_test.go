@@ -86,8 +86,14 @@ func TestS6VerifyUploadedCertificate(t *testing.T) {
 	// Key of another certificate.
 	require.Equal(t, "CERTIFICATE_KEY_MISMATCH", s6Reason(t, func() error { _, e := VerifyUploadedCertificate(chain, intermediate.keyPEM, now, roots); return e }()))
 	// Expired and not yet valid.
-	require.Equal(t, "CERTIFICATE_EXPIRED", s6Reason(t, func() error { _, e := VerifyUploadedCertificate(chain, leaf.keyPEM, now.Add(100*24*time.Hour), roots); return e }()))
-	require.Equal(t, "CERTIFICATE_EXPIRED", s6Reason(t, func() error { _, e := VerifyUploadedCertificate(chain, leaf.keyPEM, now.Add(-2*time.Hour), roots); return e }()))
+	require.Equal(t, "CERTIFICATE_EXPIRED", s6Reason(t, func() error {
+		_, e := VerifyUploadedCertificate(chain, leaf.keyPEM, now.Add(100*24*time.Hour), roots)
+		return e
+	}()))
+	require.Equal(t, "CERTIFICATE_EXPIRED", s6Reason(t, func() error {
+		_, e := VerifyUploadedCertificate(chain, leaf.keyPEM, now.Add(-2*time.Hour), roots)
+		return e
+	}()))
 	// Garbage and empty input.
 	require.Equal(t, "CERTIFICATE_INVALID_PEM", s6Reason(t, func() error { _, e := VerifyUploadedCertificate("TEST ONLY", leaf.keyPEM, now, roots); return e }()))
 	require.Equal(t, "CERTIFICATE_INVALID_PEM", s6Reason(t, func() error { _, e := VerifyUploadedCertificate("", "", now, roots); return e }()))

@@ -42,6 +42,18 @@ type CacheTask func(*sql.Selector)
 // CacheTaskNode is the predicate function for cachetasknode builders.
 type CacheTaskNode func(*sql.Selector)
 
+// CcFilter is the predicate function for ccfilter builders.
+type CcFilter func(*sql.Selector)
+
+// CcMatcher is the predicate function for ccmatcher builders.
+type CcMatcher func(*sql.Selector)
+
+// CcRule is the predicate function for ccrule builders.
+type CcRule func(*sql.Selector)
+
+// CcRuleGroup is the predicate function for ccrulegroup builders.
+type CcRuleGroup func(*sql.Selector)
+
 // Certificate is the predicate function for certificate builders.
 type Certificate func(*sql.Selector)
 

@@ -1042,6 +1042,364 @@ export type cdnservicev1_CacheQuotaItem = {
   used: string | undefined;
 };
 
+export interface MyCcService {
+  ListMatchers(
+    request: cdnservicev1_ListCcMatchersRequest,
+  ): Promise<cdnservicev1_ListCcMatchersResponse>;
+  CreateMatcher(
+    request: cdnservicev1_CreateCcMatcherRequest,
+  ): Promise<cdnservicev1_CcMatcher>;
+  UpdateMatcher(
+    request: cdnservicev1_UpdateCcMatcherRequest,
+  ): Promise<cdnservicev1_CcMatcher>;
+  DeleteMatcher(
+    request: cdnservicev1_DeleteCcObjectRequest,
+  ): Promise<wellKnownEmpty>;
+  ListFilters(
+    request: cdnservicev1_ListCcFiltersRequest,
+  ): Promise<cdnservicev1_ListCcFiltersResponse>;
+  CreateFilter(
+    request: cdnservicev1_CreateCcFilterRequest,
+  ): Promise<cdnservicev1_CcFilter>;
+  UpdateFilter(
+    request: cdnservicev1_UpdateCcFilterRequest,
+  ): Promise<cdnservicev1_CcFilter>;
+  DeleteFilter(
+    request: cdnservicev1_DeleteCcObjectRequest,
+  ): Promise<wellKnownEmpty>;
+  ListRuleGroups(
+    request: cdnservicev1_ListCcRuleGroupsRequest,
+  ): Promise<cdnservicev1_ListCcRuleGroupsResponse>;
+  CreateRuleGroup(
+    request: cdnservicev1_CreateCcRuleGroupRequest,
+  ): Promise<cdnservicev1_CcRuleGroup>;
+  UpdateRuleGroup(
+    request: cdnservicev1_UpdateCcRuleGroupRequest,
+  ): Promise<cdnservicev1_CcRuleGroup>;
+  DeleteRuleGroup(
+    request: cdnservicev1_DeleteCcObjectRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createMyCcServiceClient(
+  transport: ClientTransport,
+): MyCcService {
+  return {
+    ListMatchers(request) {
+      const path = `/api/user/v1/cc/matchers`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyCcService',
+        method: 'ListMatchers',
+      }) as Promise<cdnservicev1_ListCcMatchersResponse>;
+    },
+    CreateMatcher(request) {
+      const path = `/api/user/v1/cc/matchers`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyCcService',
+        method: 'CreateMatcher',
+      }) as Promise<cdnservicev1_CcMatcher>;
+    },
+    UpdateMatcher(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/cc/matchers/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MyCcService',
+        method: 'UpdateMatcher',
+      }) as Promise<cdnservicev1_CcMatcher>;
+    },
+    DeleteMatcher(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/cc/matchers/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyCcService',
+        method: 'DeleteMatcher',
+      }) as Promise<wellKnownEmpty>;
+    },
+    ListFilters(request) {
+      const path = `/api/user/v1/cc/filters`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyCcService',
+        method: 'ListFilters',
+      }) as Promise<cdnservicev1_ListCcFiltersResponse>;
+    },
+    CreateFilter(request) {
+      const path = `/api/user/v1/cc/filters`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyCcService',
+        method: 'CreateFilter',
+      }) as Promise<cdnservicev1_CcFilter>;
+    },
+    UpdateFilter(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/cc/filters/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MyCcService',
+        method: 'UpdateFilter',
+      }) as Promise<cdnservicev1_CcFilter>;
+    },
+    DeleteFilter(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/cc/filters/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyCcService',
+        method: 'DeleteFilter',
+      }) as Promise<wellKnownEmpty>;
+    },
+    ListRuleGroups(request) {
+      const path = `/api/user/v1/cc/rule-groups`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyCcService',
+        method: 'ListRuleGroups',
+      }) as Promise<cdnservicev1_ListCcRuleGroupsResponse>;
+    },
+    CreateRuleGroup(request) {
+      const path = `/api/user/v1/cc/rule-groups`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyCcService',
+        method: 'CreateRuleGroup',
+      }) as Promise<cdnservicev1_CcRuleGroup>;
+    },
+    UpdateRuleGroup(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/cc/rule-groups/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MyCcService',
+        method: 'UpdateRuleGroup',
+      }) as Promise<cdnservicev1_CcRuleGroup>;
+    },
+    DeleteRuleGroup(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/cc/rule-groups/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyCcService',
+        method: 'DeleteRuleGroup',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+// Admin portal: unset user_id lists system objects, a user ID lists that user's
+// own. User portal: the caller's own plus enabled system objects.
+export type cdnservicev1_ListCcMatchersRequest = {
+  userId?: string;
+};
+
+export type cdnservicev1_ListCcMatchersResponse = {
+  items: cdnservicev1_CcMatcher[] | undefined;
+  // Per-kind count cap for the owner (user portal and admin with user_id).
+  limit: string | undefined;
+};
+
+export type cdnservicev1_CcMatcher = {
+  conditions: cdnservicev1_CcCondition[] | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  enabled: boolean | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  remark: string | undefined;
+  // Node capabilities the conditions need (geo.region, geo.asn, tls.fingerprint). / R-CC-06
+  requiredCapabilities: string[] | undefined;
+  // True for system matchers; in the user portal they are read only.
+  system: boolean | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  // Rules that use it; a used matcher cannot be deleted. / R-CC-05
+  usedByRules: string | undefined;
+  // Unset for a system matcher.
+  userId?: string;
+};
+
+// One "且" member of a matcher. field, op and the operator/field table are in §9.12.
+export type cdnservicev1_CcCondition = {
+  field: string | undefined;
+  // Header name; only for field "header".
+  key: string | undefined;
+  op: string | undefined;
+  // "Any of" for positive operators, "none of" for negated ones.
+  values: string[] | undefined;
+};
+
+export type cdnservicev1_CreateCcMatcherRequest = {
+  data: cdnservicev1_CcMatcher | undefined;
+};
+
+export type cdnservicev1_UpdateCcMatcherRequest = {
+  data: cdnservicev1_CcMatcher | undefined;
+  id: string | undefined;
+};
+
+export type cdnservicev1_DeleteCcObjectRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_ListCcFiltersRequest = {
+  userId?: string;
+};
+
+export type cdnservicev1_ListCcFiltersResponse = {
+  items: cdnservicev1_CcFilter[] | undefined;
+  limit: string | undefined;
+};
+
+export type cdnservicev1_CcFilter = {
+  createdAt: undefined | wellKnownTimestamp;
+  enabled: boolean | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  params: cdnservicev1_CcFilterParams | undefined;
+  remark: string | undefined;
+  system: boolean | undefined;
+  // RATE, JS, SHIELD5, CLICK, CLICK_SIMPLE, SLIDE, SLIDE_SIMPLE, CAPTCHA, ROTATE, REDIRECT302, URL_AUTH.
+  type: string | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  usedByRules: string | undefined;
+  userId?: string;
+};
+
+// Which fields a filter type uses is in §9.12; unused ones stay zero.
+export type cdnservicev1_CcFilterParams = {
+  // Challenge types and URL_AUTH: failures allowed in the window.
+  allowedFailures: number | undefined;
+  ipAuth: boolean | undefined;
+  maxSkewSeconds: number | undefined;
+  // 0 means unlimited.
+  maxUses: number | undefined;
+  // URL_AUTH: "A" or "B".
+  mode: string | undefined;
+  signParam: string | undefined;
+  timeParam: string | undefined;
+  // RATE: total requests in the window.
+  totalThreshold: number | undefined;
+  // RATE: requests to one URL in the window.
+  urlThreshold: number | undefined;
+  // 统计周期（秒）, 1～3600.
+  windowSeconds: number | undefined;
+};
+
+export type cdnservicev1_CreateCcFilterRequest = {
+  data: cdnservicev1_CcFilter | undefined;
+};
+
+export type cdnservicev1_UpdateCcFilterRequest = {
+  data: cdnservicev1_CcFilter | undefined;
+  id: string | undefined;
+};
+
+export type cdnservicev1_ListCcRuleGroupsRequest = {
+  userId?: string;
+};
+
+export type cdnservicev1_ListCcRuleGroupsResponse = {
+  items: cdnservicev1_CcRuleGroup[] | undefined;
+  limit: string | undefined;
+  // Rules allowed in one group. / site.cc_group_rules
+  ruleLimit: string | undefined;
+};
+
+export type cdnservicev1_CcRuleGroup = {
+  // Set for the nine built-in groups, which can be edited but not deleted.
+  builtinCode?: string;
+  createdAt: undefined | wellKnownTimestamp;
+  enabled: boolean | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  remark: string | undefined;
+  revision: string | undefined;
+  // In match order; order is kept as sent.
+  rules: cdnservicev1_CcRule[] | undefined;
+  sort: number | undefined;
+  system: boolean | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  userId?: string;
+  visible: boolean | undefined;
+};
+
+export type cdnservicev1_CcRule = {
+  // BLOCK or LOG.
+  action: string | undefined;
+  enabled: boolean | undefined;
+  filter1Id: string | undefined;
+  // 0 means no second filter.
+  filter2Id: string | undefined;
+  id: string | undefined;
+  // CONTINUE or STOP.
+  matchMode: string | undefined;
+  matcherId: string | undefined;
+};
+
+export type cdnservicev1_CreateCcRuleGroupRequest = {
+  data: cdnservicev1_CcRuleGroup | undefined;
+};
+
+export type cdnservicev1_UpdateCcRuleGroupRequest = {
+  data: cdnservicev1_CcRuleGroup | undefined;
+  id: string | undefined;
+};
+
 export interface MyCertificateService {
   List(
     request: pagination_PagingRequest,
@@ -4764,6 +5122,7 @@ export class ApiClient {
   private _customerMessageService?: CustomerMessageService;
   private _licenseModeService?: LicenseModeService;
   private _myCacheTaskService?: MyCacheTaskService;
+  private _myCcService?: MyCcService;
   private _myCertificateService?: MyCertificateService;
   private _myDNSAPIService?: MyDNSAPIService;
   private _myFinanceService?: MyFinanceService;
@@ -4803,6 +5162,10 @@ export class ApiClient {
 
   get myCacheTaskService(): MyCacheTaskService {
     return this._myCacheTaskService ??= createMyCacheTaskServiceClient(this._transport);
+  }
+
+  get myCcService(): MyCcService {
+    return this._myCcService ??= createMyCcServiceClient(this._transport);
   }
 
   get myCertificateService(): MyCertificateService {

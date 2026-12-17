@@ -17,6 +17,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/cachequotausage"
 	"cdn-go/app/admin/service/internal/data/ent/cachetask"
 	"cdn-go/app/admin/service/internal/data/ent/cachetasknode"
+	"cdn-go/app/admin/service/internal/data/ent/ccfilter"
+	"cdn-go/app/admin/service/internal/data/ent/ccmatcher"
+	"cdn-go/app/admin/service/internal/data/ent/ccrule"
+	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/certificate"
@@ -180,6 +184,10 @@ const (
 	TypeCacheQuotaUsage          = "CacheQuotaUsage"
 	TypeCacheTask                = "CacheTask"
 	TypeCacheTaskNode            = "CacheTaskNode"
+	TypeCcFilter                 = "CcFilter"
+	TypeCcMatcher                = "CcMatcher"
+	TypeCcRule                   = "CcRule"
+	TypeCcRuleGroup              = "CcRuleGroup"
 	TypeCertificate              = "Certificate"
 	TypeCertificateMaterial      = "CertificateMaterial"
 	TypeChangeOutbox             = "ChangeOutbox"
@@ -12276,6 +12284,3642 @@ func (m *CacheTaskNodeMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *CacheTaskNodeMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown CacheTaskNode edge %s", name)
+}
+
+// CcFilterMutation represents an operation that mutates the CcFilter nodes in the graph.
+type CcFilterMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_id       *uint64
+	adduser_id    *int64
+	name          *string
+	_type         *ccfilter.Type
+	params        *biz.CCFilterParams
+	enabled       *bool
+	remark        *string
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*CcFilter, error)
+	predicates    []predicate.CcFilter
+}
+
+var _ ent.Mutation = (*CcFilterMutation)(nil)
+
+// ccfilterOption allows management of the mutation configuration using functional options.
+type ccfilterOption func(*CcFilterMutation)
+
+// newCcFilterMutation creates new mutation for the CcFilter entity.
+func newCcFilterMutation(c config, op Op, opts ...ccfilterOption) *CcFilterMutation {
+	m := &CcFilterMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCcFilter,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCcFilterID sets the ID field of the mutation.
+func withCcFilterID(id uint64) ccfilterOption {
+	return func(m *CcFilterMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CcFilter
+		)
+		m.oldValue = func(ctx context.Context) (*CcFilter, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CcFilter.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCcFilter sets the old CcFilter of the mutation.
+func withCcFilter(node *CcFilter) ccfilterOption {
+	return func(m *CcFilterMutation) {
+		m.oldValue = func(context.Context) (*CcFilter, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CcFilterMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CcFilterMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CcFilter entities.
+func (m *CcFilterMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CcFilterMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CcFilterMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CcFilter.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *CcFilterMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *CcFilterMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *CcFilterMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *CcFilterMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *CcFilterMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *CcFilterMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *CcFilterMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *CcFilterMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldUserID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *CcFilterMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *CcFilterMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *CcFilterMutation) ClearUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	m.clearedFields[ccfilter.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *CcFilterMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[ccfilter.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *CcFilterMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	delete(m.clearedFields, ccfilter.FieldUserID)
+}
+
+// SetName sets the "name" field.
+func (m *CcFilterMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *CcFilterMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *CcFilterMutation) ResetName() {
+	m.name = nil
+}
+
+// SetType sets the "type" field.
+func (m *CcFilterMutation) SetType(c ccfilter.Type) {
+	m._type = &c
+}
+
+// GetType returns the value of the "type" field in the mutation.
+func (m *CcFilterMutation) GetType() (r ccfilter.Type, exists bool) {
+	v := m._type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldType returns the old "type" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldType(ctx context.Context) (v ccfilter.Type, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldType: %w", err)
+	}
+	return oldValue.Type, nil
+}
+
+// ResetType resets all changes to the "type" field.
+func (m *CcFilterMutation) ResetType() {
+	m._type = nil
+}
+
+// SetParams sets the "params" field.
+func (m *CcFilterMutation) SetParams(bfp biz.CCFilterParams) {
+	m.params = &bfp
+}
+
+// Params returns the value of the "params" field in the mutation.
+func (m *CcFilterMutation) Params() (r biz.CCFilterParams, exists bool) {
+	v := m.params
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldParams returns the old "params" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldParams(ctx context.Context) (v biz.CCFilterParams, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldParams is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldParams requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldParams: %w", err)
+	}
+	return oldValue.Params, nil
+}
+
+// ResetParams resets all changes to the "params" field.
+func (m *CcFilterMutation) ResetParams() {
+	m.params = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *CcFilterMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *CcFilterMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *CcFilterMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *CcFilterMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *CcFilterMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *CcFilterMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// Where appends a list predicates to the CcFilterMutation builder.
+func (m *CcFilterMutation) Where(ps ...predicate.CcFilter) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CcFilterMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CcFilterMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CcFilter, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CcFilterMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CcFilterMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CcFilter).
+func (m *CcFilterMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CcFilterMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, ccfilter.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, ccfilter.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, ccfilter.FieldUserID)
+	}
+	if m.name != nil {
+		fields = append(fields, ccfilter.FieldName)
+	}
+	if m._type != nil {
+		fields = append(fields, ccfilter.FieldType)
+	}
+	if m.params != nil {
+		fields = append(fields, ccfilter.FieldParams)
+	}
+	if m.enabled != nil {
+		fields = append(fields, ccfilter.FieldEnabled)
+	}
+	if m.remark != nil {
+		fields = append(fields, ccfilter.FieldRemark)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CcFilterMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case ccfilter.FieldCreatedAt:
+		return m.CreatedAt()
+	case ccfilter.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case ccfilter.FieldUserID:
+		return m.UserID()
+	case ccfilter.FieldName:
+		return m.Name()
+	case ccfilter.FieldType:
+		return m.GetType()
+	case ccfilter.FieldParams:
+		return m.Params()
+	case ccfilter.FieldEnabled:
+		return m.Enabled()
+	case ccfilter.FieldRemark:
+		return m.Remark()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CcFilterMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ccfilter.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case ccfilter.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case ccfilter.FieldUserID:
+		return m.OldUserID(ctx)
+	case ccfilter.FieldName:
+		return m.OldName(ctx)
+	case ccfilter.FieldType:
+		return m.OldType(ctx)
+	case ccfilter.FieldParams:
+		return m.OldParams(ctx)
+	case ccfilter.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case ccfilter.FieldRemark:
+		return m.OldRemark(ctx)
+	}
+	return nil, fmt.Errorf("unknown CcFilter field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CcFilterMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case ccfilter.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case ccfilter.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case ccfilter.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case ccfilter.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case ccfilter.FieldType:
+		v, ok := value.(ccfilter.Type)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetType(v)
+		return nil
+	case ccfilter.FieldParams:
+		v, ok := value.(biz.CCFilterParams)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetParams(v)
+		return nil
+	case ccfilter.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case ccfilter.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CcFilter field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CcFilterMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, ccfilter.FieldUserID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CcFilterMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case ccfilter.FieldUserID:
+		return m.AddedUserID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CcFilterMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case ccfilter.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CcFilter numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CcFilterMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(ccfilter.FieldUserID) {
+		fields = append(fields, ccfilter.FieldUserID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CcFilterMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CcFilterMutation) ClearField(name string) error {
+	switch name {
+	case ccfilter.FieldUserID:
+		m.ClearUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown CcFilter nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CcFilterMutation) ResetField(name string) error {
+	switch name {
+	case ccfilter.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case ccfilter.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case ccfilter.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case ccfilter.FieldName:
+		m.ResetName()
+		return nil
+	case ccfilter.FieldType:
+		m.ResetType()
+		return nil
+	case ccfilter.FieldParams:
+		m.ResetParams()
+		return nil
+	case ccfilter.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case ccfilter.FieldRemark:
+		m.ResetRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown CcFilter field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CcFilterMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CcFilterMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CcFilterMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CcFilterMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CcFilterMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CcFilterMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CcFilterMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown CcFilter unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CcFilterMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown CcFilter edge %s", name)
+}
+
+// CcMatcherMutation represents an operation that mutates the CcMatcher nodes in the graph.
+type CcMatcherMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uint64
+	created_at       *time.Time
+	updated_at       *time.Time
+	user_id          *uint64
+	adduser_id       *int64
+	name             *string
+	conditions       *[]biz.CCCondition
+	appendconditions []biz.CCCondition
+	enabled          *bool
+	remark           *string
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*CcMatcher, error)
+	predicates       []predicate.CcMatcher
+}
+
+var _ ent.Mutation = (*CcMatcherMutation)(nil)
+
+// ccmatcherOption allows management of the mutation configuration using functional options.
+type ccmatcherOption func(*CcMatcherMutation)
+
+// newCcMatcherMutation creates new mutation for the CcMatcher entity.
+func newCcMatcherMutation(c config, op Op, opts ...ccmatcherOption) *CcMatcherMutation {
+	m := &CcMatcherMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCcMatcher,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCcMatcherID sets the ID field of the mutation.
+func withCcMatcherID(id uint64) ccmatcherOption {
+	return func(m *CcMatcherMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CcMatcher
+		)
+		m.oldValue = func(ctx context.Context) (*CcMatcher, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CcMatcher.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCcMatcher sets the old CcMatcher of the mutation.
+func withCcMatcher(node *CcMatcher) ccmatcherOption {
+	return func(m *CcMatcherMutation) {
+		m.oldValue = func(context.Context) (*CcMatcher, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CcMatcherMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CcMatcherMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CcMatcher entities.
+func (m *CcMatcherMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CcMatcherMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CcMatcherMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CcMatcher.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *CcMatcherMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *CcMatcherMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the CcMatcher entity.
+// If the CcMatcher object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcMatcherMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *CcMatcherMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *CcMatcherMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *CcMatcherMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the CcMatcher entity.
+// If the CcMatcher object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcMatcherMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *CcMatcherMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *CcMatcherMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *CcMatcherMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the CcMatcher entity.
+// If the CcMatcher object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcMatcherMutation) OldUserID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *CcMatcherMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *CcMatcherMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *CcMatcherMutation) ClearUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	m.clearedFields[ccmatcher.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *CcMatcherMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[ccmatcher.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *CcMatcherMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	delete(m.clearedFields, ccmatcher.FieldUserID)
+}
+
+// SetName sets the "name" field.
+func (m *CcMatcherMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *CcMatcherMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the CcMatcher entity.
+// If the CcMatcher object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcMatcherMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *CcMatcherMutation) ResetName() {
+	m.name = nil
+}
+
+// SetConditions sets the "conditions" field.
+func (m *CcMatcherMutation) SetConditions(bc []biz.CCCondition) {
+	m.conditions = &bc
+	m.appendconditions = nil
+}
+
+// Conditions returns the value of the "conditions" field in the mutation.
+func (m *CcMatcherMutation) Conditions() (r []biz.CCCondition, exists bool) {
+	v := m.conditions
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConditions returns the old "conditions" field's value of the CcMatcher entity.
+// If the CcMatcher object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcMatcherMutation) OldConditions(ctx context.Context) (v []biz.CCCondition, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConditions is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConditions requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConditions: %w", err)
+	}
+	return oldValue.Conditions, nil
+}
+
+// AppendConditions adds bc to the "conditions" field.
+func (m *CcMatcherMutation) AppendConditions(bc []biz.CCCondition) {
+	m.appendconditions = append(m.appendconditions, bc...)
+}
+
+// AppendedConditions returns the list of values that were appended to the "conditions" field in this mutation.
+func (m *CcMatcherMutation) AppendedConditions() ([]biz.CCCondition, bool) {
+	if len(m.appendconditions) == 0 {
+		return nil, false
+	}
+	return m.appendconditions, true
+}
+
+// ResetConditions resets all changes to the "conditions" field.
+func (m *CcMatcherMutation) ResetConditions() {
+	m.conditions = nil
+	m.appendconditions = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *CcMatcherMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *CcMatcherMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the CcMatcher entity.
+// If the CcMatcher object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcMatcherMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *CcMatcherMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *CcMatcherMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *CcMatcherMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the CcMatcher entity.
+// If the CcMatcher object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcMatcherMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *CcMatcherMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// Where appends a list predicates to the CcMatcherMutation builder.
+func (m *CcMatcherMutation) Where(ps ...predicate.CcMatcher) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CcMatcherMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CcMatcherMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CcMatcher, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CcMatcherMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CcMatcherMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CcMatcher).
+func (m *CcMatcherMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CcMatcherMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, ccmatcher.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, ccmatcher.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, ccmatcher.FieldUserID)
+	}
+	if m.name != nil {
+		fields = append(fields, ccmatcher.FieldName)
+	}
+	if m.conditions != nil {
+		fields = append(fields, ccmatcher.FieldConditions)
+	}
+	if m.enabled != nil {
+		fields = append(fields, ccmatcher.FieldEnabled)
+	}
+	if m.remark != nil {
+		fields = append(fields, ccmatcher.FieldRemark)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CcMatcherMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case ccmatcher.FieldCreatedAt:
+		return m.CreatedAt()
+	case ccmatcher.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case ccmatcher.FieldUserID:
+		return m.UserID()
+	case ccmatcher.FieldName:
+		return m.Name()
+	case ccmatcher.FieldConditions:
+		return m.Conditions()
+	case ccmatcher.FieldEnabled:
+		return m.Enabled()
+	case ccmatcher.FieldRemark:
+		return m.Remark()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CcMatcherMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ccmatcher.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case ccmatcher.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case ccmatcher.FieldUserID:
+		return m.OldUserID(ctx)
+	case ccmatcher.FieldName:
+		return m.OldName(ctx)
+	case ccmatcher.FieldConditions:
+		return m.OldConditions(ctx)
+	case ccmatcher.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case ccmatcher.FieldRemark:
+		return m.OldRemark(ctx)
+	}
+	return nil, fmt.Errorf("unknown CcMatcher field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CcMatcherMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case ccmatcher.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case ccmatcher.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case ccmatcher.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case ccmatcher.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case ccmatcher.FieldConditions:
+		v, ok := value.([]biz.CCCondition)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConditions(v)
+		return nil
+	case ccmatcher.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case ccmatcher.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CcMatcher field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CcMatcherMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, ccmatcher.FieldUserID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CcMatcherMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case ccmatcher.FieldUserID:
+		return m.AddedUserID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CcMatcherMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case ccmatcher.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CcMatcher numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CcMatcherMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(ccmatcher.FieldUserID) {
+		fields = append(fields, ccmatcher.FieldUserID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CcMatcherMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CcMatcherMutation) ClearField(name string) error {
+	switch name {
+	case ccmatcher.FieldUserID:
+		m.ClearUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown CcMatcher nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CcMatcherMutation) ResetField(name string) error {
+	switch name {
+	case ccmatcher.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case ccmatcher.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case ccmatcher.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case ccmatcher.FieldName:
+		m.ResetName()
+		return nil
+	case ccmatcher.FieldConditions:
+		m.ResetConditions()
+		return nil
+	case ccmatcher.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case ccmatcher.FieldRemark:
+		m.ResetRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown CcMatcher field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CcMatcherMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CcMatcherMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CcMatcherMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CcMatcherMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CcMatcherMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CcMatcherMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CcMatcherMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown CcMatcher unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CcMatcherMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown CcMatcher edge %s", name)
+}
+
+// CcRuleMutation represents an operation that mutates the CcRule nodes in the graph.
+type CcRuleMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	action         *ccrule.Action
+	match_mode     *ccrule.MatchMode
+	enabled        *bool
+	sort           *int
+	addsort        *int
+	clearedFields  map[string]struct{}
+	group          *uint64
+	clearedgroup   bool
+	matcher        *uint64
+	clearedmatcher bool
+	filter1        *uint64
+	clearedfilter1 bool
+	filter2        *uint64
+	clearedfilter2 bool
+	done           bool
+	oldValue       func(context.Context) (*CcRule, error)
+	predicates     []predicate.CcRule
+}
+
+var _ ent.Mutation = (*CcRuleMutation)(nil)
+
+// ccruleOption allows management of the mutation configuration using functional options.
+type ccruleOption func(*CcRuleMutation)
+
+// newCcRuleMutation creates new mutation for the CcRule entity.
+func newCcRuleMutation(c config, op Op, opts ...ccruleOption) *CcRuleMutation {
+	m := &CcRuleMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCcRule,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCcRuleID sets the ID field of the mutation.
+func withCcRuleID(id uint64) ccruleOption {
+	return func(m *CcRuleMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CcRule
+		)
+		m.oldValue = func(ctx context.Context) (*CcRule, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CcRule.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCcRule sets the old CcRule of the mutation.
+func withCcRule(node *CcRule) ccruleOption {
+	return func(m *CcRuleMutation) {
+		m.oldValue = func(context.Context) (*CcRule, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CcRuleMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CcRuleMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CcRule entities.
+func (m *CcRuleMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CcRuleMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CcRuleMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CcRule.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *CcRuleMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *CcRuleMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *CcRuleMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *CcRuleMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *CcRuleMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *CcRuleMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetRuleGroupID sets the "rule_group_id" field.
+func (m *CcRuleMutation) SetRuleGroupID(u uint64) {
+	m.group = &u
+}
+
+// RuleGroupID returns the value of the "rule_group_id" field in the mutation.
+func (m *CcRuleMutation) RuleGroupID() (r uint64, exists bool) {
+	v := m.group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRuleGroupID returns the old "rule_group_id" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldRuleGroupID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRuleGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRuleGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRuleGroupID: %w", err)
+	}
+	return oldValue.RuleGroupID, nil
+}
+
+// ResetRuleGroupID resets all changes to the "rule_group_id" field.
+func (m *CcRuleMutation) ResetRuleGroupID() {
+	m.group = nil
+}
+
+// SetMatcherID sets the "matcher_id" field.
+func (m *CcRuleMutation) SetMatcherID(u uint64) {
+	m.matcher = &u
+}
+
+// MatcherID returns the value of the "matcher_id" field in the mutation.
+func (m *CcRuleMutation) MatcherID() (r uint64, exists bool) {
+	v := m.matcher
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMatcherID returns the old "matcher_id" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldMatcherID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMatcherID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMatcherID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMatcherID: %w", err)
+	}
+	return oldValue.MatcherID, nil
+}
+
+// ResetMatcherID resets all changes to the "matcher_id" field.
+func (m *CcRuleMutation) ResetMatcherID() {
+	m.matcher = nil
+}
+
+// SetFilter1ID sets the "filter1_id" field.
+func (m *CcRuleMutation) SetFilter1ID(u uint64) {
+	m.filter1 = &u
+}
+
+// Filter1ID returns the value of the "filter1_id" field in the mutation.
+func (m *CcRuleMutation) Filter1ID() (r uint64, exists bool) {
+	v := m.filter1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFilter1ID returns the old "filter1_id" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldFilter1ID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFilter1ID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFilter1ID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilter1ID: %w", err)
+	}
+	return oldValue.Filter1ID, nil
+}
+
+// ResetFilter1ID resets all changes to the "filter1_id" field.
+func (m *CcRuleMutation) ResetFilter1ID() {
+	m.filter1 = nil
+}
+
+// SetFilter2ID sets the "filter2_id" field.
+func (m *CcRuleMutation) SetFilter2ID(u uint64) {
+	m.filter2 = &u
+}
+
+// Filter2ID returns the value of the "filter2_id" field in the mutation.
+func (m *CcRuleMutation) Filter2ID() (r uint64, exists bool) {
+	v := m.filter2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFilter2ID returns the old "filter2_id" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldFilter2ID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFilter2ID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFilter2ID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilter2ID: %w", err)
+	}
+	return oldValue.Filter2ID, nil
+}
+
+// ClearFilter2ID clears the value of the "filter2_id" field.
+func (m *CcRuleMutation) ClearFilter2ID() {
+	m.filter2 = nil
+	m.clearedFields[ccrule.FieldFilter2ID] = struct{}{}
+}
+
+// Filter2IDCleared returns if the "filter2_id" field was cleared in this mutation.
+func (m *CcRuleMutation) Filter2IDCleared() bool {
+	_, ok := m.clearedFields[ccrule.FieldFilter2ID]
+	return ok
+}
+
+// ResetFilter2ID resets all changes to the "filter2_id" field.
+func (m *CcRuleMutation) ResetFilter2ID() {
+	m.filter2 = nil
+	delete(m.clearedFields, ccrule.FieldFilter2ID)
+}
+
+// SetAction sets the "action" field.
+func (m *CcRuleMutation) SetAction(c ccrule.Action) {
+	m.action = &c
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *CcRuleMutation) Action() (r ccrule.Action, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldAction(ctx context.Context) (v ccrule.Action, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *CcRuleMutation) ResetAction() {
+	m.action = nil
+}
+
+// SetMatchMode sets the "match_mode" field.
+func (m *CcRuleMutation) SetMatchMode(cm ccrule.MatchMode) {
+	m.match_mode = &cm
+}
+
+// MatchMode returns the value of the "match_mode" field in the mutation.
+func (m *CcRuleMutation) MatchMode() (r ccrule.MatchMode, exists bool) {
+	v := m.match_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMatchMode returns the old "match_mode" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldMatchMode(ctx context.Context) (v ccrule.MatchMode, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMatchMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMatchMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMatchMode: %w", err)
+	}
+	return oldValue.MatchMode, nil
+}
+
+// ResetMatchMode resets all changes to the "match_mode" field.
+func (m *CcRuleMutation) ResetMatchMode() {
+	m.match_mode = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *CcRuleMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *CcRuleMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *CcRuleMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *CcRuleMutation) SetSort(i int) {
+	m.sort = &i
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *CcRuleMutation) Sort() (r int, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the CcRule entity.
+// If the CcRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleMutation) OldSort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds i to the "sort" field.
+func (m *CcRuleMutation) AddSort(i int) {
+	if m.addsort != nil {
+		*m.addsort += i
+	} else {
+		m.addsort = &i
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *CcRuleMutation) AddedSort() (r int, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *CcRuleMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// SetGroupID sets the "group" edge to the CcRuleGroup entity by id.
+func (m *CcRuleMutation) SetGroupID(id uint64) {
+	m.group = &id
+}
+
+// ClearGroup clears the "group" edge to the CcRuleGroup entity.
+func (m *CcRuleMutation) ClearGroup() {
+	m.clearedgroup = true
+	m.clearedFields[ccrule.FieldRuleGroupID] = struct{}{}
+}
+
+// GroupCleared reports if the "group" edge to the CcRuleGroup entity was cleared.
+func (m *CcRuleMutation) GroupCleared() bool {
+	return m.clearedgroup
+}
+
+// GroupID returns the "group" edge ID in the mutation.
+func (m *CcRuleMutation) GroupID() (id uint64, exists bool) {
+	if m.group != nil {
+		return *m.group, true
+	}
+	return
+}
+
+// GroupIDs returns the "group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// GroupID instead. It exists only for internal usage by the builders.
+func (m *CcRuleMutation) GroupIDs() (ids []uint64) {
+	if id := m.group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetGroup resets all changes to the "group" edge.
+func (m *CcRuleMutation) ResetGroup() {
+	m.group = nil
+	m.clearedgroup = false
+}
+
+// ClearMatcher clears the "matcher" edge to the CcMatcher entity.
+func (m *CcRuleMutation) ClearMatcher() {
+	m.clearedmatcher = true
+	m.clearedFields[ccrule.FieldMatcherID] = struct{}{}
+}
+
+// MatcherCleared reports if the "matcher" edge to the CcMatcher entity was cleared.
+func (m *CcRuleMutation) MatcherCleared() bool {
+	return m.clearedmatcher
+}
+
+// MatcherIDs returns the "matcher" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// MatcherID instead. It exists only for internal usage by the builders.
+func (m *CcRuleMutation) MatcherIDs() (ids []uint64) {
+	if id := m.matcher; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetMatcher resets all changes to the "matcher" edge.
+func (m *CcRuleMutation) ResetMatcher() {
+	m.matcher = nil
+	m.clearedmatcher = false
+}
+
+// ClearFilter1 clears the "filter1" edge to the CcFilter entity.
+func (m *CcRuleMutation) ClearFilter1() {
+	m.clearedfilter1 = true
+	m.clearedFields[ccrule.FieldFilter1ID] = struct{}{}
+}
+
+// Filter1Cleared reports if the "filter1" edge to the CcFilter entity was cleared.
+func (m *CcRuleMutation) Filter1Cleared() bool {
+	return m.clearedfilter1
+}
+
+// Filter1IDs returns the "filter1" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// Filter1ID instead. It exists only for internal usage by the builders.
+func (m *CcRuleMutation) Filter1IDs() (ids []uint64) {
+	if id := m.filter1; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetFilter1 resets all changes to the "filter1" edge.
+func (m *CcRuleMutation) ResetFilter1() {
+	m.filter1 = nil
+	m.clearedfilter1 = false
+}
+
+// ClearFilter2 clears the "filter2" edge to the CcFilter entity.
+func (m *CcRuleMutation) ClearFilter2() {
+	m.clearedfilter2 = true
+	m.clearedFields[ccrule.FieldFilter2ID] = struct{}{}
+}
+
+// Filter2Cleared reports if the "filter2" edge to the CcFilter entity was cleared.
+func (m *CcRuleMutation) Filter2Cleared() bool {
+	return m.Filter2IDCleared() || m.clearedfilter2
+}
+
+// Filter2IDs returns the "filter2" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// Filter2ID instead. It exists only for internal usage by the builders.
+func (m *CcRuleMutation) Filter2IDs() (ids []uint64) {
+	if id := m.filter2; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetFilter2 resets all changes to the "filter2" edge.
+func (m *CcRuleMutation) ResetFilter2() {
+	m.filter2 = nil
+	m.clearedfilter2 = false
+}
+
+// Where appends a list predicates to the CcRuleMutation builder.
+func (m *CcRuleMutation) Where(ps ...predicate.CcRule) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CcRuleMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CcRuleMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CcRule, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CcRuleMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CcRuleMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CcRule).
+func (m *CcRuleMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CcRuleMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, ccrule.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, ccrule.FieldUpdatedAt)
+	}
+	if m.group != nil {
+		fields = append(fields, ccrule.FieldRuleGroupID)
+	}
+	if m.matcher != nil {
+		fields = append(fields, ccrule.FieldMatcherID)
+	}
+	if m.filter1 != nil {
+		fields = append(fields, ccrule.FieldFilter1ID)
+	}
+	if m.filter2 != nil {
+		fields = append(fields, ccrule.FieldFilter2ID)
+	}
+	if m.action != nil {
+		fields = append(fields, ccrule.FieldAction)
+	}
+	if m.match_mode != nil {
+		fields = append(fields, ccrule.FieldMatchMode)
+	}
+	if m.enabled != nil {
+		fields = append(fields, ccrule.FieldEnabled)
+	}
+	if m.sort != nil {
+		fields = append(fields, ccrule.FieldSort)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CcRuleMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case ccrule.FieldCreatedAt:
+		return m.CreatedAt()
+	case ccrule.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case ccrule.FieldRuleGroupID:
+		return m.RuleGroupID()
+	case ccrule.FieldMatcherID:
+		return m.MatcherID()
+	case ccrule.FieldFilter1ID:
+		return m.Filter1ID()
+	case ccrule.FieldFilter2ID:
+		return m.Filter2ID()
+	case ccrule.FieldAction:
+		return m.Action()
+	case ccrule.FieldMatchMode:
+		return m.MatchMode()
+	case ccrule.FieldEnabled:
+		return m.Enabled()
+	case ccrule.FieldSort:
+		return m.Sort()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CcRuleMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ccrule.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case ccrule.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case ccrule.FieldRuleGroupID:
+		return m.OldRuleGroupID(ctx)
+	case ccrule.FieldMatcherID:
+		return m.OldMatcherID(ctx)
+	case ccrule.FieldFilter1ID:
+		return m.OldFilter1ID(ctx)
+	case ccrule.FieldFilter2ID:
+		return m.OldFilter2ID(ctx)
+	case ccrule.FieldAction:
+		return m.OldAction(ctx)
+	case ccrule.FieldMatchMode:
+		return m.OldMatchMode(ctx)
+	case ccrule.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case ccrule.FieldSort:
+		return m.OldSort(ctx)
+	}
+	return nil, fmt.Errorf("unknown CcRule field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CcRuleMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case ccrule.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case ccrule.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case ccrule.FieldRuleGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRuleGroupID(v)
+		return nil
+	case ccrule.FieldMatcherID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMatcherID(v)
+		return nil
+	case ccrule.FieldFilter1ID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFilter1ID(v)
+		return nil
+	case ccrule.FieldFilter2ID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFilter2ID(v)
+		return nil
+	case ccrule.FieldAction:
+		v, ok := value.(ccrule.Action)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case ccrule.FieldMatchMode:
+		v, ok := value.(ccrule.MatchMode)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMatchMode(v)
+		return nil
+	case ccrule.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case ccrule.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CcRule field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CcRuleMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort != nil {
+		fields = append(fields, ccrule.FieldSort)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CcRuleMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case ccrule.FieldSort:
+		return m.AddedSort()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CcRuleMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case ccrule.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CcRule numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CcRuleMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(ccrule.FieldFilter2ID) {
+		fields = append(fields, ccrule.FieldFilter2ID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CcRuleMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CcRuleMutation) ClearField(name string) error {
+	switch name {
+	case ccrule.FieldFilter2ID:
+		m.ClearFilter2ID()
+		return nil
+	}
+	return fmt.Errorf("unknown CcRule nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CcRuleMutation) ResetField(name string) error {
+	switch name {
+	case ccrule.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case ccrule.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case ccrule.FieldRuleGroupID:
+		m.ResetRuleGroupID()
+		return nil
+	case ccrule.FieldMatcherID:
+		m.ResetMatcherID()
+		return nil
+	case ccrule.FieldFilter1ID:
+		m.ResetFilter1ID()
+		return nil
+	case ccrule.FieldFilter2ID:
+		m.ResetFilter2ID()
+		return nil
+	case ccrule.FieldAction:
+		m.ResetAction()
+		return nil
+	case ccrule.FieldMatchMode:
+		m.ResetMatchMode()
+		return nil
+	case ccrule.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case ccrule.FieldSort:
+		m.ResetSort()
+		return nil
+	}
+	return fmt.Errorf("unknown CcRule field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CcRuleMutation) AddedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.group != nil {
+		edges = append(edges, ccrule.EdgeGroup)
+	}
+	if m.matcher != nil {
+		edges = append(edges, ccrule.EdgeMatcher)
+	}
+	if m.filter1 != nil {
+		edges = append(edges, ccrule.EdgeFilter1)
+	}
+	if m.filter2 != nil {
+		edges = append(edges, ccrule.EdgeFilter2)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CcRuleMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case ccrule.EdgeGroup:
+		if id := m.group; id != nil {
+			return []ent.Value{*id}
+		}
+	case ccrule.EdgeMatcher:
+		if id := m.matcher; id != nil {
+			return []ent.Value{*id}
+		}
+	case ccrule.EdgeFilter1:
+		if id := m.filter1; id != nil {
+			return []ent.Value{*id}
+		}
+	case ccrule.EdgeFilter2:
+		if id := m.filter2; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CcRuleMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 4)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CcRuleMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CcRuleMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.clearedgroup {
+		edges = append(edges, ccrule.EdgeGroup)
+	}
+	if m.clearedmatcher {
+		edges = append(edges, ccrule.EdgeMatcher)
+	}
+	if m.clearedfilter1 {
+		edges = append(edges, ccrule.EdgeFilter1)
+	}
+	if m.clearedfilter2 {
+		edges = append(edges, ccrule.EdgeFilter2)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CcRuleMutation) EdgeCleared(name string) bool {
+	switch name {
+	case ccrule.EdgeGroup:
+		return m.clearedgroup
+	case ccrule.EdgeMatcher:
+		return m.clearedmatcher
+	case ccrule.EdgeFilter1:
+		return m.clearedfilter1
+	case ccrule.EdgeFilter2:
+		return m.clearedfilter2
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CcRuleMutation) ClearEdge(name string) error {
+	switch name {
+	case ccrule.EdgeGroup:
+		m.ClearGroup()
+		return nil
+	case ccrule.EdgeMatcher:
+		m.ClearMatcher()
+		return nil
+	case ccrule.EdgeFilter1:
+		m.ClearFilter1()
+		return nil
+	case ccrule.EdgeFilter2:
+		m.ClearFilter2()
+		return nil
+	}
+	return fmt.Errorf("unknown CcRule unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CcRuleMutation) ResetEdge(name string) error {
+	switch name {
+	case ccrule.EdgeGroup:
+		m.ResetGroup()
+		return nil
+	case ccrule.EdgeMatcher:
+		m.ResetMatcher()
+		return nil
+	case ccrule.EdgeFilter1:
+		m.ResetFilter1()
+		return nil
+	case ccrule.EdgeFilter2:
+		m.ResetFilter2()
+		return nil
+	}
+	return fmt.Errorf("unknown CcRule edge %s", name)
+}
+
+// CcRuleGroupMutation represents an operation that mutates the CcRuleGroup nodes in the graph.
+type CcRuleGroupMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uint64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_id       *uint64
+	adduser_id    *int64
+	name          *string
+	builtin_code  *string
+	visible       *bool
+	enabled       *bool
+	sort          *int
+	addsort       *int
+	remark        *string
+	revision      *uint64
+	addrevision   *int64
+	clearedFields map[string]struct{}
+	rules         map[uint64]struct{}
+	removedrules  map[uint64]struct{}
+	clearedrules  bool
+	done          bool
+	oldValue      func(context.Context) (*CcRuleGroup, error)
+	predicates    []predicate.CcRuleGroup
+}
+
+var _ ent.Mutation = (*CcRuleGroupMutation)(nil)
+
+// ccrulegroupOption allows management of the mutation configuration using functional options.
+type ccrulegroupOption func(*CcRuleGroupMutation)
+
+// newCcRuleGroupMutation creates new mutation for the CcRuleGroup entity.
+func newCcRuleGroupMutation(c config, op Op, opts ...ccrulegroupOption) *CcRuleGroupMutation {
+	m := &CcRuleGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCcRuleGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCcRuleGroupID sets the ID field of the mutation.
+func withCcRuleGroupID(id uint64) ccrulegroupOption {
+	return func(m *CcRuleGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CcRuleGroup
+		)
+		m.oldValue = func(ctx context.Context) (*CcRuleGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CcRuleGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCcRuleGroup sets the old CcRuleGroup of the mutation.
+func withCcRuleGroup(node *CcRuleGroup) ccrulegroupOption {
+	return func(m *CcRuleGroupMutation) {
+		m.oldValue = func(context.Context) (*CcRuleGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CcRuleGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CcRuleGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CcRuleGroup entities.
+func (m *CcRuleGroupMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CcRuleGroupMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CcRuleGroupMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CcRuleGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *CcRuleGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *CcRuleGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *CcRuleGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *CcRuleGroupMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *CcRuleGroupMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *CcRuleGroupMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *CcRuleGroupMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *CcRuleGroupMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldUserID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *CcRuleGroupMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *CcRuleGroupMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *CcRuleGroupMutation) ClearUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	m.clearedFields[ccrulegroup.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *CcRuleGroupMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[ccrulegroup.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *CcRuleGroupMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	delete(m.clearedFields, ccrulegroup.FieldUserID)
+}
+
+// SetName sets the "name" field.
+func (m *CcRuleGroupMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *CcRuleGroupMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *CcRuleGroupMutation) ResetName() {
+	m.name = nil
+}
+
+// SetBuiltinCode sets the "builtin_code" field.
+func (m *CcRuleGroupMutation) SetBuiltinCode(s string) {
+	m.builtin_code = &s
+}
+
+// BuiltinCode returns the value of the "builtin_code" field in the mutation.
+func (m *CcRuleGroupMutation) BuiltinCode() (r string, exists bool) {
+	v := m.builtin_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBuiltinCode returns the old "builtin_code" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldBuiltinCode(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBuiltinCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBuiltinCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBuiltinCode: %w", err)
+	}
+	return oldValue.BuiltinCode, nil
+}
+
+// ClearBuiltinCode clears the value of the "builtin_code" field.
+func (m *CcRuleGroupMutation) ClearBuiltinCode() {
+	m.builtin_code = nil
+	m.clearedFields[ccrulegroup.FieldBuiltinCode] = struct{}{}
+}
+
+// BuiltinCodeCleared returns if the "builtin_code" field was cleared in this mutation.
+func (m *CcRuleGroupMutation) BuiltinCodeCleared() bool {
+	_, ok := m.clearedFields[ccrulegroup.FieldBuiltinCode]
+	return ok
+}
+
+// ResetBuiltinCode resets all changes to the "builtin_code" field.
+func (m *CcRuleGroupMutation) ResetBuiltinCode() {
+	m.builtin_code = nil
+	delete(m.clearedFields, ccrulegroup.FieldBuiltinCode)
+}
+
+// SetVisible sets the "visible" field.
+func (m *CcRuleGroupMutation) SetVisible(b bool) {
+	m.visible = &b
+}
+
+// Visible returns the value of the "visible" field in the mutation.
+func (m *CcRuleGroupMutation) Visible() (r bool, exists bool) {
+	v := m.visible
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVisible returns the old "visible" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldVisible(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVisible is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVisible requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisible: %w", err)
+	}
+	return oldValue.Visible, nil
+}
+
+// ResetVisible resets all changes to the "visible" field.
+func (m *CcRuleGroupMutation) ResetVisible() {
+	m.visible = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *CcRuleGroupMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *CcRuleGroupMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *CcRuleGroupMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *CcRuleGroupMutation) SetSort(i int) {
+	m.sort = &i
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *CcRuleGroupMutation) Sort() (r int, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldSort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds i to the "sort" field.
+func (m *CcRuleGroupMutation) AddSort(i int) {
+	if m.addsort != nil {
+		*m.addsort += i
+	} else {
+		m.addsort = &i
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *CcRuleGroupMutation) AddedSort() (r int, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *CcRuleGroupMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *CcRuleGroupMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *CcRuleGroupMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *CcRuleGroupMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *CcRuleGroupMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *CcRuleGroupMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the CcRuleGroup entity.
+// If the CcRuleGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcRuleGroupMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *CcRuleGroupMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *CcRuleGroupMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *CcRuleGroupMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// AddRuleIDs adds the "rules" edge to the CcRule entity by ids.
+func (m *CcRuleGroupMutation) AddRuleIDs(ids ...uint64) {
+	if m.rules == nil {
+		m.rules = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.rules[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRules clears the "rules" edge to the CcRule entity.
+func (m *CcRuleGroupMutation) ClearRules() {
+	m.clearedrules = true
+}
+
+// RulesCleared reports if the "rules" edge to the CcRule entity was cleared.
+func (m *CcRuleGroupMutation) RulesCleared() bool {
+	return m.clearedrules
+}
+
+// RemoveRuleIDs removes the "rules" edge to the CcRule entity by IDs.
+func (m *CcRuleGroupMutation) RemoveRuleIDs(ids ...uint64) {
+	if m.removedrules == nil {
+		m.removedrules = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.rules, ids[i])
+		m.removedrules[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRules returns the removed IDs of the "rules" edge to the CcRule entity.
+func (m *CcRuleGroupMutation) RemovedRulesIDs() (ids []uint64) {
+	for id := range m.removedrules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RulesIDs returns the "rules" edge IDs in the mutation.
+func (m *CcRuleGroupMutation) RulesIDs() (ids []uint64) {
+	for id := range m.rules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRules resets all changes to the "rules" edge.
+func (m *CcRuleGroupMutation) ResetRules() {
+	m.rules = nil
+	m.clearedrules = false
+	m.removedrules = nil
+}
+
+// Where appends a list predicates to the CcRuleGroupMutation builder.
+func (m *CcRuleGroupMutation) Where(ps ...predicate.CcRuleGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CcRuleGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CcRuleGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CcRuleGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CcRuleGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CcRuleGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CcRuleGroup).
+func (m *CcRuleGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CcRuleGroupMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, ccrulegroup.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, ccrulegroup.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, ccrulegroup.FieldUserID)
+	}
+	if m.name != nil {
+		fields = append(fields, ccrulegroup.FieldName)
+	}
+	if m.builtin_code != nil {
+		fields = append(fields, ccrulegroup.FieldBuiltinCode)
+	}
+	if m.visible != nil {
+		fields = append(fields, ccrulegroup.FieldVisible)
+	}
+	if m.enabled != nil {
+		fields = append(fields, ccrulegroup.FieldEnabled)
+	}
+	if m.sort != nil {
+		fields = append(fields, ccrulegroup.FieldSort)
+	}
+	if m.remark != nil {
+		fields = append(fields, ccrulegroup.FieldRemark)
+	}
+	if m.revision != nil {
+		fields = append(fields, ccrulegroup.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CcRuleGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case ccrulegroup.FieldCreatedAt:
+		return m.CreatedAt()
+	case ccrulegroup.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case ccrulegroup.FieldUserID:
+		return m.UserID()
+	case ccrulegroup.FieldName:
+		return m.Name()
+	case ccrulegroup.FieldBuiltinCode:
+		return m.BuiltinCode()
+	case ccrulegroup.FieldVisible:
+		return m.Visible()
+	case ccrulegroup.FieldEnabled:
+		return m.Enabled()
+	case ccrulegroup.FieldSort:
+		return m.Sort()
+	case ccrulegroup.FieldRemark:
+		return m.Remark()
+	case ccrulegroup.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CcRuleGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ccrulegroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case ccrulegroup.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case ccrulegroup.FieldUserID:
+		return m.OldUserID(ctx)
+	case ccrulegroup.FieldName:
+		return m.OldName(ctx)
+	case ccrulegroup.FieldBuiltinCode:
+		return m.OldBuiltinCode(ctx)
+	case ccrulegroup.FieldVisible:
+		return m.OldVisible(ctx)
+	case ccrulegroup.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case ccrulegroup.FieldSort:
+		return m.OldSort(ctx)
+	case ccrulegroup.FieldRemark:
+		return m.OldRemark(ctx)
+	case ccrulegroup.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown CcRuleGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CcRuleGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case ccrulegroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case ccrulegroup.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case ccrulegroup.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case ccrulegroup.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case ccrulegroup.FieldBuiltinCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBuiltinCode(v)
+		return nil
+	case ccrulegroup.FieldVisible:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisible(v)
+		return nil
+	case ccrulegroup.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case ccrulegroup.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	case ccrulegroup.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case ccrulegroup.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CcRuleGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CcRuleGroupMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, ccrulegroup.FieldUserID)
+	}
+	if m.addsort != nil {
+		fields = append(fields, ccrulegroup.FieldSort)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, ccrulegroup.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CcRuleGroupMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case ccrulegroup.FieldUserID:
+		return m.AddedUserID()
+	case ccrulegroup.FieldSort:
+		return m.AddedSort()
+	case ccrulegroup.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CcRuleGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case ccrulegroup.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case ccrulegroup.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	case ccrulegroup.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CcRuleGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CcRuleGroupMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(ccrulegroup.FieldUserID) {
+		fields = append(fields, ccrulegroup.FieldUserID)
+	}
+	if m.FieldCleared(ccrulegroup.FieldBuiltinCode) {
+		fields = append(fields, ccrulegroup.FieldBuiltinCode)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CcRuleGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CcRuleGroupMutation) ClearField(name string) error {
+	switch name {
+	case ccrulegroup.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case ccrulegroup.FieldBuiltinCode:
+		m.ClearBuiltinCode()
+		return nil
+	}
+	return fmt.Errorf("unknown CcRuleGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CcRuleGroupMutation) ResetField(name string) error {
+	switch name {
+	case ccrulegroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case ccrulegroup.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case ccrulegroup.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case ccrulegroup.FieldName:
+		m.ResetName()
+		return nil
+	case ccrulegroup.FieldBuiltinCode:
+		m.ResetBuiltinCode()
+		return nil
+	case ccrulegroup.FieldVisible:
+		m.ResetVisible()
+		return nil
+	case ccrulegroup.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case ccrulegroup.FieldSort:
+		m.ResetSort()
+		return nil
+	case ccrulegroup.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case ccrulegroup.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown CcRuleGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CcRuleGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.rules != nil {
+		edges = append(edges, ccrulegroup.EdgeRules)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CcRuleGroupMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case ccrulegroup.EdgeRules:
+		ids := make([]ent.Value, 0, len(m.rules))
+		for id := range m.rules {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CcRuleGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedrules != nil {
+		edges = append(edges, ccrulegroup.EdgeRules)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CcRuleGroupMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case ccrulegroup.EdgeRules:
+		ids := make([]ent.Value, 0, len(m.removedrules))
+		for id := range m.removedrules {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CcRuleGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedrules {
+		edges = append(edges, ccrulegroup.EdgeRules)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CcRuleGroupMutation) EdgeCleared(name string) bool {
+	switch name {
+	case ccrulegroup.EdgeRules:
+		return m.clearedrules
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CcRuleGroupMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown CcRuleGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CcRuleGroupMutation) ResetEdge(name string) error {
+	switch name {
+	case ccrulegroup.EdgeRules:
+		m.ResetRules()
+		return nil
+	}
+	return fmt.Errorf("unknown CcRuleGroup edge %s", name)
 }
 
 // CertificateMutation represents an operation that mutates the Certificate nodes in the graph.

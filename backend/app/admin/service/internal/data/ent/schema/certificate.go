@@ -21,7 +21,9 @@ func (Certificate) Annotations() []schema.Annotation {
 		Checks: map[string]string{"cdn_certificate_revision_positive": "revision > 0"},
 	}}
 }
-func (Certificate) Mixin() []ent.Mixin { return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}} }
+func (Certificate) Mixin() []ent.Mixin {
+	return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}}
+}
 func (Certificate) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("user_id").Positive().Immutable(),

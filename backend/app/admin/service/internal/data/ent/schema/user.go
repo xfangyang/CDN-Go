@@ -1,12 +1,12 @@
 package schema
 
 import (
-	"fmt"
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"fmt"
 
 	"github.com/tx7do/go-crud/entgo/mixin"
 )
@@ -20,7 +20,7 @@ func (User) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{
 			Table:     "sys_users",
-			Checks: map[string]string{"sys_users_user_type_check": "user_type IN ('ADMIN', 'CUSTOMER')"},
+			Checks:    map[string]string{"sys_users_user_type_check": "user_type IN ('ADMIN', 'CUSTOMER')"},
 			Charset:   "utf8mb4",
 			Collation: "utf8mb4_bin",
 		},

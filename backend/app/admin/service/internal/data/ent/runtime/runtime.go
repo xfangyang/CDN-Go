@@ -15,6 +15,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/cachequotausage"
 	"cdn-go/app/admin/service/internal/data/ent/cachetask"
 	"cdn-go/app/admin/service/internal/data/ent/cachetasknode"
+	"cdn-go/app/admin/service/internal/data/ent/ccfilter"
+	"cdn-go/app/admin/service/internal/data/ent/ccmatcher"
+	"cdn-go/app/admin/service/internal/data/ent/ccrule"
+	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/certificate"
@@ -582,6 +586,236 @@ func init() {
 	cachetasknodeDescID := cachetasknodeMixinFields0[0].Descriptor()
 	// cachetasknode.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	cachetasknode.IDValidator = cachetasknodeDescID.Validators[0].(func(uint64) error)
+	ccfilterMixin := schema.CcFilter{}.Mixin()
+	ccfilterMixinFields0 := ccfilterMixin[0].Fields()
+	_ = ccfilterMixinFields0
+	ccfilterMixinFields1 := ccfilterMixin[1].Fields()
+	_ = ccfilterMixinFields1
+	ccfilterFields := schema.CcFilter{}.Fields()
+	_ = ccfilterFields
+	// ccfilterDescCreatedAt is the schema descriptor for created_at field.
+	ccfilterDescCreatedAt := ccfilterMixinFields1[0].Descriptor()
+	// ccfilter.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ccfilter.DefaultCreatedAt = ccfilterDescCreatedAt.Default.(func() time.Time)
+	// ccfilterDescUpdatedAt is the schema descriptor for updated_at field.
+	ccfilterDescUpdatedAt := ccfilterMixinFields1[1].Descriptor()
+	// ccfilter.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ccfilter.DefaultUpdatedAt = ccfilterDescUpdatedAt.Default.(func() time.Time)
+	// ccfilter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ccfilter.UpdateDefaultUpdatedAt = ccfilterDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// ccfilterDescUserID is the schema descriptor for user_id field.
+	ccfilterDescUserID := ccfilterFields[0].Descriptor()
+	// ccfilter.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	ccfilter.UserIDValidator = ccfilterDescUserID.Validators[0].(func(uint64) error)
+	// ccfilterDescName is the schema descriptor for name field.
+	ccfilterDescName := ccfilterFields[1].Descriptor()
+	// ccfilter.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	ccfilter.NameValidator = func() func(string) error {
+		validators := ccfilterDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ccfilterDescParams is the schema descriptor for params field.
+	ccfilterDescParams := ccfilterFields[3].Descriptor()
+	// ccfilter.DefaultParams holds the default value on creation for the params field.
+	ccfilter.DefaultParams = ccfilterDescParams.Default.(biz.CCFilterParams)
+	// ccfilterDescEnabled is the schema descriptor for enabled field.
+	ccfilterDescEnabled := ccfilterFields[4].Descriptor()
+	// ccfilter.DefaultEnabled holds the default value on creation for the enabled field.
+	ccfilter.DefaultEnabled = ccfilterDescEnabled.Default.(bool)
+	// ccfilterDescRemark is the schema descriptor for remark field.
+	ccfilterDescRemark := ccfilterFields[5].Descriptor()
+	// ccfilter.DefaultRemark holds the default value on creation for the remark field.
+	ccfilter.DefaultRemark = ccfilterDescRemark.Default.(string)
+	// ccfilter.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	ccfilter.RemarkValidator = ccfilterDescRemark.Validators[0].(func(string) error)
+	// ccfilterDescID is the schema descriptor for id field.
+	ccfilterDescID := ccfilterMixinFields0[0].Descriptor()
+	// ccfilter.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	ccfilter.IDValidator = ccfilterDescID.Validators[0].(func(uint64) error)
+	ccmatcherMixin := schema.CcMatcher{}.Mixin()
+	ccmatcherMixinFields0 := ccmatcherMixin[0].Fields()
+	_ = ccmatcherMixinFields0
+	ccmatcherMixinFields1 := ccmatcherMixin[1].Fields()
+	_ = ccmatcherMixinFields1
+	ccmatcherFields := schema.CcMatcher{}.Fields()
+	_ = ccmatcherFields
+	// ccmatcherDescCreatedAt is the schema descriptor for created_at field.
+	ccmatcherDescCreatedAt := ccmatcherMixinFields1[0].Descriptor()
+	// ccmatcher.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ccmatcher.DefaultCreatedAt = ccmatcherDescCreatedAt.Default.(func() time.Time)
+	// ccmatcherDescUpdatedAt is the schema descriptor for updated_at field.
+	ccmatcherDescUpdatedAt := ccmatcherMixinFields1[1].Descriptor()
+	// ccmatcher.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ccmatcher.DefaultUpdatedAt = ccmatcherDescUpdatedAt.Default.(func() time.Time)
+	// ccmatcher.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ccmatcher.UpdateDefaultUpdatedAt = ccmatcherDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// ccmatcherDescUserID is the schema descriptor for user_id field.
+	ccmatcherDescUserID := ccmatcherFields[0].Descriptor()
+	// ccmatcher.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	ccmatcher.UserIDValidator = ccmatcherDescUserID.Validators[0].(func(uint64) error)
+	// ccmatcherDescName is the schema descriptor for name field.
+	ccmatcherDescName := ccmatcherFields[1].Descriptor()
+	// ccmatcher.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	ccmatcher.NameValidator = func() func(string) error {
+		validators := ccmatcherDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ccmatcherDescConditions is the schema descriptor for conditions field.
+	ccmatcherDescConditions := ccmatcherFields[2].Descriptor()
+	// ccmatcher.DefaultConditions holds the default value on creation for the conditions field.
+	ccmatcher.DefaultConditions = ccmatcherDescConditions.Default.([]biz.CCCondition)
+	// ccmatcherDescEnabled is the schema descriptor for enabled field.
+	ccmatcherDescEnabled := ccmatcherFields[3].Descriptor()
+	// ccmatcher.DefaultEnabled holds the default value on creation for the enabled field.
+	ccmatcher.DefaultEnabled = ccmatcherDescEnabled.Default.(bool)
+	// ccmatcherDescRemark is the schema descriptor for remark field.
+	ccmatcherDescRemark := ccmatcherFields[4].Descriptor()
+	// ccmatcher.DefaultRemark holds the default value on creation for the remark field.
+	ccmatcher.DefaultRemark = ccmatcherDescRemark.Default.(string)
+	// ccmatcher.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	ccmatcher.RemarkValidator = ccmatcherDescRemark.Validators[0].(func(string) error)
+	// ccmatcherDescID is the schema descriptor for id field.
+	ccmatcherDescID := ccmatcherMixinFields0[0].Descriptor()
+	// ccmatcher.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	ccmatcher.IDValidator = ccmatcherDescID.Validators[0].(func(uint64) error)
+	ccruleMixin := schema.CcRule{}.Mixin()
+	ccruleMixinFields0 := ccruleMixin[0].Fields()
+	_ = ccruleMixinFields0
+	ccruleMixinFields1 := ccruleMixin[1].Fields()
+	_ = ccruleMixinFields1
+	ccruleFields := schema.CcRule{}.Fields()
+	_ = ccruleFields
+	// ccruleDescCreatedAt is the schema descriptor for created_at field.
+	ccruleDescCreatedAt := ccruleMixinFields1[0].Descriptor()
+	// ccrule.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ccrule.DefaultCreatedAt = ccruleDescCreatedAt.Default.(func() time.Time)
+	// ccruleDescUpdatedAt is the schema descriptor for updated_at field.
+	ccruleDescUpdatedAt := ccruleMixinFields1[1].Descriptor()
+	// ccrule.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ccrule.DefaultUpdatedAt = ccruleDescUpdatedAt.Default.(func() time.Time)
+	// ccrule.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ccrule.UpdateDefaultUpdatedAt = ccruleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// ccruleDescRuleGroupID is the schema descriptor for rule_group_id field.
+	ccruleDescRuleGroupID := ccruleFields[0].Descriptor()
+	// ccrule.RuleGroupIDValidator is a validator for the "rule_group_id" field. It is called by the builders before save.
+	ccrule.RuleGroupIDValidator = ccruleDescRuleGroupID.Validators[0].(func(uint64) error)
+	// ccruleDescMatcherID is the schema descriptor for matcher_id field.
+	ccruleDescMatcherID := ccruleFields[1].Descriptor()
+	// ccrule.MatcherIDValidator is a validator for the "matcher_id" field. It is called by the builders before save.
+	ccrule.MatcherIDValidator = ccruleDescMatcherID.Validators[0].(func(uint64) error)
+	// ccruleDescFilter1ID is the schema descriptor for filter1_id field.
+	ccruleDescFilter1ID := ccruleFields[2].Descriptor()
+	// ccrule.Filter1IDValidator is a validator for the "filter1_id" field. It is called by the builders before save.
+	ccrule.Filter1IDValidator = ccruleDescFilter1ID.Validators[0].(func(uint64) error)
+	// ccruleDescFilter2ID is the schema descriptor for filter2_id field.
+	ccruleDescFilter2ID := ccruleFields[3].Descriptor()
+	// ccrule.Filter2IDValidator is a validator for the "filter2_id" field. It is called by the builders before save.
+	ccrule.Filter2IDValidator = ccruleDescFilter2ID.Validators[0].(func(uint64) error)
+	// ccruleDescEnabled is the schema descriptor for enabled field.
+	ccruleDescEnabled := ccruleFields[6].Descriptor()
+	// ccrule.DefaultEnabled holds the default value on creation for the enabled field.
+	ccrule.DefaultEnabled = ccruleDescEnabled.Default.(bool)
+	// ccruleDescSort is the schema descriptor for sort field.
+	ccruleDescSort := ccruleFields[7].Descriptor()
+	// ccrule.DefaultSort holds the default value on creation for the sort field.
+	ccrule.DefaultSort = ccruleDescSort.Default.(int)
+	// ccruleDescID is the schema descriptor for id field.
+	ccruleDescID := ccruleMixinFields0[0].Descriptor()
+	// ccrule.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	ccrule.IDValidator = ccruleDescID.Validators[0].(func(uint64) error)
+	ccrulegroupMixin := schema.CcRuleGroup{}.Mixin()
+	ccrulegroupMixinFields0 := ccrulegroupMixin[0].Fields()
+	_ = ccrulegroupMixinFields0
+	ccrulegroupMixinFields1 := ccrulegroupMixin[1].Fields()
+	_ = ccrulegroupMixinFields1
+	ccrulegroupFields := schema.CcRuleGroup{}.Fields()
+	_ = ccrulegroupFields
+	// ccrulegroupDescCreatedAt is the schema descriptor for created_at field.
+	ccrulegroupDescCreatedAt := ccrulegroupMixinFields1[0].Descriptor()
+	// ccrulegroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ccrulegroup.DefaultCreatedAt = ccrulegroupDescCreatedAt.Default.(func() time.Time)
+	// ccrulegroupDescUpdatedAt is the schema descriptor for updated_at field.
+	ccrulegroupDescUpdatedAt := ccrulegroupMixinFields1[1].Descriptor()
+	// ccrulegroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ccrulegroup.DefaultUpdatedAt = ccrulegroupDescUpdatedAt.Default.(func() time.Time)
+	// ccrulegroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ccrulegroup.UpdateDefaultUpdatedAt = ccrulegroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// ccrulegroupDescUserID is the schema descriptor for user_id field.
+	ccrulegroupDescUserID := ccrulegroupFields[0].Descriptor()
+	// ccrulegroup.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	ccrulegroup.UserIDValidator = ccrulegroupDescUserID.Validators[0].(func(uint64) error)
+	// ccrulegroupDescName is the schema descriptor for name field.
+	ccrulegroupDescName := ccrulegroupFields[1].Descriptor()
+	// ccrulegroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	ccrulegroup.NameValidator = func() func(string) error {
+		validators := ccrulegroupDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ccrulegroupDescBuiltinCode is the schema descriptor for builtin_code field.
+	ccrulegroupDescBuiltinCode := ccrulegroupFields[2].Descriptor()
+	// ccrulegroup.BuiltinCodeValidator is a validator for the "builtin_code" field. It is called by the builders before save.
+	ccrulegroup.BuiltinCodeValidator = ccrulegroupDescBuiltinCode.Validators[0].(func(string) error)
+	// ccrulegroupDescVisible is the schema descriptor for visible field.
+	ccrulegroupDescVisible := ccrulegroupFields[3].Descriptor()
+	// ccrulegroup.DefaultVisible holds the default value on creation for the visible field.
+	ccrulegroup.DefaultVisible = ccrulegroupDescVisible.Default.(bool)
+	// ccrulegroupDescEnabled is the schema descriptor for enabled field.
+	ccrulegroupDescEnabled := ccrulegroupFields[4].Descriptor()
+	// ccrulegroup.DefaultEnabled holds the default value on creation for the enabled field.
+	ccrulegroup.DefaultEnabled = ccrulegroupDescEnabled.Default.(bool)
+	// ccrulegroupDescSort is the schema descriptor for sort field.
+	ccrulegroupDescSort := ccrulegroupFields[5].Descriptor()
+	// ccrulegroup.DefaultSort holds the default value on creation for the sort field.
+	ccrulegroup.DefaultSort = ccrulegroupDescSort.Default.(int)
+	// ccrulegroupDescRemark is the schema descriptor for remark field.
+	ccrulegroupDescRemark := ccrulegroupFields[6].Descriptor()
+	// ccrulegroup.DefaultRemark holds the default value on creation for the remark field.
+	ccrulegroup.DefaultRemark = ccrulegroupDescRemark.Default.(string)
+	// ccrulegroup.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	ccrulegroup.RemarkValidator = ccrulegroupDescRemark.Validators[0].(func(string) error)
+	// ccrulegroupDescRevision is the schema descriptor for revision field.
+	ccrulegroupDescRevision := ccrulegroupFields[7].Descriptor()
+	// ccrulegroup.DefaultRevision holds the default value on creation for the revision field.
+	ccrulegroup.DefaultRevision = ccrulegroupDescRevision.Default.(uint64)
+	// ccrulegroup.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	ccrulegroup.RevisionValidator = ccrulegroupDescRevision.Validators[0].(func(uint64) error)
+	// ccrulegroupDescID is the schema descriptor for id field.
+	ccrulegroupDescID := ccrulegroupMixinFields0[0].Descriptor()
+	// ccrulegroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	ccrulegroup.IDValidator = ccrulegroupDescID.Validators[0].(func(uint64) error)
 	certificateMixin := schema.Certificate{}.Mixin()
 	certificateMixinFields0 := certificateMixin[0].Fields()
 	_ = certificateMixinFields0

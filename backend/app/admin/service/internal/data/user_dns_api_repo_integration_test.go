@@ -9,8 +9,8 @@ import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 
-	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/stretchr/testify/require"
+	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/trans"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )

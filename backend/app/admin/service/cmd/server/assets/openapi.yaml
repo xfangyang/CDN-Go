@@ -1041,6 +1041,243 @@ paths:
                                 $ref: '#/components/schemas/VerifyCaptchaResponse'
             security:
                 - {}
+    /api/admin/v1/cc/filters:
+        get:
+            tags:
+                - CcService
+            operationId: CcService_ListFilters
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCcFiltersResponse'
+        post:
+            tags:
+                - CcService
+            operationId: CcService_CreateFilter
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCcFilterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcFilter'
+    /api/admin/v1/cc/filters/{id}:
+        put:
+            tags:
+                - CcService
+            operationId: CcService_UpdateFilter
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateCcFilterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcFilter'
+    /api/admin/v1/cc/filters/{id}/delete:
+        post:
+            tags:
+                - CcService
+            operationId: CcService_DeleteFilter
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteCcObjectRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/cc/matchers:
+        get:
+            tags:
+                - CcService
+            operationId: CcService_ListMatchers
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCcMatchersResponse'
+        post:
+            tags:
+                - CcService
+            operationId: CcService_CreateMatcher
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCcMatcherRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcMatcher'
+    /api/admin/v1/cc/matchers/{id}:
+        put:
+            tags:
+                - CcService
+            operationId: CcService_UpdateMatcher
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateCcMatcherRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcMatcher'
+    /api/admin/v1/cc/matchers/{id}/delete:
+        post:
+            tags:
+                - CcService
+            operationId: CcService_DeleteMatcher
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteCcObjectRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/cc/rule-groups:
+        get:
+            tags:
+                - CcService
+            operationId: CcService_ListRuleGroups
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCcRuleGroupsResponse'
+        post:
+            tags:
+                - CcService
+            operationId: CcService_CreateRuleGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCcRuleGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcRuleGroup'
+    /api/admin/v1/cc/rule-groups/{id}:
+        put:
+            tags:
+                - CcService
+            operationId: CcService_UpdateRuleGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateCcRuleGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcRuleGroup'
+    /api/admin/v1/cc/rule-groups/{id}/delete:
+        post:
+            tags:
+                - CcService
+            operationId: CcService_DeleteRuleGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteCcObjectRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/admin/v1/certificates:
         get:
             tags:
@@ -13308,6 +13545,243 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/GenerateCaptchaResponse'
+    /api/user/v1/cc/filters:
+        get:
+            tags:
+                - MyCcService
+            operationId: MyCcService_ListFilters
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCcFiltersResponse'
+        post:
+            tags:
+                - MyCcService
+            operationId: MyCcService_CreateFilter
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCcFilterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcFilter'
+    /api/user/v1/cc/filters/{id}:
+        put:
+            tags:
+                - MyCcService
+            operationId: MyCcService_UpdateFilter
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateCcFilterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcFilter'
+    /api/user/v1/cc/filters/{id}/delete:
+        post:
+            tags:
+                - MyCcService
+            operationId: MyCcService_DeleteFilter
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteCcObjectRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/cc/matchers:
+        get:
+            tags:
+                - MyCcService
+            operationId: MyCcService_ListMatchers
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCcMatchersResponse'
+        post:
+            tags:
+                - MyCcService
+            operationId: MyCcService_CreateMatcher
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCcMatcherRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcMatcher'
+    /api/user/v1/cc/matchers/{id}:
+        put:
+            tags:
+                - MyCcService
+            operationId: MyCcService_UpdateMatcher
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateCcMatcherRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcMatcher'
+    /api/user/v1/cc/matchers/{id}/delete:
+        post:
+            tags:
+                - MyCcService
+            operationId: MyCcService_DeleteMatcher
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteCcObjectRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/user/v1/cc/rule-groups:
+        get:
+            tags:
+                - MyCcService
+            operationId: MyCcService_ListRuleGroups
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListCcRuleGroupsResponse'
+        post:
+            tags:
+                - MyCcService
+            operationId: MyCcService_CreateRuleGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateCcRuleGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcRuleGroup'
+    /api/user/v1/cc/rule-groups/{id}:
+        put:
+            tags:
+                - MyCcService
+            operationId: MyCcService_UpdateRuleGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateCcRuleGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CcRuleGroup'
+    /api/user/v1/cc/rule-groups/{id}/delete:
+        post:
+            tags:
+                - MyCcService
+            operationId: MyCcService_DeleteRuleGroup
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteCcObjectRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/user/v1/certificates:
         get:
             tags:
@@ -17103,6 +17577,177 @@ components:
                     type: string
                 revision:
                     type: string
+        CcCondition:
+            type: object
+            properties:
+                field:
+                    type: string
+                key:
+                    type: string
+                    description: Header name; only for field "header".
+                op:
+                    type: string
+                values:
+                    type: array
+                    items:
+                        type: string
+                    description: '"Any of" for positive operators, "none of" for negated ones.'
+            description: One "且" member of a matcher. field, op and the operator/field table are in §9.12.
+        CcFilter:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                name:
+                    type: string
+                type:
+                    type: string
+                    description: RATE, JS, SHIELD5, CLICK, CLICK_SIMPLE, SLIDE, SLIDE_SIMPLE, CAPTCHA, ROTATE, REDIRECT302, URL_AUTH.
+                params:
+                    $ref: '#/components/schemas/CcFilterParams'
+                enabled:
+                    type: boolean
+                remark:
+                    type: string
+                system:
+                    type: boolean
+                usedByRules:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        CcFilterParams:
+            type: object
+            properties:
+                windowSeconds:
+                    type: integer
+                    description: 统计周期（秒）, 1～3600.
+                    format: uint32
+                totalThreshold:
+                    type: integer
+                    description: 'RATE: total requests in the window.'
+                    format: uint32
+                urlThreshold:
+                    type: integer
+                    description: 'RATE: requests to one URL in the window.'
+                    format: uint32
+                allowedFailures:
+                    type: integer
+                    description: 'Challenge types and URL_AUTH: failures allowed in the window.'
+                    format: uint32
+                mode:
+                    type: string
+                    description: 'URL_AUTH: "A" or "B".'
+                signParam:
+                    type: string
+                timeParam:
+                    type: string
+                maxSkewSeconds:
+                    type: integer
+                    format: uint32
+                maxUses:
+                    type: integer
+                    description: 0 means unlimited.
+                    format: uint32
+                ipAuth:
+                    type: boolean
+            description: Which fields a filter type uses is in §9.12; unused ones stay zero.
+        CcMatcher:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                    description: Unset for a system matcher.
+                name:
+                    type: string
+                conditions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CcCondition'
+                enabled:
+                    type: boolean
+                remark:
+                    type: string
+                system:
+                    type: boolean
+                    description: True for system matchers; in the user portal they are read only.
+                usedByRules:
+                    type: string
+                    description: Rules that use it; a used matcher cannot be deleted. / R-CC-05
+                requiredCapabilities:
+                    type: array
+                    items:
+                        type: string
+                    description: Node capabilities the conditions need (geo.region, geo.asn, tls.fingerprint). / R-CC-06
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        CcRule:
+            type: object
+            properties:
+                id:
+                    type: string
+                matcherId:
+                    type: string
+                filter1Id:
+                    type: string
+                filter2Id:
+                    type: string
+                    description: 0 means no second filter.
+                action:
+                    type: string
+                    description: BLOCK or LOG.
+                matchMode:
+                    type: string
+                    description: CONTINUE or STOP.
+                enabled:
+                    type: boolean
+        CcRuleGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                name:
+                    type: string
+                builtinCode:
+                    type: string
+                    description: Set for the nine built-in groups, which can be edited but not deleted.
+                visible:
+                    type: boolean
+                enabled:
+                    type: boolean
+                sort:
+                    type: integer
+                    format: int32
+                remark:
+                    type: string
+                revision:
+                    type: string
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CcRule'
+                    description: In match order; order is kept as sent.
+                system:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         CdnAnnouncement:
             type: object
             properties:
@@ -17712,6 +18357,21 @@ components:
                 userId:
                     type: string
                     description: 'Admin portal only: the user the task is submitted for.'
+        CreateCcFilterRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/CcFilter'
+        CreateCcMatcherRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/CcMatcher'
+        CreateCcRuleGroupRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/CcRuleGroup'
         CreateCertificateRequest:
             type: object
             properties:
@@ -18351,6 +19011,11 @@ components:
                     description: 空闲连接数
                     format: uint32
             description: 数据库信息
+        DeleteCcObjectRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         DeleteCertificateRequest:
             type: object
             properties:
@@ -19764,6 +20429,37 @@ components:
                         $ref: '#/components/schemas/CacheTask'
                 total:
                     type: string
+        ListCcFiltersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CcFilter'
+                limit:
+                    type: string
+        ListCcMatchersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CcMatcher'
+                limit:
+                    type: string
+                    description: Per-kind count cap for the owner (user portal and admin with user_id).
+        ListCcRuleGroupsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CcRuleGroup'
+                limit:
+                    type: string
+                ruleLimit:
+                    type: string
+                    description: Rules allowed in one group. / site.cc_group_rules
         ListCertificatesResponse:
             type: object
             properties:
@@ -25153,6 +25849,27 @@ components:
                     format: field-mask
                 revision:
                     type: string
+        UpdateCcFilterRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/CcFilter'
+        UpdateCcMatcherRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/CcMatcher'
+        UpdateCcRuleGroupRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/CcRuleGroup'
         UpdateCertificateRequest:
             type: object
             properties:
@@ -26619,6 +27336,7 @@ tags:
     - name: AuthenticationService
       description: 用户后台登录认证服务
     - name: CacheTaskService
+    - name: CcService
     - name: CdnAdminPortalService
     - name: CdnSystemTaskService
     - name: CertificateService
@@ -26680,6 +27398,7 @@ tags:
     - name: MonitorSwitchLogService
     - name: MonitorTargetService
     - name: MyCacheTaskService
+    - name: MyCcService
     - name: MyCertificateService
     - name: MyDNSAPIService
     - name: MyFinanceService

@@ -11,8 +11,8 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
-	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	adminV1 "cdn-go/api/gen/go/admin/service/v1"
+	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	accesskeyV1 "cdn-go/api/gen/go/access_key/service/v1"

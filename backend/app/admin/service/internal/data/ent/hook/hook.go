@@ -152,6 +152,54 @@ func (f CacheTaskNodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CacheTaskNodeMutation", m)
 }
 
+// The CcFilterFunc type is an adapter to allow the use of ordinary
+// function as CcFilter mutator.
+type CcFilterFunc func(context.Context, *ent.CcFilterMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CcFilterFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CcFilterMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CcFilterMutation", m)
+}
+
+// The CcMatcherFunc type is an adapter to allow the use of ordinary
+// function as CcMatcher mutator.
+type CcMatcherFunc func(context.Context, *ent.CcMatcherMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CcMatcherFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CcMatcherMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CcMatcherMutation", m)
+}
+
+// The CcRuleFunc type is an adapter to allow the use of ordinary
+// function as CcRule mutator.
+type CcRuleFunc func(context.Context, *ent.CcRuleMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CcRuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CcRuleMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CcRuleMutation", m)
+}
+
+// The CcRuleGroupFunc type is an adapter to allow the use of ordinary
+// function as CcRuleGroup mutator.
+type CcRuleGroupFunc func(context.Context, *ent.CcRuleGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CcRuleGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CcRuleGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CcRuleGroupMutation", m)
+}
+
 // The CertificateFunc type is an adapter to allow the use of ordinary
 // function as Certificate mutator.
 type CertificateFunc func(context.Context, *ent.CertificateMutation) (ent.Value, error)

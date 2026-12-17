@@ -1,0 +1,45 @@
+syntax = "proto3";
+package cdn.admin.service.v1;
+
+import "cdn/service/v1/cc.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+service CcService {
+  rpc ListMatchers(cdn.service.v1.ListCcMatchersRequest) returns (cdn.service.v1.ListCcMatchersResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/cc/matchers"};
+  }
+  rpc CreateMatcher(cdn.service.v1.CreateCcMatcherRequest) returns (cdn.service.v1.CcMatcher) {
+    option (google.api.http) = {post: "/api/admin/v1/cc/matchers" body: "*"};
+  }
+  rpc UpdateMatcher(cdn.service.v1.UpdateCcMatcherRequest) returns (cdn.service.v1.CcMatcher) {
+    option (google.api.http) = {put: "/api/admin/v1/cc/matchers/{id}" body: "*"};
+  }
+  rpc DeleteMatcher(cdn.service.v1.DeleteCcObjectRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/admin/v1/cc/matchers/{id}/delete" body: "*"};
+  }
+  rpc ListFilters(cdn.service.v1.ListCcFiltersRequest) returns (cdn.service.v1.ListCcFiltersResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/cc/filters"};
+  }
+  rpc CreateFilter(cdn.service.v1.CreateCcFilterRequest) returns (cdn.service.v1.CcFilter) {
+    option (google.api.http) = {post: "/api/admin/v1/cc/filters" body: "*"};
+  }
+  rpc UpdateFilter(cdn.service.v1.UpdateCcFilterRequest) returns (cdn.service.v1.CcFilter) {
+    option (google.api.http) = {put: "/api/admin/v1/cc/filters/{id}" body: "*"};
+  }
+  rpc DeleteFilter(cdn.service.v1.DeleteCcObjectRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/admin/v1/cc/filters/{id}/delete" body: "*"};
+  }
+  rpc ListRuleGroups(cdn.service.v1.ListCcRuleGroupsRequest) returns (cdn.service.v1.ListCcRuleGroupsResponse) {
+    option (google.api.http) = {get: "/api/admin/v1/cc/rule-groups"};
+  }
+  rpc CreateRuleGroup(cdn.service.v1.CreateCcRuleGroupRequest) returns (cdn.service.v1.CcRuleGroup) {
+    option (google.api.http) = {post: "/api/admin/v1/cc/rule-groups" body: "*"};
+  }
+  rpc UpdateRuleGroup(cdn.service.v1.UpdateCcRuleGroupRequest) returns (cdn.service.v1.CcRuleGroup) {
+    option (google.api.http) = {put: "/api/admin/v1/cc/rule-groups/{id}" body: "*"};
+  }
+  rpc DeleteRuleGroup(cdn.service.v1.DeleteCcObjectRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/admin/v1/cc/rule-groups/{id}/delete" body: "*"};
+  }
+}

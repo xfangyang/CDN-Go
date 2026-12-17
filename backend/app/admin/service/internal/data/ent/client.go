@@ -21,6 +21,10 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/cachequotausage"
 	"cdn-go/app/admin/service/internal/data/ent/cachetask"
 	"cdn-go/app/admin/service/internal/data/ent/cachetasknode"
+	"cdn-go/app/admin/service/internal/data/ent/ccfilter"
+	"cdn-go/app/admin/service/internal/data/ent/ccmatcher"
+	"cdn-go/app/admin/service/internal/data/ent/ccrule"
+	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
 	"cdn-go/app/admin/service/internal/data/ent/cdnmessage"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/certificate"
@@ -187,6 +191,14 @@ type Client struct {
 	CacheTask *CacheTaskClient
 	// CacheTaskNode is the client for interacting with the CacheTaskNode builders.
 	CacheTaskNode *CacheTaskNodeClient
+	// CcFilter is the client for interacting with the CcFilter builders.
+	CcFilter *CcFilterClient
+	// CcMatcher is the client for interacting with the CcMatcher builders.
+	CcMatcher *CcMatcherClient
+	// CcRule is the client for interacting with the CcRule builders.
+	CcRule *CcRuleClient
+	// CcRuleGroup is the client for interacting with the CcRuleGroup builders.
+	CcRuleGroup *CcRuleGroupClient
 	// Certificate is the client for interacting with the Certificate builders.
 	Certificate *CertificateClient
 	// CertificateMaterial is the client for interacting with the CertificateMaterial builders.
@@ -462,6 +474,10 @@ func (c *Client) init() {
 	c.CacheQuotaUsage = NewCacheQuotaUsageClient(c.config)
 	c.CacheTask = NewCacheTaskClient(c.config)
 	c.CacheTaskNode = NewCacheTaskNodeClient(c.config)
+	c.CcFilter = NewCcFilterClient(c.config)
+	c.CcMatcher = NewCcMatcherClient(c.config)
+	c.CcRule = NewCcRuleClient(c.config)
+	c.CcRuleGroup = NewCcRuleGroupClient(c.config)
 	c.Certificate = NewCertificateClient(c.config)
 	c.CertificateMaterial = NewCertificateMaterialClient(c.config)
 	c.ChangeOutbox = NewChangeOutboxClient(c.config)
@@ -692,6 +708,10 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		CacheQuotaUsage:          NewCacheQuotaUsageClient(cfg),
 		CacheTask:                NewCacheTaskClient(cfg),
 		CacheTaskNode:            NewCacheTaskNodeClient(cfg),
+		CcFilter:                 NewCcFilterClient(cfg),
+		CcMatcher:                NewCcMatcherClient(cfg),
+		CcRule:                   NewCcRuleClient(cfg),
+		CcRuleGroup:              NewCcRuleGroupClient(cfg),
 		Certificate:              NewCertificateClient(cfg),
 		CertificateMaterial:      NewCertificateMaterialClient(cfg),
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
@@ -849,6 +869,10 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		CacheQuotaUsage:          NewCacheQuotaUsageClient(cfg),
 		CacheTask:                NewCacheTaskClient(cfg),
 		CacheTaskNode:            NewCacheTaskNodeClient(cfg),
+		CcFilter:                 NewCcFilterClient(cfg),
+		CcMatcher:                NewCcMatcherClient(cfg),
+		CcRule:                   NewCcRuleClient(cfg),
+		CcRuleGroup:              NewCcRuleGroupClient(cfg),
 		Certificate:              NewCertificateClient(cfg),
 		CertificateMaterial:      NewCertificateMaterialClient(cfg),
 		ChangeOutbox:             NewChangeOutboxClient(cfg),
@@ -1006,21 +1030,22 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.CacheQuotaUsage, c.CacheTask,
-		c.CacheTaskNode, c.Certificate, c.CertificateMaterial, c.ChangeOutbox,
-		c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile,
-		c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask,
-		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
-		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
-		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
-		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
-		c.MarketingRule, c.Membership, c.MembershipOrgUnit, c.MembershipPosition,
-		c.MembershipRole, c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence,
-		c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup,
-		c.MonitorPolicy, c.MonitorResult, c.MonitorRound, c.MonitorSetting,
-		c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion,
-		c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity,
-		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.CacheTaskNode, c.CcFilter, c.CcMatcher, c.CcRule, c.CcRuleGroup,
+		c.Certificate, c.CertificateMaterial, c.ChangeOutbox, c.ConfigBlob,
+		c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount,
+		c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog,
+		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
+		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
+		c.InternalMessageCategory, c.InternalMessageRecipient, c.L2Condition,
+		c.L2Config, c.L2Member, c.Language, c.LicenseEvent, c.LicenseRuntime,
+		c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy, c.MarketingRule,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
+		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
+		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
+		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
+		c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity, c.NodeTask,
+		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
 		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
 		c.OrgUnit, c.Outbox, c.PackageChange, c.PackageGroup, c.PackagePlan,
 		c.PackagePlanAssignment, c.PackageUsageAdjustment, c.PackageUsageDirty,
@@ -1046,21 +1071,22 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessKey, c.AccountSecurity, c.Announcement, c.Api, c.ApiAuditLog, c.Area,
 		c.BalanceTxn, c.CDNMessage, c.CDNSetting, c.CacheQuotaUsage, c.CacheTask,
-		c.CacheTaskNode, c.Certificate, c.CertificateMaterial, c.ChangeOutbox,
-		c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile,
-		c.DNSAccount, c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask,
-		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType,
-		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
-		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
-		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
-		c.MarketingRule, c.Membership, c.MembershipOrgUnit, c.MembershipPosition,
-		c.MembershipRole, c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence,
-		c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup,
-		c.MonitorPolicy, c.MonitorResult, c.MonitorRound, c.MonitorSetting,
-		c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion,
-		c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity,
-		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
+		c.CacheTaskNode, c.CcFilter, c.CcMatcher, c.CcRule, c.CcRuleGroup,
+		c.Certificate, c.CertificateMaterial, c.ChangeOutbox, c.ConfigBlob,
+		c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile, c.DNSAccount,
+		c.DNSReconcileAction, c.DNSRecordState, c.DNSRecordTask, c.DataAccessAuditLog,
+		c.DictEntry, c.DictEntryI18n, c.DictType, c.EmailVerification, c.File,
+		c.IdempotencyRecord, c.InstallToken, c.InternalMessage,
+		c.InternalMessageCategory, c.InternalMessageRecipient, c.L2Condition,
+		c.L2Config, c.L2Member, c.Language, c.LicenseEvent, c.LicenseRuntime,
+		c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy, c.MarketingRule,
+		c.Membership, c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole,
+		c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence, c.MonitorGroup,
+		c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup, c.MonitorPolicy,
+		c.MonitorResult, c.MonitorRound, c.MonitorSetting, c.MonitorSwitchLog,
+		c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion, c.NodeESKey,
+		c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity, c.NodeTask,
+		c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
 		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
 		c.OrgUnit, c.Outbox, c.PackageChange, c.PackageGroup, c.PackagePlan,
 		c.PackagePlanAssignment, c.PackageUsageAdjustment, c.PackageUsageDirty,
@@ -1107,6 +1133,14 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CacheTask.mutate(ctx, m)
 	case *CacheTaskNodeMutation:
 		return c.CacheTaskNode.mutate(ctx, m)
+	case *CcFilterMutation:
+		return c.CcFilter.mutate(ctx, m)
+	case *CcMatcherMutation:
+		return c.CcMatcher.mutate(ctx, m)
+	case *CcRuleMutation:
+		return c.CcRule.mutate(ctx, m)
+	case *CcRuleGroupMutation:
+		return c.CcRuleGroup.mutate(ctx, m)
 	case *CertificateMutation:
 		return c.Certificate.mutate(ctx, m)
 	case *CertificateMaterialMutation:
@@ -2975,6 +3009,618 @@ func (c *CacheTaskNodeClient) mutate(ctx context.Context, m *CacheTaskNodeMutati
 		return (&CacheTaskNodeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown CacheTaskNode mutation op: %q", m.Op())
+	}
+}
+
+// CcFilterClient is a client for the CcFilter schema.
+type CcFilterClient struct {
+	config
+}
+
+// NewCcFilterClient returns a client for the CcFilter from the given config.
+func NewCcFilterClient(c config) *CcFilterClient {
+	return &CcFilterClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `ccfilter.Hooks(f(g(h())))`.
+func (c *CcFilterClient) Use(hooks ...Hook) {
+	c.hooks.CcFilter = append(c.hooks.CcFilter, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `ccfilter.Intercept(f(g(h())))`.
+func (c *CcFilterClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CcFilter = append(c.inters.CcFilter, interceptors...)
+}
+
+// Create returns a builder for creating a CcFilter entity.
+func (c *CcFilterClient) Create() *CcFilterCreate {
+	mutation := newCcFilterMutation(c.config, OpCreate)
+	return &CcFilterCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CcFilter entities.
+func (c *CcFilterClient) CreateBulk(builders ...*CcFilterCreate) *CcFilterCreateBulk {
+	return &CcFilterCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CcFilterClient) MapCreateBulk(slice any, setFunc func(*CcFilterCreate, int)) *CcFilterCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CcFilterCreateBulk{err: fmt.Errorf("calling to CcFilterClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CcFilterCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CcFilterCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CcFilter.
+func (c *CcFilterClient) Update() *CcFilterUpdate {
+	mutation := newCcFilterMutation(c.config, OpUpdate)
+	return &CcFilterUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CcFilterClient) UpdateOne(_m *CcFilter) *CcFilterUpdateOne {
+	mutation := newCcFilterMutation(c.config, OpUpdateOne, withCcFilter(_m))
+	return &CcFilterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CcFilterClient) UpdateOneID(id uint64) *CcFilterUpdateOne {
+	mutation := newCcFilterMutation(c.config, OpUpdateOne, withCcFilterID(id))
+	return &CcFilterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CcFilter.
+func (c *CcFilterClient) Delete() *CcFilterDelete {
+	mutation := newCcFilterMutation(c.config, OpDelete)
+	return &CcFilterDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CcFilterClient) DeleteOne(_m *CcFilter) *CcFilterDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CcFilterClient) DeleteOneID(id uint64) *CcFilterDeleteOne {
+	builder := c.Delete().Where(ccfilter.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CcFilterDeleteOne{builder}
+}
+
+// Query returns a query builder for CcFilter.
+func (c *CcFilterClient) Query() *CcFilterQuery {
+	return &CcFilterQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCcFilter},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CcFilter entity by its id.
+func (c *CcFilterClient) Get(ctx context.Context, id uint64) (*CcFilter, error) {
+	return c.Query().Where(ccfilter.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CcFilterClient) GetX(ctx context.Context, id uint64) *CcFilter {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CcFilterClient) Hooks() []Hook {
+	return c.hooks.CcFilter
+}
+
+// Interceptors returns the client interceptors.
+func (c *CcFilterClient) Interceptors() []Interceptor {
+	return c.inters.CcFilter
+}
+
+func (c *CcFilterClient) mutate(ctx context.Context, m *CcFilterMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CcFilterCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CcFilterUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CcFilterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CcFilterDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CcFilter mutation op: %q", m.Op())
+	}
+}
+
+// CcMatcherClient is a client for the CcMatcher schema.
+type CcMatcherClient struct {
+	config
+}
+
+// NewCcMatcherClient returns a client for the CcMatcher from the given config.
+func NewCcMatcherClient(c config) *CcMatcherClient {
+	return &CcMatcherClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `ccmatcher.Hooks(f(g(h())))`.
+func (c *CcMatcherClient) Use(hooks ...Hook) {
+	c.hooks.CcMatcher = append(c.hooks.CcMatcher, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `ccmatcher.Intercept(f(g(h())))`.
+func (c *CcMatcherClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CcMatcher = append(c.inters.CcMatcher, interceptors...)
+}
+
+// Create returns a builder for creating a CcMatcher entity.
+func (c *CcMatcherClient) Create() *CcMatcherCreate {
+	mutation := newCcMatcherMutation(c.config, OpCreate)
+	return &CcMatcherCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CcMatcher entities.
+func (c *CcMatcherClient) CreateBulk(builders ...*CcMatcherCreate) *CcMatcherCreateBulk {
+	return &CcMatcherCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CcMatcherClient) MapCreateBulk(slice any, setFunc func(*CcMatcherCreate, int)) *CcMatcherCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CcMatcherCreateBulk{err: fmt.Errorf("calling to CcMatcherClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CcMatcherCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CcMatcherCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CcMatcher.
+func (c *CcMatcherClient) Update() *CcMatcherUpdate {
+	mutation := newCcMatcherMutation(c.config, OpUpdate)
+	return &CcMatcherUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CcMatcherClient) UpdateOne(_m *CcMatcher) *CcMatcherUpdateOne {
+	mutation := newCcMatcherMutation(c.config, OpUpdateOne, withCcMatcher(_m))
+	return &CcMatcherUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CcMatcherClient) UpdateOneID(id uint64) *CcMatcherUpdateOne {
+	mutation := newCcMatcherMutation(c.config, OpUpdateOne, withCcMatcherID(id))
+	return &CcMatcherUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CcMatcher.
+func (c *CcMatcherClient) Delete() *CcMatcherDelete {
+	mutation := newCcMatcherMutation(c.config, OpDelete)
+	return &CcMatcherDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CcMatcherClient) DeleteOne(_m *CcMatcher) *CcMatcherDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CcMatcherClient) DeleteOneID(id uint64) *CcMatcherDeleteOne {
+	builder := c.Delete().Where(ccmatcher.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CcMatcherDeleteOne{builder}
+}
+
+// Query returns a query builder for CcMatcher.
+func (c *CcMatcherClient) Query() *CcMatcherQuery {
+	return &CcMatcherQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCcMatcher},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CcMatcher entity by its id.
+func (c *CcMatcherClient) Get(ctx context.Context, id uint64) (*CcMatcher, error) {
+	return c.Query().Where(ccmatcher.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CcMatcherClient) GetX(ctx context.Context, id uint64) *CcMatcher {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *CcMatcherClient) Hooks() []Hook {
+	return c.hooks.CcMatcher
+}
+
+// Interceptors returns the client interceptors.
+func (c *CcMatcherClient) Interceptors() []Interceptor {
+	return c.inters.CcMatcher
+}
+
+func (c *CcMatcherClient) mutate(ctx context.Context, m *CcMatcherMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CcMatcherCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CcMatcherUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CcMatcherUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CcMatcherDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CcMatcher mutation op: %q", m.Op())
+	}
+}
+
+// CcRuleClient is a client for the CcRule schema.
+type CcRuleClient struct {
+	config
+}
+
+// NewCcRuleClient returns a client for the CcRule from the given config.
+func NewCcRuleClient(c config) *CcRuleClient {
+	return &CcRuleClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `ccrule.Hooks(f(g(h())))`.
+func (c *CcRuleClient) Use(hooks ...Hook) {
+	c.hooks.CcRule = append(c.hooks.CcRule, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `ccrule.Intercept(f(g(h())))`.
+func (c *CcRuleClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CcRule = append(c.inters.CcRule, interceptors...)
+}
+
+// Create returns a builder for creating a CcRule entity.
+func (c *CcRuleClient) Create() *CcRuleCreate {
+	mutation := newCcRuleMutation(c.config, OpCreate)
+	return &CcRuleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CcRule entities.
+func (c *CcRuleClient) CreateBulk(builders ...*CcRuleCreate) *CcRuleCreateBulk {
+	return &CcRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CcRuleClient) MapCreateBulk(slice any, setFunc func(*CcRuleCreate, int)) *CcRuleCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CcRuleCreateBulk{err: fmt.Errorf("calling to CcRuleClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CcRuleCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CcRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CcRule.
+func (c *CcRuleClient) Update() *CcRuleUpdate {
+	mutation := newCcRuleMutation(c.config, OpUpdate)
+	return &CcRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CcRuleClient) UpdateOne(_m *CcRule) *CcRuleUpdateOne {
+	mutation := newCcRuleMutation(c.config, OpUpdateOne, withCcRule(_m))
+	return &CcRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CcRuleClient) UpdateOneID(id uint64) *CcRuleUpdateOne {
+	mutation := newCcRuleMutation(c.config, OpUpdateOne, withCcRuleID(id))
+	return &CcRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CcRule.
+func (c *CcRuleClient) Delete() *CcRuleDelete {
+	mutation := newCcRuleMutation(c.config, OpDelete)
+	return &CcRuleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CcRuleClient) DeleteOne(_m *CcRule) *CcRuleDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CcRuleClient) DeleteOneID(id uint64) *CcRuleDeleteOne {
+	builder := c.Delete().Where(ccrule.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CcRuleDeleteOne{builder}
+}
+
+// Query returns a query builder for CcRule.
+func (c *CcRuleClient) Query() *CcRuleQuery {
+	return &CcRuleQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCcRule},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CcRule entity by its id.
+func (c *CcRuleClient) Get(ctx context.Context, id uint64) (*CcRule, error) {
+	return c.Query().Where(ccrule.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CcRuleClient) GetX(ctx context.Context, id uint64) *CcRule {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryGroup queries the group edge of a CcRule.
+func (c *CcRuleClient) QueryGroup(_m *CcRule) *CcRuleGroupQuery {
+	query := (&CcRuleGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ccrule.Table, ccrule.FieldID, id),
+			sqlgraph.To(ccrulegroup.Table, ccrulegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ccrule.GroupTable, ccrule.GroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMatcher queries the matcher edge of a CcRule.
+func (c *CcRuleClient) QueryMatcher(_m *CcRule) *CcMatcherQuery {
+	query := (&CcMatcherClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ccrule.Table, ccrule.FieldID, id),
+			sqlgraph.To(ccmatcher.Table, ccmatcher.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ccrule.MatcherTable, ccrule.MatcherColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFilter1 queries the filter1 edge of a CcRule.
+func (c *CcRuleClient) QueryFilter1(_m *CcRule) *CcFilterQuery {
+	query := (&CcFilterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ccrule.Table, ccrule.FieldID, id),
+			sqlgraph.To(ccfilter.Table, ccfilter.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ccrule.Filter1Table, ccrule.Filter1Column),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFilter2 queries the filter2 edge of a CcRule.
+func (c *CcRuleClient) QueryFilter2(_m *CcRule) *CcFilterQuery {
+	query := (&CcFilterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ccrule.Table, ccrule.FieldID, id),
+			sqlgraph.To(ccfilter.Table, ccfilter.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ccrule.Filter2Table, ccrule.Filter2Column),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CcRuleClient) Hooks() []Hook {
+	return c.hooks.CcRule
+}
+
+// Interceptors returns the client interceptors.
+func (c *CcRuleClient) Interceptors() []Interceptor {
+	return c.inters.CcRule
+}
+
+func (c *CcRuleClient) mutate(ctx context.Context, m *CcRuleMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CcRuleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CcRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CcRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CcRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CcRule mutation op: %q", m.Op())
+	}
+}
+
+// CcRuleGroupClient is a client for the CcRuleGroup schema.
+type CcRuleGroupClient struct {
+	config
+}
+
+// NewCcRuleGroupClient returns a client for the CcRuleGroup from the given config.
+func NewCcRuleGroupClient(c config) *CcRuleGroupClient {
+	return &CcRuleGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `ccrulegroup.Hooks(f(g(h())))`.
+func (c *CcRuleGroupClient) Use(hooks ...Hook) {
+	c.hooks.CcRuleGroup = append(c.hooks.CcRuleGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `ccrulegroup.Intercept(f(g(h())))`.
+func (c *CcRuleGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CcRuleGroup = append(c.inters.CcRuleGroup, interceptors...)
+}
+
+// Create returns a builder for creating a CcRuleGroup entity.
+func (c *CcRuleGroupClient) Create() *CcRuleGroupCreate {
+	mutation := newCcRuleGroupMutation(c.config, OpCreate)
+	return &CcRuleGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CcRuleGroup entities.
+func (c *CcRuleGroupClient) CreateBulk(builders ...*CcRuleGroupCreate) *CcRuleGroupCreateBulk {
+	return &CcRuleGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CcRuleGroupClient) MapCreateBulk(slice any, setFunc func(*CcRuleGroupCreate, int)) *CcRuleGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CcRuleGroupCreateBulk{err: fmt.Errorf("calling to CcRuleGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CcRuleGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CcRuleGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CcRuleGroup.
+func (c *CcRuleGroupClient) Update() *CcRuleGroupUpdate {
+	mutation := newCcRuleGroupMutation(c.config, OpUpdate)
+	return &CcRuleGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CcRuleGroupClient) UpdateOne(_m *CcRuleGroup) *CcRuleGroupUpdateOne {
+	mutation := newCcRuleGroupMutation(c.config, OpUpdateOne, withCcRuleGroup(_m))
+	return &CcRuleGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CcRuleGroupClient) UpdateOneID(id uint64) *CcRuleGroupUpdateOne {
+	mutation := newCcRuleGroupMutation(c.config, OpUpdateOne, withCcRuleGroupID(id))
+	return &CcRuleGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CcRuleGroup.
+func (c *CcRuleGroupClient) Delete() *CcRuleGroupDelete {
+	mutation := newCcRuleGroupMutation(c.config, OpDelete)
+	return &CcRuleGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CcRuleGroupClient) DeleteOne(_m *CcRuleGroup) *CcRuleGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CcRuleGroupClient) DeleteOneID(id uint64) *CcRuleGroupDeleteOne {
+	builder := c.Delete().Where(ccrulegroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CcRuleGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for CcRuleGroup.
+func (c *CcRuleGroupClient) Query() *CcRuleGroupQuery {
+	return &CcRuleGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCcRuleGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CcRuleGroup entity by its id.
+func (c *CcRuleGroupClient) Get(ctx context.Context, id uint64) (*CcRuleGroup, error) {
+	return c.Query().Where(ccrulegroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CcRuleGroupClient) GetX(ctx context.Context, id uint64) *CcRuleGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryRules queries the rules edge of a CcRuleGroup.
+func (c *CcRuleGroupClient) QueryRules(_m *CcRuleGroup) *CcRuleQuery {
+	query := (&CcRuleClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ccrulegroup.Table, ccrulegroup.FieldID, id),
+			sqlgraph.To(ccrule.Table, ccrule.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, ccrulegroup.RulesTable, ccrulegroup.RulesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CcRuleGroupClient) Hooks() []Hook {
+	return c.hooks.CcRuleGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *CcRuleGroupClient) Interceptors() []Interceptor {
+	return c.inters.CcRuleGroup
+}
+
+func (c *CcRuleGroupClient) mutate(ctx context.Context, m *CcRuleGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CcRuleGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CcRuleGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CcRuleGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CcRuleGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CcRuleGroup mutation op: %q", m.Op())
 	}
 }
 
@@ -20698,61 +21344,63 @@ func (c *UserUpgradePackClient) mutate(ctx context.Context, m *UserUpgradePackMu
 type (
 	hooks struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
-		CDNMessage, CDNSetting, CacheQuotaUsage, CacheTask, CacheTaskNode, Certificate,
-		CertificateMaterial, ChangeOutbox, ConfigBlob, ConfigState, Coupon,
-		CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState,
-		DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n, DictType,
-		EmailVerification, File, IdempotencyRecord, InstallToken, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
-		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
-		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
-		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
-		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
-		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
-		NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
-		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
-		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
-		SiteDefault, SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup,
-		StreamListen, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
-		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
-		UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		CDNMessage, CDNSetting, CacheQuotaUsage, CacheTask, CacheTaskNode, CcFilter,
+		CcMatcher, CcRule, CcRuleGroup, Certificate, CertificateMaterial, ChangeOutbox,
+		ConfigBlob, ConfigState, Coupon, CouponUsage, CustomerProfile, DNSAccount,
+		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
+		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
+		InstallToken, InternalMessage, InternalMessageCategory,
+		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
+		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
+		LoginPolicy, MarketingRule, Membership, MembershipOrgUnit, MembershipPosition,
+		MembershipRole, Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
+		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
+		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
+		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
+		NodePackageActivity, NodeTask, NotificationChannel, NotificationDelivery,
+		NotificationRule, NotificationSubscription, NotificationTask,
+		OperationAuditLog, Order, OrgUnit, Outbox, PackageChange, PackageGroup,
+		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
+		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDefault,
+		SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup, StreamListen,
+		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch,
+		UpgradePack, UpgradeTarget, UsagePackageMinute, User, UserCredential,
+		UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
 		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Announcement, Api, ApiAuditLog, Area, BalanceTxn,
-		CDNMessage, CDNSetting, CacheQuotaUsage, CacheTask, CacheTaskNode, Certificate,
-		CertificateMaterial, ChangeOutbox, ConfigBlob, ConfigState, Coupon,
-		CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction, DNSRecordState,
-		DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n, DictType,
-		EmailVerification, File, IdempotencyRecord, InstallToken, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
-		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
-		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
-		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
-		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
-		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
-		NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
-		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
-		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
-		SiteDefault, SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup,
-		StreamListen, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
-		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
-		UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
+		CDNMessage, CDNSetting, CacheQuotaUsage, CacheTask, CacheTaskNode, CcFilter,
+		CcMatcher, CcRule, CcRuleGroup, Certificate, CertificateMaterial, ChangeOutbox,
+		ConfigBlob, ConfigState, Coupon, CouponUsage, CustomerProfile, DNSAccount,
+		DNSReconcileAction, DNSRecordState, DNSRecordTask, DataAccessAuditLog,
+		DictEntry, DictEntryI18n, DictType, EmailVerification, File, IdempotencyRecord,
+		InstallToken, InternalMessage, InternalMessageCategory,
+		InternalMessageRecipient, L2Condition, L2Config, L2Member, Language,
+		LicenseEvent, LicenseRuntime, LineGroup, LineMember, LoginAuditLog,
+		LoginPolicy, MarketingRule, Membership, MembershipOrgUnit, MembershipPosition,
+		MembershipRole, Menu, MonitorBandwidthState, MonitorDNSFence, MonitorGroup,
+		MonitorInstallToken, MonitorPoint, MonitorPointGroup, MonitorPolicy,
+		MonitorResult, MonitorRound, MonitorSetting, MonitorSwitchLog, MonitorTarget,
+		Node, NodeAgent, NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
+		NodePackageActivity, NodeTask, NotificationChannel, NotificationDelivery,
+		NotificationRule, NotificationSubscription, NotificationTask,
+		OperationAuditLog, Order, OrgUnit, Outbox, PackageChange, PackageGroup,
+		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
+		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDefault,
+		SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup, StreamListen,
+		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UpgradeBatch,
+		UpgradePack, UpgradeTarget, UsagePackageMinute, User, UserCredential,
+		UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
 		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Interceptor
 	}

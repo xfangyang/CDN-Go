@@ -1,0 +1,186 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+// CC 规则：匹配器、过滤器、规则组（§9.12、§8.10）。管理端维护系统级对象（所有用户可用），
+// 用户端只维护自己的，并可引用系统级的。 / R-CC-01, R-CC-05
+
+service CcService {
+  rpc ListMatchers(ListCcMatchersRequest) returns (ListCcMatchersResponse) {}
+  rpc CreateMatcher(CreateCcMatcherRequest) returns (CcMatcher) {}
+  rpc UpdateMatcher(UpdateCcMatcherRequest) returns (CcMatcher) {}
+  rpc DeleteMatcher(DeleteCcObjectRequest) returns (google.protobuf.Empty) {}
+  rpc ListFilters(ListCcFiltersRequest) returns (ListCcFiltersResponse) {}
+  rpc CreateFilter(CreateCcFilterRequest) returns (CcFilter) {}
+  rpc UpdateFilter(UpdateCcFilterRequest) returns (CcFilter) {}
+  rpc DeleteFilter(DeleteCcObjectRequest) returns (google.protobuf.Empty) {}
+  rpc ListRuleGroups(ListCcRuleGroupsRequest) returns (ListCcRuleGroupsResponse) {}
+  rpc CreateRuleGroup(CreateCcRuleGroupRequest) returns (CcRuleGroup) {}
+  rpc UpdateRuleGroup(UpdateCcRuleGroupRequest) returns (CcRuleGroup) {}
+  rpc DeleteRuleGroup(DeleteCcObjectRequest) returns (google.protobuf.Empty) {}
+}
+
+service MyCcService {
+  rpc ListMatchers(ListCcMatchersRequest) returns (ListCcMatchersResponse) {}
+  rpc CreateMatcher(CreateCcMatcherRequest) returns (CcMatcher) {}
+  rpc UpdateMatcher(UpdateCcMatcherRequest) returns (CcMatcher) {}
+  rpc DeleteMatcher(DeleteCcObjectRequest) returns (google.protobuf.Empty) {}
+  rpc ListFilters(ListCcFiltersRequest) returns (ListCcFiltersResponse) {}
+  rpc CreateFilter(CreateCcFilterRequest) returns (CcFilter) {}
+  rpc UpdateFilter(UpdateCcFilterRequest) returns (CcFilter) {}
+  rpc DeleteFilter(DeleteCcObjectRequest) returns (google.protobuf.Empty) {}
+  rpc ListRuleGroups(ListCcRuleGroupsRequest) returns (ListCcRuleGroupsResponse) {}
+  rpc CreateRuleGroup(CreateCcRuleGroupRequest) returns (CcRuleGroup) {}
+  rpc UpdateRuleGroup(UpdateCcRuleGroupRequest) returns (CcRuleGroup) {}
+  rpc DeleteRuleGroup(DeleteCcObjectRequest) returns (google.protobuf.Empty) {}
+}
+
+// One "且" member of a matcher. field, op and the operator/field table are in §9.12.
+message CcCondition {
+  string field = 1;
+  // Header name; only for field "header".
+  string key = 2;
+  string op = 3;
+  // "Any of" for positive operators, "none of" for negated ones.
+  repeated string values = 4;
+}
+
+message CcMatcher {
+  uint64 id = 1;
+  // Unset for a system matcher.
+  optional uint64 user_id = 2 [json_name = "userId"];
+  string name = 3;
+  repeated CcCondition conditions = 4;
+  bool enabled = 5;
+  string remark = 6;
+  // True for system matchers; in the user portal they are read only.
+  bool system = 7;
+  // Rules that use it; a used matcher cannot be deleted. / R-CC-05
+  uint64 used_by_rules = 8 [json_name = "usedByRules"];
+  // Node capabilities the conditions need (geo.region, geo.asn, tls.fingerprint). / R-CC-06
+  repeated string required_capabilities = 9 [json_name = "requiredCapabilities"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+// Which fields a filter type uses is in §9.12; unused ones stay zero.
+message CcFilterParams {
+  // 统计周期（秒）, 1～3600.
+  uint32 window_seconds = 1 [json_name = "windowSeconds"];
+  // RATE: total requests in the window.
+  uint32 total_threshold = 2 [json_name = "totalThreshold"];
+  // RATE: requests to one URL in the window.
+  uint32 url_threshold = 3 [json_name = "urlThreshold"];
+  // Challenge types and URL_AUTH: failures allowed in the window.
+  uint32 allowed_failures = 4 [json_name = "allowedFailures"];
+  // URL_AUTH: "A" or "B".
+  string mode = 5;
+  string sign_param = 6 [json_name = "signParam"];
+  string time_param = 7 [json_name = "timeParam"];
+  uint32 max_skew_seconds = 8 [json_name = "maxSkewSeconds"];
+  // 0 means unlimited.
+  uint32 max_uses = 9 [json_name = "maxUses"];
+  bool ip_auth = 10 [json_name = "ipAuth"];
+}
+
+message CcFilter {
+  uint64 id = 1;
+  optional uint64 user_id = 2 [json_name = "userId"];
+  string name = 3;
+  // RATE, JS, SHIELD5, CLICK, CLICK_SIMPLE, SLIDE, SLIDE_SIMPLE, CAPTCHA, ROTATE, REDIRECT302, URL_AUTH.
+  string type = 4;
+  CcFilterParams params = 5;
+  bool enabled = 6;
+  string remark = 7;
+  bool system = 8;
+  uint64 used_by_rules = 9 [json_name = "usedByRules"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+message CcRule {
+  uint64 id = 1;
+  uint64 matcher_id = 2 [json_name = "matcherId"];
+  uint64 filter1_id = 3 [json_name = "filter1Id"];
+  // 0 means no second filter.
+  uint64 filter2_id = 4 [json_name = "filter2Id"];
+  // BLOCK or LOG.
+  string action = 5;
+  // CONTINUE or STOP.
+  string match_mode = 6 [json_name = "matchMode"];
+  bool enabled = 7;
+}
+
+message CcRuleGroup {
+  uint64 id = 1;
+  optional uint64 user_id = 2 [json_name = "userId"];
+  string name = 3;
+  // Set for the nine built-in groups, which can be edited but not deleted.
+  optional string builtin_code = 4 [json_name = "builtinCode"];
+  bool visible = 5;
+  bool enabled = 6;
+  int32 sort = 7;
+  string remark = 8;
+  uint64 revision = 9;
+  // In match order; order is kept as sent.
+  repeated CcRule rules = 10;
+  bool system = 11;
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+// Admin portal: unset user_id lists system objects, a user ID lists that user's
+// own. User portal: the caller's own plus enabled system objects.
+message ListCcMatchersRequest {
+  optional uint64 user_id = 1 [json_name = "userId"];
+}
+message ListCcMatchersResponse {
+  repeated CcMatcher items = 1;
+  // Per-kind count cap for the owner (user portal and admin with user_id).
+  uint64 limit = 2;
+}
+message CreateCcMatcherRequest {
+  CcMatcher data = 1;
+}
+message UpdateCcMatcherRequest {
+  uint64 id = 1;
+  CcMatcher data = 2;
+}
+
+message ListCcFiltersRequest {
+  optional uint64 user_id = 1 [json_name = "userId"];
+}
+message ListCcFiltersResponse {
+  repeated CcFilter items = 1;
+  uint64 limit = 2;
+}
+message CreateCcFilterRequest {
+  CcFilter data = 1;
+}
+message UpdateCcFilterRequest {
+  uint64 id = 1;
+  CcFilter data = 2;
+}
+
+message ListCcRuleGroupsRequest {
+  optional uint64 user_id = 1 [json_name = "userId"];
+}
+message ListCcRuleGroupsResponse {
+  repeated CcRuleGroup items = 1;
+  uint64 limit = 2;
+  // Rules allowed in one group. / site.cc_group_rules
+  uint64 rule_limit = 3 [json_name = "ruleLimit"];
+}
+message CreateCcRuleGroupRequest {
+  CcRuleGroup data = 1;
+}
+message UpdateCcRuleGroupRequest {
+  uint64 id = 1;
+  CcRuleGroup data = 2;
+}
+
+message DeleteCcObjectRequest {
+  uint64 id = 1;
+}

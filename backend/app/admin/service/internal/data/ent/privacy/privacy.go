@@ -399,6 +399,102 @@ func (f CacheTaskNodeMutationRuleFunc) EvalMutation(ctx context.Context, m ent.M
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CacheTaskNodeMutation", m)
 }
 
+// The CcFilterQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CcFilterQueryRuleFunc func(context.Context, *ent.CcFilterQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CcFilterQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CcFilterQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CcFilterQuery", q)
+}
+
+// The CcFilterMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CcFilterMutationRuleFunc func(context.Context, *ent.CcFilterMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CcFilterMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CcFilterMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CcFilterMutation", m)
+}
+
+// The CcMatcherQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CcMatcherQueryRuleFunc func(context.Context, *ent.CcMatcherQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CcMatcherQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CcMatcherQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CcMatcherQuery", q)
+}
+
+// The CcMatcherMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CcMatcherMutationRuleFunc func(context.Context, *ent.CcMatcherMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CcMatcherMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CcMatcherMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CcMatcherMutation", m)
+}
+
+// The CcRuleQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CcRuleQueryRuleFunc func(context.Context, *ent.CcRuleQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CcRuleQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CcRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CcRuleQuery", q)
+}
+
+// The CcRuleMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CcRuleMutationRuleFunc func(context.Context, *ent.CcRuleMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CcRuleMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CcRuleMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CcRuleMutation", m)
+}
+
+// The CcRuleGroupQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type CcRuleGroupQueryRuleFunc func(context.Context, *ent.CcRuleGroupQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f CcRuleGroupQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.CcRuleGroupQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.CcRuleGroupQuery", q)
+}
+
+// The CcRuleGroupMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type CcRuleGroupMutationRuleFunc func(context.Context, *ent.CcRuleGroupMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f CcRuleGroupMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.CcRuleGroupMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.CcRuleGroupMutation", m)
+}
+
 // The CertificateQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type CertificateQueryRuleFunc func(context.Context, *ent.CertificateQuery) error
@@ -3482,6 +3578,14 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.CacheTaskNodeQuery:
 		return q.Filter(), nil
+	case *ent.CcFilterQuery:
+		return q.Filter(), nil
+	case *ent.CcMatcherQuery:
+		return q.Filter(), nil
+	case *ent.CcRuleQuery:
+		return q.Filter(), nil
+	case *ent.CcRuleGroupQuery:
+		return q.Filter(), nil
 	case *ent.CertificateQuery:
 		return q.Filter(), nil
 	case *ent.CertificateMaterialQuery:
@@ -3764,6 +3868,14 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.CacheTaskMutation:
 		return m.Filter(), nil
 	case *ent.CacheTaskNodeMutation:
+		return m.Filter(), nil
+	case *ent.CcFilterMutation:
+		return m.Filter(), nil
+	case *ent.CcMatcherMutation:
+		return m.Filter(), nil
+	case *ent.CcRuleMutation:
+		return m.Filter(), nil
+	case *ent.CcRuleGroupMutation:
 		return m.Filter(), nil
 	case *ent.CertificateMutation:
 		return m.Filter(), nil

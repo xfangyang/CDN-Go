@@ -15,7 +15,6 @@ import (
 	"cdn-go/pkg/crypto"
 	appjwt "cdn-go/pkg/jwt"
 	"cdn-go/pkg/money"
-
 )
 
 const (
