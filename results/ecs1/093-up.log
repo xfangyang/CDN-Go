@@ -1,0 +1,8 @@
+                List of relations
+ Schema |          Name           | Type  | Owner 
+--------+-------------------------+-------+-------
+ public | cdn_node_upgrade_batch  | table | cdn
+ public | cdn_node_upgrade_target | table | cdn
+ERROR:  column "target_version" does not exist
+LINE 1: select id,status,target_version,created_at from cdn_node_upg...
+                         ^
