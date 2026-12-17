@@ -1,0 +1,18 @@
+ERROR:  column "name" does not exist
+LINE 1: select id,name,cc_group_id,cc_switch_group_id,(cc_key_cipher...
+                  ^
+1|[内置] 宽松|t
+2|[内置] JS 验证|t
+3|[内置] 5 秒盾|t
+4|[内置] 点击验证|t
+5|[内置] 点击验证（简单）|t
+6|[内置] 滑动验证|t
+7|[内置] 滑动验证（简单）|t
+8|[内置] 验证码|t
+9|[内置] 旋转图片|t
+Dec 18 00:01:39 iZt4nii02z9tkgqhtnibclZ cdn-master[697874]: time=2026-12-18T00:01:39.981+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:01:39+08:00 caller=logger@v0.1.3/adapter.go:130
+Dec 18 00:01:39 iZt4nii02z9tkgqhtnibclZ cdn-master[697874]: time=2026-12-18T00:01:39.981+08:00 level=WARN msg="[asynq] Retry exhausted for task id=c2c98854-9e18-4fa1-a7a7-5a9e3f5f78fa" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:01:39+08:00 caller=logger@v0.1.3/adapter.go:125
+Dec 18 00:01:39 iZt4nii02z9tkgqhtnibclZ cdn-master[697874]: time=2026-12-18T00:01:39.988+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:01:39+08:00 caller=logger@v0.1.3/adapter.go:130
+Dec 18 00:01:39 iZt4nii02z9tkgqhtnibclZ cdn-master[697874]: time=2026-12-18T00:01:39.988+08:00 level=WARN msg="[asynq] Retry exhausted for task id=c2c7aeb1-31fb-405e-931c-44144e044e14" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:01:39+08:00 caller=logger@v0.1.3/adapter.go:125
+Dec 18 00:01:41 iZt4nii02z9tkgqhtnibclZ cdn-master[697874]: time=2026-12-18T00:01:41.676+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:01:41+08:00 caller=logger@v0.1.3/adapter.go:130
+Dec 18 00:01:41 iZt4nii02z9tkgqhtnibclZ cdn-master[697874]: time=2026-12-18T00:01:41.676+08:00 level=WARN msg="[asynq] Retry exhausted for task id=ef24e4b0-976a-49f1-8ebc-7e3548a76905" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:01:41+08:00 caller=logger@v0.1.3/adapter.go:125
