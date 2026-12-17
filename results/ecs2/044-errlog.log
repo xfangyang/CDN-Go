@@ -1,0 +1,23 @@
+/opt/cdn-go/edge/:
+total 48
+drwx------ 12 root   root 4096 Dec 18 00:06 .
+drwx------  5 root   root 4096 Dec 16 14:48 ..
+drwxr-xr-x  3 root   root 4096 Dec 16 23:58 acme
+drwx------  2 nobody root 4096 Dec 16 15:15 client_body_temp
+drwx------  2 root   root 4096 Dec 16 14:48 conf
+lrwxrwxrwx  1 root   root   36 Dec 18 00:06 current -> /opt/cdn-go/agent/bundles/10/runtime
+drwx------  2 nobody root 4096 Dec 16 15:15 fastcgi_temp
+drwx------  2 root   root 4096 Dec 16 15:15 logs
+drwx------ 12 nobody root 4096 Dec 16 23:43 proxy_temp
+drwx------  2 root   root 4096 Dec 17 10:07 run
+drwx------  9 root   root 4096 Dec 16 14:48 runtime
+drwx------  2 nobody root 4096 Dec 16 15:15 scgi_temp
+drwx------  2 nobody root 4096 Dec 16 15:15 uwsgi_temp
+
+/opt/cdn-go/edge/logs:
+total 8
+drwx------  2 root root 4096 Dec 16 15:15 .
+drwx------ 12 root root 4096 Dec 18 00:06 ..
+-rw-------  1 root root    0 Dec 16 15:15 error.log
+== /opt/cdn-go/edge/logs/error.log
+== /opt/cdn-go/edge/current/logs/error.log
