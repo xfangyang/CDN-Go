@@ -1,0 +1,1 @@
+journalctl -u cdn-s8-master-api --since "-8min" --no-pager 2>&1 | grep "SiteService/Update" | grep -v "level=ERROR" | tail -2 | sed 's/.*ts=//;s/ caller.*operation=/ op=/;s/ args=.*code=/ code=/;s/ reason.*//' | cut -c1-160
