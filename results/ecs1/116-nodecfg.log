@@ -1,0 +1,8 @@
+cdn_cache_task_node cdn_node cdn_node_agent cdn_node_config_state cdn_node_config_version cdn_node_es_key cdn_node_ip cdn_node_lifecycle_operation cdn_node_package_activity cdn_node_task cdn_node_upgrade_batch cdn_node_upgrade_target 
+10|1|10|SYNCED|2026-12-17 02:05:53.895251+00
+9|1|9|SYNCED|2026-12-17 01:43:05.613301+00
+8|1|8|SYNCED|2026-12-17 00:00:05.655668+00
+7|1|7|SYNCED|2026-12-16 16:05:15.54546+00
+ERROR:  column "agent_version" does not exist
+LINE 1: select id,agent_version,capabilities,config_version,last_err...
+                  ^
