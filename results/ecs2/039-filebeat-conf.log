@@ -1,0 +1,70 @@
+== conf files
+total 24
+drwx------ 2 root root 4096 Dec 17 11:30 .
+drwx------ 7 root root 4096 Dec 16 17:45 ..
+-rw------- 1 root root  595 Dec 16 17:45 es-ca.pem
+-rw------- 1 root root 2147 Dec 16 17:45 filebeat.yml
+-rw------- 1 root root   19 Dec 17 11:30 log-paths.json
+-rw------- 1 root root   64 Dec 16 17:45 running.sha256
+== filebeat.yml (redacted)
+filebeat.inputs:
+  - type: filestream
+    id: cdn-access
+    paths: ["/var/log/cdn-go/access.json", "/var/log/cdn-go/access.json-*"]
+    parsers: [{ndjson: {target: "", overwrite_keys: <redacted>
+    fields: {stream: cdn-access}
+    prospector.scanner.fingerprint.length: 64
+    publisher_pipeline.disable_host: true
+  - type: filestream
+    id: cdn-stream-access
+    paths: ["/var/log/cdn-go/stream.json", "/var/log/cdn-go/stream.json-*"]
+    parsers: [{ndjson: {target: "", overwrite_keys: <redacted>
+    fields: {stream: cdn-stream-access}
+    prospector.scanner.fingerprint.length: 64
+    publisher_pipeline.disable_host: true
+  - type: filestream
+    id: cdn-waf
+    paths: ["/var/log/cdn-go/waf.json", "/var/log/cdn-go/waf.json-*"]
+    parsers: [{ndjson: {target: "", overwrite_keys: <redacted>
+    fields: {stream: cdn-waf}
+    prospector.scanner.fingerprint.length: 64
+    publisher_pipeline.disable_host: true
+processors:
+  - decode_json_fields:
+      fields: [req_headers_json]
+      target: req_headers
+      add_error_key: <redacted>
+      when.has_fields: [req_headers_json]
+  - decode_json_fields:
+      fields: [resp_headers_json]
+      target: resp_headers
+      add_error_key: <redacted>
+      when.has_fields: [resp_headers_json]
+  - drop_fields:
+      fields: [req_headers_json, resp_headers_json]
+      ignore_missing: true
+  - script:
+      lang: javascript
+      source: 'function process(e) { ["l2_node_id", "site_id", "stream_id", "user_id", "user_package_id"].forEach(function(k) { if (e.Get(k) === "") { e.Delete(k); } }); }'
+  - add_fields:
+      target: '@metadata'
+      fields: {op_type: create}
+setup.template.enabled: false
+setup.ilm.enabled: false
+setup.ilm.check_exists: false
+setup.dashboards.enabled: false
+monitoring.enabled: false
+http.enabled: false
+logging.level: warning
+logging.to_files: false
+logging.metrics.enabled: false
+output.elasticsearch:
+  hosts: ["https://172.31.192.1:9200"]
+  api_key: <redacted>
+  index: '%{[fields.stream]}'
+  ssl.certificate_authorities: ["${path.config}/es-ca.pem"]
+  ssl.verification_mode: full
+== filebeat log tail
+Dec 16 17:45:37 iZt4nii02z9tkgqhtnibckZ systemd[1]: Started cdn-filebeat.service - CDN Go Filebeat.
+== reach ES https
+401
