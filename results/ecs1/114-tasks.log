@@ -1,0 +1,4 @@
+id created_at updated_at idempotency_key name type resource_type resource_id depends_on priority started_at cancel_requested_at failure_alert failures outbox_id license_wait_started_at license_wait_nanoseconds 
+ERROR:  column "task_type" does not exist
+LINE 1: select task_type,status,count(*),max(updated_at) from cdn_sy...
+               ^
