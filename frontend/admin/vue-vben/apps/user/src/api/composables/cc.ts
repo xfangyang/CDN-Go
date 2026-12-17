@@ -76,6 +76,7 @@ const groupData = (g: CcGroupRow): ApiGroup => ({
   sort: g.sort,
   system: undefined,
   updatedAt: undefined,
+  usedBySites: undefined,
   visible: g.visible,
 });
 

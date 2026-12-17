@@ -75,12 +75,23 @@ export function useMyCertificates(page: Ref<number>, pageSize: number) {
 
 /** Options for the site editor: every own certificate and package. */
 export async function fetchMySiteChoices() {
-  const [certificates, packages, groups] = await Promise.all([
+  const [certificates, packages, groups, acls, ccGroups] = await Promise.all([
     userApi.myCertificateService.List(listQuery(1, 100)),
     userApi.myUserPackageService.List(listQuery(1, 100)),
     userApi.mySiteService.ListGroups({}),
+    userApi.myAclService.List({}),
+    userApi.myCcService.ListRuleGroups({}),
   ]);
+  // Enabled own and system ACLs and rule groups; the server checks the choice again.
+  const enabled = (
+    rows: { enabled?: boolean; id?: string; name?: string }[] | undefined,
+  ) =>
+    (rows ?? [])
+      .filter((row) => row.enabled && row.id)
+      .map((row) => ({ label: row.name ?? row.id ?? '', value: row.id ?? '' }));
   return {
+    acls: enabled(acls.items),
+    ccGroups: enabled(ccGroups.items),
     groups: (groups.items ?? []).map((row) => ({
       label: row.name ?? row.id ?? '',
       value: row.id ?? '',

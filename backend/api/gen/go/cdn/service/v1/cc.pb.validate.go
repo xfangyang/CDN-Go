@@ -859,6 +859,8 @@ func (m *CcRuleGroup) validate(all bool) error {
 
 	// no validation rules for System
 
+	// no validation rules for UsedBySites
+
 	if all {
 		switch v := interface{}(m.GetCreatedAt()).(type) {
 		case interface{ ValidateAll() error }:

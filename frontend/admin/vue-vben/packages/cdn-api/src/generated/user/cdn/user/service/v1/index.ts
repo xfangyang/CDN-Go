@@ -1505,6 +1505,8 @@ export type cdnservicev1_CcRuleGroup = {
   sort: number | undefined;
   system: boolean | undefined;
   updatedAt: undefined | wellKnownTimestamp;
+  // Sites that run the group, as default protection or as the switch target; a used group cannot be deleted. / R-CC-05, M7-05
+  usedBySites: string | undefined;
   userId?: string;
   visible: boolean | undefined;
 };
@@ -3676,6 +3678,8 @@ export type cdnservicev1_Site = {
   advanced?: cdnservicev1_SiteAdvanced;
   // Matched top to bottom, first hit wins; empty means nothing is cached. / §9.9 缓存设置, R-SITE-06
   cacheRules: cdnservicev1_SiteCacheRule[] | undefined;
+  // CC 防护 tab; absent or without a group means no CC for the site. / §9.12, M7-05
+  cc?: cdnservicev1_SiteCC;
   certificateId?: string;
   // Equals the package CNAME. / R-SITE-04
   cname: string | undefined;
@@ -3916,6 +3920,38 @@ export type cdnservicev1_SiteAccessLog = {
   requestBodyLimitKib: number | undefined;
   requestHeaders: boolean | undefined;
   responseHeaders: boolean | undefined;
+};
+
+// The website CC tab: default protection, automatic switch, custom exception rules, crawlers,
+// the site's own address lists and times. / §9.12, M7-05
+export type cdnservicev1_SiteCC = {
+  // Seconds; 0 follows the global setting.
+  banSeconds: number | undefined;
+  blacklist: string[] | undefined;
+  // "", "PAGE" or "DROP"; empty follows the global setting.
+  blockMode: string | undefined;
+  // Domain shared by the site's names for the verification cookie; empty means the request host only. / R-CC-04
+  cookieDomain: string | undefined;
+  // "", "ALLOW" or "BLOCK": what a verified search engine crawler gets.
+  crawler: string | undefined;
+  // Run in order before the rule group; the first match decides.
+  exceptions: cdnservicev1_SiteCCException[] | undefined;
+  // The rule group that protects the site (默认防护); 0 turns CC off.
+  groupId: string | undefined;
+  switchEnabled: boolean | undefined;
+  switchGroupId: string | undefined;
+  // Requests per second of the site on one node above which the other group takes over for 5 minutes.
+  switchQps: number | undefined;
+  // One address or range each (/8, /16, /24 and so on).
+  whitelist: string[] | undefined;
+  whitelistSeconds: number | undefined;
+};
+
+export type cdnservicev1_SiteCCException = {
+  // ALLOW, BLOCK, or a challenge: JS, SHIELD5, CLICK_SIMPLE, SLIDE_SIMPLE, CAPTCHA, ROTATE, CLICK, SLIDE.
+  action: string | undefined;
+  conditions: cdnservicev1_CcCondition[] | undefined;
+  name: string | undefined;
 };
 
 export type cdnservicev1_GetSiteRequest = {

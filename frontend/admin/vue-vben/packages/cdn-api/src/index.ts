@@ -5,4 +5,5 @@ export * as license from './generated/license/license/admin/service/v1/index';
 export * as licenseClient from './generated/license/license/client/service/v1/index';
 export * as user from './generated/user/cdn/user/service/v1/index';
 export * from './package-change';
+export * from './site-cc';
 export * from './site-form';

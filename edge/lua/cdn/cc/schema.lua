@@ -91,15 +91,10 @@ function M.firewall(section)
     end
 end
 
-function M.cc(cc)
-    assert(type(cc) == 'table' and type(cc.key) == 'string' and #cc.key >= 32 and type(cc.digest) == 'string'
-        and cc.digest ~= '' and integer(cc.whitelist_seconds, 600, 604800), 'CC_INVALID')
-    assert(cc.block_mode == nil or cc.block_mode == 'PAGE' or cc.block_mode == 'DROP', 'CC_BLOCK_MODE_INVALID')
-    assert(cc.ban_seconds == nil or integer(cc.ban_seconds, 1, 2592000), 'CC_BAN_SECONDS_INVALID')
-    assert(cc.crawler == nil or cc.crawler == 'ALLOW' or cc.crawler == 'BLOCK', 'CC_CRAWLER_INVALID')
-    assert(cc.cookie_domain == nil or type(cc.cookie_domain) == 'string', 'CC_DOMAIN_INVALID')
-    assert(type(cc.group) == 'table' and type(cc.group.rules) == 'table' and #cc.group.rules <= 10000, 'CC_GROUP_INVALID')
-    for _, rule in ipairs(cc.group.rules) do
+-- group validates a rule group: the site's own, or the one it switches to.
+local function group(g)
+    assert(type(g) == 'table' and type(g.rules) == 'table' and #g.rules <= 10000, 'CC_GROUP_INVALID')
+    for _, rule in ipairs(g.rules) do
         assert(type(rule) == 'table' and type(rule.id) == 'string' and (rule.action == 'BLOCK' or rule.action == 'LOG')
             and (rule.match_mode == 'STOP' or rule.match_mode == 'CONTINUE') and type(rule.matcher) == 'table',
             'CC_RULE_INVALID')
@@ -110,6 +105,33 @@ function M.cc(cc)
             assert(rule.filter2.id ~= rule.filter1.id, 'CC_FILTERS_SAME')
         end
     end
+end
+
+function M.cc(cc)
+    assert(type(cc) == 'table' and type(cc.key) == 'string' and #cc.key >= 32 and type(cc.digest) == 'string'
+        and cc.digest ~= '' and (cc.whitelist_seconds == nil or cc.whitelist_seconds == 0
+            or integer(cc.whitelist_seconds, 600, 604800)), 'CC_INVALID')
+    assert(cc.block_mode == nil or cc.block_mode == 'PAGE' or cc.block_mode == 'DROP', 'CC_BLOCK_MODE_INVALID')
+    assert(cc.ban_seconds == nil or integer(cc.ban_seconds, 1, 2592000), 'CC_BAN_SECONDS_INVALID')
+    assert(cc.crawler == nil or cc.crawler == 'ALLOW' or cc.crawler == 'BLOCK', 'CC_CRAWLER_INVALID')
+    for _, name in ipairs({ 'whitelist', 'blacklist' }) do
+        local list = cc[name]
+        assert(list == nil or (type(list) == 'table' and #list <= 1000), 'CC_LIST_INVALID')
+        -- Compiling checks that every entry parses.
+        require('cdn.cc.iplist').compile(list)
+    end
+    assert(cc.exceptions == nil or (type(cc.exceptions) == 'table' and #cc.exceptions <= 100), 'CC_EXCEPTIONS_INVALID')
+    for _, rule in ipairs(cc.exceptions or {}) do
+        assert(type(rule) == 'table' and type(rule.id) == 'string' and (rule.action == 'ALLOW' or rule.action == 'BLOCK'),
+            'CC_EXCEPTION_INVALID')
+        conditions(rule.conditions, true)
+    end
+    if cc.switch ~= nil then
+        assert(type(cc.switch) == 'table' and integer(cc.switch.qps, 1, 1000000), 'CC_SWITCH_INVALID')
+        group(cc.switch.group)
+    end
+    assert(cc.cookie_domain == nil or type(cc.cookie_domain) == 'string', 'CC_DOMAIN_INVALID')
+    group(cc.group)
 end
 
 -- site validates the optional sections of one site.

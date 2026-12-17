@@ -256,11 +256,91 @@ describe('policy schema for ACL and CC', function()
         bad(function(cc) cc.group.rules[1].filter1.params.window_seconds = 0 end)
         bad(function(cc) cc.group.rules[1].filter2 = cc.group.rules[1].filter1 end)
         bad(function(cc) cc.group.rules[1].matcher.conditions = {} end)
+        bad(function(cc) cc.blacklist = { 'not an address' } end)
+        bad(function(cc) cc.exceptions = { { id = '1', action = 'LOG', conditions = {} } } end)
+        bad(function(cc) cc.switch = { qps = 0, group = cc.group } end)
+        bad(function(cc) cc.switch = { qps = 10, group = { rules = { { id = '1' } } } } end)
+        local full = js_cc()
+        full.whitelist, full.blacklist = { '198.51.100.0/24' }, { '203.0.113.9' }
+        full.exceptions = { { id = '1', action = 'ALLOW', conditions = { { field = 'uri_path', op = 'prefix', values = { '/' } } } } }
+        full.switch = { qps = 100, group = js_cc().group }
+        schema.site({ cc = full })
         assert.has_error(function() schema.site({ acl = { default_action = 'ALLOW', rules = {} } }) end)
         assert.has_error(function()
             schema.site({ acl = { default_action = 'ALLOW', rules = { { action = 'DENY',
                 conditions = { { field = 'status_404_count', op = 'gt', values = { '3' } } } } } } })
         end)
+    end)
+end)
+
+describe('M7-05 the site\'s own CC settings', function()
+    local policy = require('cdn.policy')
+    before_each(function() previous = _G.ngx; policy.value = {} end)
+    after_each(function() _G.ngx = previous; policy.value = nil; package.loaded['cdn.error_page'] = nil end)
+
+    local function with(extra)
+        local cc = js_cc()
+        for k, v in pairs(extra) do cc[k] = v end
+        return site({ cc = cc })
+    end
+
+    it('R-CC-03 a site that sets no whitelist time uses the global one, else 21600 seconds', function()
+        local cc = js_cc()
+        cc.whitelist_seconds = 0
+        schema.site({ cc = cc })
+        assert.are.equal(21600, access.with_defaults(cc, nil).whitelist_seconds)
+        assert.are.equal(7200, access.with_defaults(cc, { whitelist_seconds = 7200 }).whitelist_seconds)
+        local view = access.with_defaults(cc, { whitelist_seconds = 7200 })
+        assert.are.equal(cc.key, view.key, 'everything else is read through to the site')
+        cc.whitelist_seconds = 900
+        assert.are.equal(900, access.with_defaults(cc, { whitelist_seconds = 7200 }).whitelist_seconds, 'the site wins')
+    end)
+
+    it('R-CC-02 the site blacklist refuses the client before the rules, the whitelist skips them', function()
+        local s = with({ blacklist = { '203.0.113.0/24' }, whitelist = { '198.51.100.7' } })
+        install(vars())
+        assert.is_true(access.run(s, { ip = '203.0.113.50' }))
+        assert.are.equal('ban', out.page)
+        install(vars())
+        assert.is_false(access.run(s, { ip = '198.51.100.7' }))
+        assert.is_nil(out.page)
+        install(vars())
+        assert.is_true(access.run(s, { ip = '192.0.2.1' }), 'everyone else meets the rules')
+    end)
+
+    it('R-CC-01 an ALLOW exception lets matching requests through before any rule', function()
+        local s = with({ exceptions = { { id = '1', action = 'ALLOW',
+            conditions = { { field = 'uri_path', op = 'prefix', values = { '/api/' } } } } } })
+        install(vars({ uri = '/api/v1' }))
+        assert.is_false(access.run(s, { ip = '192.0.2.1' }))
+        install(vars({ uri = '/page' }))
+        assert.is_true(access.run(s, { ip = '192.0.2.1' }), 'other paths still meet the rules')
+    end)
+
+    it('R-CC-02 a BLOCK exception refuses and bans the client, naming the exception', function()
+        local s = with({ exceptions = { { id = '2', action = 'BLOCK',
+            conditions = { { field = 'uri_path', op = 'prefix', values = { '/admin' } } } } } })
+        local dict = install(vars({ uri = '/admin/x' }))
+        assert.is_true(access.run(s, { ip = '192.0.2.1' }))
+        assert.are.equal('ban', out.page)
+        assert.are.equal('x2', dict:get('ban:7:192.0.2.1'))
+        install(vars({ uri = '/other' }), { dict = dict })
+        assert.is_true(access.run(s, { ip = '192.0.2.1' }) and out.page == 'ban', 'the ban holds on other paths')
+    end)
+
+    it('R-CC-01 the switch moves the site to the other group for five minutes when the rate is above the limit', function()
+        local calm = { rules = {} }
+        local s = with({ switch = { qps = 3, group = js_cc().group }, group = calm })
+        local dict = install(vars(), { now = 1000 })
+        for _ = 1, 3 do assert.is_false(access.run(s, { ip = '192.0.2.1' }), 'calm group lets everything in') end
+        install(vars(), { dict = dict, now = 1000.1 })
+        assert.is_true(access.run(s, { ip = '192.0.2.1' }), 'the fourth request in a second switches the group')
+        assert.is_truthy(out.printed:find('name="token"', 1, true))
+        assert.is_not_nil(dict:get('switch:7'))
+        assert.is_not_nil(dict:lpop('switch_events'))
+        -- Later, still inside the five minutes: the other group stays in force.
+        install(vars(), { dict = dict, now = 1200 })
+        assert.is_true(access.run(s, { ip = '192.0.2.1' }))
     end)
 end)
 

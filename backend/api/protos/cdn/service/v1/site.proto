@@ -1,6 +1,7 @@
 syntax = "proto3";
 package cdn.service.v1;
 
+import "cdn/service/v1/cc.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
@@ -172,8 +173,42 @@ message Site {
   optional SiteAdvanced advanced = 19;
   // The ACL applied to every request of the site; 0 or unset means none. / §9.9 访问控制, R-ACL-02
   optional uint64 acl_id = 20 [json_name = "aclId"];
+  // CC 防护 tab; absent or without a group means no CC for the site. / §9.12, M7-05
+  optional SiteCC cc = 21;
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+// The website CC tab: default protection, automatic switch, custom exception rules, crawlers,
+// the site's own address lists and times. / §9.12, M7-05
+message SiteCC {
+  // The rule group that protects the site (默认防护); 0 turns CC off.
+  uint64 group_id = 1 [json_name = "groupId"];
+  bool switch_enabled = 2 [json_name = "switchEnabled"];
+  // Requests per second of the site on one node above which the other group takes over for 5 minutes.
+  uint32 switch_qps = 3 [json_name = "switchQps"];
+  uint64 switch_group_id = 4 [json_name = "switchGroupId"];
+  // Run in order before the rule group; the first match decides.
+  repeated SiteCCException exceptions = 5;
+  // "", "ALLOW" or "BLOCK": what a verified search engine crawler gets.
+  string crawler = 6;
+  // One address or range each (/8, /16, /24 and so on).
+  repeated string whitelist = 7;
+  repeated string blacklist = 8;
+  // Seconds; 0 follows the global setting.
+  uint32 ban_seconds = 9 [json_name = "banSeconds"];
+  uint32 whitelist_seconds = 10 [json_name = "whitelistSeconds"];
+  // "", "PAGE" or "DROP"; empty follows the global setting.
+  string block_mode = 11 [json_name = "blockMode"];
+  // Domain shared by the site's names for the verification cookie; empty means the request host only. / R-CC-04
+  string cookie_domain = 12 [json_name = "cookieDomain"];
+}
+
+message SiteCCException {
+  string name = 1;
+  repeated CcCondition conditions = 2;
+  // ALLOW, BLOCK, or a challenge: JS, SHIELD5, CLICK_SIMPLE, SLIDE_SIMPLE, CAPTCHA, ROTATE, CLICK, SLIDE.
+  string action = 3;
 }
 
 message SiteHTTPS {

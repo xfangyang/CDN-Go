@@ -15,6 +15,14 @@ import type {
   cdnservicev1_SiteSslMode as SiteSslMode,
 } from './generated/user/cdn/user/service/v1/index';
 
+import {
+  emptySiteCCForm,
+  formToSiteCC,
+  SiteCCFormError,
+  type SiteCCFormValues,
+  siteCCToForm,
+} from './site-cc';
+
 export type HotlinkMode = '' | 'ALLOW' | 'DENY';
 
 export type SiteFormValues = {
@@ -89,7 +97,7 @@ export type SiteFormValues = {
   userId: string;
   userPackageId: string;
   websocket: boolean;
-};
+} & SiteCCFormValues;
 
 /** Thrown with an i18n key suffix and the offending line (1-based) or 0. */
 export class SiteFormError extends Error {
@@ -135,6 +143,7 @@ function bounded(
 }
 
 export const emptySiteForm = (): SiteFormValues => ({
+  ...emptySiteCCForm(),
   cacheRules: '',
   certificateId: '',
   connectTimeout: '',
@@ -425,6 +434,7 @@ export function siteToForm(site: Site): SiteFormValues {
     advanced?.errorPages?.find((p) => p.code === code)?.html ?? '';
   return {
     ...emptySiteForm(),
+    ...siteCCToForm(site.aclId, site.cc),
     cacheRules: (site.cacheRules ?? [])
       .map((rule) => formatCacheRule(rule))
       .join('\n'),
@@ -501,6 +511,17 @@ export function siteToForm(site: Site): SiteFormValues {
   };
 }
 
+/** The CC 防护 tab, with its mistakes reported like the other tabs'. */
+function ccOf(values: SiteFormValues): Site['cc'] {
+  try {
+    return formToSiteCC(values);
+  } catch (error) {
+    if (error instanceof SiteCCFormError)
+      throw new SiteFormError(error.field, error.line);
+    throw error;
+  }
+}
+
 /** Builds the request body; throws SiteFormError on unreadable input. */
 export function formToSite(values: SiteFormValues, previous?: Site): Site {
   const pool = parseOrigins(values.origins, previous?.origin?.httpPort);
@@ -508,8 +529,10 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
   if (domains.length === 0) throw new SiteFormError('domains');
   const redirect = values.redirectPort.trim();
   return {
+    aclId: values.aclId.trim() || (previous?.aclId ? '0' : undefined),
     advanced: formToAdvanced(values),
     cacheRules: parseCacheRules(values.cacheRules, previous?.cacheRules ?? []),
+    cc: ccOf(values),
     certificateId: values.certificateId.trim() || '0',
     cname: undefined,
     createdAt: undefined,
@@ -600,6 +623,8 @@ export function siteUpdatePaths(next: Site, previous: Site): string[] {
     'certificateId',
     'https',
     'advanced',
+    'aclId',
+    'cc',
     'groupId',
     'remark',
   ];
@@ -688,6 +713,8 @@ export function formToSiteTemplate(
   );
   return {
     ...site,
+    aclId: undefined,
+    cc: undefined,
     certificateId: undefined,
     domains: undefined,
     groupId: undefined,

@@ -132,6 +132,8 @@ message CcRuleGroup {
   // In match order; order is kept as sent.
   repeated CcRule rules = 10;
   bool system = 11;
+  // Sites that run the group, as default protection or as the switch target; a used group cannot be deleted. / R-CC-05, M7-05
+  uint64 used_by_sites = 12 [json_name = "usedBySites"];
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
 }

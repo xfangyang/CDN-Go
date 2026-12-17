@@ -72,13 +72,13 @@ func configuredAgentSigningPublicKey() (ed25519.PublicKey, error) {
 }
 // configuredNodeConfigRepo adds the website and 四层转发 sources so API and task builds
 // sign the same bundle. / M6-slice S3
-func configuredNodeConfigRepo(nodes *data.NodeRepo, system *data.SystemRepo, packages *data.UserPackageRepo, certificates *data.CertificateRepo) (*data.NodeConfigRepo, error) {
+func configuredNodeConfigRepo(nodes *data.NodeRepo, system *data.SystemRepo, packages *data.UserPackageRepo, certificates *data.CertificateRepo, keys *crypto.Keyring) (*data.NodeConfigRepo, error) {
 	key, e := configuredAgentSigningPrivateKey()
 	if e != nil {
 		return nil, e
 	}
 	configs := data.NewNodeConfigRepo(nodes, system, key)
-	configs.Sources = append(configs.Sources, data.SiteSnapshotSource{Packages: packages, Certificates: certificates},
+	configs.Sources = append(configs.Sources, data.SiteSnapshotSource{Packages: packages, Certificates: certificates, Keys: keys},
 		data.StreamSnapshotSource{Packages: packages})
 	return configs, nil
 }

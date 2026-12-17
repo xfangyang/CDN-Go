@@ -28,6 +28,12 @@ const (
 	FieldGroupID = "group_id"
 	// FieldACLID holds the string denoting the acl_id field in the database.
 	FieldACLID = "acl_id"
+	// FieldCcGroupID holds the string denoting the cc_group_id field in the database.
+	FieldCcGroupID = "cc_group_id"
+	// FieldCcSwitchGroupID holds the string denoting the cc_switch_group_id field in the database.
+	FieldCcSwitchGroupID = "cc_switch_group_id"
+	// FieldCcKeyCiphertext holds the string denoting the cc_key_ciphertext field in the database.
+	FieldCcKeyCiphertext = "cc_key_ciphertext"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldDisableReasons holds the string denoting the disable_reasons field in the database.
@@ -60,6 +66,10 @@ const (
 	EdgeGroup = "group"
 	// EdgeACL holds the string denoting the acl edge name in mutations.
 	EdgeACL = "acl"
+	// EdgeCcGroup holds the string denoting the cc_group edge name in mutations.
+	EdgeCcGroup = "cc_group"
+	// EdgeCcSwitchGroup holds the string denoting the cc_switch_group edge name in mutations.
+	EdgeCcSwitchGroup = "cc_switch_group"
 	// EdgeDomains holds the string denoting the domains edge name in mutations.
 	EdgeDomains = "domains"
 	// Table holds the table name of the site in the database.
@@ -85,6 +95,20 @@ const (
 	ACLInverseTable = "cdn_acl"
 	// ACLColumn is the table column denoting the acl relation/edge.
 	ACLColumn = "acl_id"
+	// CcGroupTable is the table that holds the cc_group relation/edge.
+	CcGroupTable = "cdn_site"
+	// CcGroupInverseTable is the table name for the CcRuleGroup entity.
+	// It exists in this package in order to avoid circular dependency with the "ccrulegroup" package.
+	CcGroupInverseTable = "cdn_cc_rule_group"
+	// CcGroupColumn is the table column denoting the cc_group relation/edge.
+	CcGroupColumn = "cc_group_id"
+	// CcSwitchGroupTable is the table that holds the cc_switch_group relation/edge.
+	CcSwitchGroupTable = "cdn_site"
+	// CcSwitchGroupInverseTable is the table name for the CcRuleGroup entity.
+	// It exists in this package in order to avoid circular dependency with the "ccrulegroup" package.
+	CcSwitchGroupInverseTable = "cdn_cc_rule_group"
+	// CcSwitchGroupColumn is the table column denoting the cc_switch_group relation/edge.
+	CcSwitchGroupColumn = "cc_switch_group_id"
 	// DomainsTable is the table that holds the domains relation/edge.
 	DomainsTable = "cdn_site_domain"
 	// DomainsInverseTable is the table name for the SiteDomain entity.
@@ -103,6 +127,9 @@ var Columns = []string{
 	FieldUserPackageID,
 	FieldGroupID,
 	FieldACLID,
+	FieldCcGroupID,
+	FieldCcSwitchGroupID,
+	FieldCcKeyCiphertext,
 	FieldStatus,
 	FieldDisableReasons,
 	FieldHTTPEnabled,
@@ -143,6 +170,10 @@ var (
 	GroupIDValidator func(uint64) error
 	// ACLIDValidator is a validator for the "acl_id" field. It is called by the builders before save.
 	ACLIDValidator func(uint64) error
+	// CcGroupIDValidator is a validator for the "cc_group_id" field. It is called by the builders before save.
+	CcGroupIDValidator func(uint64) error
+	// CcSwitchGroupIDValidator is a validator for the "cc_switch_group_id" field. It is called by the builders before save.
+	CcSwitchGroupIDValidator func(uint64) error
 	// DefaultDisableReasons holds the default value on creation for the "disable_reasons" field.
 	DefaultDisableReasons []string
 	// DefaultHTTPEnabled holds the default value on creation for the "http_enabled" field.
@@ -237,6 +268,21 @@ func ByACLID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldACLID, opts...).ToFunc()
 }
 
+// ByCcGroupID orders the results by the cc_group_id field.
+func ByCcGroupID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCcGroupID, opts...).ToFunc()
+}
+
+// ByCcSwitchGroupID orders the results by the cc_switch_group_id field.
+func ByCcSwitchGroupID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCcSwitchGroupID, opts...).ToFunc()
+}
+
+// ByCcKeyCiphertext orders the results by the cc_key_ciphertext field.
+func ByCcKeyCiphertext(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCcKeyCiphertext, opts...).ToFunc()
+}
+
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
@@ -303,6 +349,20 @@ func ByACLField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByCcGroupField orders the results by cc_group field.
+func ByCcGroupField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCcGroupStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByCcSwitchGroupField orders the results by cc_switch_group field.
+func ByCcSwitchGroupField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCcSwitchGroupStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByDomainsCount orders the results by domains count.
 func ByDomainsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -335,6 +395,20 @@ func newACLStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ACLInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, ACLTable, ACLColumn),
+	)
+}
+func newCcGroupStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(CcGroupInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, CcGroupTable, CcGroupColumn),
+	)
+}
+func newCcSwitchGroupStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(CcSwitchGroupInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, CcSwitchGroupTable, CcSwitchGroupColumn),
 	)
 }
 func newDomainsStep() *sqlgraph.Step {

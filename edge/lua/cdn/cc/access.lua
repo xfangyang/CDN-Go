@@ -11,6 +11,8 @@ local handlers = require('cdn.cc.handlers')
 local url_auth = require('cdn.cc.url_auth')
 local firewall = require('cdn.cc.firewall')
 local crawler = require('cdn.cc.crawler')
+local iplist = require('cdn.cc.iplist')
+local window = require('cdn.cc.window')
 local policy = require('cdn.policy')
 -- Preloaded with the rest: workers cannot read the runtime tree later; absent under busted.
 local random_loaded, resty_random = pcall(require, 'resty.random')
@@ -23,6 +25,19 @@ local function var(name)
     if value == nil or value == '' then return nil end
     return value
 end
+
+-- with_defaults fills what the site leaves unset from the global settings: the time a verified
+-- client stays verified. The result is kept on the site, one per global setting. / §9.12, R-CC-03
+local function with_defaults(cc, fw)
+    if (cc.whitelist_seconds or 0) > 0 then return cc end
+    local seconds = fw and fw.whitelist_seconds or 21600
+    if not cc.defaulted or cc.defaulted.whitelist_seconds ~= seconds then
+        cc.defaulted = setmetatable({ whitelist_seconds = seconds }, { __index = cc })
+    end
+    return cc.defaulted
+end
+
+M.with_defaults = with_defaults
 
 -- facts gathers what conditions and challenges need from the request. Geographic and
 -- TLS facts are filled in by the node when it has them (R-CC-06); a missing fact never
@@ -73,7 +88,7 @@ end
 -- way the client goes back to the page it asked for, where the next request is judged
 -- afresh (a wrong answer has then used up one allowed failure).
 local function submit(site, request)
-    local cc = site.cc
+    local cc = with_defaults(site.cc, firewall.config(policy.value))
     if ngx.req.get_method() ~= 'POST' then return answer(405, { Allow = 'POST' }) end
     local length = tonumber(ngx.var.content_length)
     if not length or length > 4096 then return answer(413) end
@@ -146,6 +161,46 @@ local function crawler_action(cc, facts)
     return status == 'verified' and cc.crawler or nil
 end
 
+-- site_lists compiles the site's own address lists once. / §9.12
+local function site_lists(cc)
+    if not cc.compiled then
+        cc.compiled = { whitelist = iplist.compile(cc.whitelist), blacklist = iplist.compile(cc.blacklist) }
+    end
+    return cc.compiled
+end
+
+-- exception returns the first custom exception rule the request matches. / §9.12
+local function exception(cc, facts, env)
+    for _, rule in ipairs(cc.exceptions or {}) do
+        if matcher.matches(rule.conditions, facts, env.regex) then return rule end
+    end
+    return nil
+end
+
+-- switch_event queues the moment a site's group was swapped, for the node's reports. / §9.12 自动切换
+local SWITCH_SECONDS = 300
+
+local function switch_event(dict, site, now)
+    local length = dict:rpush('switch_events', tostring(site.id) .. '|' .. tostring(now))
+    if length and length > 200 then dict:lpop('switch_events') end
+end
+
+-- effective picks the rule group in force: the site's, or the other one for five minutes
+-- after the site's request rate went above the set value. / §9.12 自动切换
+local function effective(site, cc, env)
+    local switch = cc.switch
+    if not switch then return cc end
+    local dict, key = env.dict, 'switch:' .. tostring(site.id)
+    if not dict:get(key) then
+        local rate = window.hit(dict, 'swq:' .. tostring(site.id), 1, env.now)
+        if rate <= switch.qps then return cc end
+        dict:set(key, '1', SWITCH_SECONDS)
+        switch_event(dict, site, math.floor(env.now))
+    end
+    if not switch.view then switch.view = setmetatable({ group = switch.group }, { __index = cc }) end
+    return switch.view
+end
+
 -- run returns true when the request was answered here.
 function M.run(site, request)
     local fw = firewall.config(policy.value)
@@ -154,10 +209,17 @@ function M.run(site, request)
         block(site, nil, fw)
         return true
     end
+    local lists = site.cc and site_lists(site.cc)
+    if lists and iplist.has(lists.blacklist, request.ip) then
+        block(site, nil, fw)
+        return true
+    end
     if M.acl(site, request) then return true end
     local cc = site.cc
     if not cc then return false end
+    cc = with_defaults(cc, fw)
     if fw and (not fw.enabled or firewall.whitelisted(fw, request.ip)) then return false end
+    if iplist.has(lists.whitelist, request.ip) then return false end
     local banned_by = firewall.banned(ngx.shared.cdn_cc, site.id, request.ip)
     if banned_by and ngx.var.uri ~= challenge.ENDPOINT then
         block(site, banned_by ~= '-' and { id = banned_by } or nil, fw)
@@ -168,6 +230,14 @@ function M.run(site, request)
         return true
     end
     local env, facts = M.env(), M.facts(site, request)
+    local custom = exception(cc, facts, env)
+    if custom and custom.action == 'ALLOW' then return false end
+    if custom then
+        local rule = { id = 'x' .. tostring(custom.id) }
+        remember(site, request, fw, rule)
+        block(site, rule, fw)
+        return true
+    end
     local verdict = cc.crawler and crawler_action(cc, facts)
     if verdict == 'ALLOW' then return false end
     if verdict == 'BLOCK' then
@@ -180,7 +250,7 @@ function M.run(site, request)
         facts.args = ngx.req.get_uri_args(100)
         ngx.ctx.cdn_redact_params = signed
     end
-    local decision = engine.evaluate(env, cc, facts)
+    local decision = engine.evaluate(env, effective(site, cc, env), facts)
     if #decision.logs > 0 then ngx.ctx.cdn_cc_logs = decision.logs end
     if decision.kind == 'deny' then
         -- An invalid or missing URL signature: this request is refused, the client is not banned yet.

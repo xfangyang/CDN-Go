@@ -279,6 +279,7 @@ function newGroup(): CcGroupRow {
     rules: [emptyRule()],
     sort: 100,
     system: !!props.admin,
+    usedBySites: '0',
     visible: true,
   };
 }
@@ -363,6 +364,12 @@ const groupColumns = [
   { key: 'scope', title: $t('cc.scope'), width: 150 },
   { key: 'rules', title: $t('cc.rules') },
   { key: 'enabled', title: $t('cc.enabled'), width: 90 },
+  {
+    dataIndex: 'usedBySites',
+    key: 'usedBySites',
+    title: $t('cc.usedBySites'),
+    width: 100,
+  },
   { key: 'actions', title: $t('cc.actions'), width: 160 },
 ];
 </script>

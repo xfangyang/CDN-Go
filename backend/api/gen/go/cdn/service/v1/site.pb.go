@@ -976,7 +976,9 @@ type Site struct {
 	// 高级设置 subset: WebSocket, hotlink, headers, error pages, URL redirects. / §9.9, M6-03
 	Advanced *SiteAdvanced `protobuf:"bytes,19,opt,name=advanced,proto3,oneof" json:"advanced,omitempty"`
 	// The ACL applied to every request of the site; 0 or unset means none. / §9.9 访问控制, R-ACL-02
-	AclId         *uint64                `protobuf:"varint,20,opt,name=acl_id,json=aclId,proto3,oneof" json:"acl_id,omitempty"`
+	AclId *uint64 `protobuf:"varint,20,opt,name=acl_id,json=aclId,proto3,oneof" json:"acl_id,omitempty"`
+	// CC 防护 tab; absent or without a group means no CC for the site. / §9.12, M7-05
+	Cc            *SiteCC                `protobuf:"bytes,21,opt,name=cc,proto3,oneof" json:"cc,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1153,6 +1155,13 @@ func (x *Site) GetAclId() uint64 {
 	return 0
 }
 
+func (x *Site) GetCc() *SiteCC {
+	if x != nil {
+		return x.Cc
+	}
+	return nil
+}
+
 func (x *Site) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
@@ -1165,6 +1174,209 @@ func (x *Site) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+// The website CC tab: default protection, automatic switch, custom exception rules, crawlers,
+// the site's own address lists and times. / §9.12, M7-05
+type SiteCC struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The rule group that protects the site (默认防护); 0 turns CC off.
+	GroupId       uint64 `protobuf:"varint,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	SwitchEnabled bool   `protobuf:"varint,2,opt,name=switch_enabled,json=switchEnabled,proto3" json:"switch_enabled,omitempty"`
+	// Requests per second of the site on one node above which the other group takes over for 5 minutes.
+	SwitchQps     uint32 `protobuf:"varint,3,opt,name=switch_qps,json=switchQps,proto3" json:"switch_qps,omitempty"`
+	SwitchGroupId uint64 `protobuf:"varint,4,opt,name=switch_group_id,json=switchGroupId,proto3" json:"switch_group_id,omitempty"`
+	// Run in order before the rule group; the first match decides.
+	Exceptions []*SiteCCException `protobuf:"bytes,5,rep,name=exceptions,proto3" json:"exceptions,omitempty"`
+	// "", "ALLOW" or "BLOCK": what a verified search engine crawler gets.
+	Crawler string `protobuf:"bytes,6,opt,name=crawler,proto3" json:"crawler,omitempty"`
+	// One address or range each (/8, /16, /24 and so on).
+	Whitelist []string `protobuf:"bytes,7,rep,name=whitelist,proto3" json:"whitelist,omitempty"`
+	Blacklist []string `protobuf:"bytes,8,rep,name=blacklist,proto3" json:"blacklist,omitempty"`
+	// Seconds; 0 follows the global setting.
+	BanSeconds       uint32 `protobuf:"varint,9,opt,name=ban_seconds,json=banSeconds,proto3" json:"ban_seconds,omitempty"`
+	WhitelistSeconds uint32 `protobuf:"varint,10,opt,name=whitelist_seconds,json=whitelistSeconds,proto3" json:"whitelist_seconds,omitempty"`
+	// "", "PAGE" or "DROP"; empty follows the global setting.
+	BlockMode string `protobuf:"bytes,11,opt,name=block_mode,json=blockMode,proto3" json:"block_mode,omitempty"`
+	// Domain shared by the site's names for the verification cookie; empty means the request host only. / R-CC-04
+	CookieDomain  string `protobuf:"bytes,12,opt,name=cookie_domain,json=cookieDomain,proto3" json:"cookie_domain,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteCC) Reset() {
+	*x = SiteCC{}
+	mi := &file_cdn_service_v1_site_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteCC) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteCC) ProtoMessage() {}
+
+func (x *SiteCC) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_site_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteCC.ProtoReflect.Descriptor instead.
+func (*SiteCC) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SiteCC) GetGroupId() uint64 {
+	if x != nil {
+		return x.GroupId
+	}
+	return 0
+}
+
+func (x *SiteCC) GetSwitchEnabled() bool {
+	if x != nil {
+		return x.SwitchEnabled
+	}
+	return false
+}
+
+func (x *SiteCC) GetSwitchQps() uint32 {
+	if x != nil {
+		return x.SwitchQps
+	}
+	return 0
+}
+
+func (x *SiteCC) GetSwitchGroupId() uint64 {
+	if x != nil {
+		return x.SwitchGroupId
+	}
+	return 0
+}
+
+func (x *SiteCC) GetExceptions() []*SiteCCException {
+	if x != nil {
+		return x.Exceptions
+	}
+	return nil
+}
+
+func (x *SiteCC) GetCrawler() string {
+	if x != nil {
+		return x.Crawler
+	}
+	return ""
+}
+
+func (x *SiteCC) GetWhitelist() []string {
+	if x != nil {
+		return x.Whitelist
+	}
+	return nil
+}
+
+func (x *SiteCC) GetBlacklist() []string {
+	if x != nil {
+		return x.Blacklist
+	}
+	return nil
+}
+
+func (x *SiteCC) GetBanSeconds() uint32 {
+	if x != nil {
+		return x.BanSeconds
+	}
+	return 0
+}
+
+func (x *SiteCC) GetWhitelistSeconds() uint32 {
+	if x != nil {
+		return x.WhitelistSeconds
+	}
+	return 0
+}
+
+func (x *SiteCC) GetBlockMode() string {
+	if x != nil {
+		return x.BlockMode
+	}
+	return ""
+}
+
+func (x *SiteCC) GetCookieDomain() string {
+	if x != nil {
+		return x.CookieDomain
+	}
+	return ""
+}
+
+type SiteCCException struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Name       string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Conditions []*CcCondition         `protobuf:"bytes,2,rep,name=conditions,proto3" json:"conditions,omitempty"`
+	// ALLOW, BLOCK, or a challenge: JS, SHIELD5, CLICK_SIMPLE, SLIDE_SIMPLE, CAPTCHA, ROTATE, CLICK, SLIDE.
+	Action        string `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteCCException) Reset() {
+	*x = SiteCCException{}
+	mi := &file_cdn_service_v1_site_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteCCException) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteCCException) ProtoMessage() {}
+
+func (x *SiteCCException) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_site_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteCCException.ProtoReflect.Descriptor instead.
+func (*SiteCCException) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SiteCCException) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SiteCCException) GetConditions() []*CcCondition {
+	if x != nil {
+		return x.Conditions
+	}
+	return nil
+}
+
+func (x *SiteCCException) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
 }
 
 type SiteHTTPS struct {
@@ -1189,7 +1401,7 @@ type SiteHTTPS struct {
 
 func (x *SiteHTTPS) Reset() {
 	*x = SiteHTTPS{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[4]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1201,7 +1413,7 @@ func (x *SiteHTTPS) String() string {
 func (*SiteHTTPS) ProtoMessage() {}
 
 func (x *SiteHTTPS) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[4]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1214,7 +1426,7 @@ func (x *SiteHTTPS) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteHTTPS.ProtoReflect.Descriptor instead.
 func (*SiteHTTPS) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{4}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SiteHTTPS) GetForceHttps() bool {
@@ -1292,7 +1504,7 @@ type SiteHotlink struct {
 
 func (x *SiteHotlink) Reset() {
 	*x = SiteHotlink{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[5]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1304,7 +1516,7 @@ func (x *SiteHotlink) String() string {
 func (*SiteHotlink) ProtoMessage() {}
 
 func (x *SiteHotlink) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[5]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1317,7 +1529,7 @@ func (x *SiteHotlink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteHotlink.ProtoReflect.Descriptor instead.
 func (*SiteHotlink) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{5}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SiteHotlink) GetMode() SiteHotlinkMode {
@@ -1359,7 +1571,7 @@ type SiteRedirect struct {
 
 func (x *SiteRedirect) Reset() {
 	*x = SiteRedirect{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[6]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1371,7 +1583,7 @@ func (x *SiteRedirect) String() string {
 func (*SiteRedirect) ProtoMessage() {}
 
 func (x *SiteRedirect) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[6]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1384,7 +1596,7 @@ func (x *SiteRedirect) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteRedirect.ProtoReflect.Descriptor instead.
 func (*SiteRedirect) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{6}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SiteRedirect) GetHost() string {
@@ -1433,7 +1645,7 @@ type SiteHeader struct {
 
 func (x *SiteHeader) Reset() {
 	*x = SiteHeader{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[7]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1445,7 +1657,7 @@ func (x *SiteHeader) String() string {
 func (*SiteHeader) ProtoMessage() {}
 
 func (x *SiteHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[7]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1458,7 +1670,7 @@ func (x *SiteHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteHeader.ProtoReflect.Descriptor instead.
 func (*SiteHeader) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{7}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SiteHeader) GetName() string {
@@ -1486,7 +1698,7 @@ type SiteErrorPage struct {
 
 func (x *SiteErrorPage) Reset() {
 	*x = SiteErrorPage{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[8]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1498,7 +1710,7 @@ func (x *SiteErrorPage) String() string {
 func (*SiteErrorPage) ProtoMessage() {}
 
 func (x *SiteErrorPage) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[8]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1511,7 +1723,7 @@ func (x *SiteErrorPage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteErrorPage.ProtoReflect.Descriptor instead.
 func (*SiteErrorPage) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{8}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SiteErrorPage) GetCode() string {
@@ -1556,7 +1768,7 @@ type SiteAdvanced struct {
 
 func (x *SiteAdvanced) Reset() {
 	*x = SiteAdvanced{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[9]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1568,7 +1780,7 @@ func (x *SiteAdvanced) String() string {
 func (*SiteAdvanced) ProtoMessage() {}
 
 func (x *SiteAdvanced) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[9]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1581,7 +1793,7 @@ func (x *SiteAdvanced) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteAdvanced.ProtoReflect.Descriptor instead.
 func (*SiteAdvanced) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{9}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SiteAdvanced) GetWebsocket() bool {
@@ -1664,7 +1876,7 @@ type SiteGzip struct {
 
 func (x *SiteGzip) Reset() {
 	*x = SiteGzip{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[10]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1676,7 +1888,7 @@ func (x *SiteGzip) String() string {
 func (*SiteGzip) ProtoMessage() {}
 
 func (x *SiteGzip) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[10]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1689,7 +1901,7 @@ func (x *SiteGzip) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteGzip.ProtoReflect.Descriptor instead.
 func (*SiteGzip) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{10}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SiteGzip) GetTypes() []string {
@@ -1717,7 +1929,7 @@ type SiteCors struct {
 
 func (x *SiteCors) Reset() {
 	*x = SiteCors{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[11]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1729,7 +1941,7 @@ func (x *SiteCors) String() string {
 func (*SiteCors) ProtoMessage() {}
 
 func (x *SiteCors) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[11]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1742,7 +1954,7 @@ func (x *SiteCors) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteCors.ProtoReflect.Descriptor instead.
 func (*SiteCors) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{11}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SiteCors) GetOrigins() []string {
@@ -1793,7 +2005,7 @@ type SiteAccessLog struct {
 
 func (x *SiteAccessLog) Reset() {
 	*x = SiteAccessLog{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[12]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1805,7 +2017,7 @@ func (x *SiteAccessLog) String() string {
 func (*SiteAccessLog) ProtoMessage() {}
 
 func (x *SiteAccessLog) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[12]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1818,7 +2030,7 @@ func (x *SiteAccessLog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteAccessLog.ProtoReflect.Descriptor instead.
 func (*SiteAccessLog) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{12}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SiteAccessLog) GetRequestHeaders() bool {
@@ -1862,7 +2074,7 @@ type SiteCacheBypass struct {
 
 func (x *SiteCacheBypass) Reset() {
 	*x = SiteCacheBypass{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[13]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1874,7 +2086,7 @@ func (x *SiteCacheBypass) String() string {
 func (*SiteCacheBypass) ProtoMessage() {}
 
 func (x *SiteCacheBypass) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[13]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1887,7 +2099,7 @@ func (x *SiteCacheBypass) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteCacheBypass.ProtoReflect.Descriptor instead.
 func (*SiteCacheBypass) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{13}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SiteCacheBypass) GetField() SiteCacheBypassField {
@@ -1925,7 +2137,7 @@ type SiteCacheRule struct {
 
 func (x *SiteCacheRule) Reset() {
 	*x = SiteCacheRule{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[14]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1937,7 +2149,7 @@ func (x *SiteCacheRule) String() string {
 func (*SiteCacheRule) ProtoMessage() {}
 
 func (x *SiteCacheRule) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[14]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1950,7 +2162,7 @@ func (x *SiteCacheRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteCacheRule.ProtoReflect.Descriptor instead.
 func (*SiteCacheRule) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{14}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SiteCacheRule) GetScope() SiteCacheScope {
@@ -1998,7 +2210,7 @@ type ListSitesResponse struct {
 
 func (x *ListSitesResponse) Reset() {
 	*x = ListSitesResponse{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[15]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2010,7 +2222,7 @@ func (x *ListSitesResponse) String() string {
 func (*ListSitesResponse) ProtoMessage() {}
 
 func (x *ListSitesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[15]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2023,7 +2235,7 @@ func (x *ListSitesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSitesResponse.ProtoReflect.Descriptor instead.
 func (*ListSitesResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{15}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListSitesResponse) GetItems() []*Site {
@@ -2049,7 +2261,7 @@ type GetSiteRequest struct {
 
 func (x *GetSiteRequest) Reset() {
 	*x = GetSiteRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[16]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2061,7 +2273,7 @@ func (x *GetSiteRequest) String() string {
 func (*GetSiteRequest) ProtoMessage() {}
 
 func (x *GetSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[16]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2074,7 +2286,7 @@ func (x *GetSiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteRequest.ProtoReflect.Descriptor instead.
 func (*GetSiteRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{16}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetSiteRequest) GetId() uint64 {
@@ -2093,7 +2305,7 @@ type CreateSiteRequest struct {
 
 func (x *CreateSiteRequest) Reset() {
 	*x = CreateSiteRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[17]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2105,7 +2317,7 @@ func (x *CreateSiteRequest) String() string {
 func (*CreateSiteRequest) ProtoMessage() {}
 
 func (x *CreateSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[17]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2118,7 +2330,7 @@ func (x *CreateSiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSiteRequest.ProtoReflect.Descriptor instead.
 func (*CreateSiteRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{17}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CreateSiteRequest) GetData() *Site {
@@ -2140,7 +2352,7 @@ type UpdateSiteRequest struct {
 
 func (x *UpdateSiteRequest) Reset() {
 	*x = UpdateSiteRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[18]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2152,7 +2364,7 @@ func (x *UpdateSiteRequest) String() string {
 func (*UpdateSiteRequest) ProtoMessage() {}
 
 func (x *UpdateSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[18]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2165,7 +2377,7 @@ func (x *UpdateSiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSiteRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSiteRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{18}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UpdateSiteRequest) GetId() uint64 {
@@ -2206,7 +2418,7 @@ type ChangeSiteStatusRequest struct {
 
 func (x *ChangeSiteStatusRequest) Reset() {
 	*x = ChangeSiteStatusRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[19]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2218,7 +2430,7 @@ func (x *ChangeSiteStatusRequest) String() string {
 func (*ChangeSiteStatusRequest) ProtoMessage() {}
 
 func (x *ChangeSiteStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[19]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2231,7 +2443,7 @@ func (x *ChangeSiteStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeSiteStatusRequest.ProtoReflect.Descriptor instead.
 func (*ChangeSiteStatusRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{19}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ChangeSiteStatusRequest) GetId() uint64 {
@@ -2258,7 +2470,7 @@ type DeleteSiteRequest struct {
 
 func (x *DeleteSiteRequest) Reset() {
 	*x = DeleteSiteRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[20]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2270,7 +2482,7 @@ func (x *DeleteSiteRequest) String() string {
 func (*DeleteSiteRequest) ProtoMessage() {}
 
 func (x *DeleteSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[20]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2283,7 +2495,7 @@ func (x *DeleteSiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSiteRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSiteRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{20}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DeleteSiteRequest) GetId() uint64 {
@@ -2314,7 +2526,7 @@ type SiteGroup struct {
 
 func (x *SiteGroup) Reset() {
 	*x = SiteGroup{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[21]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2326,7 +2538,7 @@ func (x *SiteGroup) String() string {
 func (*SiteGroup) ProtoMessage() {}
 
 func (x *SiteGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[21]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2339,7 +2551,7 @@ func (x *SiteGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteGroup.ProtoReflect.Descriptor instead.
 func (*SiteGroup) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{21}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SiteGroup) GetId() uint64 {
@@ -2380,7 +2592,7 @@ type ListSiteGroupsRequest struct {
 
 func (x *ListSiteGroupsRequest) Reset() {
 	*x = ListSiteGroupsRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[22]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2392,7 +2604,7 @@ func (x *ListSiteGroupsRequest) String() string {
 func (*ListSiteGroupsRequest) ProtoMessage() {}
 
 func (x *ListSiteGroupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[22]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2405,7 +2617,7 @@ func (x *ListSiteGroupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSiteGroupsRequest.ProtoReflect.Descriptor instead.
 func (*ListSiteGroupsRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{22}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListSiteGroupsRequest) GetUserId() uint64 {
@@ -2424,7 +2636,7 @@ type ListSiteGroupsResponse struct {
 
 func (x *ListSiteGroupsResponse) Reset() {
 	*x = ListSiteGroupsResponse{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[23]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2436,7 +2648,7 @@ func (x *ListSiteGroupsResponse) String() string {
 func (*ListSiteGroupsResponse) ProtoMessage() {}
 
 func (x *ListSiteGroupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[23]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2449,7 +2661,7 @@ func (x *ListSiteGroupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSiteGroupsResponse.ProtoReflect.Descriptor instead.
 func (*ListSiteGroupsResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{23}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListSiteGroupsResponse) GetItems() []*SiteGroup {
@@ -2468,7 +2680,7 @@ type CreateSiteGroupRequest struct {
 
 func (x *CreateSiteGroupRequest) Reset() {
 	*x = CreateSiteGroupRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[24]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2480,7 +2692,7 @@ func (x *CreateSiteGroupRequest) String() string {
 func (*CreateSiteGroupRequest) ProtoMessage() {}
 
 func (x *CreateSiteGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[24]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2493,7 +2705,7 @@ func (x *CreateSiteGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSiteGroupRequest.ProtoReflect.Descriptor instead.
 func (*CreateSiteGroupRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{24}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateSiteGroupRequest) GetData() *SiteGroup {
@@ -2513,7 +2725,7 @@ type UpdateSiteGroupRequest struct {
 
 func (x *UpdateSiteGroupRequest) Reset() {
 	*x = UpdateSiteGroupRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[25]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2525,7 +2737,7 @@ func (x *UpdateSiteGroupRequest) String() string {
 func (*UpdateSiteGroupRequest) ProtoMessage() {}
 
 func (x *UpdateSiteGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[25]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2538,7 +2750,7 @@ func (x *UpdateSiteGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSiteGroupRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSiteGroupRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{25}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UpdateSiteGroupRequest) GetId() uint64 {
@@ -2564,7 +2776,7 @@ type DeleteSiteGroupRequest struct {
 
 func (x *DeleteSiteGroupRequest) Reset() {
 	*x = DeleteSiteGroupRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[26]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2576,7 +2788,7 @@ func (x *DeleteSiteGroupRequest) String() string {
 func (*DeleteSiteGroupRequest) ProtoMessage() {}
 
 func (x *DeleteSiteGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[26]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2589,7 +2801,7 @@ func (x *DeleteSiteGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSiteGroupRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSiteGroupRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{26}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *DeleteSiteGroupRequest) GetId() uint64 {
@@ -2615,7 +2827,7 @@ type BatchCreateSitesRequest struct {
 
 func (x *BatchCreateSitesRequest) Reset() {
 	*x = BatchCreateSitesRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[27]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2627,7 +2839,7 @@ func (x *BatchCreateSitesRequest) String() string {
 func (*BatchCreateSitesRequest) ProtoMessage() {}
 
 func (x *BatchCreateSitesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[27]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2640,7 +2852,7 @@ func (x *BatchCreateSitesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchCreateSitesRequest.ProtoReflect.Descriptor instead.
 func (*BatchCreateSitesRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{27}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *BatchCreateSitesRequest) GetUserId() uint64 {
@@ -2693,7 +2905,7 @@ type BatchCreateSiteResult struct {
 
 func (x *BatchCreateSiteResult) Reset() {
 	*x = BatchCreateSiteResult{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[28]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2705,7 +2917,7 @@ func (x *BatchCreateSiteResult) String() string {
 func (*BatchCreateSiteResult) ProtoMessage() {}
 
 func (x *BatchCreateSiteResult) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[28]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2718,7 +2930,7 @@ func (x *BatchCreateSiteResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchCreateSiteResult.ProtoReflect.Descriptor instead.
 func (*BatchCreateSiteResult) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{28}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *BatchCreateSiteResult) GetLine() uint32 {
@@ -2767,7 +2979,7 @@ type BatchCreateSitesResponse struct {
 
 func (x *BatchCreateSitesResponse) Reset() {
 	*x = BatchCreateSitesResponse{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[29]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2779,7 +2991,7 @@ func (x *BatchCreateSitesResponse) String() string {
 func (*BatchCreateSitesResponse) ProtoMessage() {}
 
 func (x *BatchCreateSitesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[29]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2792,7 +3004,7 @@ func (x *BatchCreateSitesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchCreateSitesResponse.ProtoReflect.Descriptor instead.
 func (*BatchCreateSitesResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{29}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *BatchCreateSitesResponse) GetResults() []*BatchCreateSiteResult {
@@ -2835,7 +3047,7 @@ type SiteDefaults struct {
 
 func (x *SiteDefaults) Reset() {
 	*x = SiteDefaults{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[30]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2847,7 +3059,7 @@ func (x *SiteDefaults) String() string {
 func (*SiteDefaults) ProtoMessage() {}
 
 func (x *SiteDefaults) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[30]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2860,7 +3072,7 @@ func (x *SiteDefaults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteDefaults.ProtoReflect.Descriptor instead.
 func (*SiteDefaults) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{30}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *SiteDefaults) GetScope() SiteDefaultScope {
@@ -2909,7 +3121,7 @@ type GetSiteDefaultsRequest struct {
 
 func (x *GetSiteDefaultsRequest) Reset() {
 	*x = GetSiteDefaultsRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[31]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2921,7 +3133,7 @@ func (x *GetSiteDefaultsRequest) String() string {
 func (*GetSiteDefaultsRequest) ProtoMessage() {}
 
 func (x *GetSiteDefaultsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[31]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2934,7 +3146,7 @@ func (x *GetSiteDefaultsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteDefaultsRequest.ProtoReflect.Descriptor instead.
 func (*GetSiteDefaultsRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{31}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GetSiteDefaultsRequest) GetScope() SiteDefaultScope {
@@ -2960,7 +3172,7 @@ type UpdateSiteDefaultsRequest struct {
 
 func (x *UpdateSiteDefaultsRequest) Reset() {
 	*x = UpdateSiteDefaultsRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[32]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2972,7 +3184,7 @@ func (x *UpdateSiteDefaultsRequest) String() string {
 func (*UpdateSiteDefaultsRequest) ProtoMessage() {}
 
 func (x *UpdateSiteDefaultsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[32]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2985,7 +3197,7 @@ func (x *UpdateSiteDefaultsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSiteDefaultsRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSiteDefaultsRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{32}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *UpdateSiteDefaultsRequest) GetDefaults() *SiteDefaults {
@@ -3005,7 +3217,7 @@ type ResolveSiteDefaultsRequest struct {
 
 func (x *ResolveSiteDefaultsRequest) Reset() {
 	*x = ResolveSiteDefaultsRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[33]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3017,7 +3229,7 @@ func (x *ResolveSiteDefaultsRequest) String() string {
 func (*ResolveSiteDefaultsRequest) ProtoMessage() {}
 
 func (x *ResolveSiteDefaultsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[33]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3030,7 +3242,7 @@ func (x *ResolveSiteDefaultsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveSiteDefaultsRequest.ProtoReflect.Descriptor instead.
 func (*ResolveSiteDefaultsRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{33}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ResolveSiteDefaultsRequest) GetUserPackageId() uint64 {
@@ -3052,7 +3264,7 @@ type SiteRef struct {
 
 func (x *SiteRef) Reset() {
 	*x = SiteRef{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[34]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3064,7 +3276,7 @@ func (x *SiteRef) String() string {
 func (*SiteRef) ProtoMessage() {}
 
 func (x *SiteRef) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[34]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3077,7 +3289,7 @@ func (x *SiteRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteRef.ProtoReflect.Descriptor instead.
 func (*SiteRef) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{34}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SiteRef) GetId() uint64 {
@@ -3107,7 +3319,7 @@ type BatchUpdateSitesRequest struct {
 
 func (x *BatchUpdateSitesRequest) Reset() {
 	*x = BatchUpdateSitesRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[35]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3119,7 +3331,7 @@ func (x *BatchUpdateSitesRequest) String() string {
 func (*BatchUpdateSitesRequest) ProtoMessage() {}
 
 func (x *BatchUpdateSitesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[35]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3132,7 +3344,7 @@ func (x *BatchUpdateSitesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateSitesRequest.ProtoReflect.Descriptor instead.
 func (*BatchUpdateSitesRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{35}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *BatchUpdateSitesRequest) GetItems() []*SiteRef {
@@ -3168,7 +3380,7 @@ type BatchUpdateSiteResult struct {
 
 func (x *BatchUpdateSiteResult) Reset() {
 	*x = BatchUpdateSiteResult{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[36]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3180,7 +3392,7 @@ func (x *BatchUpdateSiteResult) String() string {
 func (*BatchUpdateSiteResult) ProtoMessage() {}
 
 func (x *BatchUpdateSiteResult) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[36]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3193,7 +3405,7 @@ func (x *BatchUpdateSiteResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateSiteResult.ProtoReflect.Descriptor instead.
 func (*BatchUpdateSiteResult) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{36}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *BatchUpdateSiteResult) GetId() uint64 {
@@ -3228,7 +3440,7 @@ type BatchUpdateSitesResponse struct {
 
 func (x *BatchUpdateSitesResponse) Reset() {
 	*x = BatchUpdateSitesResponse{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[37]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3240,7 +3452,7 @@ func (x *BatchUpdateSitesResponse) String() string {
 func (*BatchUpdateSitesResponse) ProtoMessage() {}
 
 func (x *BatchUpdateSitesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[37]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3253,7 +3465,7 @@ func (x *BatchUpdateSitesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateSitesResponse.ProtoReflect.Descriptor instead.
 func (*BatchUpdateSitesResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{37}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *BatchUpdateSitesResponse) GetResults() []*BatchUpdateSiteResult {
@@ -3286,7 +3498,7 @@ type CheckSiteDnsRequest struct {
 
 func (x *CheckSiteDnsRequest) Reset() {
 	*x = CheckSiteDnsRequest{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[38]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3298,7 +3510,7 @@ func (x *CheckSiteDnsRequest) String() string {
 func (*CheckSiteDnsRequest) ProtoMessage() {}
 
 func (x *CheckSiteDnsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[38]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3311,7 +3523,7 @@ func (x *CheckSiteDnsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckSiteDnsRequest.ProtoReflect.Descriptor instead.
 func (*CheckSiteDnsRequest) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{38}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CheckSiteDnsRequest) GetId() uint64 {
@@ -3334,7 +3546,7 @@ type SiteDnsResult struct {
 
 func (x *SiteDnsResult) Reset() {
 	*x = SiteDnsResult{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[39]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3346,7 +3558,7 @@ func (x *SiteDnsResult) String() string {
 func (*SiteDnsResult) ProtoMessage() {}
 
 func (x *SiteDnsResult) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[39]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3359,7 +3571,7 @@ func (x *SiteDnsResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteDnsResult.ProtoReflect.Descriptor instead.
 func (*SiteDnsResult) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{39}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *SiteDnsResult) GetDomain() string {
@@ -3395,7 +3607,7 @@ type CheckSiteDnsResponse struct {
 
 func (x *CheckSiteDnsResponse) Reset() {
 	*x = CheckSiteDnsResponse{}
-	mi := &file_cdn_service_v1_site_proto_msgTypes[40]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3407,7 +3619,7 @@ func (x *CheckSiteDnsResponse) String() string {
 func (*CheckSiteDnsResponse) ProtoMessage() {}
 
 func (x *CheckSiteDnsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cdn_service_v1_site_proto_msgTypes[40]
+	mi := &file_cdn_service_v1_site_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3420,7 +3632,7 @@ func (x *CheckSiteDnsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckSiteDnsResponse.ProtoReflect.Descriptor instead.
 func (*CheckSiteDnsResponse) Descriptor() ([]byte, []int) {
-	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{40}
+	return file_cdn_service_v1_site_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *CheckSiteDnsResponse) GetExpected() string {
@@ -3448,7 +3660,7 @@ var File_cdn_service_v1_site_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\n" +
-	"\x19cdn/service/v1/site.proto\x12\x0ecdn.service.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\x96\x01\n" +
+	"\x19cdn/service/v1/site.proto\x12\x0ecdn.service.v1\x1a\x17cdn/service/v1/cc.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\"\x96\x01\n" +
 	"\x10SiteOriginServer\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x1b\n" +
 	"\x06weight\x18\x02 \x01(\rH\x00R\x06weight\x88\x01\x01\x127\n" +
@@ -3485,7 +3697,7 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\x0fSiteHealthCheck\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1a\n" +
-	"\bstatuses\x18\x03 \x03(\rR\bstatuses\"\xc5\b\n" +
+	"\bstatuses\x18\x03 \x03(\rR\bstatuses\"\xf9\b\n" +
 	"\x04Site\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1c\n" +
 	"\auser_id\x18\x02 \x01(\x04H\x00R\x06userId\x88\x01\x01\x12+\n" +
@@ -3511,7 +3723,8 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\x05https\x18\x12 \x01(\v2\x19.cdn.service.v1.SiteHTTPSH\bR\x05https\x88\x01\x01\x12=\n" +
 	"\badvanced\x18\x13 \x01(\v2\x1c.cdn.service.v1.SiteAdvancedH\tR\badvanced\x88\x01\x01\x12\x1a\n" +
 	"\x06acl_id\x18\x14 \x01(\x04H\n" +
-	"R\x05aclId\x88\x01\x01\x12:\n" +
+	"R\x05aclId\x88\x01\x01\x12+\n" +
+	"\x02cc\x18\x15 \x01(\v2\x16.cdn.service.v1.SiteCCH\vR\x02cc\x88\x01\x01\x12:\n" +
 	"\n" +
 	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12:\n" +
 	"\n" +
@@ -3527,7 +3740,33 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\a_remarkB\b\n" +
 	"\x06_httpsB\v\n" +
 	"\t_advancedB\t\n" +
-	"\a_acl_id\"\xda\x02\n" +
+	"\a_acl_idB\x05\n" +
+	"\x03_cc\"\xba\x03\n" +
+	"\x06SiteCC\x12\x19\n" +
+	"\bgroup_id\x18\x01 \x01(\x04R\agroupId\x12%\n" +
+	"\x0eswitch_enabled\x18\x02 \x01(\bR\rswitchEnabled\x12\x1d\n" +
+	"\n" +
+	"switch_qps\x18\x03 \x01(\rR\tswitchQps\x12&\n" +
+	"\x0fswitch_group_id\x18\x04 \x01(\x04R\rswitchGroupId\x12?\n" +
+	"\n" +
+	"exceptions\x18\x05 \x03(\v2\x1f.cdn.service.v1.SiteCCExceptionR\n" +
+	"exceptions\x12\x18\n" +
+	"\acrawler\x18\x06 \x01(\tR\acrawler\x12\x1c\n" +
+	"\twhitelist\x18\a \x03(\tR\twhitelist\x12\x1c\n" +
+	"\tblacklist\x18\b \x03(\tR\tblacklist\x12\x1f\n" +
+	"\vban_seconds\x18\t \x01(\rR\n" +
+	"banSeconds\x12+\n" +
+	"\x11whitelist_seconds\x18\n" +
+	" \x01(\rR\x10whitelistSeconds\x12\x1d\n" +
+	"\n" +
+	"block_mode\x18\v \x01(\tR\tblockMode\x12#\n" +
+	"\rcookie_domain\x18\f \x01(\tR\fcookieDomain\"z\n" +
+	"\x0fSiteCCException\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12;\n" +
+	"\n" +
+	"conditions\x18\x02 \x03(\v2\x1b.cdn.service.v1.CcConditionR\n" +
+	"conditions\x12\x16\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\"\xda\x02\n" +
 	"\tSiteHTTPS\x12\x1f\n" +
 	"\vforce_https\x18\x01 \x01(\bR\n" +
 	"forceHttps\x12(\n" +
@@ -3831,7 +4070,7 @@ func file_cdn_service_v1_site_proto_rawDescGZIP() []byte {
 }
 
 var file_cdn_service_v1_site_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
-var file_cdn_service_v1_site_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_cdn_service_v1_site_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
 var file_cdn_service_v1_site_proto_goTypes = []any{
 	(SiteStatus)(0),                    // 0: cdn.service.v1.SiteStatus
 	(SiteDisableReason)(0),             // 1: cdn.service.v1.SiteDisableReason
@@ -3849,47 +4088,50 @@ var file_cdn_service_v1_site_proto_goTypes = []any{
 	(*SiteOrigin)(nil),                 // 13: cdn.service.v1.SiteOrigin
 	(*SiteHealthCheck)(nil),            // 14: cdn.service.v1.SiteHealthCheck
 	(*Site)(nil),                       // 15: cdn.service.v1.Site
-	(*SiteHTTPS)(nil),                  // 16: cdn.service.v1.SiteHTTPS
-	(*SiteHotlink)(nil),                // 17: cdn.service.v1.SiteHotlink
-	(*SiteRedirect)(nil),               // 18: cdn.service.v1.SiteRedirect
-	(*SiteHeader)(nil),                 // 19: cdn.service.v1.SiteHeader
-	(*SiteErrorPage)(nil),              // 20: cdn.service.v1.SiteErrorPage
-	(*SiteAdvanced)(nil),               // 21: cdn.service.v1.SiteAdvanced
-	(*SiteGzip)(nil),                   // 22: cdn.service.v1.SiteGzip
-	(*SiteCors)(nil),                   // 23: cdn.service.v1.SiteCors
-	(*SiteAccessLog)(nil),              // 24: cdn.service.v1.SiteAccessLog
-	(*SiteCacheBypass)(nil),            // 25: cdn.service.v1.SiteCacheBypass
-	(*SiteCacheRule)(nil),              // 26: cdn.service.v1.SiteCacheRule
-	(*ListSitesResponse)(nil),          // 27: cdn.service.v1.ListSitesResponse
-	(*GetSiteRequest)(nil),             // 28: cdn.service.v1.GetSiteRequest
-	(*CreateSiteRequest)(nil),          // 29: cdn.service.v1.CreateSiteRequest
-	(*UpdateSiteRequest)(nil),          // 30: cdn.service.v1.UpdateSiteRequest
-	(*ChangeSiteStatusRequest)(nil),    // 31: cdn.service.v1.ChangeSiteStatusRequest
-	(*DeleteSiteRequest)(nil),          // 32: cdn.service.v1.DeleteSiteRequest
-	(*SiteGroup)(nil),                  // 33: cdn.service.v1.SiteGroup
-	(*ListSiteGroupsRequest)(nil),      // 34: cdn.service.v1.ListSiteGroupsRequest
-	(*ListSiteGroupsResponse)(nil),     // 35: cdn.service.v1.ListSiteGroupsResponse
-	(*CreateSiteGroupRequest)(nil),     // 36: cdn.service.v1.CreateSiteGroupRequest
-	(*UpdateSiteGroupRequest)(nil),     // 37: cdn.service.v1.UpdateSiteGroupRequest
-	(*DeleteSiteGroupRequest)(nil),     // 38: cdn.service.v1.DeleteSiteGroupRequest
-	(*BatchCreateSitesRequest)(nil),    // 39: cdn.service.v1.BatchCreateSitesRequest
-	(*BatchCreateSiteResult)(nil),      // 40: cdn.service.v1.BatchCreateSiteResult
-	(*BatchCreateSitesResponse)(nil),   // 41: cdn.service.v1.BatchCreateSitesResponse
-	(*SiteDefaults)(nil),               // 42: cdn.service.v1.SiteDefaults
-	(*GetSiteDefaultsRequest)(nil),     // 43: cdn.service.v1.GetSiteDefaultsRequest
-	(*UpdateSiteDefaultsRequest)(nil),  // 44: cdn.service.v1.UpdateSiteDefaultsRequest
-	(*ResolveSiteDefaultsRequest)(nil), // 45: cdn.service.v1.ResolveSiteDefaultsRequest
-	(*SiteRef)(nil),                    // 46: cdn.service.v1.SiteRef
-	(*BatchUpdateSitesRequest)(nil),    // 47: cdn.service.v1.BatchUpdateSitesRequest
-	(*BatchUpdateSiteResult)(nil),      // 48: cdn.service.v1.BatchUpdateSiteResult
-	(*BatchUpdateSitesResponse)(nil),   // 49: cdn.service.v1.BatchUpdateSitesResponse
-	(*CheckSiteDnsRequest)(nil),        // 50: cdn.service.v1.CheckSiteDnsRequest
-	(*SiteDnsResult)(nil),              // 51: cdn.service.v1.SiteDnsResult
-	(*CheckSiteDnsResponse)(nil),       // 52: cdn.service.v1.CheckSiteDnsResponse
-	(*timestamppb.Timestamp)(nil),      // 53: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),      // 54: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),           // 55: pagination.PagingRequest
-	(*emptypb.Empty)(nil),              // 56: google.protobuf.Empty
+	(*SiteCC)(nil),                     // 16: cdn.service.v1.SiteCC
+	(*SiteCCException)(nil),            // 17: cdn.service.v1.SiteCCException
+	(*SiteHTTPS)(nil),                  // 18: cdn.service.v1.SiteHTTPS
+	(*SiteHotlink)(nil),                // 19: cdn.service.v1.SiteHotlink
+	(*SiteRedirect)(nil),               // 20: cdn.service.v1.SiteRedirect
+	(*SiteHeader)(nil),                 // 21: cdn.service.v1.SiteHeader
+	(*SiteErrorPage)(nil),              // 22: cdn.service.v1.SiteErrorPage
+	(*SiteAdvanced)(nil),               // 23: cdn.service.v1.SiteAdvanced
+	(*SiteGzip)(nil),                   // 24: cdn.service.v1.SiteGzip
+	(*SiteCors)(nil),                   // 25: cdn.service.v1.SiteCors
+	(*SiteAccessLog)(nil),              // 26: cdn.service.v1.SiteAccessLog
+	(*SiteCacheBypass)(nil),            // 27: cdn.service.v1.SiteCacheBypass
+	(*SiteCacheRule)(nil),              // 28: cdn.service.v1.SiteCacheRule
+	(*ListSitesResponse)(nil),          // 29: cdn.service.v1.ListSitesResponse
+	(*GetSiteRequest)(nil),             // 30: cdn.service.v1.GetSiteRequest
+	(*CreateSiteRequest)(nil),          // 31: cdn.service.v1.CreateSiteRequest
+	(*UpdateSiteRequest)(nil),          // 32: cdn.service.v1.UpdateSiteRequest
+	(*ChangeSiteStatusRequest)(nil),    // 33: cdn.service.v1.ChangeSiteStatusRequest
+	(*DeleteSiteRequest)(nil),          // 34: cdn.service.v1.DeleteSiteRequest
+	(*SiteGroup)(nil),                  // 35: cdn.service.v1.SiteGroup
+	(*ListSiteGroupsRequest)(nil),      // 36: cdn.service.v1.ListSiteGroupsRequest
+	(*ListSiteGroupsResponse)(nil),     // 37: cdn.service.v1.ListSiteGroupsResponse
+	(*CreateSiteGroupRequest)(nil),     // 38: cdn.service.v1.CreateSiteGroupRequest
+	(*UpdateSiteGroupRequest)(nil),     // 39: cdn.service.v1.UpdateSiteGroupRequest
+	(*DeleteSiteGroupRequest)(nil),     // 40: cdn.service.v1.DeleteSiteGroupRequest
+	(*BatchCreateSitesRequest)(nil),    // 41: cdn.service.v1.BatchCreateSitesRequest
+	(*BatchCreateSiteResult)(nil),      // 42: cdn.service.v1.BatchCreateSiteResult
+	(*BatchCreateSitesResponse)(nil),   // 43: cdn.service.v1.BatchCreateSitesResponse
+	(*SiteDefaults)(nil),               // 44: cdn.service.v1.SiteDefaults
+	(*GetSiteDefaultsRequest)(nil),     // 45: cdn.service.v1.GetSiteDefaultsRequest
+	(*UpdateSiteDefaultsRequest)(nil),  // 46: cdn.service.v1.UpdateSiteDefaultsRequest
+	(*ResolveSiteDefaultsRequest)(nil), // 47: cdn.service.v1.ResolveSiteDefaultsRequest
+	(*SiteRef)(nil),                    // 48: cdn.service.v1.SiteRef
+	(*BatchUpdateSitesRequest)(nil),    // 49: cdn.service.v1.BatchUpdateSitesRequest
+	(*BatchUpdateSiteResult)(nil),      // 50: cdn.service.v1.BatchUpdateSiteResult
+	(*BatchUpdateSitesResponse)(nil),   // 51: cdn.service.v1.BatchUpdateSitesResponse
+	(*CheckSiteDnsRequest)(nil),        // 52: cdn.service.v1.CheckSiteDnsRequest
+	(*SiteDnsResult)(nil),              // 53: cdn.service.v1.SiteDnsResult
+	(*CheckSiteDnsResponse)(nil),       // 54: cdn.service.v1.CheckSiteDnsResponse
+	(*timestamppb.Timestamp)(nil),      // 55: google.protobuf.Timestamp
+	(*CcCondition)(nil),                // 56: cdn.service.v1.CcCondition
+	(*fieldmaskpb.FieldMask)(nil),      // 57: google.protobuf.FieldMask
+	(*v1.PagingRequest)(nil),           // 58: pagination.PagingRequest
+	(*emptypb.Empty)(nil),              // 59: google.protobuf.Empty
 }
 var file_cdn_service_v1_site_proto_depIdxs = []int32{
 	4,  // 0: cdn.service.v1.SiteOriginServer.role:type_name -> cdn.service.v1.SiteOriginRole
@@ -3901,120 +4143,123 @@ var file_cdn_service_v1_site_proto_depIdxs = []int32{
 	0,  // 6: cdn.service.v1.Site.status:type_name -> cdn.service.v1.SiteStatus
 	1,  // 7: cdn.service.v1.Site.disable_reasons:type_name -> cdn.service.v1.SiteDisableReason
 	13, // 8: cdn.service.v1.Site.origin:type_name -> cdn.service.v1.SiteOrigin
-	26, // 9: cdn.service.v1.Site.cache_rules:type_name -> cdn.service.v1.SiteCacheRule
-	16, // 10: cdn.service.v1.Site.https:type_name -> cdn.service.v1.SiteHTTPS
-	21, // 11: cdn.service.v1.Site.advanced:type_name -> cdn.service.v1.SiteAdvanced
-	53, // 12: cdn.service.v1.Site.created_at:type_name -> google.protobuf.Timestamp
-	53, // 13: cdn.service.v1.Site.updated_at:type_name -> google.protobuf.Timestamp
-	6,  // 14: cdn.service.v1.SiteHTTPS.ssl_mode:type_name -> cdn.service.v1.SiteSslMode
-	7,  // 15: cdn.service.v1.SiteHotlink.mode:type_name -> cdn.service.v1.SiteHotlinkMode
-	17, // 16: cdn.service.v1.SiteAdvanced.hotlink:type_name -> cdn.service.v1.SiteHotlink
-	18, // 17: cdn.service.v1.SiteAdvanced.redirects:type_name -> cdn.service.v1.SiteRedirect
-	19, // 18: cdn.service.v1.SiteAdvanced.request_headers:type_name -> cdn.service.v1.SiteHeader
-	19, // 19: cdn.service.v1.SiteAdvanced.response_headers:type_name -> cdn.service.v1.SiteHeader
-	20, // 20: cdn.service.v1.SiteAdvanced.error_pages:type_name -> cdn.service.v1.SiteErrorPage
-	22, // 21: cdn.service.v1.SiteAdvanced.gzip:type_name -> cdn.service.v1.SiteGzip
-	23, // 22: cdn.service.v1.SiteAdvanced.cors:type_name -> cdn.service.v1.SiteCors
-	24, // 23: cdn.service.v1.SiteAdvanced.access_log:type_name -> cdn.service.v1.SiteAccessLog
-	9,  // 24: cdn.service.v1.SiteCacheBypass.field:type_name -> cdn.service.v1.SiteCacheBypassField
-	8,  // 25: cdn.service.v1.SiteCacheRule.scope:type_name -> cdn.service.v1.SiteCacheScope
-	25, // 26: cdn.service.v1.SiteCacheRule.bypass:type_name -> cdn.service.v1.SiteCacheBypass
-	15, // 27: cdn.service.v1.ListSitesResponse.items:type_name -> cdn.service.v1.Site
-	15, // 28: cdn.service.v1.CreateSiteRequest.data:type_name -> cdn.service.v1.Site
-	15, // 29: cdn.service.v1.UpdateSiteRequest.data:type_name -> cdn.service.v1.Site
-	54, // 30: cdn.service.v1.UpdateSiteRequest.update_mask:type_name -> google.protobuf.FieldMask
-	33, // 31: cdn.service.v1.ListSiteGroupsResponse.items:type_name -> cdn.service.v1.SiteGroup
-	33, // 32: cdn.service.v1.CreateSiteGroupRequest.data:type_name -> cdn.service.v1.SiteGroup
-	40, // 33: cdn.service.v1.BatchCreateSitesResponse.results:type_name -> cdn.service.v1.BatchCreateSiteResult
-	10, // 34: cdn.service.v1.SiteDefaults.scope:type_name -> cdn.service.v1.SiteDefaultScope
-	15, // 35: cdn.service.v1.SiteDefaults.template:type_name -> cdn.service.v1.Site
-	53, // 36: cdn.service.v1.SiteDefaults.updated_at:type_name -> google.protobuf.Timestamp
-	10, // 37: cdn.service.v1.GetSiteDefaultsRequest.scope:type_name -> cdn.service.v1.SiteDefaultScope
-	42, // 38: cdn.service.v1.UpdateSiteDefaultsRequest.defaults:type_name -> cdn.service.v1.SiteDefaults
-	46, // 39: cdn.service.v1.BatchUpdateSitesRequest.items:type_name -> cdn.service.v1.SiteRef
-	15, // 40: cdn.service.v1.BatchUpdateSitesRequest.data:type_name -> cdn.service.v1.Site
-	54, // 41: cdn.service.v1.BatchUpdateSitesRequest.update_mask:type_name -> google.protobuf.FieldMask
-	48, // 42: cdn.service.v1.BatchUpdateSitesResponse.results:type_name -> cdn.service.v1.BatchUpdateSiteResult
-	11, // 43: cdn.service.v1.SiteDnsResult.status:type_name -> cdn.service.v1.SiteDnsStatus
-	51, // 44: cdn.service.v1.CheckSiteDnsResponse.results:type_name -> cdn.service.v1.SiteDnsResult
-	53, // 45: cdn.service.v1.CheckSiteDnsResponse.checked_at:type_name -> google.protobuf.Timestamp
-	55, // 46: cdn.service.v1.SiteService.List:input_type -> pagination.PagingRequest
-	28, // 47: cdn.service.v1.SiteService.Get:input_type -> cdn.service.v1.GetSiteRequest
-	29, // 48: cdn.service.v1.SiteService.Create:input_type -> cdn.service.v1.CreateSiteRequest
-	30, // 49: cdn.service.v1.SiteService.Update:input_type -> cdn.service.v1.UpdateSiteRequest
-	31, // 50: cdn.service.v1.SiteService.Enable:input_type -> cdn.service.v1.ChangeSiteStatusRequest
-	31, // 51: cdn.service.v1.SiteService.Disable:input_type -> cdn.service.v1.ChangeSiteStatusRequest
-	32, // 52: cdn.service.v1.SiteService.Delete:input_type -> cdn.service.v1.DeleteSiteRequest
-	39, // 53: cdn.service.v1.SiteService.BatchCreate:input_type -> cdn.service.v1.BatchCreateSitesRequest
-	34, // 54: cdn.service.v1.SiteService.ListGroups:input_type -> cdn.service.v1.ListSiteGroupsRequest
-	36, // 55: cdn.service.v1.SiteService.CreateGroup:input_type -> cdn.service.v1.CreateSiteGroupRequest
-	37, // 56: cdn.service.v1.SiteService.UpdateGroup:input_type -> cdn.service.v1.UpdateSiteGroupRequest
-	38, // 57: cdn.service.v1.SiteService.DeleteGroup:input_type -> cdn.service.v1.DeleteSiteGroupRequest
-	43, // 58: cdn.service.v1.SiteService.GetDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
-	44, // 59: cdn.service.v1.SiteService.UpdateDefaults:input_type -> cdn.service.v1.UpdateSiteDefaultsRequest
-	43, // 60: cdn.service.v1.SiteService.DeleteDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
-	45, // 61: cdn.service.v1.SiteService.ResolveDefaults:input_type -> cdn.service.v1.ResolveSiteDefaultsRequest
-	47, // 62: cdn.service.v1.SiteService.BatchUpdate:input_type -> cdn.service.v1.BatchUpdateSitesRequest
-	50, // 63: cdn.service.v1.SiteService.CheckDns:input_type -> cdn.service.v1.CheckSiteDnsRequest
-	55, // 64: cdn.service.v1.MySiteService.List:input_type -> pagination.PagingRequest
-	28, // 65: cdn.service.v1.MySiteService.Get:input_type -> cdn.service.v1.GetSiteRequest
-	29, // 66: cdn.service.v1.MySiteService.Create:input_type -> cdn.service.v1.CreateSiteRequest
-	30, // 67: cdn.service.v1.MySiteService.Update:input_type -> cdn.service.v1.UpdateSiteRequest
-	31, // 68: cdn.service.v1.MySiteService.Enable:input_type -> cdn.service.v1.ChangeSiteStatusRequest
-	31, // 69: cdn.service.v1.MySiteService.Disable:input_type -> cdn.service.v1.ChangeSiteStatusRequest
-	32, // 70: cdn.service.v1.MySiteService.Delete:input_type -> cdn.service.v1.DeleteSiteRequest
-	39, // 71: cdn.service.v1.MySiteService.BatchCreate:input_type -> cdn.service.v1.BatchCreateSitesRequest
-	34, // 72: cdn.service.v1.MySiteService.ListGroups:input_type -> cdn.service.v1.ListSiteGroupsRequest
-	36, // 73: cdn.service.v1.MySiteService.CreateGroup:input_type -> cdn.service.v1.CreateSiteGroupRequest
-	37, // 74: cdn.service.v1.MySiteService.UpdateGroup:input_type -> cdn.service.v1.UpdateSiteGroupRequest
-	38, // 75: cdn.service.v1.MySiteService.DeleteGroup:input_type -> cdn.service.v1.DeleteSiteGroupRequest
-	43, // 76: cdn.service.v1.MySiteService.GetDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
-	44, // 77: cdn.service.v1.MySiteService.UpdateDefaults:input_type -> cdn.service.v1.UpdateSiteDefaultsRequest
-	43, // 78: cdn.service.v1.MySiteService.DeleteDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
-	45, // 79: cdn.service.v1.MySiteService.ResolveDefaults:input_type -> cdn.service.v1.ResolveSiteDefaultsRequest
-	47, // 80: cdn.service.v1.MySiteService.BatchUpdate:input_type -> cdn.service.v1.BatchUpdateSitesRequest
-	50, // 81: cdn.service.v1.MySiteService.CheckDns:input_type -> cdn.service.v1.CheckSiteDnsRequest
-	27, // 82: cdn.service.v1.SiteService.List:output_type -> cdn.service.v1.ListSitesResponse
-	15, // 83: cdn.service.v1.SiteService.Get:output_type -> cdn.service.v1.Site
-	15, // 84: cdn.service.v1.SiteService.Create:output_type -> cdn.service.v1.Site
-	15, // 85: cdn.service.v1.SiteService.Update:output_type -> cdn.service.v1.Site
-	15, // 86: cdn.service.v1.SiteService.Enable:output_type -> cdn.service.v1.Site
-	15, // 87: cdn.service.v1.SiteService.Disable:output_type -> cdn.service.v1.Site
-	56, // 88: cdn.service.v1.SiteService.Delete:output_type -> google.protobuf.Empty
-	41, // 89: cdn.service.v1.SiteService.BatchCreate:output_type -> cdn.service.v1.BatchCreateSitesResponse
-	35, // 90: cdn.service.v1.SiteService.ListGroups:output_type -> cdn.service.v1.ListSiteGroupsResponse
-	33, // 91: cdn.service.v1.SiteService.CreateGroup:output_type -> cdn.service.v1.SiteGroup
-	33, // 92: cdn.service.v1.SiteService.UpdateGroup:output_type -> cdn.service.v1.SiteGroup
-	56, // 93: cdn.service.v1.SiteService.DeleteGroup:output_type -> google.protobuf.Empty
-	42, // 94: cdn.service.v1.SiteService.GetDefaults:output_type -> cdn.service.v1.SiteDefaults
-	42, // 95: cdn.service.v1.SiteService.UpdateDefaults:output_type -> cdn.service.v1.SiteDefaults
-	56, // 96: cdn.service.v1.SiteService.DeleteDefaults:output_type -> google.protobuf.Empty
-	42, // 97: cdn.service.v1.SiteService.ResolveDefaults:output_type -> cdn.service.v1.SiteDefaults
-	49, // 98: cdn.service.v1.SiteService.BatchUpdate:output_type -> cdn.service.v1.BatchUpdateSitesResponse
-	52, // 99: cdn.service.v1.SiteService.CheckDns:output_type -> cdn.service.v1.CheckSiteDnsResponse
-	27, // 100: cdn.service.v1.MySiteService.List:output_type -> cdn.service.v1.ListSitesResponse
-	15, // 101: cdn.service.v1.MySiteService.Get:output_type -> cdn.service.v1.Site
-	15, // 102: cdn.service.v1.MySiteService.Create:output_type -> cdn.service.v1.Site
-	15, // 103: cdn.service.v1.MySiteService.Update:output_type -> cdn.service.v1.Site
-	15, // 104: cdn.service.v1.MySiteService.Enable:output_type -> cdn.service.v1.Site
-	15, // 105: cdn.service.v1.MySiteService.Disable:output_type -> cdn.service.v1.Site
-	56, // 106: cdn.service.v1.MySiteService.Delete:output_type -> google.protobuf.Empty
-	41, // 107: cdn.service.v1.MySiteService.BatchCreate:output_type -> cdn.service.v1.BatchCreateSitesResponse
-	35, // 108: cdn.service.v1.MySiteService.ListGroups:output_type -> cdn.service.v1.ListSiteGroupsResponse
-	33, // 109: cdn.service.v1.MySiteService.CreateGroup:output_type -> cdn.service.v1.SiteGroup
-	33, // 110: cdn.service.v1.MySiteService.UpdateGroup:output_type -> cdn.service.v1.SiteGroup
-	56, // 111: cdn.service.v1.MySiteService.DeleteGroup:output_type -> google.protobuf.Empty
-	42, // 112: cdn.service.v1.MySiteService.GetDefaults:output_type -> cdn.service.v1.SiteDefaults
-	42, // 113: cdn.service.v1.MySiteService.UpdateDefaults:output_type -> cdn.service.v1.SiteDefaults
-	56, // 114: cdn.service.v1.MySiteService.DeleteDefaults:output_type -> google.protobuf.Empty
-	42, // 115: cdn.service.v1.MySiteService.ResolveDefaults:output_type -> cdn.service.v1.SiteDefaults
-	49, // 116: cdn.service.v1.MySiteService.BatchUpdate:output_type -> cdn.service.v1.BatchUpdateSitesResponse
-	52, // 117: cdn.service.v1.MySiteService.CheckDns:output_type -> cdn.service.v1.CheckSiteDnsResponse
-	82, // [82:118] is the sub-list for method output_type
-	46, // [46:82] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	28, // 9: cdn.service.v1.Site.cache_rules:type_name -> cdn.service.v1.SiteCacheRule
+	18, // 10: cdn.service.v1.Site.https:type_name -> cdn.service.v1.SiteHTTPS
+	23, // 11: cdn.service.v1.Site.advanced:type_name -> cdn.service.v1.SiteAdvanced
+	16, // 12: cdn.service.v1.Site.cc:type_name -> cdn.service.v1.SiteCC
+	55, // 13: cdn.service.v1.Site.created_at:type_name -> google.protobuf.Timestamp
+	55, // 14: cdn.service.v1.Site.updated_at:type_name -> google.protobuf.Timestamp
+	17, // 15: cdn.service.v1.SiteCC.exceptions:type_name -> cdn.service.v1.SiteCCException
+	56, // 16: cdn.service.v1.SiteCCException.conditions:type_name -> cdn.service.v1.CcCondition
+	6,  // 17: cdn.service.v1.SiteHTTPS.ssl_mode:type_name -> cdn.service.v1.SiteSslMode
+	7,  // 18: cdn.service.v1.SiteHotlink.mode:type_name -> cdn.service.v1.SiteHotlinkMode
+	19, // 19: cdn.service.v1.SiteAdvanced.hotlink:type_name -> cdn.service.v1.SiteHotlink
+	20, // 20: cdn.service.v1.SiteAdvanced.redirects:type_name -> cdn.service.v1.SiteRedirect
+	21, // 21: cdn.service.v1.SiteAdvanced.request_headers:type_name -> cdn.service.v1.SiteHeader
+	21, // 22: cdn.service.v1.SiteAdvanced.response_headers:type_name -> cdn.service.v1.SiteHeader
+	22, // 23: cdn.service.v1.SiteAdvanced.error_pages:type_name -> cdn.service.v1.SiteErrorPage
+	24, // 24: cdn.service.v1.SiteAdvanced.gzip:type_name -> cdn.service.v1.SiteGzip
+	25, // 25: cdn.service.v1.SiteAdvanced.cors:type_name -> cdn.service.v1.SiteCors
+	26, // 26: cdn.service.v1.SiteAdvanced.access_log:type_name -> cdn.service.v1.SiteAccessLog
+	9,  // 27: cdn.service.v1.SiteCacheBypass.field:type_name -> cdn.service.v1.SiteCacheBypassField
+	8,  // 28: cdn.service.v1.SiteCacheRule.scope:type_name -> cdn.service.v1.SiteCacheScope
+	27, // 29: cdn.service.v1.SiteCacheRule.bypass:type_name -> cdn.service.v1.SiteCacheBypass
+	15, // 30: cdn.service.v1.ListSitesResponse.items:type_name -> cdn.service.v1.Site
+	15, // 31: cdn.service.v1.CreateSiteRequest.data:type_name -> cdn.service.v1.Site
+	15, // 32: cdn.service.v1.UpdateSiteRequest.data:type_name -> cdn.service.v1.Site
+	57, // 33: cdn.service.v1.UpdateSiteRequest.update_mask:type_name -> google.protobuf.FieldMask
+	35, // 34: cdn.service.v1.ListSiteGroupsResponse.items:type_name -> cdn.service.v1.SiteGroup
+	35, // 35: cdn.service.v1.CreateSiteGroupRequest.data:type_name -> cdn.service.v1.SiteGroup
+	42, // 36: cdn.service.v1.BatchCreateSitesResponse.results:type_name -> cdn.service.v1.BatchCreateSiteResult
+	10, // 37: cdn.service.v1.SiteDefaults.scope:type_name -> cdn.service.v1.SiteDefaultScope
+	15, // 38: cdn.service.v1.SiteDefaults.template:type_name -> cdn.service.v1.Site
+	55, // 39: cdn.service.v1.SiteDefaults.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 40: cdn.service.v1.GetSiteDefaultsRequest.scope:type_name -> cdn.service.v1.SiteDefaultScope
+	44, // 41: cdn.service.v1.UpdateSiteDefaultsRequest.defaults:type_name -> cdn.service.v1.SiteDefaults
+	48, // 42: cdn.service.v1.BatchUpdateSitesRequest.items:type_name -> cdn.service.v1.SiteRef
+	15, // 43: cdn.service.v1.BatchUpdateSitesRequest.data:type_name -> cdn.service.v1.Site
+	57, // 44: cdn.service.v1.BatchUpdateSitesRequest.update_mask:type_name -> google.protobuf.FieldMask
+	50, // 45: cdn.service.v1.BatchUpdateSitesResponse.results:type_name -> cdn.service.v1.BatchUpdateSiteResult
+	11, // 46: cdn.service.v1.SiteDnsResult.status:type_name -> cdn.service.v1.SiteDnsStatus
+	53, // 47: cdn.service.v1.CheckSiteDnsResponse.results:type_name -> cdn.service.v1.SiteDnsResult
+	55, // 48: cdn.service.v1.CheckSiteDnsResponse.checked_at:type_name -> google.protobuf.Timestamp
+	58, // 49: cdn.service.v1.SiteService.List:input_type -> pagination.PagingRequest
+	30, // 50: cdn.service.v1.SiteService.Get:input_type -> cdn.service.v1.GetSiteRequest
+	31, // 51: cdn.service.v1.SiteService.Create:input_type -> cdn.service.v1.CreateSiteRequest
+	32, // 52: cdn.service.v1.SiteService.Update:input_type -> cdn.service.v1.UpdateSiteRequest
+	33, // 53: cdn.service.v1.SiteService.Enable:input_type -> cdn.service.v1.ChangeSiteStatusRequest
+	33, // 54: cdn.service.v1.SiteService.Disable:input_type -> cdn.service.v1.ChangeSiteStatusRequest
+	34, // 55: cdn.service.v1.SiteService.Delete:input_type -> cdn.service.v1.DeleteSiteRequest
+	41, // 56: cdn.service.v1.SiteService.BatchCreate:input_type -> cdn.service.v1.BatchCreateSitesRequest
+	36, // 57: cdn.service.v1.SiteService.ListGroups:input_type -> cdn.service.v1.ListSiteGroupsRequest
+	38, // 58: cdn.service.v1.SiteService.CreateGroup:input_type -> cdn.service.v1.CreateSiteGroupRequest
+	39, // 59: cdn.service.v1.SiteService.UpdateGroup:input_type -> cdn.service.v1.UpdateSiteGroupRequest
+	40, // 60: cdn.service.v1.SiteService.DeleteGroup:input_type -> cdn.service.v1.DeleteSiteGroupRequest
+	45, // 61: cdn.service.v1.SiteService.GetDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
+	46, // 62: cdn.service.v1.SiteService.UpdateDefaults:input_type -> cdn.service.v1.UpdateSiteDefaultsRequest
+	45, // 63: cdn.service.v1.SiteService.DeleteDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
+	47, // 64: cdn.service.v1.SiteService.ResolveDefaults:input_type -> cdn.service.v1.ResolveSiteDefaultsRequest
+	49, // 65: cdn.service.v1.SiteService.BatchUpdate:input_type -> cdn.service.v1.BatchUpdateSitesRequest
+	52, // 66: cdn.service.v1.SiteService.CheckDns:input_type -> cdn.service.v1.CheckSiteDnsRequest
+	58, // 67: cdn.service.v1.MySiteService.List:input_type -> pagination.PagingRequest
+	30, // 68: cdn.service.v1.MySiteService.Get:input_type -> cdn.service.v1.GetSiteRequest
+	31, // 69: cdn.service.v1.MySiteService.Create:input_type -> cdn.service.v1.CreateSiteRequest
+	32, // 70: cdn.service.v1.MySiteService.Update:input_type -> cdn.service.v1.UpdateSiteRequest
+	33, // 71: cdn.service.v1.MySiteService.Enable:input_type -> cdn.service.v1.ChangeSiteStatusRequest
+	33, // 72: cdn.service.v1.MySiteService.Disable:input_type -> cdn.service.v1.ChangeSiteStatusRequest
+	34, // 73: cdn.service.v1.MySiteService.Delete:input_type -> cdn.service.v1.DeleteSiteRequest
+	41, // 74: cdn.service.v1.MySiteService.BatchCreate:input_type -> cdn.service.v1.BatchCreateSitesRequest
+	36, // 75: cdn.service.v1.MySiteService.ListGroups:input_type -> cdn.service.v1.ListSiteGroupsRequest
+	38, // 76: cdn.service.v1.MySiteService.CreateGroup:input_type -> cdn.service.v1.CreateSiteGroupRequest
+	39, // 77: cdn.service.v1.MySiteService.UpdateGroup:input_type -> cdn.service.v1.UpdateSiteGroupRequest
+	40, // 78: cdn.service.v1.MySiteService.DeleteGroup:input_type -> cdn.service.v1.DeleteSiteGroupRequest
+	45, // 79: cdn.service.v1.MySiteService.GetDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
+	46, // 80: cdn.service.v1.MySiteService.UpdateDefaults:input_type -> cdn.service.v1.UpdateSiteDefaultsRequest
+	45, // 81: cdn.service.v1.MySiteService.DeleteDefaults:input_type -> cdn.service.v1.GetSiteDefaultsRequest
+	47, // 82: cdn.service.v1.MySiteService.ResolveDefaults:input_type -> cdn.service.v1.ResolveSiteDefaultsRequest
+	49, // 83: cdn.service.v1.MySiteService.BatchUpdate:input_type -> cdn.service.v1.BatchUpdateSitesRequest
+	52, // 84: cdn.service.v1.MySiteService.CheckDns:input_type -> cdn.service.v1.CheckSiteDnsRequest
+	29, // 85: cdn.service.v1.SiteService.List:output_type -> cdn.service.v1.ListSitesResponse
+	15, // 86: cdn.service.v1.SiteService.Get:output_type -> cdn.service.v1.Site
+	15, // 87: cdn.service.v1.SiteService.Create:output_type -> cdn.service.v1.Site
+	15, // 88: cdn.service.v1.SiteService.Update:output_type -> cdn.service.v1.Site
+	15, // 89: cdn.service.v1.SiteService.Enable:output_type -> cdn.service.v1.Site
+	15, // 90: cdn.service.v1.SiteService.Disable:output_type -> cdn.service.v1.Site
+	59, // 91: cdn.service.v1.SiteService.Delete:output_type -> google.protobuf.Empty
+	43, // 92: cdn.service.v1.SiteService.BatchCreate:output_type -> cdn.service.v1.BatchCreateSitesResponse
+	37, // 93: cdn.service.v1.SiteService.ListGroups:output_type -> cdn.service.v1.ListSiteGroupsResponse
+	35, // 94: cdn.service.v1.SiteService.CreateGroup:output_type -> cdn.service.v1.SiteGroup
+	35, // 95: cdn.service.v1.SiteService.UpdateGroup:output_type -> cdn.service.v1.SiteGroup
+	59, // 96: cdn.service.v1.SiteService.DeleteGroup:output_type -> google.protobuf.Empty
+	44, // 97: cdn.service.v1.SiteService.GetDefaults:output_type -> cdn.service.v1.SiteDefaults
+	44, // 98: cdn.service.v1.SiteService.UpdateDefaults:output_type -> cdn.service.v1.SiteDefaults
+	59, // 99: cdn.service.v1.SiteService.DeleteDefaults:output_type -> google.protobuf.Empty
+	44, // 100: cdn.service.v1.SiteService.ResolveDefaults:output_type -> cdn.service.v1.SiteDefaults
+	51, // 101: cdn.service.v1.SiteService.BatchUpdate:output_type -> cdn.service.v1.BatchUpdateSitesResponse
+	54, // 102: cdn.service.v1.SiteService.CheckDns:output_type -> cdn.service.v1.CheckSiteDnsResponse
+	29, // 103: cdn.service.v1.MySiteService.List:output_type -> cdn.service.v1.ListSitesResponse
+	15, // 104: cdn.service.v1.MySiteService.Get:output_type -> cdn.service.v1.Site
+	15, // 105: cdn.service.v1.MySiteService.Create:output_type -> cdn.service.v1.Site
+	15, // 106: cdn.service.v1.MySiteService.Update:output_type -> cdn.service.v1.Site
+	15, // 107: cdn.service.v1.MySiteService.Enable:output_type -> cdn.service.v1.Site
+	15, // 108: cdn.service.v1.MySiteService.Disable:output_type -> cdn.service.v1.Site
+	59, // 109: cdn.service.v1.MySiteService.Delete:output_type -> google.protobuf.Empty
+	43, // 110: cdn.service.v1.MySiteService.BatchCreate:output_type -> cdn.service.v1.BatchCreateSitesResponse
+	37, // 111: cdn.service.v1.MySiteService.ListGroups:output_type -> cdn.service.v1.ListSiteGroupsResponse
+	35, // 112: cdn.service.v1.MySiteService.CreateGroup:output_type -> cdn.service.v1.SiteGroup
+	35, // 113: cdn.service.v1.MySiteService.UpdateGroup:output_type -> cdn.service.v1.SiteGroup
+	59, // 114: cdn.service.v1.MySiteService.DeleteGroup:output_type -> google.protobuf.Empty
+	44, // 115: cdn.service.v1.MySiteService.GetDefaults:output_type -> cdn.service.v1.SiteDefaults
+	44, // 116: cdn.service.v1.MySiteService.UpdateDefaults:output_type -> cdn.service.v1.SiteDefaults
+	59, // 117: cdn.service.v1.MySiteService.DeleteDefaults:output_type -> google.protobuf.Empty
+	44, // 118: cdn.service.v1.MySiteService.ResolveDefaults:output_type -> cdn.service.v1.SiteDefaults
+	51, // 119: cdn.service.v1.MySiteService.BatchUpdate:output_type -> cdn.service.v1.BatchUpdateSitesResponse
+	54, // 120: cdn.service.v1.MySiteService.CheckDns:output_type -> cdn.service.v1.CheckSiteDnsResponse
+	85, // [85:121] is the sub-list for method output_type
+	49, // [49:85] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_cdn_service_v1_site_proto_init() }
@@ -4022,23 +4267,24 @@ func file_cdn_service_v1_site_proto_init() {
 	if File_cdn_service_v1_site_proto != nil {
 		return
 	}
+	file_cdn_service_v1_cc_proto_init()
 	file_cdn_service_v1_site_proto_msgTypes[0].OneofWrappers = []any{}
 	file_cdn_service_v1_site_proto_msgTypes[1].OneofWrappers = []any{}
 	file_cdn_service_v1_site_proto_msgTypes[3].OneofWrappers = []any{}
-	file_cdn_service_v1_site_proto_msgTypes[4].OneofWrappers = []any{}
-	file_cdn_service_v1_site_proto_msgTypes[9].OneofWrappers = []any{}
-	file_cdn_service_v1_site_proto_msgTypes[21].OneofWrappers = []any{}
-	file_cdn_service_v1_site_proto_msgTypes[22].OneofWrappers = []any{}
-	file_cdn_service_v1_site_proto_msgTypes[27].OneofWrappers = []any{}
-	file_cdn_service_v1_site_proto_msgTypes[28].OneofWrappers = []any{}
+	file_cdn_service_v1_site_proto_msgTypes[6].OneofWrappers = []any{}
+	file_cdn_service_v1_site_proto_msgTypes[11].OneofWrappers = []any{}
+	file_cdn_service_v1_site_proto_msgTypes[23].OneofWrappers = []any{}
+	file_cdn_service_v1_site_proto_msgTypes[24].OneofWrappers = []any{}
+	file_cdn_service_v1_site_proto_msgTypes[29].OneofWrappers = []any{}
 	file_cdn_service_v1_site_proto_msgTypes[30].OneofWrappers = []any{}
+	file_cdn_service_v1_site_proto_msgTypes[32].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_site_proto_rawDesc), len(file_cdn_service_v1_site_proto_rawDesc)),
 			NumEnums:      12,
-			NumMessages:   41,
+			NumMessages:   43,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

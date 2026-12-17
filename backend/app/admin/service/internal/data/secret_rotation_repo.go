@@ -41,6 +41,7 @@ var masterSecretScopes = []secretScope{
 	{"dns_account", "cdn_dns_account", "credentials_ciphertext", "'master:dns-account:' || CAST(id AS text) || ':credentials'"},
 	{"monitor_point", "cdn_monitor_point", "credential_ciphertext", "'master:monitor-point:' || CAST(id AS text) || ':credential'"},
 	{"cc_filter", "cdn_cc_filter", "secret_ciphertext", "'master:cc-filter:' || CAST(id AS text) || ':secret'"},
+	{"site_cc", "cdn_site", "cc_key_ciphertext", "'master:site-cc:' || CAST(id AS text) || ':key'"},
 }
 
 type SecretRotationRepo struct {

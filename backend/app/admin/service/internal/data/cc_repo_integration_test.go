@@ -4,14 +4,19 @@ package data
 
 import (
 	"bytes"
+	"slices"
 	"testing"
+	"time"
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
+	"cdn-go/pkg/configbundle"
 	"cdn-go/pkg/crypto"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
 // testKeyring is a fixed all-zero-ish key for tests only.
@@ -350,4 +355,127 @@ func TestM703PostgresURLAuthSecret(t *testing.T) {
 		covered = covered || (scope.table == "cdn_cc_filter" && scope.column == "secret_ciphertext")
 	}
 	require.True(t, covered, "cdn_cc_filter.secret_ciphertext must be in the key rotation inventory")
+}
+
+// M7-05 / §9.12: the website CC tab is stored and checked against the package, reaches the
+// node bundle with the rule group, the cookie key and the opened URL_AUTH secret, asks for
+// the node capabilities the rules need, and keeps a group in use from being deleted.
+func TestM705PostgresSiteCC(t *testing.T) {
+	f, repo := ccTestRepo(t)
+	sites := repo.sites
+	sites.Keys = testKeyring(t)
+	require.NoError(t, repo.EnsureBuiltin(f.ctx))
+	pkg := f.open(t, m506Customer, 72*time.Hour)
+	f.publish(t, pkg)
+
+	builtin, err := repo.nodes().client.CcRuleGroup.Query().Where(ccrulegroup.BuiltinCodeNotNil()).First(f.ctx)
+	require.NoError(t, err)
+	matcher, err := repo.CreateMatcher(f.ctx, m506Customer, &pb.CcMatcher{Name: "by-country", Enabled: true,
+		Conditions: []*pb.CcCondition{{Field: "country", Op: "eq", Values: []string{"CN"}}}})
+	require.NoError(t, err)
+	signed, err := repo.CreateFilter(f.ctx, m506Customer, urlAuthInput("signed", "test-only-secret"))
+	require.NoError(t, err)
+	mine, err := repo.CreateRuleGroup(f.ctx, m506Customer, &pb.CcRuleGroup{Name: "mine", Enabled: true, Rules: []*pb.CcRule{ccRule(matcher.Id, signed.Id, 0)}})
+	require.NoError(t, err)
+
+	tab := func(group uint64) *pb.SiteCC {
+		return &pb.SiteCC{GroupId: group, SwitchEnabled: true, SwitchQps: 300, SwitchGroupId: builtin.ID, Crawler: "ALLOW",
+			Whitelist: []string{"203.0.113.0/24"}, Blacklist: []string{"198.51.100.7"}, BanSeconds: 900, BlockMode: "DROP",
+			Exceptions: []*pb.SiteCCException{
+				{Name: "api", Action: "ALLOW", Conditions: []*pb.CcCondition{{Field: "uri_path", Op: "prefix", Values: []string{"/api/"}}}},
+				{Name: "shield", Action: "SHIELD5", Conditions: []*pb.CcCondition{{Field: "uri_path", Op: "prefix", Values: []string{"/login"}}}}}}
+	}
+	input := s2Site(pkg, "www.cc.test")
+	input.Cc = tab(mine.Id)
+	_, err = sites.Create(f.ctx, m506Customer, input)
+	require.Equal(t, "CC_CUSTOM_NOT_ALLOWED", s2Reason(t, err), "a package without custom CC may only pick built-in groups")
+	input.Cc = tab(builtin.ID)
+	created, err := sites.Create(f.ctx, m506Customer, input)
+	require.NoError(t, err)
+	require.Equal(t, builtin.ID, created.Cc.GetGroupId())
+	require.Len(t, created.Cc.GetExceptions(), 2)
+
+	row, err := f.c.UserPackage.Get(f.ctx, pkg.ID)
+	require.NoError(t, err)
+	snapshot := &pb.UserPackageSnapshot{}
+	require.NoError(t, protojson.Unmarshal(row.PlanSnapshotJSON, snapshot))
+	snapshot.CustomCcAllowed = true
+	raw, err := protojson.Marshal(snapshot)
+	require.NoError(t, err)
+	require.NoError(t, f.c.UserPackage.UpdateOneID(pkg.ID).SetPlanSnapshotJSON(raw).Exec(f.ctx))
+
+	update := func(rev uint64, cc *pb.SiteCC) (*pb.Site, error) {
+		return sites.Update(f.ctx, m506Customer, &pb.UpdateSiteRequest{Id: created.Id, Revision: rev,
+			Data: &pb.Site{Cc: cc}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"cc"}}})
+	}
+	_, err = update(created.Revision, &pb.SiteCC{GroupId: builtin.ID, Crawler: "LOG"})
+	require.Equal(t, "CC_CRAWLER_INVALID", s2Reason(t, err))
+	_, err = update(created.Revision, &pb.SiteCC{GroupId: mine.Id + 1})
+	require.Equal(t, "CC_GROUP_UNUSABLE", s2Reason(t, err))
+	updated, err := update(created.Revision, tab(mine.Id))
+	require.NoError(t, err)
+	require.Equal(t, mine.Id, updated.Cc.GetGroupId())
+
+	stored, err := f.c.Site.Get(f.ctx, created.Id)
+	require.NoError(t, err)
+	require.NotNil(t, stored.CcKeyCiphertext)
+	key, err := sites.Keys.Open(biz.SiteCCKeyAAD(created.Id), *stored.CcKeyCiphertext)
+	require.NoError(t, err)
+	require.Len(t, key, 64)
+	_, err = sites.Keys.Open(biz.SiteCCKeyAAD(created.Id+1), *stored.CcKeyCiphertext)
+	require.Error(t, err, "the key opens only for its own site")
+
+	configs := &NodeConfigRepo{Store: f.dns.repo.Nodes, System: f.dns.repo.System,
+		Sources: []ConfigSnapshotSource{ScopedSnapshot{}, L2SnapshotSource{}, SiteSnapshotSource{Packages: f.repo, Keys: sites.Keys}}}
+	node, err := nodeRow(f.ctx, f.c, f.nodes[0].ID)
+	require.NoError(t, err)
+	b, required, err := configs.snapshotInputs(f.ctx, f.c, node, configbundle.Keys{})
+	require.NoError(t, err)
+	require.Len(t, b.Sites, 1)
+	site, err := configbundle.ParseV2Site(b.Sites[0])
+	require.NoError(t, err)
+	require.NotNil(t, site.CC)
+	require.Equal(t, string(key), site.CC.Key)
+	require.NoError(t, site.CC.Validate())
+	require.Equal(t, "ALLOW", site.CC.Crawler)
+	require.Equal(t, []string{"198.51.100.7"}, site.CC.Blacklist)
+	require.Equal(t, 900, site.CC.BanSeconds)
+	require.Len(t, site.CC.Exceptions, 1, "ALLOW decides on the node")
+	require.Equal(t, "ALLOW", site.CC.Exceptions[0].Action)
+	require.Len(t, site.CC.Group.Rules, 2, "the 5 second shield exception runs first, then the group")
+	require.Equal(t, "SHIELD5", site.CC.Group.Rules[0].Filter1.Type)
+	require.Equal(t, "URL_AUTH", site.CC.Group.Rules[1].Filter1.Type)
+	require.Equal(t, "test-only-secret", site.CC.Group.Rules[1].Filter1.Params.Secret, "the node needs the opened secret")
+	require.NotNil(t, site.CC.Switch)
+	require.Equal(t, 300, site.CC.Switch.QPS)
+	require.NotEmpty(t, site.CC.Digest)
+	require.True(t, slices.Contains(required, configbundle.SiteAccessControlCapability))
+	require.True(t, slices.Contains(required, biz.CCCapGeoRegion), "R-CC-06: matching by country needs the node's IP library")
+
+	// Editing a setting changes the digest, so issued cookies stop working. / R-CC-03
+	next := tab(mine.Id)
+	next.BanSeconds = 1200
+	last, err := update(updated.Revision, next)
+	require.NoError(t, err)
+	b, _, err = configs.snapshotInputs(f.ctx, f.c, node, configbundle.Keys{})
+	require.NoError(t, err)
+	again, err := configbundle.ParseV2Site(b.Sites[0])
+	require.NoError(t, err)
+	require.NotEqual(t, site.CC.Digest, again.CC.Digest)
+	require.Equal(t, site.CC.Key, again.CC.Key, "the key stays")
+
+	// R-CC-05: a group a live site runs cannot be deleted; a removed site lets go of it.
+	groups, err := repo.ListRuleGroups(f.ctx, m506Customer, &pb.ListCcRuleGroupsRequest{})
+	require.NoError(t, err)
+	for _, g := range groups.Items {
+		if g.Id == mine.Id {
+			require.EqualValues(t, 1, g.UsedBySites)
+		}
+	}
+	disabled := &pb.CcRuleGroup{Name: "mine", Enabled: false, Rules: mine.Rules, Revision: mine.Revision}
+	_, err = repo.UpdateRuleGroup(f.ctx, m506Customer, &pb.UpdateCcRuleGroupRequest{Id: mine.Id, Data: disabled})
+	require.NoError(t, err)
+	require.Equal(t, "CC_IN_USE", s2Reason(t, repo.DeleteRuleGroup(f.ctx, m506Customer, mine.Id)))
+	require.NoError(t, sites.Delete(f.ctx, m506Customer, created.Id, last.Revision))
+	require.NoError(t, repo.DeleteRuleGroup(f.ctx, m506Customer, mine.Id))
 }

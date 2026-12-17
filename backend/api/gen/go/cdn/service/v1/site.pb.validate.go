@@ -697,6 +697,39 @@ func (m *Site) validate(all bool) error {
 		// no validation rules for AclId
 	}
 
+	if m.Cc != nil {
+
+		if all {
+			switch v := interface{}(m.GetCc()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Cc",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Cc",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetCc()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteValidationError{
+					field:  "Cc",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
 	if len(errors) > 0 {
 		return SiteMultiError(errors)
 	}
@@ -773,6 +806,294 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SiteValidationError{}
+
+// Validate checks the field values on SiteCC with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteCC) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteCC with the rules defined in the
+// proto definition for this message. If any rules are violated, the result is
+// a list of violation errors wrapped in SiteCCMultiError, or nil if none found.
+func (m *SiteCC) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteCC) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for GroupId
+
+	// no validation rules for SwitchEnabled
+
+	// no validation rules for SwitchQps
+
+	// no validation rules for SwitchGroupId
+
+	for idx, item := range m.GetExceptions() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteCCValidationError{
+						field:  fmt.Sprintf("Exceptions[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteCCValidationError{
+						field:  fmt.Sprintf("Exceptions[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteCCValidationError{
+					field:  fmt.Sprintf("Exceptions[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for Crawler
+
+	// no validation rules for BanSeconds
+
+	// no validation rules for WhitelistSeconds
+
+	// no validation rules for BlockMode
+
+	// no validation rules for CookieDomain
+
+	if len(errors) > 0 {
+		return SiteCCMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteCCMultiError is an error wrapping multiple validation errors returned by
+// SiteCC.ValidateAll() if the designated constraints aren't met.
+type SiteCCMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteCCMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteCCMultiError) AllErrors() []error { return m }
+
+// SiteCCValidationError is the validation error returned by SiteCC.Validate if
+// the designated constraints aren't met.
+type SiteCCValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteCCValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteCCValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteCCValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteCCValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteCCValidationError) ErrorName() string { return "SiteCCValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteCCValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteCC.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteCCValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteCCValidationError{}
+
+// Validate checks the field values on SiteCCException with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *SiteCCException) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteCCException with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// SiteCCExceptionMultiError, or nil if none found.
+func (m *SiteCCException) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteCCException) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	for idx, item := range m.GetConditions() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteCCExceptionValidationError{
+						field:  fmt.Sprintf("Conditions[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteCCExceptionValidationError{
+						field:  fmt.Sprintf("Conditions[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteCCExceptionValidationError{
+					field:  fmt.Sprintf("Conditions[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for Action
+
+	if len(errors) > 0 {
+		return SiteCCExceptionMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteCCExceptionMultiError is an error wrapping multiple validation errors
+// returned by SiteCCException.ValidateAll() if the designated constraints
+// aren't met.
+type SiteCCExceptionMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteCCExceptionMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteCCExceptionMultiError) AllErrors() []error { return m }
+
+// SiteCCExceptionValidationError is the validation error returned by
+// SiteCCException.Validate if the designated constraints aren't met.
+type SiteCCExceptionValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteCCExceptionValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteCCExceptionValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteCCExceptionValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteCCExceptionValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteCCExceptionValidationError) ErrorName() string { return "SiteCCExceptionValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteCCExceptionValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteCCException.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteCCExceptionValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteCCExceptionValidationError{}
 
 // Validate checks the field values on SiteHTTPS with the rules defined in the
 // proto definition for this message. If any rules are violated, the first

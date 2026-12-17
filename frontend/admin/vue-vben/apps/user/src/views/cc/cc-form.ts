@@ -69,6 +69,8 @@ export interface CcGroupRow {
   rules: CcRuleRow[];
   sort: number;
   system: boolean;
+  /** Sites that run the group; a used group cannot be deleted. */
+  usedBySites: string;
   visible: boolean;
 }
 

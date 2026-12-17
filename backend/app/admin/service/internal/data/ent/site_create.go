@@ -4,6 +4,7 @@ package ent
 
 import (
 	"cdn-go/app/admin/service/internal/data/ent/acl"
+	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
@@ -91,6 +92,48 @@ func (_c *SiteCreate) SetACLID(v uint64) *SiteCreate {
 func (_c *SiteCreate) SetNillableACLID(v *uint64) *SiteCreate {
 	if v != nil {
 		_c.SetACLID(*v)
+	}
+	return _c
+}
+
+// SetCcGroupID sets the "cc_group_id" field.
+func (_c *SiteCreate) SetCcGroupID(v uint64) *SiteCreate {
+	_c.mutation.SetCcGroupID(v)
+	return _c
+}
+
+// SetNillableCcGroupID sets the "cc_group_id" field if the given value is not nil.
+func (_c *SiteCreate) SetNillableCcGroupID(v *uint64) *SiteCreate {
+	if v != nil {
+		_c.SetCcGroupID(*v)
+	}
+	return _c
+}
+
+// SetCcSwitchGroupID sets the "cc_switch_group_id" field.
+func (_c *SiteCreate) SetCcSwitchGroupID(v uint64) *SiteCreate {
+	_c.mutation.SetCcSwitchGroupID(v)
+	return _c
+}
+
+// SetNillableCcSwitchGroupID sets the "cc_switch_group_id" field if the given value is not nil.
+func (_c *SiteCreate) SetNillableCcSwitchGroupID(v *uint64) *SiteCreate {
+	if v != nil {
+		_c.SetCcSwitchGroupID(*v)
+	}
+	return _c
+}
+
+// SetCcKeyCiphertext sets the "cc_key_ciphertext" field.
+func (_c *SiteCreate) SetCcKeyCiphertext(v string) *SiteCreate {
+	_c.mutation.SetCcKeyCiphertext(v)
+	return _c
+}
+
+// SetNillableCcKeyCiphertext sets the "cc_key_ciphertext" field if the given value is not nil.
+func (_c *SiteCreate) SetNillableCcKeyCiphertext(v *string) *SiteCreate {
+	if v != nil {
+		_c.SetCcKeyCiphertext(*v)
 	}
 	return _c
 }
@@ -266,6 +309,16 @@ func (_c *SiteCreate) SetACL(v *Acl) *SiteCreate {
 	return _c.SetACLID(v.ID)
 }
 
+// SetCcGroup sets the "cc_group" edge to the CcRuleGroup entity.
+func (_c *SiteCreate) SetCcGroup(v *CcRuleGroup) *SiteCreate {
+	return _c.SetCcGroupID(v.ID)
+}
+
+// SetCcSwitchGroup sets the "cc_switch_group" edge to the CcRuleGroup entity.
+func (_c *SiteCreate) SetCcSwitchGroup(v *CcRuleGroup) *SiteCreate {
+	return _c.SetCcSwitchGroupID(v.ID)
+}
+
 // AddDomainIDs adds the "domains" edge to the SiteDomain entity by IDs.
 func (_c *SiteCreate) AddDomainIDs(ids ...uint64) *SiteCreate {
 	_c.mutation.AddDomainIDs(ids...)
@@ -408,6 +461,16 @@ func (_c *SiteCreate) check() error {
 			return &ValidationError{Name: "acl_id", err: fmt.Errorf(`ent: validator failed for field "Site.acl_id": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.CcGroupID(); ok {
+		if err := site.CcGroupIDValidator(v); err != nil {
+			return &ValidationError{Name: "cc_group_id", err: fmt.Errorf(`ent: validator failed for field "Site.cc_group_id": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.CcSwitchGroupID(); ok {
+		if err := site.CcSwitchGroupIDValidator(v); err != nil {
+			return &ValidationError{Name: "cc_switch_group_id", err: fmt.Errorf(`ent: validator failed for field "Site.cc_switch_group_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "Site.status"`)}
 	}
@@ -512,6 +575,10 @@ func (_c *SiteCreate) createSpec() (*Site, *sqlgraph.CreateSpec) {
 		_spec.SetField(site.FieldUserID, field.TypeUint64, value)
 		_node.UserID = value
 	}
+	if value, ok := _c.mutation.CcKeyCiphertext(); ok {
+		_spec.SetField(site.FieldCcKeyCiphertext, field.TypeString, value)
+		_node.CcKeyCiphertext = &value
+	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(site.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
@@ -613,6 +680,40 @@ func (_c *SiteCreate) createSpec() (*Site, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ACLID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.CcGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcGroupTable,
+			Columns: []string{site.CcGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.CcGroupID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.CcSwitchGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcSwitchGroupTable,
+			Columns: []string{site.CcSwitchGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.CcSwitchGroupID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.DomainsIDs(); len(nodes) > 0 {
@@ -740,6 +841,60 @@ func (u *SiteUpsert) UpdateACLID() *SiteUpsert {
 // ClearACLID clears the value of the "acl_id" field.
 func (u *SiteUpsert) ClearACLID() *SiteUpsert {
 	u.SetNull(site.FieldACLID)
+	return u
+}
+
+// SetCcGroupID sets the "cc_group_id" field.
+func (u *SiteUpsert) SetCcGroupID(v uint64) *SiteUpsert {
+	u.Set(site.FieldCcGroupID, v)
+	return u
+}
+
+// UpdateCcGroupID sets the "cc_group_id" field to the value that was provided on create.
+func (u *SiteUpsert) UpdateCcGroupID() *SiteUpsert {
+	u.SetExcluded(site.FieldCcGroupID)
+	return u
+}
+
+// ClearCcGroupID clears the value of the "cc_group_id" field.
+func (u *SiteUpsert) ClearCcGroupID() *SiteUpsert {
+	u.SetNull(site.FieldCcGroupID)
+	return u
+}
+
+// SetCcSwitchGroupID sets the "cc_switch_group_id" field.
+func (u *SiteUpsert) SetCcSwitchGroupID(v uint64) *SiteUpsert {
+	u.Set(site.FieldCcSwitchGroupID, v)
+	return u
+}
+
+// UpdateCcSwitchGroupID sets the "cc_switch_group_id" field to the value that was provided on create.
+func (u *SiteUpsert) UpdateCcSwitchGroupID() *SiteUpsert {
+	u.SetExcluded(site.FieldCcSwitchGroupID)
+	return u
+}
+
+// ClearCcSwitchGroupID clears the value of the "cc_switch_group_id" field.
+func (u *SiteUpsert) ClearCcSwitchGroupID() *SiteUpsert {
+	u.SetNull(site.FieldCcSwitchGroupID)
+	return u
+}
+
+// SetCcKeyCiphertext sets the "cc_key_ciphertext" field.
+func (u *SiteUpsert) SetCcKeyCiphertext(v string) *SiteUpsert {
+	u.Set(site.FieldCcKeyCiphertext, v)
+	return u
+}
+
+// UpdateCcKeyCiphertext sets the "cc_key_ciphertext" field to the value that was provided on create.
+func (u *SiteUpsert) UpdateCcKeyCiphertext() *SiteUpsert {
+	u.SetExcluded(site.FieldCcKeyCiphertext)
+	return u
+}
+
+// ClearCcKeyCiphertext clears the value of the "cc_key_ciphertext" field.
+func (u *SiteUpsert) ClearCcKeyCiphertext() *SiteUpsert {
+	u.SetNull(site.FieldCcKeyCiphertext)
 	return u
 }
 
@@ -1050,6 +1205,69 @@ func (u *SiteUpsertOne) UpdateACLID() *SiteUpsertOne {
 func (u *SiteUpsertOne) ClearACLID() *SiteUpsertOne {
 	return u.Update(func(s *SiteUpsert) {
 		s.ClearACLID()
+	})
+}
+
+// SetCcGroupID sets the "cc_group_id" field.
+func (u *SiteUpsertOne) SetCcGroupID(v uint64) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetCcGroupID(v)
+	})
+}
+
+// UpdateCcGroupID sets the "cc_group_id" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdateCcGroupID() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateCcGroupID()
+	})
+}
+
+// ClearCcGroupID clears the value of the "cc_group_id" field.
+func (u *SiteUpsertOne) ClearCcGroupID() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearCcGroupID()
+	})
+}
+
+// SetCcSwitchGroupID sets the "cc_switch_group_id" field.
+func (u *SiteUpsertOne) SetCcSwitchGroupID(v uint64) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetCcSwitchGroupID(v)
+	})
+}
+
+// UpdateCcSwitchGroupID sets the "cc_switch_group_id" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdateCcSwitchGroupID() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateCcSwitchGroupID()
+	})
+}
+
+// ClearCcSwitchGroupID clears the value of the "cc_switch_group_id" field.
+func (u *SiteUpsertOne) ClearCcSwitchGroupID() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearCcSwitchGroupID()
+	})
+}
+
+// SetCcKeyCiphertext sets the "cc_key_ciphertext" field.
+func (u *SiteUpsertOne) SetCcKeyCiphertext(v string) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetCcKeyCiphertext(v)
+	})
+}
+
+// UpdateCcKeyCiphertext sets the "cc_key_ciphertext" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdateCcKeyCiphertext() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateCcKeyCiphertext()
+	})
+}
+
+// ClearCcKeyCiphertext clears the value of the "cc_key_ciphertext" field.
+func (u *SiteUpsertOne) ClearCcKeyCiphertext() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearCcKeyCiphertext()
 	})
 }
 
@@ -1557,6 +1775,69 @@ func (u *SiteUpsertBulk) UpdateACLID() *SiteUpsertBulk {
 func (u *SiteUpsertBulk) ClearACLID() *SiteUpsertBulk {
 	return u.Update(func(s *SiteUpsert) {
 		s.ClearACLID()
+	})
+}
+
+// SetCcGroupID sets the "cc_group_id" field.
+func (u *SiteUpsertBulk) SetCcGroupID(v uint64) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetCcGroupID(v)
+	})
+}
+
+// UpdateCcGroupID sets the "cc_group_id" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdateCcGroupID() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateCcGroupID()
+	})
+}
+
+// ClearCcGroupID clears the value of the "cc_group_id" field.
+func (u *SiteUpsertBulk) ClearCcGroupID() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearCcGroupID()
+	})
+}
+
+// SetCcSwitchGroupID sets the "cc_switch_group_id" field.
+func (u *SiteUpsertBulk) SetCcSwitchGroupID(v uint64) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetCcSwitchGroupID(v)
+	})
+}
+
+// UpdateCcSwitchGroupID sets the "cc_switch_group_id" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdateCcSwitchGroupID() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateCcSwitchGroupID()
+	})
+}
+
+// ClearCcSwitchGroupID clears the value of the "cc_switch_group_id" field.
+func (u *SiteUpsertBulk) ClearCcSwitchGroupID() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearCcSwitchGroupID()
+	})
+}
+
+// SetCcKeyCiphertext sets the "cc_key_ciphertext" field.
+func (u *SiteUpsertBulk) SetCcKeyCiphertext(v string) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetCcKeyCiphertext(v)
+	})
+}
+
+// UpdateCcKeyCiphertext sets the "cc_key_ciphertext" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdateCcKeyCiphertext() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateCcKeyCiphertext()
+	})
+}
+
+// ClearCcKeyCiphertext clears the value of the "cc_key_ciphertext" field.
+func (u *SiteUpsertBulk) ClearCcKeyCiphertext() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearCcKeyCiphertext()
 	})
 }
 

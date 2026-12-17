@@ -53,6 +53,12 @@ func (Site) Fields() []ent.Field {
 		field.Uint64("group_id").Positive().Optional().Nillable(),
 		// acl_id is the ACL chosen in 高级设置 → 访问控制; an ACL in use cannot be deleted. / R-ACL-02
 		field.Uint64("acl_id").Positive().Optional().Nillable(),
+		// The CC rule group the site runs (默认防护) and the one it switches to under load
+		// (自动切换); a group in use cannot be deleted. / R-CC-05, M7-05
+		field.Uint64("cc_group_id").Positive().Optional().Nillable(),
+		field.Uint64("cc_switch_group_id").Positive().Optional().Nillable(),
+		// Signs the site's verification cookies on every node; sealed with the master key. / R-CC-03
+		field.String("cc_key_ciphertext").Optional().Nillable().Sensitive(),
 		field.Enum("status").Values("ENABLED", "DISABLED").Default("ENABLED"),
 		field.JSON("disable_reasons", []string{}).Default([]string{}),
 		field.Bool("http_enabled").Default(true),
@@ -75,6 +81,8 @@ func (Site) Edges() []ent.Edge {
 		edge.To("user_package", UserPackage.Type).Field("user_package_id").Required().Unique().Annotations(restrict),
 		edge.To("group", SiteGroup.Type).Field("group_id").Unique().Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("acl", Acl.Type).Field("acl_id").Unique().Annotations(restrict),
+		edge.To("cc_group", CcRuleGroup.Type).Field("cc_group_id").Unique().Annotations(restrict),
+		edge.To("cc_switch_group", CcRuleGroup.Type).Field("cc_switch_group_id").Unique().Annotations(restrict),
 		edge.To("domains", SiteDomain.Type),
 	}
 }
@@ -84,6 +92,8 @@ func (Site) Indexes() []ent.Index {
 		index.Fields("user_package_id").Annotations(entsql.IndexWhere("deleted_at IS NULL")),
 		index.Fields("group_id"),
 		index.Fields("acl_id").Annotations(entsql.IndexWhere("acl_id IS NOT NULL")),
+		index.Fields("cc_group_id").Annotations(entsql.IndexWhere("cc_group_id IS NOT NULL")),
+		index.Fields("cc_switch_group_id").Annotations(entsql.IndexWhere("cc_switch_group_id IS NOT NULL")),
 	}
 }
 

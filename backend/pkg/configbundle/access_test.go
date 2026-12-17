@@ -3,6 +3,7 @@ package configbundle
 import (
 	"encoding/json"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -53,23 +54,36 @@ func TestRCC03CCPolicyContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	mutations := map[string]func(*CCPolicy){
-		"short key":          func(c *CCPolicy) { c.Key = "short" },
-		"no digest":          func(c *CCPolicy) { c.Digest = "" },
-		"whitelist too low":  func(c *CCPolicy) { c.WhitelistSeconds = 599 },
-		"whitelist too high": func(c *CCPolicy) { c.WhitelistSeconds = 604801 },
-		"block mode":         func(c *CCPolicy) { c.BlockMode = "SPLASH" },
-		"ban seconds":        func(c *CCPolicy) { c.BanSeconds = 2_592_001 },
-		"negative ban":       func(c *CCPolicy) { c.BanSeconds = -1 },
-		"crawler action":     func(c *CCPolicy) { c.Crawler = "LOG" },
-		"bare label domain":  func(c *CCPolicy) { c.CookieDomain = "com" },
-		"upper case domain":  func(c *CCPolicy) { c.CookieDomain = "Example.com" },
-		"duplicate rule":     func(c *CCPolicy) { c.Group.Rules = append(c.Group.Rules, c.Group.Rules[0]) },
-		"rule action":        func(c *CCPolicy) { c.Group.Rules[0].Action = "ALLOW" },
-		"match mode":         func(c *CCPolicy) { c.Group.Rules[0].MatchMode = "STOPP" },
-		"filter type":        func(c *CCPolicy) { c.Group.Rules[0].Filter1.Type = "NOPE" },
-		"window zero":        func(c *CCPolicy) { c.Group.Rules[0].Filter1.Params.WindowSeconds = 0 },
-		"same filters":       func(c *CCPolicy) { c.Group.Rules[0].Filter2.ID = c.Group.Rules[0].Filter1.ID },
-		"no matcher":         func(c *CCPolicy) { c.Group.Rules[0].Matcher.Conditions = nil },
+		"short key":           func(c *CCPolicy) { c.Key = "short" },
+		"no digest":           func(c *CCPolicy) { c.Digest = "" },
+		"whitelist too low":   func(c *CCPolicy) { c.WhitelistSeconds = 599 },
+		"whitelist too high":  func(c *CCPolicy) { c.WhitelistSeconds = 604801 },
+		"block mode":          func(c *CCPolicy) { c.BlockMode = "SPLASH" },
+		"ban seconds":         func(c *CCPolicy) { c.BanSeconds = 2_592_001 },
+		"negative ban":        func(c *CCPolicy) { c.BanSeconds = -1 },
+		"crawler action":      func(c *CCPolicy) { c.Crawler = "LOG" },
+		"bare label domain":   func(c *CCPolicy) { c.CookieDomain = "com" },
+		"upper case domain":   func(c *CCPolicy) { c.CookieDomain = "Example.com" },
+		"duplicate rule":      func(c *CCPolicy) { c.Group.Rules = append(c.Group.Rules, c.Group.Rules[0]) },
+		"rule action":         func(c *CCPolicy) { c.Group.Rules[0].Action = "ALLOW" },
+		"match mode":          func(c *CCPolicy) { c.Group.Rules[0].MatchMode = "STOPP" },
+		"filter type":         func(c *CCPolicy) { c.Group.Rules[0].Filter1.Type = "NOPE" },
+		"window zero":         func(c *CCPolicy) { c.Group.Rules[0].Filter1.Params.WindowSeconds = 0 },
+		"same filters":        func(c *CCPolicy) { c.Group.Rules[0].Filter2.ID = c.Group.Rules[0].Filter1.ID },
+		"no matcher":          func(c *CCPolicy) { c.Group.Rules[0].Matcher.Conditions = nil },
+		"site list entry":     func(c *CCPolicy) { c.Blacklist = []string{"not an address"} },
+		"site list duplicate": func(c *CCPolicy) { c.Whitelist = []string{"203.0.113.1", "203.0.113.1"} },
+		"site list too long":  func(c *CCPolicy) { c.Whitelist = tooManyAddresses() },
+		"exception action": func(c *CCPolicy) {
+			c.Exceptions = []CCException{{ID: "1", Conditions: []Condition{okCondition()}, Action: "LOG"}}
+		},
+		"exception no match": func(c *CCPolicy) { c.Exceptions = []CCException{{ID: "1", Action: "ALLOW"}} },
+		"exception twice": func(c *CCPolicy) {
+			e := CCException{ID: "1", Conditions: []Condition{okCondition()}, Action: "ALLOW"}
+			c.Exceptions = []CCException{e, e}
+		},
+		"switch rate":  func(c *CCPolicy) { c.Switch = &CCSwitch{QPS: 0, Group: c.Group} },
+		"switch group": func(c *CCPolicy) { c.Switch = &CCSwitch{QPS: 100, Group: CCGroup{Rules: []CCRule{{ID: "bad"}}}} },
 	}
 	for name, mutate := range mutations {
 		policy := okCC()
@@ -77,6 +91,16 @@ func TestRCC03CCPolicyContract(t *testing.T) {
 		if policy.Validate() == nil {
 			t.Errorf("%s must be refused", name)
 		}
+	}
+	// M7-05: the site's lists, exceptions and automatic switch are accepted when well formed.
+	full := okCC()
+	full.Whitelist = []string{"203.0.113.0/24", "198.51.100.7"}
+	full.Blacklist = []string{"192.0.2.0/24"}
+	full.Exceptions = []CCException{{ID: "1", Conditions: []Condition{okCondition()}, Action: "ALLOW"},
+		{ID: "2", Conditions: []Condition{okCondition()}, Action: "BLOCK"}}
+	full.Switch = &CCSwitch{QPS: 500, Group: full.Group}
+	if err := full.Validate(); err != nil {
+		t.Fatal(err)
 	}
 	// CC rules may use the count fields that ACL refuses.
 	counted := okCC()
@@ -181,4 +205,12 @@ func TestM703URLAuthPolicyContract(t *testing.T) {
 	if other.Validate() == nil {
 		t.Error("only URL_AUTH may carry a secret")
 	}
+}
+
+func tooManyAddresses() []string {
+	out := make([]string, MaxSiteIPList+1)
+	for i := range out {
+		out[i] = "10." + strconv.Itoa(i/250) + "." + strconv.Itoa(i%250) + ".1"
+	}
+	return out
 }

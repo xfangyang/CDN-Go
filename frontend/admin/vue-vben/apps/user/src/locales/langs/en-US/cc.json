@@ -136,5 +136,6 @@
   "secret": "Signing secret",
   "secretNew": "8–128 visible characters, no spaces",
   "secretKeep": "Already set; leave empty to keep it",
-  "secretHelp": "Used to sign and verify URLs. It is not shown again after saving."
+  "secretHelp": "Used to sign and verify URLs. It is not shown again after saving.",
+  "usedBySites": "Used by sites"
 }

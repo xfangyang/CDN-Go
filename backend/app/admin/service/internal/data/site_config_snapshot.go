@@ -11,6 +11,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/pkg/agentproto"
 	"cdn-go/pkg/configbundle"
+	"cdn-go/pkg/crypto"
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
 )
@@ -24,6 +25,9 @@ type SiteSnapshotSource struct {
 	// TrustedCAPEM verifies HTTPS origins. Empty means sites that need it are
 	// skipped rather than invalidating the whole node bundle.
 	TrustedCAPEM string
+	// Keys opens each site's CC cookie key and the URL_AUTH secrets of its rules; without it
+	// sites run with ACL only. / M7-05
+	Keys *crypto.Keyring
 }
 
 // siteBundlePolicy maps a stored site to the runtime policy. ok=false means the
@@ -156,6 +160,7 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 	var placed [][]byte
 	certs := map[uint64][]byte{}
 	usedCerts := []uint64{}
+	required := []string{}
 	for _, row := range rows {
 		hosts, err := siteDomains(ctx, c, row.ID)
 		if err != nil {
@@ -169,6 +174,17 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 		if ok && row.ACLID != nil {
 			if policy.ACL, err = siteACLPolicy(ctx, c, *row.ACLID); err != nil {
 				return nil, err
+			}
+		}
+		var siteRequired []string
+		if ok && row.CcGroupID != nil {
+			cc, caps, err := s.siteCCPolicy(ctx, c, row, settings)
+			if err != nil {
+				return nil, err
+			}
+			policy.CC = cc
+			if cc != nil {
+				siteRequired = caps
 			}
 		}
 		if ok && policy.CertificateID != "" {
@@ -213,6 +229,7 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 			return nil, err
 		}
 		placed = append(placed, raw)
+		required = append(required, siteRequired...)
 		if policy.CertificateID != "" && !slices.Contains(usedCerts, row.CertificateID) {
 			usedCerts = append(usedCerts, row.CertificateID)
 		}
@@ -233,7 +250,7 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 	for _, id := range usedCerts {
 		b.Certificates = append(b.Certificates, certs[id])
 	}
-	return nil, nil // The snapshot path derives required capabilities.
+	return required, nil // The snapshot path adds the capabilities it derives itself.
 }
 
 var _ ConfigSnapshotSource = SiteSnapshotSource{}

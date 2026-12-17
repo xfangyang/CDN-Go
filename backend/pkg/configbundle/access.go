@@ -3,6 +3,9 @@ package configbundle
 import (
 	"regexp"
 	"slices"
+	"strings"
+
+	"cdn-go/pkg/firewallsetting"
 )
 
 // SiteAccessControlCapability marks agents that run a site's ACL and CC rules in
@@ -12,8 +15,12 @@ const SiteAccessControlCapability = "site-access-control-v1"
 
 // Limits shared by the master validation and the node runtime contract.
 const (
-	MaxACLRules       = 10000
-	MaxCCRules        = 10000
+	MaxACLRules = 10000
+	MaxCCRules  = 10000
+	// MaxSiteIPList is how many addresses or ranges a site's own white or black list holds; the
+	// spec leaves the limit to the resource configuration, this is the node's hard ceiling. / M7-05
+	MaxSiteIPList     = 1000
+	MaxCCExceptions   = 100
 	MaxConditions     = 20
 	MaxConditionValue = 100
 	MinCCKeyBytes     = 32
@@ -97,8 +104,31 @@ type CCPolicy struct {
 	BanSeconds int `json:"ban_seconds,omitempty"`
 	// Crawler is how search engine crawlers are treated once the node has verified them
 	// (R-CC-08): "" leaves them to the rules, ALLOW lets verified ones through, BLOCK refuses them.
-	Crawler string  `json:"crawler,omitempty"`
-	Group   CCGroup `json:"group"`
+	Crawler string `json:"crawler,omitempty"`
+	// The site's own address lists (一行一个 IP 或网段): a whitelisted client skips the CC rules,
+	// a blacklisted one is refused. / §9.12
+	Whitelist []string `json:"whitelist,omitempty"`
+	Blacklist []string `json:"blacklist,omitempty"`
+	// Exceptions run before the rule group: 放行 or 拉黑 for whatever they match. Exceptions that
+	// show a challenge are rules of the group instead. / §9.12
+	Exceptions []CCException `json:"exceptions,omitempty"`
+	// Switch is the 自动切换 to another rule group while the site's request rate is above QPS.
+	Switch *CCSwitch `json:"switch,omitempty"`
+	Group  CCGroup   `json:"group"`
+}
+
+// CCException is a custom rule that decides at once. / §9.12
+type CCException struct {
+	ID         string      `json:"id"`
+	Conditions []Condition `json:"conditions"`
+	Action     string      `json:"action"` // ALLOW or BLOCK
+}
+
+// CCSwitch swaps the rule group for five minutes when a node sees more than QPS requests of
+// the site in one second, then goes back by itself. / §9.12
+type CCSwitch struct {
+	QPS   int     `json:"qps"`
+	Group CCGroup `json:"group"`
 }
 
 var (
@@ -142,6 +172,11 @@ func validConditions(list []Condition, countAllowed bool) bool {
 		}
 	}
 	return true
+}
+
+// ValidCookieDomain says whether a shared cookie domain is well formed. / R-CC-04
+func ValidCookieDomain(domain string) bool {
+	return len(domain) <= 253 && cookieDomain.MatchString(domain)
 }
 
 // Validate is the shared master/agent contract for ACLPolicy. / R-ACL-02
@@ -191,21 +226,52 @@ func (f CCFilter) validate() bool {
 // Validate is the shared master/agent contract for CCPolicy. / R-CC-03, R-CC-04
 func (c CCPolicy) Validate() error {
 	if len(c.Key) < MinCCKeyBytes || len(c.Key) > 256 || c.Digest == "" || len(c.Digest) > 128 ||
-		c.WhitelistSeconds < MinCookieSeconds || c.WhitelistSeconds > MaxCookieSeconds ||
+		(c.WhitelistSeconds != 0 && (c.WhitelistSeconds < MinCookieSeconds || c.WhitelistSeconds > MaxCookieSeconds)) ||
 		(c.BlockMode != "" && c.BlockMode != "PAGE" && c.BlockMode != "DROP") || c.BanSeconds < 0 || c.BanSeconds > 2_592_000 ||
 		(c.Crawler != "" && c.Crawler != "ALLOW" && c.Crawler != "BLOCK") ||
-		(c.CookieDomain != "" && (len(c.CookieDomain) > 253 || !cookieDomain.MatchString(c.CookieDomain))) ||
-		len(c.Group.Rules) > MaxCCRules {
+		(c.CookieDomain != "" && !ValidCookieDomain(c.CookieDomain)) {
 		return ErrInvalid
 	}
+	for _, list := range [][]string{c.Whitelist, c.Blacklist} {
+		if len(list) > MaxSiteIPList {
+			return ErrInvalid
+		}
+		canonical, err := firewallsetting.ParseList(strings.Join(list, "\n"))
+		if err != nil || len(canonical) != len(list) {
+			return ErrInvalid
+		}
+	}
+	if len(c.Exceptions) > MaxCCExceptions {
+		return ErrInvalid
+	}
+	seenException := map[string]bool{}
+	for _, e := range c.Exceptions {
+		if !validID(e.ID) || seenException[e.ID] || (e.Action != "ALLOW" && e.Action != "BLOCK") || !validConditions(e.Conditions, true) {
+			return ErrInvalid
+		}
+		seenException[e.ID] = true
+	}
+	if !c.Group.valid() {
+		return ErrInvalid
+	}
+	if c.Switch != nil && (c.Switch.QPS < 1 || c.Switch.QPS > 1_000_000 || !c.Switch.Group.valid()) {
+		return ErrInvalid
+	}
+	return nil
+}
+
+func (g CCGroup) valid() bool {
+	if len(g.Rules) > MaxCCRules {
+		return false
+	}
 	seen := map[string]bool{}
-	for _, r := range c.Group.Rules {
+	for _, r := range g.Rules {
 		if !validID(r.ID) || seen[r.ID] || (r.Action != "BLOCK" && r.Action != "LOG") ||
 			(r.MatchMode != "STOP" && r.MatchMode != "CONTINUE") || !validConditions(r.Matcher.Conditions, true) ||
 			!r.Filter1.validate() || (r.Filter2 != nil && (!r.Filter2.validate() || r.Filter2.ID == r.Filter1.ID)) {
-			return ErrInvalid
+			return false
 		}
 		seen[r.ID] = true
 	}
-	return nil
+	return true
 }

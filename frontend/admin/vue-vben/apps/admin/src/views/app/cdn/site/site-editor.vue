@@ -18,7 +18,11 @@ import {
 import { $t } from '#/locales';
 
 defineProps<{
+  /** 访问控制: the ACLs the site's owner may pick. */
+  acls?: { label: string; value: string }[];
   admin?: boolean;
+  /** CC 防护: the rule groups the site's owner may pick. */
+  ccGroups?: { label: string; value: string }[];
   certificates: { label: string; value: string }[];
   creating: boolean;
   groups?: { label: string; value: string }[];
@@ -51,6 +55,16 @@ const sslModes = [
   'SITE_SSL_MODE_COMPATIBLE',
   'SITE_SSL_MODE_CUSTOM',
 ].map((value) => ({ label: $t(`site.enum.${value}`), value }));
+const crawlers = [
+  ['', 'ccCrawlerNone'],
+  ['ALLOW', 'ccCrawlerAllow'],
+  ['BLOCK', 'ccCrawlerBlock'],
+].map(([value, key]) => ({ label: $t(`site.${key}`), value }));
+const blockModes = [
+  ['', 'ccBlockModeGlobal'],
+  ['PAGE', 'ccBlockModePage'],
+  ['DROP', 'ccBlockModeDrop'],
+].map(([value, key]) => ({ label: $t(`site.${key}`), value }));
 const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
   label: $t(`site.hotlink${value || 'Off'}`),
   value,
@@ -287,7 +301,124 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
           />
         </FormItem>
       </TabPane>
+      <TabPane v-if="!template" key="cc" :tab="$t('site.tabCc')">
+        <FormItem :label="$t('site.ccGroupId')" :extra="$t('site.ccGroupHelp')">
+          <Select
+            v-model:value="model.ccGroupId"
+            :options="ccGroups ?? []"
+            allow-clear
+            data-testid="site-cc-group"
+          />
+        </FormItem>
+        <template v-if="model.ccGroupId">
+          <FormItem :label="$t('site.ccSwitchEnabled')">
+            <Switch
+              v-model:checked="model.ccSwitchEnabled"
+              data-testid="site-cc-switch"
+            />
+          </FormItem>
+          <template v-if="model.ccSwitchEnabled">
+            <FormItem
+              :label="$t('site.ccSwitchQps')"
+              :extra="$t('site.ccSwitchQpsHelp')"
+            >
+              <Input
+                v-model:value="model.ccSwitchQps"
+                data-testid="site-cc-switch-qps"
+              />
+            </FormItem>
+            <FormItem :label="$t('site.ccSwitchGroupId')">
+              <Select
+                v-model:value="model.ccSwitchGroupId"
+                :options="ccGroups ?? []"
+                allow-clear
+                data-testid="site-cc-switch-group"
+              />
+            </FormItem>
+          </template>
+          <FormItem
+            :label="$t('site.ccExceptions')"
+            :extra="$t('site.ccExceptionsHelp')"
+          >
+            <Textarea
+              v-model:value="model.ccExceptions"
+              :auto-size="{ minRows: 2, maxRows: 10 }"
+              data-testid="site-cc-exceptions"
+            />
+          </FormItem>
+          <FormItem
+            :label="$t('site.ccCrawler')"
+            :extra="$t('site.ccCrawlerHelp')"
+          >
+            <Select
+              v-model:value="model.ccCrawler"
+              :options="crawlers"
+              data-testid="site-cc-crawler"
+            />
+          </FormItem>
+          <FormItem :label="$t('site.ccWhitelist')">
+            <Textarea
+              v-model:value="model.ccWhitelist"
+              :auto-size="{ minRows: 2, maxRows: 8 }"
+              data-testid="site-cc-whitelist"
+            />
+          </FormItem>
+          <FormItem
+            :label="$t('site.ccBlacklist')"
+            :extra="$t('site.ccListHelp')"
+          >
+            <Textarea
+              v-model:value="model.ccBlacklist"
+              :auto-size="{ minRows: 2, maxRows: 8 }"
+              data-testid="site-cc-blacklist"
+            />
+          </FormItem>
+          <FormItem
+            :label="$t('site.ccBanSeconds')"
+            :extra="$t('site.ccTimeHelp')"
+          >
+            <Input
+              v-model:value="model.ccBanSeconds"
+              data-testid="site-cc-ban-seconds"
+            />
+          </FormItem>
+          <FormItem :label="$t('site.ccWhitelistSeconds')">
+            <Input
+              v-model:value="model.ccWhitelistSeconds"
+              data-testid="site-cc-whitelist-seconds"
+            />
+          </FormItem>
+          <FormItem :label="$t('site.ccBlockMode')">
+            <Select
+              v-model:value="model.ccBlockMode"
+              :options="blockModes"
+              data-testid="site-cc-block-mode"
+            />
+          </FormItem>
+          <FormItem
+            :label="$t('site.ccCookieDomain')"
+            :extra="$t('site.ccCookieDomainHelp')"
+          >
+            <Input
+              v-model:value="model.ccCookieDomain"
+              data-testid="site-cc-cookie-domain"
+            />
+          </FormItem>
+        </template>
+      </TabPane>
       <TabPane key="advanced" :tab="$t('site.tabAdvanced')">
+        <FormItem
+          v-if="acls && !template"
+          :label="$t('site.aclId')"
+          :extra="$t('site.aclHelp')"
+        >
+          <Select
+            v-model:value="model.aclId"
+            :options="acls"
+            allow-clear
+            data-testid="site-acl"
+          />
+        </FormItem>
         <FormItem
           :label="$t('site.websocket')"
           :extra="$t('site.websocketHelp')"

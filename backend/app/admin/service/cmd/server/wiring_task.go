@@ -65,7 +65,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		return deliveryRegistry.Send(runCtx, biz.NotificationSnapshot{Channel: intent.Channel, Target: intent.Target, Title: intent.Title, Content: intent.Content})
 	}
 
-	configs, err := configuredNodeConfigRepo(nodes, systemRepo, dnsRepo.PackageDNS, data.NewCertificateRepo(dnsRepo.PackageDNS))
+	configs, err := configuredNodeConfigRepo(nodes, systemRepo, dnsRepo.PackageDNS, data.NewCertificateRepo(dnsRepo.PackageDNS), infra.secrets)
 	if err != nil {
 		cleanup()
 		return nil, nil, err

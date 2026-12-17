@@ -4,6 +4,7 @@ package ent
 
 import (
 	"cdn-go/app/admin/service/internal/data/ent/acl"
+	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
@@ -24,15 +25,17 @@ import (
 // SiteQuery is the builder for querying Site entities.
 type SiteQuery struct {
 	config
-	ctx             *QueryContext
-	order           []site.OrderOption
-	inters          []Interceptor
-	predicates      []predicate.Site
-	withUserPackage *UserPackageQuery
-	withGroup       *SiteGroupQuery
-	withACL         *ACLQuery
-	withDomains     *SiteDomainQuery
-	modifiers       []func(*sql.Selector)
+	ctx               *QueryContext
+	order             []site.OrderOption
+	inters            []Interceptor
+	predicates        []predicate.Site
+	withUserPackage   *UserPackageQuery
+	withGroup         *SiteGroupQuery
+	withACL           *ACLQuery
+	withCcGroup       *CcRuleGroupQuery
+	withCcSwitchGroup *CcRuleGroupQuery
+	withDomains       *SiteDomainQuery
+	modifiers         []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -128,6 +131,50 @@ func (_q *SiteQuery) QueryACL() *ACLQuery {
 			sqlgraph.From(site.Table, site.FieldID, selector),
 			sqlgraph.To(acl.Table, acl.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, site.ACLTable, site.ACLColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryCcGroup chains the current query on the "cc_group" edge.
+func (_q *SiteQuery) QueryCcGroup() *CcRuleGroupQuery {
+	query := (&CcRuleGroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(site.Table, site.FieldID, selector),
+			sqlgraph.To(ccrulegroup.Table, ccrulegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, site.CcGroupTable, site.CcGroupColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryCcSwitchGroup chains the current query on the "cc_switch_group" edge.
+func (_q *SiteQuery) QueryCcSwitchGroup() *CcRuleGroupQuery {
+	query := (&CcRuleGroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(site.Table, site.FieldID, selector),
+			sqlgraph.To(ccrulegroup.Table, ccrulegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, site.CcSwitchGroupTable, site.CcSwitchGroupColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -344,15 +391,17 @@ func (_q *SiteQuery) Clone() *SiteQuery {
 		return nil
 	}
 	return &SiteQuery{
-		config:          _q.config,
-		ctx:             _q.ctx.Clone(),
-		order:           append([]site.OrderOption{}, _q.order...),
-		inters:          append([]Interceptor{}, _q.inters...),
-		predicates:      append([]predicate.Site{}, _q.predicates...),
-		withUserPackage: _q.withUserPackage.Clone(),
-		withGroup:       _q.withGroup.Clone(),
-		withACL:         _q.withACL.Clone(),
-		withDomains:     _q.withDomains.Clone(),
+		config:            _q.config,
+		ctx:               _q.ctx.Clone(),
+		order:             append([]site.OrderOption{}, _q.order...),
+		inters:            append([]Interceptor{}, _q.inters...),
+		predicates:        append([]predicate.Site{}, _q.predicates...),
+		withUserPackage:   _q.withUserPackage.Clone(),
+		withGroup:         _q.withGroup.Clone(),
+		withACL:           _q.withACL.Clone(),
+		withCcGroup:       _q.withCcGroup.Clone(),
+		withCcSwitchGroup: _q.withCcSwitchGroup.Clone(),
+		withDomains:       _q.withDomains.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -390,6 +439,28 @@ func (_q *SiteQuery) WithACL(opts ...func(*ACLQuery)) *SiteQuery {
 		opt(query)
 	}
 	_q.withACL = query
+	return _q
+}
+
+// WithCcGroup tells the query-builder to eager-load the nodes that are connected to
+// the "cc_group" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *SiteQuery) WithCcGroup(opts ...func(*CcRuleGroupQuery)) *SiteQuery {
+	query := (&CcRuleGroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withCcGroup = query
+	return _q
+}
+
+// WithCcSwitchGroup tells the query-builder to eager-load the nodes that are connected to
+// the "cc_switch_group" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *SiteQuery) WithCcSwitchGroup(opts ...func(*CcRuleGroupQuery)) *SiteQuery {
+	query := (&CcRuleGroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withCcSwitchGroup = query
 	return _q
 }
 
@@ -482,10 +553,12 @@ func (_q *SiteQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Site, e
 	var (
 		nodes       = []*Site{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [6]bool{
 			_q.withUserPackage != nil,
 			_q.withGroup != nil,
 			_q.withACL != nil,
+			_q.withCcGroup != nil,
+			_q.withCcSwitchGroup != nil,
 			_q.withDomains != nil,
 		}
 	)
@@ -525,6 +598,18 @@ func (_q *SiteQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Site, e
 	if query := _q.withACL; query != nil {
 		if err := _q.loadACL(ctx, query, nodes, nil,
 			func(n *Site, e *Acl) { n.Edges.ACL = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withCcGroup; query != nil {
+		if err := _q.loadCcGroup(ctx, query, nodes, nil,
+			func(n *Site, e *CcRuleGroup) { n.Edges.CcGroup = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withCcSwitchGroup; query != nil {
+		if err := _q.loadCcSwitchGroup(ctx, query, nodes, nil,
+			func(n *Site, e *CcRuleGroup) { n.Edges.CcSwitchGroup = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -631,6 +716,70 @@ func (_q *SiteQuery) loadACL(ctx context.Context, query *ACLQuery, nodes []*Site
 	}
 	return nil
 }
+func (_q *SiteQuery) loadCcGroup(ctx context.Context, query *CcRuleGroupQuery, nodes []*Site, init func(*Site), assign func(*Site, *CcRuleGroup)) error {
+	ids := make([]uint64, 0, len(nodes))
+	nodeids := make(map[uint64][]*Site)
+	for i := range nodes {
+		if nodes[i].CcGroupID == nil {
+			continue
+		}
+		fk := *nodes[i].CcGroupID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(ccrulegroup.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "cc_group_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *SiteQuery) loadCcSwitchGroup(ctx context.Context, query *CcRuleGroupQuery, nodes []*Site, init func(*Site), assign func(*Site, *CcRuleGroup)) error {
+	ids := make([]uint64, 0, len(nodes))
+	nodeids := make(map[uint64][]*Site)
+	for i := range nodes {
+		if nodes[i].CcSwitchGroupID == nil {
+			continue
+		}
+		fk := *nodes[i].CcSwitchGroupID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(ccrulegroup.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "cc_switch_group_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *SiteQuery) loadDomains(ctx context.Context, query *SiteDomainQuery, nodes []*Site, init func(*Site), assign func(*Site, *SiteDomain)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uint64]*Site)
@@ -698,6 +847,12 @@ func (_q *SiteQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withACL != nil {
 			_spec.Node.AddColumnOnce(site.FieldACLID)
+		}
+		if _q.withCcGroup != nil {
+			_spec.Node.AddColumnOnce(site.FieldCcGroupID)
+		}
+		if _q.withCcSwitchGroup != nil {
+			_spec.Node.AddColumnOnce(site.FieldCcSwitchGroupID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

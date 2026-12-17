@@ -48,6 +48,8 @@ type SiteSettings struct {
 	Advanced *configbundle.AdvancedOptions `json:"advanced,omitempty"`
 	// 访问日志 switches; nil logs no headers or body. / M6-03 A3
 	Log *configbundle.LogOptions `json:"log,omitempty"`
+	// CC 防护 tab, without the group references (columns of the site). / M7-05
+	CC *SiteCCSettings `json:"cc,omitempty"`
 }
 
 func originAddressKind(address string) (ip bool, ok bool) {

@@ -17954,6 +17954,9 @@ components:
                     description: In match order; order is kept as sent.
                 system:
                     type: boolean
+                usedBySites:
+                    type: string
+                    description: Sites that run the group, as default protection or as the switch target; a used group cannot be deleted. / R-CC-05, M7-05
                 createdAt:
                     type: string
                     format: date-time
@@ -25126,6 +25129,10 @@ components:
                 aclId:
                     type: string
                     description: The ACL applied to every request of the site; 0 or unset means none. / §9.9 访问控制, R-ACL-02
+                cc:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteCC'
+                    description: CC 防护 tab; absent or without a group means no CC for the site. / §9.12, M7-05
                 createdAt:
                     type: string
                     format: date-time
@@ -25192,6 +25199,65 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/SiteAccessLog'
                     description: Absent logs no headers or body.
+        SiteCC:
+            type: object
+            properties:
+                groupId:
+                    type: string
+                    description: The rule group that protects the site (默认防护); 0 turns CC off.
+                switchEnabled:
+                    type: boolean
+                switchQps:
+                    type: integer
+                    description: Requests per second of the site on one node above which the other group takes over for 5 minutes.
+                    format: uint32
+                switchGroupId:
+                    type: string
+                exceptions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteCCException'
+                    description: Run in order before the rule group; the first match decides.
+                crawler:
+                    type: string
+                    description: '"", "ALLOW" or "BLOCK": what a verified search engine crawler gets.'
+                whitelist:
+                    type: array
+                    items:
+                        type: string
+                    description: One address or range each (/8, /16, /24 and so on).
+                blacklist:
+                    type: array
+                    items:
+                        type: string
+                banSeconds:
+                    type: integer
+                    description: Seconds; 0 follows the global setting.
+                    format: uint32
+                whitelistSeconds:
+                    type: integer
+                    format: uint32
+                blockMode:
+                    type: string
+                    description: '"", "PAGE" or "DROP"; empty follows the global setting.'
+                cookieDomain:
+                    type: string
+                    description: Domain shared by the site's names for the verification cookie; empty means the request host only. / R-CC-04
+            description: |-
+                The website CC tab: default protection, automatic switch, custom exception rules, crawlers,
+                 the site's own address lists and times. / §9.12, M7-05
+        SiteCCException:
+            type: object
+            properties:
+                name:
+                    type: string
+                conditions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CcCondition'
+                action:
+                    type: string
+                    description: 'ALLOW, BLOCK, or a challenge: JS, SHIELD5, CLICK_SIMPLE, SLIDE_SIMPLE, CAPTCHA, ROTATE, CLICK, SLIDE.'
         SiteCacheBypass:
             type: object
             properties:

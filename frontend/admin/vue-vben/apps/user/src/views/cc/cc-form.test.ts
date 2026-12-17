@@ -101,6 +101,7 @@ describe('m7-01 CC form helpers', () => {
       rules: [],
       sort: 0,
       system: false,
+      usedBySites: '0',
       visible: true,
     };
     expect(groupProblem({ ...group, name: ' ' }, 100)).toBe('name');

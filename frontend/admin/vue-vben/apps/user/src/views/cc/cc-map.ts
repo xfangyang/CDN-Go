@@ -70,6 +70,7 @@ interface ApiGroup {
   sort?: number;
   system?: boolean;
   visible?: boolean;
+  usedBySites?: string;
 }
 
 const conditionOf = (c: ApiCondition): CcCondition => ({
@@ -137,6 +138,7 @@ export const groupOf = (g: ApiGroup): CcGroupRow => ({
   rules: (g.rules ?? []).map((r) => ruleOf(r)),
   sort: g.sort ?? 0,
   system: g.system ?? false,
+  usedBySites: g.usedBySites ?? '0',
   visible: g.visible ?? true,
 });
 

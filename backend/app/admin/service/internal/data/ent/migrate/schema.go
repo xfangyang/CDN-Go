@@ -5063,6 +5063,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
 		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
 		{Name: "user_id", Type: field.TypeUint64},
+		{Name: "cc_key_ciphertext", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"ENABLED", "DISABLED"}, Default: "ENABLED"},
 		{Name: "disable_reasons", Type: field.TypeJSON},
 		{Name: "http_enabled", Type: field.TypeBool, Default: true},
@@ -5079,6 +5080,8 @@ var (
 		{Name: "user_package_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
 		{Name: "group_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
 		{Name: "acl_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "cc_group_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "cc_switch_group_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
 	}
 	// CdnSiteTable holds the schema information for the "cdn_site" table.
 	CdnSiteTable = &schema.Table{
@@ -5088,20 +5091,32 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "cdn_site_cdn_user_package_user_package",
-				Columns:    []*schema.Column{CdnSiteColumns[17]},
+				Columns:    []*schema.Column{CdnSiteColumns[18]},
 				RefColumns: []*schema.Column{CdnUserPackageColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "cdn_site_cdn_site_group_group",
-				Columns:    []*schema.Column{CdnSiteColumns[18]},
+				Columns:    []*schema.Column{CdnSiteColumns[19]},
 				RefColumns: []*schema.Column{CdnSiteGroupColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "cdn_site_cdn_acl_acl",
-				Columns:    []*schema.Column{CdnSiteColumns[19]},
+				Columns:    []*schema.Column{CdnSiteColumns[20]},
 				RefColumns: []*schema.Column{CdnACLColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_site_cdn_cc_rule_group_cc_group",
+				Columns:    []*schema.Column{CdnSiteColumns[21]},
+				RefColumns: []*schema.Column{CdnCcRuleGroupColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "cdn_site_cdn_cc_rule_group_cc_switch_group",
+				Columns:    []*schema.Column{CdnSiteColumns[22]},
+				RefColumns: []*schema.Column{CdnCcRuleGroupColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 		},
@@ -5114,7 +5129,7 @@ var (
 			{
 				Name:    "site_user_package_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnSiteColumns[17]},
+				Columns: []*schema.Column{CdnSiteColumns[18]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at IS NULL",
 				},
@@ -5122,14 +5137,30 @@ var (
 			{
 				Name:    "site_group_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnSiteColumns[18]},
+				Columns: []*schema.Column{CdnSiteColumns[19]},
 			},
 			{
 				Name:    "site_acl_id",
 				Unique:  false,
-				Columns: []*schema.Column{CdnSiteColumns[19]},
+				Columns: []*schema.Column{CdnSiteColumns[20]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "acl_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "site_cc_group_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSiteColumns[21]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "cc_group_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "site_cc_switch_group_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSiteColumns[22]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "cc_switch_group_id IS NOT NULL",
 				},
 			},
 		},
@@ -7243,6 +7274,8 @@ func init() {
 	CdnSiteTable.ForeignKeys[0].RefTable = CdnUserPackageTable
 	CdnSiteTable.ForeignKeys[1].RefTable = CdnSiteGroupTable
 	CdnSiteTable.ForeignKeys[2].RefTable = CdnACLTable
+	CdnSiteTable.ForeignKeys[3].RefTable = CdnCcRuleGroupTable
+	CdnSiteTable.ForeignKeys[4].RefTable = CdnCcRuleGroupTable
 	CdnSiteTable.Annotation = &entsql.Annotation{
 		Table: "cdn_site",
 	}

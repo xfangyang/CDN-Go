@@ -13,8 +13,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/ccmatcher"
 	"cdn-go/app/admin/service/internal/data/ent/ccrule"
 	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
-	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/pkg/ccseed"
 	"cdn-go/pkg/crypto"
 	appViewer "cdn-go/pkg/entgo/viewer"
@@ -582,8 +582,30 @@ func ccRulesDTO(rows []*ent.CcRule) []*pb.CcRule {
 	return out
 }
 
-func ccGroupDTO(row *ent.CcRuleGroup, rules []*ent.CcRule) *pb.CcRuleGroup {
-	return &pb.CcRuleGroup{
+// ccGroupSiteUsage counts the live sites that run each group; a customer sees only their own.
+func ccGroupSiteUsage(ctx context.Context, c *ent.Client, customer uint64) (map[uint64]uint64, error) {
+	q := c.Site.Query().Where(site.DeletedAtIsNil(), site.Or(site.CcGroupIDNotNil(), site.CcSwitchGroupIDNotNil()))
+	if customer != 0 {
+		q.Where(site.UserIDEQ(customer))
+	}
+	rows, err := q.Select(site.FieldCcGroupID, site.FieldCcSwitchGroupID).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := map[uint64]uint64{}
+	for _, row := range rows {
+		if row.CcGroupID != nil {
+			out[*row.CcGroupID]++
+		}
+		if row.CcSwitchGroupID != nil && (row.CcGroupID == nil || *row.CcSwitchGroupID != *row.CcGroupID) {
+			out[*row.CcSwitchGroupID]++
+		}
+	}
+	return out, nil
+}
+
+func ccGroupDTO(row *ent.CcRuleGroup, rules []*ent.CcRule, usedBySites uint64) *pb.CcRuleGroup {
+	return &pb.CcRuleGroup{UsedBySites: usedBySites,
 		Id: row.ID, UserId: row.UserID, Name: row.Name, BuiltinCode: row.BuiltinCode, Visible: row.Visible, Enabled: row.Enabled,
 		Sort: int32(row.Sort), Remark: row.Remark, Revision: row.Revision, Rules: ccRulesDTO(rules), System: row.UserID == nil,
 		CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt),
@@ -623,9 +645,13 @@ func (r *CcRepo) ListRuleGroups(ctx context.Context, ownerScope uint32, req *pb.
 	if err != nil {
 		return nil, err
 	}
+	usage, err := ccGroupSiteUsage(ctx, c, owner)
+	if err != nil {
+		return nil, err
+	}
 	out := &pb.ListCcRuleGroupsResponse{Items: make([]*pb.CcRuleGroup, 0, len(rows)), Limit: limits.rules, RuleLimit: limits.groupRules}
 	for _, row := range rows {
-		out.Items = append(out.Items, ccGroupDTO(row, rules[row.ID]))
+		out.Items = append(out.Items, ccGroupDTO(row, rules[row.ID], usage[row.ID]))
 	}
 	return out, nil
 }
@@ -792,7 +818,7 @@ func (r *CcRepo) CreateRuleGroup(ctx context.Context, ownerScope uint32, d *pb.C
 		if err != nil {
 			return err
 		}
-		out = ccGroupDTO(row, rules[row.ID])
+		out = ccGroupDTO(row, rules[row.ID], 0)
 		return nil
 	})
 	return out, err
@@ -857,15 +883,27 @@ func (r *CcRepo) UpdateRuleGroup(ctx context.Context, ownerScope uint32, req *pb
 		if err != nil {
 			return err
 		}
-		out = ccGroupDTO(row, rules[row.ID])
+		usage, err := ccGroupSiteUsage(ctx, tx.Client(), 0)
+		if err != nil {
+			return err
+		}
+		out = ccGroupDTO(row, rules[row.ID], usage[row.ID])
 		return nil
 	})
 	return out, err
 }
 
-// ccGroupSiteRefs counts the sites that use a rule group as their CC protection.
-// Sites gain that reference with the website CC tab (M7-05); until then none do.
-func ccGroupSiteRefs(_ context.Context, _ *ent.Tx, _ uint64) (int, error) { return 0, nil }
+// ccGroupSiteRefs counts the live sites that run a rule group. A removed site keeps no claim
+// on it: its reference is cleared first, as the database would refuse the delete otherwise. / R-CC-05
+func ccGroupSiteRefs(ctx context.Context, tx *ent.Tx, id uint64) (int, error) {
+	if _, err := tx.Site.Update().Where(site.CcGroupIDEQ(id), site.DeletedAtNotNil()).ClearCcGroupID().Save(ctx); err != nil {
+		return 0, err
+	}
+	if _, err := tx.Site.Update().Where(site.CcSwitchGroupIDEQ(id), site.DeletedAtNotNil()).ClearCcSwitchGroupID().Save(ctx); err != nil {
+		return 0, err
+	}
+	return tx.Site.Query().Where(site.Or(site.CcGroupIDEQ(id), site.CcSwitchGroupIDEQ(id))).Count(ctx)
+}
 
 // DeleteRuleGroup deletes a disabled, unused, non-built-in group. / R-CC-05
 func (r *CcRepo) DeleteRuleGroup(ctx context.Context, ownerScope uint32, id uint64) error {

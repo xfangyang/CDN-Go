@@ -5131,50 +5131,58 @@ func init() {
 	siteDescACLID := siteFields[3].Descriptor()
 	// site.ACLIDValidator is a validator for the "acl_id" field. It is called by the builders before save.
 	site.ACLIDValidator = siteDescACLID.Validators[0].(func(uint64) error)
+	// siteDescCcGroupID is the schema descriptor for cc_group_id field.
+	siteDescCcGroupID := siteFields[4].Descriptor()
+	// site.CcGroupIDValidator is a validator for the "cc_group_id" field. It is called by the builders before save.
+	site.CcGroupIDValidator = siteDescCcGroupID.Validators[0].(func(uint64) error)
+	// siteDescCcSwitchGroupID is the schema descriptor for cc_switch_group_id field.
+	siteDescCcSwitchGroupID := siteFields[5].Descriptor()
+	// site.CcSwitchGroupIDValidator is a validator for the "cc_switch_group_id" field. It is called by the builders before save.
+	site.CcSwitchGroupIDValidator = siteDescCcSwitchGroupID.Validators[0].(func(uint64) error)
 	// siteDescDisableReasons is the schema descriptor for disable_reasons field.
-	siteDescDisableReasons := siteFields[5].Descriptor()
+	siteDescDisableReasons := siteFields[8].Descriptor()
 	// site.DefaultDisableReasons holds the default value on creation for the disable_reasons field.
 	site.DefaultDisableReasons = siteDescDisableReasons.Default.([]string)
 	// siteDescHTTPEnabled is the schema descriptor for http_enabled field.
-	siteDescHTTPEnabled := siteFields[6].Descriptor()
+	siteDescHTTPEnabled := siteFields[9].Descriptor()
 	// site.DefaultHTTPEnabled holds the default value on creation for the http_enabled field.
 	site.DefaultHTTPEnabled = siteDescHTTPEnabled.Default.(bool)
 	// siteDescHTTPPorts is the schema descriptor for http_ports field.
-	siteDescHTTPPorts := siteFields[7].Descriptor()
+	siteDescHTTPPorts := siteFields[10].Descriptor()
 	// site.DefaultHTTPPorts holds the default value on creation for the http_ports field.
 	site.DefaultHTTPPorts = siteDescHTTPPorts.Default.([]int)
 	// siteDescHTTPSEnabled is the schema descriptor for https_enabled field.
-	siteDescHTTPSEnabled := siteFields[8].Descriptor()
+	siteDescHTTPSEnabled := siteFields[11].Descriptor()
 	// site.DefaultHTTPSEnabled holds the default value on creation for the https_enabled field.
 	site.DefaultHTTPSEnabled = siteDescHTTPSEnabled.Default.(bool)
 	// siteDescHTTPSPorts is the schema descriptor for https_ports field.
-	siteDescHTTPSPorts := siteFields[9].Descriptor()
+	siteDescHTTPSPorts := siteFields[12].Descriptor()
 	// site.DefaultHTTPSPorts holds the default value on creation for the https_ports field.
 	site.DefaultHTTPSPorts = siteDescHTTPSPorts.Default.([]int)
 	// siteDescCertificateID is the schema descriptor for certificate_id field.
-	siteDescCertificateID := siteFields[10].Descriptor()
+	siteDescCertificateID := siteFields[13].Descriptor()
 	// site.DefaultCertificateID holds the default value on creation for the certificate_id field.
 	site.DefaultCertificateID = siteDescCertificateID.Default.(uint64)
 	// siteDescL2ConfigID is the schema descriptor for l2_config_id field.
-	siteDescL2ConfigID := siteFields[11].Descriptor()
+	siteDescL2ConfigID := siteFields[14].Descriptor()
 	// site.DefaultL2ConfigID holds the default value on creation for the l2_config_id field.
 	site.DefaultL2ConfigID = siteDescL2ConfigID.Default.(uint64)
 	// siteDescSettings is the schema descriptor for settings field.
-	siteDescSettings := siteFields[12].Descriptor()
+	siteDescSettings := siteFields[15].Descriptor()
 	// site.DefaultSettings holds the default value on creation for the settings field.
 	site.DefaultSettings = siteDescSettings.Default.(json.RawMessage)
 	// siteDescSettingsSchemaVersion is the schema descriptor for settings_schema_version field.
-	siteDescSettingsSchemaVersion := siteFields[13].Descriptor()
+	siteDescSettingsSchemaVersion := siteFields[16].Descriptor()
 	// site.DefaultSettingsSchemaVersion holds the default value on creation for the settings_schema_version field.
 	site.DefaultSettingsSchemaVersion = siteDescSettingsSchemaVersion.Default.(uint32)
 	// siteDescRemark is the schema descriptor for remark field.
-	siteDescRemark := siteFields[14].Descriptor()
+	siteDescRemark := siteFields[17].Descriptor()
 	// site.DefaultRemark holds the default value on creation for the remark field.
 	site.DefaultRemark = siteDescRemark.Default.(string)
 	// site.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
 	site.RemarkValidator = siteDescRemark.Validators[0].(func(string) error)
 	// siteDescRevision is the schema descriptor for revision field.
-	siteDescRevision := siteFields[15].Descriptor()
+	siteDescRevision := siteFields[18].Descriptor()
 	// site.DefaultRevision holds the default value on creation for the revision field.
 	site.DefaultRevision = siteDescRevision.Default.(uint64)
 	// site.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.

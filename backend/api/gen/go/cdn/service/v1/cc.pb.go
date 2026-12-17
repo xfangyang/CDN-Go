@@ -597,8 +597,10 @@ type CcRuleGroup struct {
 	Remark      string  `protobuf:"bytes,8,opt,name=remark,proto3" json:"remark,omitempty"`
 	Revision    uint64  `protobuf:"varint,9,opt,name=revision,proto3" json:"revision,omitempty"`
 	// In match order; order is kept as sent.
-	Rules         []*CcRule              `protobuf:"bytes,10,rep,name=rules,proto3" json:"rules,omitempty"`
-	System        bool                   `protobuf:"varint,11,opt,name=system,proto3" json:"system,omitempty"`
+	Rules  []*CcRule `protobuf:"bytes,10,rep,name=rules,proto3" json:"rules,omitempty"`
+	System bool      `protobuf:"varint,11,opt,name=system,proto3" json:"system,omitempty"`
+	// Sites that run the group, as default protection or as the switch target; a used group cannot be deleted. / R-CC-05, M7-05
+	UsedBySites   uint64                 `protobuf:"varint,12,opt,name=used_by_sites,json=usedBySites,proto3" json:"used_by_sites,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -710,6 +712,13 @@ func (x *CcRuleGroup) GetSystem() bool {
 		return x.System
 	}
 	return false
+}
+
+func (x *CcRuleGroup) GetUsedBySites() uint64 {
+	if x != nil {
+		return x.UsedBySites
+	}
+	return 0
 }
 
 func (x *CcRuleGroup) GetCreatedAt() *timestamppb.Timestamp {
@@ -1431,7 +1440,7 @@ const file_cdn_service_v1_cc_proto_rawDesc = "" +
 	"\x06action\x18\x05 \x01(\tR\x06action\x12\x1d\n" +
 	"\n" +
 	"match_mode\x18\x06 \x01(\tR\tmatchMode\x12\x18\n" +
-	"\aenabled\x18\a \x01(\bR\aenabled\"\xce\x03\n" +
+	"\aenabled\x18\a \x01(\bR\aenabled\"\xf2\x03\n" +
 	"\vCcRuleGroup\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1c\n" +
 	"\auser_id\x18\x02 \x01(\x04H\x00R\x06userId\x88\x01\x01\x12\x12\n" +
@@ -1444,7 +1453,8 @@ const file_cdn_service_v1_cc_proto_rawDesc = "" +
 	"\brevision\x18\t \x01(\x04R\brevision\x12,\n" +
 	"\x05rules\x18\n" +
 	" \x03(\v2\x16.cdn.service.v1.CcRuleR\x05rules\x12\x16\n" +
-	"\x06system\x18\v \x01(\bR\x06system\x12:\n" +
+	"\x06system\x18\v \x01(\bR\x06system\x12\"\n" +
+	"\rused_by_sites\x18\f \x01(\x04R\vusedBySites\x12:\n" +
 	"\n" +
 	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12:\n" +
 	"\n" +

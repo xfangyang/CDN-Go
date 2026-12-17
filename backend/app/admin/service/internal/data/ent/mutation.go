@@ -138169,6 +138169,7 @@ type SiteMutation struct {
 	updated_at                 *time.Time
 	user_id                    *uint64
 	adduser_id                 *int64
+	cc_key_ciphertext          *string
 	status                     *site.Status
 	disable_reasons            *[]string
 	appenddisable_reasons      []string
@@ -138197,6 +138198,10 @@ type SiteMutation struct {
 	clearedgroup               bool
 	acl                        *uint64
 	clearedacl                 bool
+	cc_group                   *uint64
+	clearedcc_group            bool
+	cc_switch_group            *uint64
+	clearedcc_switch_group     bool
 	domains                    map[uint64]struct{}
 	removeddomains             map[uint64]struct{}
 	cleareddomains             bool
@@ -138569,6 +138574,153 @@ func (m *SiteMutation) ACLIDCleared() bool {
 func (m *SiteMutation) ResetACLID() {
 	m.acl = nil
 	delete(m.clearedFields, site.FieldACLID)
+}
+
+// SetCcGroupID sets the "cc_group_id" field.
+func (m *SiteMutation) SetCcGroupID(u uint64) {
+	m.cc_group = &u
+}
+
+// CcGroupID returns the value of the "cc_group_id" field in the mutation.
+func (m *SiteMutation) CcGroupID() (r uint64, exists bool) {
+	v := m.cc_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCcGroupID returns the old "cc_group_id" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldCcGroupID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCcGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCcGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCcGroupID: %w", err)
+	}
+	return oldValue.CcGroupID, nil
+}
+
+// ClearCcGroupID clears the value of the "cc_group_id" field.
+func (m *SiteMutation) ClearCcGroupID() {
+	m.cc_group = nil
+	m.clearedFields[site.FieldCcGroupID] = struct{}{}
+}
+
+// CcGroupIDCleared returns if the "cc_group_id" field was cleared in this mutation.
+func (m *SiteMutation) CcGroupIDCleared() bool {
+	_, ok := m.clearedFields[site.FieldCcGroupID]
+	return ok
+}
+
+// ResetCcGroupID resets all changes to the "cc_group_id" field.
+func (m *SiteMutation) ResetCcGroupID() {
+	m.cc_group = nil
+	delete(m.clearedFields, site.FieldCcGroupID)
+}
+
+// SetCcSwitchGroupID sets the "cc_switch_group_id" field.
+func (m *SiteMutation) SetCcSwitchGroupID(u uint64) {
+	m.cc_switch_group = &u
+}
+
+// CcSwitchGroupID returns the value of the "cc_switch_group_id" field in the mutation.
+func (m *SiteMutation) CcSwitchGroupID() (r uint64, exists bool) {
+	v := m.cc_switch_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCcSwitchGroupID returns the old "cc_switch_group_id" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldCcSwitchGroupID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCcSwitchGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCcSwitchGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCcSwitchGroupID: %w", err)
+	}
+	return oldValue.CcSwitchGroupID, nil
+}
+
+// ClearCcSwitchGroupID clears the value of the "cc_switch_group_id" field.
+func (m *SiteMutation) ClearCcSwitchGroupID() {
+	m.cc_switch_group = nil
+	m.clearedFields[site.FieldCcSwitchGroupID] = struct{}{}
+}
+
+// CcSwitchGroupIDCleared returns if the "cc_switch_group_id" field was cleared in this mutation.
+func (m *SiteMutation) CcSwitchGroupIDCleared() bool {
+	_, ok := m.clearedFields[site.FieldCcSwitchGroupID]
+	return ok
+}
+
+// ResetCcSwitchGroupID resets all changes to the "cc_switch_group_id" field.
+func (m *SiteMutation) ResetCcSwitchGroupID() {
+	m.cc_switch_group = nil
+	delete(m.clearedFields, site.FieldCcSwitchGroupID)
+}
+
+// SetCcKeyCiphertext sets the "cc_key_ciphertext" field.
+func (m *SiteMutation) SetCcKeyCiphertext(s string) {
+	m.cc_key_ciphertext = &s
+}
+
+// CcKeyCiphertext returns the value of the "cc_key_ciphertext" field in the mutation.
+func (m *SiteMutation) CcKeyCiphertext() (r string, exists bool) {
+	v := m.cc_key_ciphertext
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCcKeyCiphertext returns the old "cc_key_ciphertext" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldCcKeyCiphertext(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCcKeyCiphertext is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCcKeyCiphertext requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCcKeyCiphertext: %w", err)
+	}
+	return oldValue.CcKeyCiphertext, nil
+}
+
+// ClearCcKeyCiphertext clears the value of the "cc_key_ciphertext" field.
+func (m *SiteMutation) ClearCcKeyCiphertext() {
+	m.cc_key_ciphertext = nil
+	m.clearedFields[site.FieldCcKeyCiphertext] = struct{}{}
+}
+
+// CcKeyCiphertextCleared returns if the "cc_key_ciphertext" field was cleared in this mutation.
+func (m *SiteMutation) CcKeyCiphertextCleared() bool {
+	_, ok := m.clearedFields[site.FieldCcKeyCiphertext]
+	return ok
+}
+
+// ResetCcKeyCiphertext resets all changes to the "cc_key_ciphertext" field.
+func (m *SiteMutation) ResetCcKeyCiphertext() {
+	m.cc_key_ciphertext = nil
+	delete(m.clearedFields, site.FieldCcKeyCiphertext)
 }
 
 // SetStatus sets the "status" field.
@@ -139273,6 +139425,60 @@ func (m *SiteMutation) ResetACL() {
 	m.clearedacl = false
 }
 
+// ClearCcGroup clears the "cc_group" edge to the CcRuleGroup entity.
+func (m *SiteMutation) ClearCcGroup() {
+	m.clearedcc_group = true
+	m.clearedFields[site.FieldCcGroupID] = struct{}{}
+}
+
+// CcGroupCleared reports if the "cc_group" edge to the CcRuleGroup entity was cleared.
+func (m *SiteMutation) CcGroupCleared() bool {
+	return m.CcGroupIDCleared() || m.clearedcc_group
+}
+
+// CcGroupIDs returns the "cc_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CcGroupID instead. It exists only for internal usage by the builders.
+func (m *SiteMutation) CcGroupIDs() (ids []uint64) {
+	if id := m.cc_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCcGroup resets all changes to the "cc_group" edge.
+func (m *SiteMutation) ResetCcGroup() {
+	m.cc_group = nil
+	m.clearedcc_group = false
+}
+
+// ClearCcSwitchGroup clears the "cc_switch_group" edge to the CcRuleGroup entity.
+func (m *SiteMutation) ClearCcSwitchGroup() {
+	m.clearedcc_switch_group = true
+	m.clearedFields[site.FieldCcSwitchGroupID] = struct{}{}
+}
+
+// CcSwitchGroupCleared reports if the "cc_switch_group" edge to the CcRuleGroup entity was cleared.
+func (m *SiteMutation) CcSwitchGroupCleared() bool {
+	return m.CcSwitchGroupIDCleared() || m.clearedcc_switch_group
+}
+
+// CcSwitchGroupIDs returns the "cc_switch_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CcSwitchGroupID instead. It exists only for internal usage by the builders.
+func (m *SiteMutation) CcSwitchGroupIDs() (ids []uint64) {
+	if id := m.cc_switch_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCcSwitchGroup resets all changes to the "cc_switch_group" edge.
+func (m *SiteMutation) ResetCcSwitchGroup() {
+	m.cc_switch_group = nil
+	m.clearedcc_switch_group = false
+}
+
 // AddDomainIDs adds the "domains" edge to the SiteDomain entity by ids.
 func (m *SiteMutation) AddDomainIDs(ids ...uint64) {
 	if m.domains == nil {
@@ -139361,7 +139567,7 @@ func (m *SiteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SiteMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, site.FieldCreatedAt)
 	}
@@ -139379,6 +139585,15 @@ func (m *SiteMutation) Fields() []string {
 	}
 	if m.acl != nil {
 		fields = append(fields, site.FieldACLID)
+	}
+	if m.cc_group != nil {
+		fields = append(fields, site.FieldCcGroupID)
+	}
+	if m.cc_switch_group != nil {
+		fields = append(fields, site.FieldCcSwitchGroupID)
+	}
+	if m.cc_key_ciphertext != nil {
+		fields = append(fields, site.FieldCcKeyCiphertext)
 	}
 	if m.status != nil {
 		fields = append(fields, site.FieldStatus)
@@ -139439,6 +139654,12 @@ func (m *SiteMutation) Field(name string) (ent.Value, bool) {
 		return m.GroupID()
 	case site.FieldACLID:
 		return m.ACLID()
+	case site.FieldCcGroupID:
+		return m.CcGroupID()
+	case site.FieldCcSwitchGroupID:
+		return m.CcSwitchGroupID()
+	case site.FieldCcKeyCiphertext:
+		return m.CcKeyCiphertext()
 	case site.FieldStatus:
 		return m.Status()
 	case site.FieldDisableReasons:
@@ -139486,6 +139707,12 @@ func (m *SiteMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldGroupID(ctx)
 	case site.FieldACLID:
 		return m.OldACLID(ctx)
+	case site.FieldCcGroupID:
+		return m.OldCcGroupID(ctx)
+	case site.FieldCcSwitchGroupID:
+		return m.OldCcSwitchGroupID(ctx)
+	case site.FieldCcKeyCiphertext:
+		return m.OldCcKeyCiphertext(ctx)
 	case site.FieldStatus:
 		return m.OldStatus(ctx)
 	case site.FieldDisableReasons:
@@ -139562,6 +139789,27 @@ func (m *SiteMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetACLID(v)
+		return nil
+	case site.FieldCcGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCcGroupID(v)
+		return nil
+	case site.FieldCcSwitchGroupID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCcSwitchGroupID(v)
+		return nil
+	case site.FieldCcKeyCiphertext:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCcKeyCiphertext(v)
 		return nil
 	case site.FieldStatus:
 		v, ok := value.(site.Status)
@@ -139753,6 +140001,15 @@ func (m *SiteMutation) ClearedFields() []string {
 	if m.FieldCleared(site.FieldACLID) {
 		fields = append(fields, site.FieldACLID)
 	}
+	if m.FieldCleared(site.FieldCcGroupID) {
+		fields = append(fields, site.FieldCcGroupID)
+	}
+	if m.FieldCleared(site.FieldCcSwitchGroupID) {
+		fields = append(fields, site.FieldCcSwitchGroupID)
+	}
+	if m.FieldCleared(site.FieldCcKeyCiphertext) {
+		fields = append(fields, site.FieldCcKeyCiphertext)
+	}
 	if m.FieldCleared(site.FieldDeletedAt) {
 		fields = append(fields, site.FieldDeletedAt)
 	}
@@ -139775,6 +140032,15 @@ func (m *SiteMutation) ClearField(name string) error {
 		return nil
 	case site.FieldACLID:
 		m.ClearACLID()
+		return nil
+	case site.FieldCcGroupID:
+		m.ClearCcGroupID()
+		return nil
+	case site.FieldCcSwitchGroupID:
+		m.ClearCcSwitchGroupID()
+		return nil
+	case site.FieldCcKeyCiphertext:
+		m.ClearCcKeyCiphertext()
 		return nil
 	case site.FieldDeletedAt:
 		m.ClearDeletedAt()
@@ -139804,6 +140070,15 @@ func (m *SiteMutation) ResetField(name string) error {
 		return nil
 	case site.FieldACLID:
 		m.ResetACLID()
+		return nil
+	case site.FieldCcGroupID:
+		m.ResetCcGroupID()
+		return nil
+	case site.FieldCcSwitchGroupID:
+		m.ResetCcSwitchGroupID()
+		return nil
+	case site.FieldCcKeyCiphertext:
+		m.ResetCcKeyCiphertext()
 		return nil
 	case site.FieldStatus:
 		m.ResetStatus()
@@ -139850,7 +140125,7 @@ func (m *SiteMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *SiteMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 6)
 	if m.user_package != nil {
 		edges = append(edges, site.EdgeUserPackage)
 	}
@@ -139859,6 +140134,12 @@ func (m *SiteMutation) AddedEdges() []string {
 	}
 	if m.acl != nil {
 		edges = append(edges, site.EdgeACL)
+	}
+	if m.cc_group != nil {
+		edges = append(edges, site.EdgeCcGroup)
+	}
+	if m.cc_switch_group != nil {
+		edges = append(edges, site.EdgeCcSwitchGroup)
 	}
 	if m.domains != nil {
 		edges = append(edges, site.EdgeDomains)
@@ -139882,6 +140163,14 @@ func (m *SiteMutation) AddedIDs(name string) []ent.Value {
 		if id := m.acl; id != nil {
 			return []ent.Value{*id}
 		}
+	case site.EdgeCcGroup:
+		if id := m.cc_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case site.EdgeCcSwitchGroup:
+		if id := m.cc_switch_group; id != nil {
+			return []ent.Value{*id}
+		}
 	case site.EdgeDomains:
 		ids := make([]ent.Value, 0, len(m.domains))
 		for id := range m.domains {
@@ -139894,7 +140183,7 @@ func (m *SiteMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *SiteMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 6)
 	if m.removeddomains != nil {
 		edges = append(edges, site.EdgeDomains)
 	}
@@ -139917,7 +140206,7 @@ func (m *SiteMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *SiteMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 6)
 	if m.cleareduser_package {
 		edges = append(edges, site.EdgeUserPackage)
 	}
@@ -139926,6 +140215,12 @@ func (m *SiteMutation) ClearedEdges() []string {
 	}
 	if m.clearedacl {
 		edges = append(edges, site.EdgeACL)
+	}
+	if m.clearedcc_group {
+		edges = append(edges, site.EdgeCcGroup)
+	}
+	if m.clearedcc_switch_group {
+		edges = append(edges, site.EdgeCcSwitchGroup)
 	}
 	if m.cleareddomains {
 		edges = append(edges, site.EdgeDomains)
@@ -139943,6 +140238,10 @@ func (m *SiteMutation) EdgeCleared(name string) bool {
 		return m.clearedgroup
 	case site.EdgeACL:
 		return m.clearedacl
+	case site.EdgeCcGroup:
+		return m.clearedcc_group
+	case site.EdgeCcSwitchGroup:
+		return m.clearedcc_switch_group
 	case site.EdgeDomains:
 		return m.cleareddomains
 	}
@@ -139962,6 +140261,12 @@ func (m *SiteMutation) ClearEdge(name string) error {
 	case site.EdgeACL:
 		m.ClearACL()
 		return nil
+	case site.EdgeCcGroup:
+		m.ClearCcGroup()
+		return nil
+	case site.EdgeCcSwitchGroup:
+		m.ClearCcSwitchGroup()
+		return nil
 	}
 	return fmt.Errorf("unknown Site unique edge %s", name)
 }
@@ -139978,6 +140283,12 @@ func (m *SiteMutation) ResetEdge(name string) error {
 		return nil
 	case site.EdgeACL:
 		m.ResetACL()
+		return nil
+	case site.EdgeCcGroup:
+		m.ResetCcGroup()
+		return nil
+	case site.EdgeCcSwitchGroup:
+		m.ResetCcSwitchGroup()
 		return nil
 	case site.EdgeDomains:
 		m.ResetDomains()

@@ -4,6 +4,7 @@ package ent
 
 import (
 	"cdn-go/app/admin/service/internal/data/ent/acl"
+	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
@@ -92,6 +93,66 @@ func (_u *SiteUpdate) SetNillableACLID(v *uint64) *SiteUpdate {
 // ClearACLID clears the value of the "acl_id" field.
 func (_u *SiteUpdate) ClearACLID() *SiteUpdate {
 	_u.mutation.ClearACLID()
+	return _u
+}
+
+// SetCcGroupID sets the "cc_group_id" field.
+func (_u *SiteUpdate) SetCcGroupID(v uint64) *SiteUpdate {
+	_u.mutation.SetCcGroupID(v)
+	return _u
+}
+
+// SetNillableCcGroupID sets the "cc_group_id" field if the given value is not nil.
+func (_u *SiteUpdate) SetNillableCcGroupID(v *uint64) *SiteUpdate {
+	if v != nil {
+		_u.SetCcGroupID(*v)
+	}
+	return _u
+}
+
+// ClearCcGroupID clears the value of the "cc_group_id" field.
+func (_u *SiteUpdate) ClearCcGroupID() *SiteUpdate {
+	_u.mutation.ClearCcGroupID()
+	return _u
+}
+
+// SetCcSwitchGroupID sets the "cc_switch_group_id" field.
+func (_u *SiteUpdate) SetCcSwitchGroupID(v uint64) *SiteUpdate {
+	_u.mutation.SetCcSwitchGroupID(v)
+	return _u
+}
+
+// SetNillableCcSwitchGroupID sets the "cc_switch_group_id" field if the given value is not nil.
+func (_u *SiteUpdate) SetNillableCcSwitchGroupID(v *uint64) *SiteUpdate {
+	if v != nil {
+		_u.SetCcSwitchGroupID(*v)
+	}
+	return _u
+}
+
+// ClearCcSwitchGroupID clears the value of the "cc_switch_group_id" field.
+func (_u *SiteUpdate) ClearCcSwitchGroupID() *SiteUpdate {
+	_u.mutation.ClearCcSwitchGroupID()
+	return _u
+}
+
+// SetCcKeyCiphertext sets the "cc_key_ciphertext" field.
+func (_u *SiteUpdate) SetCcKeyCiphertext(v string) *SiteUpdate {
+	_u.mutation.SetCcKeyCiphertext(v)
+	return _u
+}
+
+// SetNillableCcKeyCiphertext sets the "cc_key_ciphertext" field if the given value is not nil.
+func (_u *SiteUpdate) SetNillableCcKeyCiphertext(v *string) *SiteUpdate {
+	if v != nil {
+		_u.SetCcKeyCiphertext(*v)
+	}
+	return _u
+}
+
+// ClearCcKeyCiphertext clears the value of the "cc_key_ciphertext" field.
+func (_u *SiteUpdate) ClearCcKeyCiphertext() *SiteUpdate {
+	_u.mutation.ClearCcKeyCiphertext()
 	return _u
 }
 
@@ -318,6 +379,16 @@ func (_u *SiteUpdate) SetACL(v *Acl) *SiteUpdate {
 	return _u.SetACLID(v.ID)
 }
 
+// SetCcGroup sets the "cc_group" edge to the CcRuleGroup entity.
+func (_u *SiteUpdate) SetCcGroup(v *CcRuleGroup) *SiteUpdate {
+	return _u.SetCcGroupID(v.ID)
+}
+
+// SetCcSwitchGroup sets the "cc_switch_group" edge to the CcRuleGroup entity.
+func (_u *SiteUpdate) SetCcSwitchGroup(v *CcRuleGroup) *SiteUpdate {
+	return _u.SetCcSwitchGroupID(v.ID)
+}
+
 // AddDomainIDs adds the "domains" edge to the SiteDomain entity by IDs.
 func (_u *SiteUpdate) AddDomainIDs(ids ...uint64) *SiteUpdate {
 	_u.mutation.AddDomainIDs(ids...)
@@ -353,6 +424,18 @@ func (_u *SiteUpdate) ClearGroup() *SiteUpdate {
 // ClearACL clears the "acl" edge to the Acl entity.
 func (_u *SiteUpdate) ClearACL() *SiteUpdate {
 	_u.mutation.ClearACL()
+	return _u
+}
+
+// ClearCcGroup clears the "cc_group" edge to the CcRuleGroup entity.
+func (_u *SiteUpdate) ClearCcGroup() *SiteUpdate {
+	_u.mutation.ClearCcGroup()
+	return _u
+}
+
+// ClearCcSwitchGroup clears the "cc_switch_group" edge to the CcRuleGroup entity.
+func (_u *SiteUpdate) ClearCcSwitchGroup() *SiteUpdate {
+	_u.mutation.ClearCcSwitchGroup()
 	return _u
 }
 
@@ -430,6 +513,16 @@ func (_u *SiteUpdate) check() error {
 			return &ValidationError{Name: "acl_id", err: fmt.Errorf(`ent: validator failed for field "Site.acl_id": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.CcGroupID(); ok {
+		if err := site.CcGroupIDValidator(v); err != nil {
+			return &ValidationError{Name: "cc_group_id", err: fmt.Errorf(`ent: validator failed for field "Site.cc_group_id": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CcSwitchGroupID(); ok {
+		if err := site.CcSwitchGroupIDValidator(v); err != nil {
+			return &ValidationError{Name: "cc_switch_group_id", err: fmt.Errorf(`ent: validator failed for field "Site.cc_switch_group_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := site.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Site.status": %w`, err)}
@@ -471,6 +564,12 @@ func (_u *SiteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(site.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.CcKeyCiphertext(); ok {
+		_spec.SetField(site.FieldCcKeyCiphertext, field.TypeString, value)
+	}
+	if _u.mutation.CcKeyCiphertextCleared() {
+		_spec.ClearField(site.FieldCcKeyCiphertext, field.TypeString)
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(site.FieldStatus, field.TypeEnum, value)
@@ -633,6 +732,64 @@ func (_u *SiteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.CcGroupCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcGroupTable,
+			Columns: []string{site.CcGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CcGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcGroupTable,
+			Columns: []string{site.CcGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CcSwitchGroupCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcSwitchGroupTable,
+			Columns: []string{site.CcSwitchGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CcSwitchGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcSwitchGroupTable,
+			Columns: []string{site.CcSwitchGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.DomainsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -757,6 +914,66 @@ func (_u *SiteUpdateOne) SetNillableACLID(v *uint64) *SiteUpdateOne {
 // ClearACLID clears the value of the "acl_id" field.
 func (_u *SiteUpdateOne) ClearACLID() *SiteUpdateOne {
 	_u.mutation.ClearACLID()
+	return _u
+}
+
+// SetCcGroupID sets the "cc_group_id" field.
+func (_u *SiteUpdateOne) SetCcGroupID(v uint64) *SiteUpdateOne {
+	_u.mutation.SetCcGroupID(v)
+	return _u
+}
+
+// SetNillableCcGroupID sets the "cc_group_id" field if the given value is not nil.
+func (_u *SiteUpdateOne) SetNillableCcGroupID(v *uint64) *SiteUpdateOne {
+	if v != nil {
+		_u.SetCcGroupID(*v)
+	}
+	return _u
+}
+
+// ClearCcGroupID clears the value of the "cc_group_id" field.
+func (_u *SiteUpdateOne) ClearCcGroupID() *SiteUpdateOne {
+	_u.mutation.ClearCcGroupID()
+	return _u
+}
+
+// SetCcSwitchGroupID sets the "cc_switch_group_id" field.
+func (_u *SiteUpdateOne) SetCcSwitchGroupID(v uint64) *SiteUpdateOne {
+	_u.mutation.SetCcSwitchGroupID(v)
+	return _u
+}
+
+// SetNillableCcSwitchGroupID sets the "cc_switch_group_id" field if the given value is not nil.
+func (_u *SiteUpdateOne) SetNillableCcSwitchGroupID(v *uint64) *SiteUpdateOne {
+	if v != nil {
+		_u.SetCcSwitchGroupID(*v)
+	}
+	return _u
+}
+
+// ClearCcSwitchGroupID clears the value of the "cc_switch_group_id" field.
+func (_u *SiteUpdateOne) ClearCcSwitchGroupID() *SiteUpdateOne {
+	_u.mutation.ClearCcSwitchGroupID()
+	return _u
+}
+
+// SetCcKeyCiphertext sets the "cc_key_ciphertext" field.
+func (_u *SiteUpdateOne) SetCcKeyCiphertext(v string) *SiteUpdateOne {
+	_u.mutation.SetCcKeyCiphertext(v)
+	return _u
+}
+
+// SetNillableCcKeyCiphertext sets the "cc_key_ciphertext" field if the given value is not nil.
+func (_u *SiteUpdateOne) SetNillableCcKeyCiphertext(v *string) *SiteUpdateOne {
+	if v != nil {
+		_u.SetCcKeyCiphertext(*v)
+	}
+	return _u
+}
+
+// ClearCcKeyCiphertext clears the value of the "cc_key_ciphertext" field.
+func (_u *SiteUpdateOne) ClearCcKeyCiphertext() *SiteUpdateOne {
+	_u.mutation.ClearCcKeyCiphertext()
 	return _u
 }
 
@@ -983,6 +1200,16 @@ func (_u *SiteUpdateOne) SetACL(v *Acl) *SiteUpdateOne {
 	return _u.SetACLID(v.ID)
 }
 
+// SetCcGroup sets the "cc_group" edge to the CcRuleGroup entity.
+func (_u *SiteUpdateOne) SetCcGroup(v *CcRuleGroup) *SiteUpdateOne {
+	return _u.SetCcGroupID(v.ID)
+}
+
+// SetCcSwitchGroup sets the "cc_switch_group" edge to the CcRuleGroup entity.
+func (_u *SiteUpdateOne) SetCcSwitchGroup(v *CcRuleGroup) *SiteUpdateOne {
+	return _u.SetCcSwitchGroupID(v.ID)
+}
+
 // AddDomainIDs adds the "domains" edge to the SiteDomain entity by IDs.
 func (_u *SiteUpdateOne) AddDomainIDs(ids ...uint64) *SiteUpdateOne {
 	_u.mutation.AddDomainIDs(ids...)
@@ -1018,6 +1245,18 @@ func (_u *SiteUpdateOne) ClearGroup() *SiteUpdateOne {
 // ClearACL clears the "acl" edge to the Acl entity.
 func (_u *SiteUpdateOne) ClearACL() *SiteUpdateOne {
 	_u.mutation.ClearACL()
+	return _u
+}
+
+// ClearCcGroup clears the "cc_group" edge to the CcRuleGroup entity.
+func (_u *SiteUpdateOne) ClearCcGroup() *SiteUpdateOne {
+	_u.mutation.ClearCcGroup()
+	return _u
+}
+
+// ClearCcSwitchGroup clears the "cc_switch_group" edge to the CcRuleGroup entity.
+func (_u *SiteUpdateOne) ClearCcSwitchGroup() *SiteUpdateOne {
+	_u.mutation.ClearCcSwitchGroup()
 	return _u
 }
 
@@ -1108,6 +1347,16 @@ func (_u *SiteUpdateOne) check() error {
 			return &ValidationError{Name: "acl_id", err: fmt.Errorf(`ent: validator failed for field "Site.acl_id": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.CcGroupID(); ok {
+		if err := site.CcGroupIDValidator(v); err != nil {
+			return &ValidationError{Name: "cc_group_id", err: fmt.Errorf(`ent: validator failed for field "Site.cc_group_id": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CcSwitchGroupID(); ok {
+		if err := site.CcSwitchGroupIDValidator(v); err != nil {
+			return &ValidationError{Name: "cc_switch_group_id", err: fmt.Errorf(`ent: validator failed for field "Site.cc_switch_group_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := site.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Site.status": %w`, err)}
@@ -1166,6 +1415,12 @@ func (_u *SiteUpdateOne) sqlSave(ctx context.Context) (_node *Site, err error) {
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(site.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.CcKeyCiphertext(); ok {
+		_spec.SetField(site.FieldCcKeyCiphertext, field.TypeString, value)
+	}
+	if _u.mutation.CcKeyCiphertextCleared() {
+		_spec.ClearField(site.FieldCcKeyCiphertext, field.TypeString)
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(site.FieldStatus, field.TypeEnum, value)
@@ -1321,6 +1576,64 @@ func (_u *SiteUpdateOne) sqlSave(ctx context.Context) (_node *Site, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(acl.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CcGroupCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcGroupTable,
+			Columns: []string{site.CcGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CcGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcGroupTable,
+			Columns: []string{site.CcGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CcSwitchGroupCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcSwitchGroupTable,
+			Columns: []string{site.CcSwitchGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CcSwitchGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcSwitchGroupTable,
+			Columns: []string{site.CcSwitchGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ccrulegroup.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

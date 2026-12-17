@@ -4,6 +4,7 @@ package ent
 
 import (
 	"cdn-go/app/admin/service/internal/data/ent/acl"
+	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
@@ -33,6 +34,12 @@ type Site struct {
 	GroupID *uint64 `json:"group_id,omitempty"`
 	// ACLID holds the value of the "acl_id" field.
 	ACLID *uint64 `json:"acl_id,omitempty"`
+	// CcGroupID holds the value of the "cc_group_id" field.
+	CcGroupID *uint64 `json:"cc_group_id,omitempty"`
+	// CcSwitchGroupID holds the value of the "cc_switch_group_id" field.
+	CcSwitchGroupID *uint64 `json:"cc_switch_group_id,omitempty"`
+	// CcKeyCiphertext holds the value of the "cc_key_ciphertext" field.
+	CcKeyCiphertext *string `json:"-"`
 	// Status holds the value of the "status" field.
 	Status site.Status `json:"status,omitempty"`
 	// DisableReasons holds the value of the "disable_reasons" field.
@@ -73,11 +80,15 @@ type SiteEdges struct {
 	Group *SiteGroup `json:"group,omitempty"`
 	// ACL holds the value of the acl edge.
 	ACL *Acl `json:"acl,omitempty"`
+	// CcGroup holds the value of the cc_group edge.
+	CcGroup *CcRuleGroup `json:"cc_group,omitempty"`
+	// CcSwitchGroup holds the value of the cc_switch_group edge.
+	CcSwitchGroup *CcRuleGroup `json:"cc_switch_group,omitempty"`
 	// Domains holds the value of the domains edge.
 	Domains []*SiteDomain `json:"domains,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [6]bool
 }
 
 // UserPackageOrErr returns the UserPackage value or an error if the edge
@@ -113,10 +124,32 @@ func (e SiteEdges) ACLOrErr() (*Acl, error) {
 	return nil, &NotLoadedError{edge: "acl"}
 }
 
+// CcGroupOrErr returns the CcGroup value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e SiteEdges) CcGroupOrErr() (*CcRuleGroup, error) {
+	if e.CcGroup != nil {
+		return e.CcGroup, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: ccrulegroup.Label}
+	}
+	return nil, &NotLoadedError{edge: "cc_group"}
+}
+
+// CcSwitchGroupOrErr returns the CcSwitchGroup value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e SiteEdges) CcSwitchGroupOrErr() (*CcRuleGroup, error) {
+	if e.CcSwitchGroup != nil {
+		return e.CcSwitchGroup, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: ccrulegroup.Label}
+	}
+	return nil, &NotLoadedError{edge: "cc_switch_group"}
+}
+
 // DomainsOrErr returns the Domains value or an error if the edge
 // was not loaded in eager-loading.
 func (e SiteEdges) DomainsOrErr() ([]*SiteDomain, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[5] {
 		return e.Domains, nil
 	}
 	return nil, &NotLoadedError{edge: "domains"}
@@ -131,9 +164,9 @@ func (*Site) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case site.FieldHTTPEnabled, site.FieldHTTPSEnabled:
 			values[i] = new(sql.NullBool)
-		case site.FieldID, site.FieldUserID, site.FieldUserPackageID, site.FieldGroupID, site.FieldACLID, site.FieldCertificateID, site.FieldL2ConfigID, site.FieldSettingsSchemaVersion, site.FieldRevision:
+		case site.FieldID, site.FieldUserID, site.FieldUserPackageID, site.FieldGroupID, site.FieldACLID, site.FieldCcGroupID, site.FieldCcSwitchGroupID, site.FieldCertificateID, site.FieldL2ConfigID, site.FieldSettingsSchemaVersion, site.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case site.FieldStatus, site.FieldRemark:
+		case site.FieldCcKeyCiphertext, site.FieldStatus, site.FieldRemark:
 			values[i] = new(sql.NullString)
 		case site.FieldCreatedAt, site.FieldUpdatedAt, site.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -195,6 +228,27 @@ func (_m *Site) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ACLID = new(uint64)
 				*_m.ACLID = uint64(value.Int64)
+			}
+		case site.FieldCcGroupID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field cc_group_id", values[i])
+			} else if value.Valid {
+				_m.CcGroupID = new(uint64)
+				*_m.CcGroupID = uint64(value.Int64)
+			}
+		case site.FieldCcSwitchGroupID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field cc_switch_group_id", values[i])
+			} else if value.Valid {
+				_m.CcSwitchGroupID = new(uint64)
+				*_m.CcSwitchGroupID = uint64(value.Int64)
+			}
+		case site.FieldCcKeyCiphertext:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field cc_key_ciphertext", values[i])
+			} else if value.Valid {
+				_m.CcKeyCiphertext = new(string)
+				*_m.CcKeyCiphertext = value.String
 			}
 		case site.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -311,6 +365,16 @@ func (_m *Site) QueryACL() *ACLQuery {
 	return NewSiteClient(_m.config).QueryACL(_m)
 }
 
+// QueryCcGroup queries the "cc_group" edge of the Site entity.
+func (_m *Site) QueryCcGroup() *CcRuleGroupQuery {
+	return NewSiteClient(_m.config).QueryCcGroup(_m)
+}
+
+// QueryCcSwitchGroup queries the "cc_switch_group" edge of the Site entity.
+func (_m *Site) QueryCcSwitchGroup() *CcRuleGroupQuery {
+	return NewSiteClient(_m.config).QueryCcSwitchGroup(_m)
+}
+
 // QueryDomains queries the "domains" edge of the Site entity.
 func (_m *Site) QueryDomains() *SiteDomainQuery {
 	return NewSiteClient(_m.config).QueryDomains(_m)
@@ -360,6 +424,18 @@ func (_m *Site) String() string {
 		builder.WriteString("acl_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	if v := _m.CcGroupID; v != nil {
+		builder.WriteString("cc_group_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CcSwitchGroupID; v != nil {
+		builder.WriteString("cc_switch_group_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("cc_key_ciphertext=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))

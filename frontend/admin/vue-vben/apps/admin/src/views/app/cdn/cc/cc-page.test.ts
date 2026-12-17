@@ -69,6 +69,7 @@ const group = (
   ],
   sort: 1,
   system,
+  usedBySites: '0',
   visible: true,
 });
 

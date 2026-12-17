@@ -2,6 +2,8 @@ package data
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"slices"
 	"strconv"
@@ -16,6 +18,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
 	"cdn-go/pkg/configbundle"
+	"cdn-go/pkg/crypto"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/listquery"
 	"cdn-go/pkg/resourcelimit"
@@ -34,6 +37,8 @@ type SiteRepo struct {
 	entitlements *PackageEntitlementsRepo
 	// LookupCNAME resolves a name for 解析检测; nil uses the system resolver.
 	LookupCNAME func(ctx context.Context, host string) (string, error)
+	// Keys seals each site's CC cookie key. Without it a site cannot save CC settings. / M7-05
+	Keys *crypto.Keyring
 }
 
 func NewSiteRepo(packages *UserPackageRepo, entitlements *PackageEntitlementsRepo) *SiteRepo {
@@ -175,7 +180,7 @@ func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.S
 	advanced := biz.SiteAdvancedDTO(advancedSettings(settings))
 	advanced.AccessLog = biz.SiteAccessLogDTO(settings.Log)
 	return &pb.Site{
-		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, AclId: row.ACLID, Status: status,
+		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, AclId: row.ACLID, Cc: biz.SiteCCDTO(siteCCSettings(settings), biz.SiteCCRefs{Group: ptrValue(row.CcGroupID), SwitchGroup: ptrValue(row.CcSwitchGroupID)}), Status: status,
 		DisableReasons: reasons, Domains: domains, HttpEnabled: &httpEnabled, HttpPorts: toUint32s(row.HTTPPorts),
 		HttpsEnabled: &httpsEnabled, HttpsPorts: toUint32s(row.HTTPSPorts), CertificateId: &certificate,
 		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Https: biz.SiteHTTPSDTO(httpsSettings(settings)), Advanced: advanced, Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
@@ -466,7 +471,15 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 	if err != nil {
 		return nil, err
 	}
-	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https, Advanced: &advanced, Log: accessLog})
+	ccSettings, ccRefs, err := biz.NormalizeSiteCC(d.Cc)
+	if err != nil {
+		return nil, err
+	}
+	var storedCC *biz.SiteCCSettings
+	if ccRefs.Group != 0 {
+		storedCC = &ccSettings
+	}
+	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https, Advanced: &advanced, Log: accessLog, CC: storedCC})
 	if err != nil {
 		return nil, err
 	}
@@ -488,6 +501,9 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		if err = checkSiteACL(ctx, tx.Client(), d.GetAclId(), uint64(owner)); err != nil {
 			return err
 		}
+		if err = r.checkSiteCC(ctx, tx, ccRefs, pkg, uint64(owner)); err != nil {
+			return err
+		}
 		if err = r.checkQuota(ctx, tx, pkg, 0, siteDomainNames(domains), ports); err != nil {
 			return err
 		}
@@ -504,10 +520,15 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		now := r.nodes().Now()
 		row, err := tx.Site.Create().SetUserID(uint64(owner)).SetUserPackageID(pkg.ID).
 			SetHTTPEnabled(ports.HTTPEnabled).SetHTTPPorts(ports.HTTPPorts).SetHTTPSEnabled(ports.HTTPSEnabled).SetHTTPSPorts(ports.HTTPSPorts).
-			SetCertificateID(d.GetCertificateId()).SetNillableGroupID(siteGroupID(d.GetGroupId())).SetNillableACLID(siteGroupID(d.GetAclId())).SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
+			SetCertificateID(d.GetCertificateId()).SetNillableGroupID(siteGroupID(d.GetGroupId())).SetNillableACLID(siteGroupID(d.GetAclId())).SetNillableCcGroupID(siteGroupID(ccRefs.Group)).SetNillableCcSwitchGroupID(siteGroupID(ccRefs.SwitchGroup)).SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
 			SetCreatedAt(now).SetUpdatedAt(now).Save(ctx)
 		if err != nil {
 			return err
+		}
+		if ccRefs.Group != 0 {
+			if row, err = r.ensureCCKey(ctx, tx.Client(), row); err != nil {
+				return err
+			}
 		}
 		if err = r.insertDomains(ctx, tx, row.ID, domains); err != nil {
 			return err
@@ -621,6 +642,33 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 				} else {
 					update.SetACLID(req.Data.GetAclId())
 				}
+			case "cc":
+				cc, refs, err := biz.NormalizeSiteCC(req.Data.GetCc())
+				if err != nil {
+					return err
+				}
+				if err = r.checkSiteCC(ctx, tx, refs, pkg, row.UserID); err != nil {
+					return err
+				}
+				if refs.Group == 0 {
+					settings.CC = nil
+					update.ClearCcGroupID().ClearCcSwitchGroupID()
+					break
+				}
+				settings.CC = &cc
+				update.SetCcGroupID(refs.Group)
+				if refs.SwitchGroup == 0 {
+					update.ClearCcSwitchGroupID()
+				} else {
+					update.SetCcSwitchGroupID(refs.SwitchGroup)
+				}
+				if row.CcKeyCiphertext == nil {
+					sealed, err := r.newCCKey(row.ID)
+					if err != nil {
+						return err
+					}
+					update.SetCcKeyCiphertext(sealed)
+				}
 			case "remark":
 				if len(req.Data.GetRemark()) > 255 {
 					return biz.SiteError("INVALID_REQUEST")
@@ -669,6 +717,9 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 			}
 			// The new package must allow what the site already uses. / R-PKG-17
 			if err = checkSiteWebSocket(pkg, advanced); err != nil {
+				return err
+			}
+			if err = r.checkSiteCC(ctx, tx, siteCCRefs(row), pkg, row.UserID); err != nil {
 				return err
 			}
 		}
@@ -878,4 +929,85 @@ func (r *SiteRepo) DeleteTx(ctx context.Context, tx *ent.Tx, ref biz.PackageDele
 		return biz.SiteError("CONFLICT_REVISION")
 	}
 	return r.deleteTx(ctx, tx, row)
+}
+
+func ptrValue(p *uint64) uint64 {
+	if p == nil {
+		return 0
+	}
+	return *p
+}
+
+// siteCCSettings is the stored CC tab, empty when the site has none.
+func siteCCSettings(s biz.SiteSettings) biz.SiteCCSettings {
+	if s.CC == nil {
+		return biz.SiteCCSettings{}
+	}
+	return *s.CC
+}
+
+func siteCCRefs(row *ent.Site) biz.SiteCCRefs {
+	return biz.SiteCCRefs{Group: ptrValue(row.CcGroupID), SwitchGroup: ptrValue(row.CcSwitchGroupID)}
+}
+
+// checkSiteCC validates the rule groups a site is about to use: each exists, is enabled and is
+// the owner's own or a system group; a package without 自定义 CC may only use the built-in
+// ones. / R-CC-05, §9.12
+func (r *SiteRepo) checkSiteCC(ctx context.Context, tx *ent.Tx, refs biz.SiteCCRefs, pkg *ent.UserPackage, owner uint64) error {
+	c := tx.Client()
+	var custom *bool
+	for _, id := range []uint64{refs.Group, refs.SwitchGroup} {
+		if id == 0 {
+			continue
+		}
+		row, err := c.CcRuleGroup.Get(ctx, id)
+		if ent.IsNotFound(err) {
+			return biz.CCError("GROUP_UNUSABLE")
+		}
+		if err != nil {
+			return err
+		}
+		if !row.Enabled || (row.UserID != nil && *row.UserID != owner) {
+			return biz.CCError("GROUP_UNUSABLE")
+		}
+		if row.BuiltinCode == nil {
+			if custom == nil {
+				limits, err := r.packageLimits(ctx, tx, pkg)
+				if err != nil {
+					return err
+				}
+				allowed := limits.GetCustomCcAllowed()
+				custom = &allowed
+			}
+			if !*custom {
+				return biz.CCError("CUSTOM_NOT_ALLOWED")
+			}
+		}
+	}
+	return nil
+}
+
+// newCCKey makes the key that signs the site's verification cookies and challenge tokens on
+// every node, sealed with the master key. / R-CC-03
+func (r *SiteRepo) newCCKey(siteID uint64) (string, error) {
+	if r.Keys == nil {
+		return "", biz.CCError("INVALID")
+	}
+	raw := make([]byte, 32)
+	if _, err := rand.Read(raw); err != nil {
+		return "", err
+	}
+	return r.Keys.Seal(biz.SiteCCKeyAAD(siteID), []byte(hex.EncodeToString(raw)))
+}
+
+// ensureCCKey gives a site that just got its first CC settings a key.
+func (r *SiteRepo) ensureCCKey(ctx context.Context, c *ent.Client, row *ent.Site) (*ent.Site, error) {
+	if row.CcKeyCiphertext != nil {
+		return row, nil
+	}
+	sealed, err := r.newCCKey(row.ID)
+	if err != nil {
+		return nil, err
+	}
+	return c.Site.UpdateOneID(row.ID).SetCcKeyCiphertext(sealed).Save(ctx)
 }

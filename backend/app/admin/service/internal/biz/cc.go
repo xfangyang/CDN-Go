@@ -155,6 +155,10 @@ func CCError(reason string) error {
 		return kerrors.BadRequest("CC_"+reason, "签名密钥为 8～128 个可见字符，不能含空格")
 	case "SECRET_NOT_ALLOWED":
 		return kerrors.BadRequest("CC_"+reason, "只有 URL 鉴权过滤器有签名密钥")
+	case "GROUP_UNUSABLE":
+		return kerrors.BadRequest("CC_"+reason, "规则组不存在、已停用或不可用")
+	case "CUSTOM_NOT_ALLOWED":
+		return kerrors.Forbidden("CC_"+reason, "当前套餐没有自定义 CC 权限，只能选择内置规则组")
 	case "RULE_REFERENCE":
 		return kerrors.BadRequest("CC_"+reason, "规则引用的匹配器或过滤器不存在、已停用或不可用")
 	}

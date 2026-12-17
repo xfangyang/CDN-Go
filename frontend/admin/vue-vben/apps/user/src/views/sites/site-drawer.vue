@@ -27,6 +27,8 @@ const values = ref<SiteFormValues>(emptySiteForm());
 const certificates = ref<Option[]>([]);
 const packages = ref<Option[]>([]);
 const groups = ref<Option[]>([]);
+const acls = ref<Option[]>([]);
+const ccGroups = ref<Option[]>([]);
 const error = ref('');
 
 const [Drawer, drawer] = useVbenDrawer({
@@ -67,6 +69,8 @@ async function load(id?: string) {
     certificates.value = choices.certificates;
     packages.value = choices.packages;
     groups.value = choices.groups;
+    acls.value = choices.acls;
+    ccGroups.value = choices.ccGroups;
     values.value = site ? siteToForm(site) : emptySiteForm();
     if (!site && packages.value.length === 1)
       values.value.userPackageId = packages.value[0]!.value;
@@ -120,6 +124,8 @@ async function save() {
     />
     <SiteEditor
       v-model="values"
+      :acls="acls"
+      :cc-groups="ccGroups"
       :certificates="certificates"
       :creating="!original"
       :groups="groups"

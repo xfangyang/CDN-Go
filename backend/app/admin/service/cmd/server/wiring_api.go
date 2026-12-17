@@ -245,6 +245,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	marketingRules := &service.MarketingRuleService{Repo: marketingRepo, LicenseWriteGate: service.LicenseWriteGate{License: licenseRepo}}
 	coupons := &service.CouponService{Repo: marketingRepo, LicenseWriteGate: service.LicenseWriteGate{License: licenseRepo}}
 	siteRepo := data.NewSiteRepo(dnsRepo.PackageDNS, packageEntitlements)
+	siteRepo.Keys = infra.secrets
 	sites := &service.SiteService{Repo: siteRepo}
 	mySites := &service.MySiteService{Repo: siteRepo}
 	streamRepo := data.NewStreamRepo(dnsRepo.PackageDNS, packageEntitlements)
@@ -300,7 +301,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	monitorSettings := service.NewMonitorSettingsService(monitorRepo)
 	monitorBandwidth := service.NewMonitorBandwidthService(monitorRepo)
 
-	nodeConfigs, err := configuredNodeConfigRepo(nodeRepo, systemRepo, dnsRepo.PackageDNS, certificateRepo)
+	nodeConfigs, err := configuredNodeConfigRepo(nodeRepo, systemRepo, dnsRepo.PackageDNS, certificateRepo, infra.secrets)
 	if err != nil {
 		rollback()
 		return nil, nil, err

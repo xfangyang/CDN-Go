@@ -17611,6 +17611,38 @@ func (c *SiteClient) QueryACL(_m *Site) *ACLQuery {
 	return query
 }
 
+// QueryCcGroup queries the cc_group edge of a Site.
+func (c *SiteClient) QueryCcGroup(_m *Site) *CcRuleGroupQuery {
+	query := (&CcRuleGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(site.Table, site.FieldID, id),
+			sqlgraph.To(ccrulegroup.Table, ccrulegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, site.CcGroupTable, site.CcGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCcSwitchGroup queries the cc_switch_group edge of a Site.
+func (c *SiteClient) QueryCcSwitchGroup(_m *Site) *CcRuleGroupQuery {
+	query := (&CcRuleGroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(site.Table, site.FieldID, id),
+			sqlgraph.To(ccrulegroup.Table, ccrulegroup.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, site.CcSwitchGroupTable, site.CcSwitchGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryDomains queries the domains edge of a Site.
 func (c *SiteClient) QueryDomains(_m *Site) *SiteDomainQuery {
 	query := (&SiteDomainClient{config: c.config}).Query()

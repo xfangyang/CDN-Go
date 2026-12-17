@@ -20,6 +20,7 @@ import {
   createCdnSite,
   fetchCdnCertificates,
   fetchCdnSite,
+  fetchSiteAccessChoices,
   PaginationQuery,
   resolveCdnSiteDefaults,
   updateCdnSite,
@@ -32,6 +33,8 @@ import SiteEditor from './site-editor.vue';
 const original = ref<CdnSite>();
 const values = ref<SiteFormValues>(emptySiteForm());
 const certificates = ref<CdnCertificate[]>([]);
+const acls = ref<{ label: string; value: string }[]>([]);
+const ccGroups = ref<{ label: string; value: string }[]>([]);
 const error = ref('');
 const certificateOptions = computed(() =>
   certificates.value.map((row) => ({
@@ -60,13 +63,23 @@ async function loadCertificates(userId: string) {
   certificates.value = result.items ?? [];
 }
 
-// Certificates belong to the site owner, so the list follows the owner field.
+async function loadAccessChoices(userId: string) {
+  const choices = await fetchSiteAccessChoices(userId, $t('site.systemObject'));
+  acls.value = choices.acls;
+  ccGroups.value = choices.ccGroups;
+}
+
+// Certificates, ACLs and rule groups follow the site owner, so the lists follow the owner field.
 watch(
   () => values.value.userId,
-  (userId) =>
+  (userId) => {
     void loadCertificates(userId).catch((error_) =>
       console.error(safeCdnRequestError(error_)),
-    ),
+    );
+    void loadAccessChoices(userId).catch((error_) =>
+      console.error(safeCdnRequestError(error_)),
+    );
+  },
 );
 
 // R-SITE-02: a new site starts from the 默认设置 its package resolves to.
@@ -96,6 +109,9 @@ async function load(id?: string) {
     values.value = original.value
       ? siteToForm(original.value)
       : emptySiteForm();
+    void loadAccessChoices(values.value.userId).catch((error_) =>
+      console.error(safeCdnRequestError(error_)),
+    );
     drawer.setState({ showConfirmButton: true });
   } catch (error_) {
     console.error(safeCdnRequestError(error_));
@@ -149,6 +165,8 @@ async function save() {
     <SiteEditor
       v-model="values"
       admin
+      :acls="acls"
+      :cc-groups="ccGroups"
       :certificates="certificateOptions"
       :creating="!original"
     />

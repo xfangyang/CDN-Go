@@ -85,6 +85,21 @@ func ACLID(v uint64) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldACLID, v))
 }
 
+// CcGroupID applies equality check predicate on the "cc_group_id" field. It's identical to CcGroupIDEQ.
+func CcGroupID(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldCcGroupID, v))
+}
+
+// CcSwitchGroupID applies equality check predicate on the "cc_switch_group_id" field. It's identical to CcSwitchGroupIDEQ.
+func CcSwitchGroupID(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldCcSwitchGroupID, v))
+}
+
+// CcKeyCiphertext applies equality check predicate on the "cc_key_ciphertext" field. It's identical to CcKeyCiphertextEQ.
+func CcKeyCiphertext(v string) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldCcKeyCiphertext, v))
+}
+
 // HTTPEnabled applies equality check predicate on the "http_enabled" field. It's identical to HTTPEnabledEQ.
 func HTTPEnabled(v bool) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldHTTPEnabled, v))
@@ -323,6 +338,141 @@ func ACLIDIsNil() predicate.Site {
 // ACLIDNotNil applies the NotNil predicate on the "acl_id" field.
 func ACLIDNotNil() predicate.Site {
 	return predicate.Site(sql.FieldNotNull(FieldACLID))
+}
+
+// CcGroupIDEQ applies the EQ predicate on the "cc_group_id" field.
+func CcGroupIDEQ(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldCcGroupID, v))
+}
+
+// CcGroupIDNEQ applies the NEQ predicate on the "cc_group_id" field.
+func CcGroupIDNEQ(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldNEQ(FieldCcGroupID, v))
+}
+
+// CcGroupIDIn applies the In predicate on the "cc_group_id" field.
+func CcGroupIDIn(vs ...uint64) predicate.Site {
+	return predicate.Site(sql.FieldIn(FieldCcGroupID, vs...))
+}
+
+// CcGroupIDNotIn applies the NotIn predicate on the "cc_group_id" field.
+func CcGroupIDNotIn(vs ...uint64) predicate.Site {
+	return predicate.Site(sql.FieldNotIn(FieldCcGroupID, vs...))
+}
+
+// CcGroupIDIsNil applies the IsNil predicate on the "cc_group_id" field.
+func CcGroupIDIsNil() predicate.Site {
+	return predicate.Site(sql.FieldIsNull(FieldCcGroupID))
+}
+
+// CcGroupIDNotNil applies the NotNil predicate on the "cc_group_id" field.
+func CcGroupIDNotNil() predicate.Site {
+	return predicate.Site(sql.FieldNotNull(FieldCcGroupID))
+}
+
+// CcSwitchGroupIDEQ applies the EQ predicate on the "cc_switch_group_id" field.
+func CcSwitchGroupIDEQ(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldCcSwitchGroupID, v))
+}
+
+// CcSwitchGroupIDNEQ applies the NEQ predicate on the "cc_switch_group_id" field.
+func CcSwitchGroupIDNEQ(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldNEQ(FieldCcSwitchGroupID, v))
+}
+
+// CcSwitchGroupIDIn applies the In predicate on the "cc_switch_group_id" field.
+func CcSwitchGroupIDIn(vs ...uint64) predicate.Site {
+	return predicate.Site(sql.FieldIn(FieldCcSwitchGroupID, vs...))
+}
+
+// CcSwitchGroupIDNotIn applies the NotIn predicate on the "cc_switch_group_id" field.
+func CcSwitchGroupIDNotIn(vs ...uint64) predicate.Site {
+	return predicate.Site(sql.FieldNotIn(FieldCcSwitchGroupID, vs...))
+}
+
+// CcSwitchGroupIDIsNil applies the IsNil predicate on the "cc_switch_group_id" field.
+func CcSwitchGroupIDIsNil() predicate.Site {
+	return predicate.Site(sql.FieldIsNull(FieldCcSwitchGroupID))
+}
+
+// CcSwitchGroupIDNotNil applies the NotNil predicate on the "cc_switch_group_id" field.
+func CcSwitchGroupIDNotNil() predicate.Site {
+	return predicate.Site(sql.FieldNotNull(FieldCcSwitchGroupID))
+}
+
+// CcKeyCiphertextEQ applies the EQ predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextEQ(v string) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextNEQ applies the NEQ predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextNEQ(v string) predicate.Site {
+	return predicate.Site(sql.FieldNEQ(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextIn applies the In predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextIn(vs ...string) predicate.Site {
+	return predicate.Site(sql.FieldIn(FieldCcKeyCiphertext, vs...))
+}
+
+// CcKeyCiphertextNotIn applies the NotIn predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextNotIn(vs ...string) predicate.Site {
+	return predicate.Site(sql.FieldNotIn(FieldCcKeyCiphertext, vs...))
+}
+
+// CcKeyCiphertextGT applies the GT predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextGT(v string) predicate.Site {
+	return predicate.Site(sql.FieldGT(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextGTE applies the GTE predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextGTE(v string) predicate.Site {
+	return predicate.Site(sql.FieldGTE(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextLT applies the LT predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextLT(v string) predicate.Site {
+	return predicate.Site(sql.FieldLT(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextLTE applies the LTE predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextLTE(v string) predicate.Site {
+	return predicate.Site(sql.FieldLTE(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextContains applies the Contains predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextContains(v string) predicate.Site {
+	return predicate.Site(sql.FieldContains(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextHasPrefix applies the HasPrefix predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextHasPrefix(v string) predicate.Site {
+	return predicate.Site(sql.FieldHasPrefix(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextHasSuffix applies the HasSuffix predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextHasSuffix(v string) predicate.Site {
+	return predicate.Site(sql.FieldHasSuffix(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextIsNil applies the IsNil predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextIsNil() predicate.Site {
+	return predicate.Site(sql.FieldIsNull(FieldCcKeyCiphertext))
+}
+
+// CcKeyCiphertextNotNil applies the NotNil predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextNotNil() predicate.Site {
+	return predicate.Site(sql.FieldNotNull(FieldCcKeyCiphertext))
+}
+
+// CcKeyCiphertextEqualFold applies the EqualFold predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextEqualFold(v string) predicate.Site {
+	return predicate.Site(sql.FieldEqualFold(FieldCcKeyCiphertext, v))
+}
+
+// CcKeyCiphertextContainsFold applies the ContainsFold predicate on the "cc_key_ciphertext" field.
+func CcKeyCiphertextContainsFold(v string) predicate.Site {
+	return predicate.Site(sql.FieldContainsFold(FieldCcKeyCiphertext, v))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.
@@ -701,6 +851,52 @@ func HasACL() predicate.Site {
 func HasACLWith(preds ...predicate.Acl) predicate.Site {
 	return predicate.Site(func(s *sql.Selector) {
 		step := newACLStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasCcGroup applies the HasEdge predicate on the "cc_group" edge.
+func HasCcGroup() predicate.Site {
+	return predicate.Site(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, CcGroupTable, CcGroupColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasCcGroupWith applies the HasEdge predicate on the "cc_group" edge with a given conditions (other predicates).
+func HasCcGroupWith(preds ...predicate.CcRuleGroup) predicate.Site {
+	return predicate.Site(func(s *sql.Selector) {
+		step := newCcGroupStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasCcSwitchGroup applies the HasEdge predicate on the "cc_switch_group" edge.
+func HasCcSwitchGroup() predicate.Site {
+	return predicate.Site(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, CcSwitchGroupTable, CcSwitchGroupColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasCcSwitchGroupWith applies the HasEdge predicate on the "cc_switch_group" edge with a given conditions (other predicates).
+func HasCcSwitchGroupWith(preds ...predicate.CcRuleGroup) predicate.Site {
+	return predicate.Site(func(s *sql.Selector) {
+		step := newCcSwitchGroupStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

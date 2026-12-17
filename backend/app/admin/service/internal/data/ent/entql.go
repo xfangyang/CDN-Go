@@ -3059,6 +3059,9 @@ var schemaGraph = func() *sqlgraph.Schema {
 			site.FieldUserPackageID:         {Type: field.TypeUint64, Column: site.FieldUserPackageID},
 			site.FieldGroupID:               {Type: field.TypeUint64, Column: site.FieldGroupID},
 			site.FieldACLID:                 {Type: field.TypeUint64, Column: site.FieldACLID},
+			site.FieldCcGroupID:             {Type: field.TypeUint64, Column: site.FieldCcGroupID},
+			site.FieldCcSwitchGroupID:       {Type: field.TypeUint64, Column: site.FieldCcSwitchGroupID},
+			site.FieldCcKeyCiphertext:       {Type: field.TypeString, Column: site.FieldCcKeyCiphertext},
 			site.FieldStatus:                {Type: field.TypeEnum, Column: site.FieldStatus},
 			site.FieldDisableReasons:        {Type: field.TypeJSON, Column: site.FieldDisableReasons},
 			site.FieldHTTPEnabled:           {Type: field.TypeBool, Column: site.FieldHTTPEnabled},
@@ -4345,6 +4348,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Site",
 		"Acl",
+	)
+	graph.MustAddE(
+		"cc_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcGroupTable,
+			Columns: []string{site.CcGroupColumn},
+			Bidi:    false,
+		},
+		"Site",
+		"CcRuleGroup",
+	)
+	graph.MustAddE(
+		"cc_switch_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.CcSwitchGroupTable,
+			Columns: []string{site.CcSwitchGroupColumn},
+			Bidi:    false,
+		},
+		"Site",
+		"CcRuleGroup",
 	)
 	graph.MustAddE(
 		"domains",
@@ -16828,6 +16855,21 @@ func (f *SiteFilter) WhereACLID(p entql.Uint64P) {
 	f.Where(p.Field(site.FieldACLID))
 }
 
+// WhereCcGroupID applies the entql uint64 predicate on the cc_group_id field.
+func (f *SiteFilter) WhereCcGroupID(p entql.Uint64P) {
+	f.Where(p.Field(site.FieldCcGroupID))
+}
+
+// WhereCcSwitchGroupID applies the entql uint64 predicate on the cc_switch_group_id field.
+func (f *SiteFilter) WhereCcSwitchGroupID(p entql.Uint64P) {
+	f.Where(p.Field(site.FieldCcSwitchGroupID))
+}
+
+// WhereCcKeyCiphertext applies the entql string predicate on the cc_key_ciphertext field.
+func (f *SiteFilter) WhereCcKeyCiphertext(p entql.StringP) {
+	f.Where(p.Field(site.FieldCcKeyCiphertext))
+}
+
 // WhereStatus applies the entql string predicate on the status field.
 func (f *SiteFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(site.FieldStatus))
@@ -16929,6 +16971,34 @@ func (f *SiteFilter) WhereHasACL() {
 // WhereHasACLWith applies a predicate to check if query has an edge acl with a given conditions (other predicates).
 func (f *SiteFilter) WhereHasACLWith(preds ...predicate.Acl) {
 	f.Where(entql.HasEdgeWith("acl", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasCcGroup applies a predicate to check if query has an edge cc_group.
+func (f *SiteFilter) WhereHasCcGroup() {
+	f.Where(entql.HasEdge("cc_group"))
+}
+
+// WhereHasCcGroupWith applies a predicate to check if query has an edge cc_group with a given conditions (other predicates).
+func (f *SiteFilter) WhereHasCcGroupWith(preds ...predicate.CcRuleGroup) {
+	f.Where(entql.HasEdgeWith("cc_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasCcSwitchGroup applies a predicate to check if query has an edge cc_switch_group.
+func (f *SiteFilter) WhereHasCcSwitchGroup() {
+	f.Where(entql.HasEdge("cc_switch_group"))
+}
+
+// WhereHasCcSwitchGroupWith applies a predicate to check if query has an edge cc_switch_group with a given conditions (other predicates).
+func (f *SiteFilter) WhereHasCcSwitchGroupWith(preds ...predicate.CcRuleGroup) {
+	f.Where(entql.HasEdgeWith("cc_switch_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
