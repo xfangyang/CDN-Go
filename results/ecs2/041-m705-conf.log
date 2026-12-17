@@ -1,0 +1,40 @@
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopping cdn-agent.service - CDN Go node agent...
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Deactivated successfully.
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopped cdn-agent.service - CDN Go node agent.
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Consumed 2min 1.667s CPU time, 14.4M memory peak, 0B memory swap peak.
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: Started cdn-agent.service - CDN Go node agent.
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ cdn-agent[286035]: 2026/12/17 17:34:56 Agent operation failed: FIREWALL_CONTROL_HTTP_404
+/opt/cdn-go/agent/bundles/10/runtime/conf/nginx.conf
+/opt/cdn-go/agent/bundles/9/runtime/conf/nginx.conf
+/opt/cdn-go/agent/bundles/7/runtime/conf/nginx.conf
+/opt/cdn-go/agent/bundles/8/runtime/conf/nginx.conf
+/opt/cdn-go/agent/bundles/6/runtime/conf/nginx.conf
+/opt/cdn-go/edge/runtime/nginx/conf/nginx.conf
+/opt/cdn-go/edge/conf/nginx.conf
+== /opt/cdn-go/agent/bundles/10/runtime/conf/nginx.conf
+56:        listen unix:/opt/cdn-go/edge/run/mh.sock;
+-rw------- 1 root root 4397 Dec 17 10:05 /opt/cdn-go/agent/bundles/10/runtime/conf/nginx.conf
+== /opt/cdn-go/agent/bundles/9/runtime/conf/nginx.conf
+53:        listen unix:/opt/cdn-go/edge/run/mh.sock;
+-rw------- 1 root root 4076 Dec 17 09:43 /opt/cdn-go/agent/bundles/9/runtime/conf/nginx.conf
+/opt/cdn-go/agent:
+total 36
+drwx------ 9 root root 4096 Dec 17 09:58 .
+drwx------ 5 root root 4096 Dec 16 14:48 ..
+drwx------ 2 root root 4096 Dec 17 17:34 bin
+drwx------ 7 root root 4096 Dec 17 10:05 bundles
+drwx------ 2 root root 4096 Dec 16 14:48 conf
+drwx------ 3 root root 4096 Dec 17 18:00 install
+drwx------ 2 root root 4096 Dec 17 18:00 state
+drwx------ 4 root root 4096 Dec 17 17:40 upgrades
+drwx------ 2 root root 4096 Dec 17 18:00 usage-spool
+
+/opt/cdn-go/edge:
+total 48
+drwx------ 12 root   root 4096 Dec 17 17:34 .
+drwx------  5 root   root 4096 Dec 16 14:48 ..
+drwxr-xr-x  3 root   root 4096 Dec 16 23:58 acme
+drwx------  2 nobody root 4096 Dec 16 15:15 client_body_temp
+drwx------  2 root   root 4096 Dec 16 14:48 conf
+lrwxrwxrwx  1 root   root   36 Dec 17 17:34 current -> /opt/cdn-go/agent/bundles/10/runtime
+4
