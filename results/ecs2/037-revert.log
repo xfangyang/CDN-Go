@@ -1,0 +1,17 @@
+/opt/cdn-go/agent/bundles/10/runtime
+1
+48:    map $host $cdn_acme_dir { default '/var/cache/cdn-go/acme'; }
+drwx------  5 root root 4096 Dec 16 14:48 /opt/cdn-go
+drwx------ 12 root root 4096 Dec 17 10:05 /opt/cdn-go/edge
+drwx------  9 root root 4096 Dec 16 14:48 /opt/cdn-go/edge/r
+drwx------  7 root root 4096 Dec 16 14:48 /opt/cdn-go/edge/r
+active
+HTTP/1.1 200 OK
+X-Cache-Status: MISS from L1:1
+HTTP/1.1 200 OK
+X-Cache-Status: HIT from L1:1
+https code=200 ver=2
+acme dir: /var/cache/cdn-go/acme
+ls: cannot access '/var/cache/cdn-go/acme': No such file or directory
+HTTP/1.1 200 OK
+probeprobeprobe0123456789.thumbprintthumbprintthumbprint0123456789-- new errors since restart
