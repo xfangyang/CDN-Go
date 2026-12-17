@@ -15,5 +15,10 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go -C "$repo_dir/backend" build -tags=prod
 chmod 0700 "$tmp"
 mv "$tmp" "$state/bin/cdn-master"
 trap - EXIT
+# The new binary refuses to start with pending migrations: apply them first (same environment file as the service).
+set -a
+. "$state/cdn-s8-master-api.env"
+set +a
+"$state/bin/cdn-master" migrate --conf "$state/master-configs"
 systemctl restart cdn-s8-master-api cdn-s8-master-task
 echo "master rebuilt and restarted (TEST ONLY)"
