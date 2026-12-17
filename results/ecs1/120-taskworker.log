@@ -1,0 +1,30 @@
+● cdn-s8-master-task.service - CDN-Go S8 TEST ONLY master task
+     Loaded: loaded (/etc/systemd/system/cdn-s8-master-task.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-17 23:09:04 CST; 56min ago
+   Main PID: 697874 (cdn-master)
+      Tasks: 10 (limit: 8908)
+     Memory: 41.9M (peak: 42.8M)
+        CPU: 1min 33.339s
+     CGroup: /system.slice/cdn-s8-master-task.service
+time=2026-12-18T00:05:19.798+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:05:19+08:00 c
+time=2026-12-18T00:05:19.798+08:00 level=WARN msg="[asynq] Retry exhausted for task id=8acec37f-70e1-47ab-919d-01668917e29e" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:05:19+08:00 caller=log
+time=2026-12-18T00:05:23.317+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:05:23+08:00 c
+time=2026-12-18T00:05:23.317+08:00 level=WARN msg="[asynq] Retry exhausted for task id=02a1790d-39e5-4964-8268-fda37d2b8da5" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:05:23+08:00 caller=log
+time=2026-12-18T00:05:23.323+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:05:23+08:00 c
+time=2026-12-18T00:05:23.323+08:00 level=WARN msg="[asynq] Retry exhausted for task id=e190acb7-9869-492f-bb0f-3e0ff4213c10" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:05:23+08:00 caller=log
+time=2026-12-18T00:05:25.849+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:05:25+08:00 c
+time=2026-12-18T00:05:25.849+08:00 level=WARN msg="[asynq] Retry exhausted for task id=dbac8aef-8cc7-4e95-864e-54218705c470" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchvm4f76jvc7l9mo2b0 service.version=1.0.0 ts=2026-12-18T00:05:25+08:00 caller=log
+ES_PROJECT|SUCCEEDED|6074
+ES_PROJECT|RETRY|1008
+ES_PROJECT|PENDING|954
+NODE_TASK|SUCCEEDED|16
+CONFIG_BUILD|SUCCEEDED|10
+NODE_UPGRADE|SUCCEEDED|2
+DNS_RECORD|SUCCEEDED|2
+NODE_LIFECYCLE|SUCCEEDED|1
+CONFIG_BUILD|PENDING|1
+PACKAGE_DNS|SUCCEEDED|1
+CERT_ISSUE|SUCCEEDED|1
+ERROR:  column "available_at" does not exist
+LINE 1: select id,event_key,status,available_at,lease_until from cdn...
+                                   ^
