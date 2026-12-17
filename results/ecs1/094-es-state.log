@@ -1,0 +1,14 @@
+== docker
+cdn-s8-es Up 18 hours
+cdn-s8-redis Up 22 hours
+cdn-s8-postgres Up 22 hours
+== es health
+
+== es indices
+== listen 9200
+LISTEN 0      4096    172.31.192.1:9200       0.0.0.0:*    users:(("docker-proxy",pid=35614,fd=7))                
+LISTEN 0      4096       127.0.0.1:9200       0.0.0.0:*    users:(("docker-proxy",pid=35608,fd=7))                
+== es_project / log config keys in fixture (names only)
+14:      enable_logging: false
+56:logger:
+== master log es errors (last)
