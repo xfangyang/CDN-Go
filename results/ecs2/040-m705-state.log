@@ -1,0 +1,41 @@
+== units
+active
+active
+agent
+edge
+filebeat
+== ipset/iptables
+/usr/sbin/ipset
+/usr/sbin/iptables
+== agent log
+Dec 17 15:59:59 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 15:59:59 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:00 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:00 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:01 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:01 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:02 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:02 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:03 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:03 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:04 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:04 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:05 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:05 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:06 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:06 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:07 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:07 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:08 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:08 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:09 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:09 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:10 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:10 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:10 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:10 Agent operation failed: Post "https://172.31.192.1:18443/agent/v1/heartbeat": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:11 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:11 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:12 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:12 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:13 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:13 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:14 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:14 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:15 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:15 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 16:00:16 iZt4nii02z9tkgqhtnibckZ cdn-agent[203576]: 2026/12/17 16:00:16 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=10": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopping cdn-agent.service - CDN Go node agent...
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Deactivated successfully.
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopped cdn-agent.service - CDN Go node agent.
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Consumed 2min 1.667s CPU time, 14.4M memory peak, 0B memory swap peak.
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ systemd[1]: Started cdn-agent.service - CDN Go node agent.
+Dec 17 17:34:56 iZt4nii02z9tkgqhtnibckZ cdn-agent[286035]: 2026/12/17 17:34:56 Agent operation failed: FIREWALL_CONTROL_HTTP_404
+== nginx -V
+/opt/cdn-relay/run/040-m705-state.sh: 5: /opt/cdn-go/openresty/nginx/sbin/nginx: not found
+== sites conf
+agent
+edge
+filebeat
