@@ -26,3 +26,6 @@ HTTP 端到端（真实 DNS 链路），第二次请求 HIT（站点缓存规则
 
 ## 本轮发现并修复的缺陷（均在 main）
 阿里云读取线路需 `NeedDetailAttributes=true`；权重开关改由系统开启（所有者 2026-12-16 确认，决策记录 `docs/decisions/2026-12-16-aliyun-weight-switch.md`）；缓存开启后 proxy 临时目录不可写；`cdn.acme`/`cdn.site_rules` 未预加载；ACME 令牌目录权限与位置；ACME 账号 upsert。
+
+## 更新（2026-12-17）
+HTTPS、HTTP/2、改源站约 6 秒、停主控、节点升级到 0.8.1 均已通过，ECS-2 的临时放权已还原。剩余：完整 `make check`、清理（中转执行器、GitHub 令牌、RAM 用户、ops 分支）、M7。
