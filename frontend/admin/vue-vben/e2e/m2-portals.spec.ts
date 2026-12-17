@@ -113,7 +113,7 @@ test('M2-07 user overview, navigation, deep links and account switching expose o
   );
   await expect(
     page.getByTestId('user-navigation').getByRole('link'),
-  ).toHaveCount(18);
+  ).toHaveCount(19);
   await expect(page.getByTestId('nav-package-usage')).toBeVisible();
   // M6-slice S7: the default customer role can see its sites and certificates.
   await expect(page.getByTestId('nav-my-sites')).toBeVisible();
@@ -121,6 +121,7 @@ test('M2-07 user overview, navigation, deep links and account switching expose o
   await expect(page.getByTestId('nav-my-cache-tasks')).toBeVisible(); // M6-08
   await expect(page.getByTestId('nav-my-dns-apis')).toBeVisible(); // M6-06
   await expect(page.getByTestId('nav-my-streams')).toBeVisible(); // M6-09
+  await expect(page.getByTestId('nav-my-cc')).toBeVisible(); // M7-01
   for (const [nav, visible] of [
     ['announcements', 'user-announcements'],
     ['profile', 'user-profile'],

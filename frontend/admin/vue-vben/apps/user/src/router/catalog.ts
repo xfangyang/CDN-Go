@@ -57,6 +57,12 @@ export const userPageCatalog = [
     title: 'stream.title',
   },
   {
+    key: 'my-cc',
+    path: '/cc',
+    permission: 'cdn:my-cc:view',
+    title: 'cc.title',
+  },
+  {
     key: 'my-certificates',
     path: '/certificates',
     permission: 'cdn:my-certificate:view',

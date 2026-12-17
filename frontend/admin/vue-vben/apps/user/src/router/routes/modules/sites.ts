@@ -17,6 +17,12 @@ export default [
     component: () => import('#/views/streams/index.vue'),
   },
   {
+    path: 'cc',
+    name: 'UserCc',
+    meta: userPageMeta('my-cc'),
+    component: () => import('#/views/cc/index.vue'),
+  },
+  {
     path: 'certificates',
     name: 'UserCertificates',
     meta: userPageMeta('my-certificates'),
