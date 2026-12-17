@@ -88,12 +88,14 @@ type CCGroup struct {
 // CCPolicy is a site's CC protection. Key signs cookies and challenge tokens and Digest
 // changes with any setting, so editing the settings invalidates issued cookies. / R-CC-03
 type CCPolicy struct {
-	Key              string  `json:"key"`
-	Digest           string  `json:"digest"`
-	WhitelistSeconds int     `json:"whitelist_seconds"`
-	CookieDomain     string  `json:"cookie_domain,omitempty"`
-	BlockMode        string  `json:"block_mode,omitempty"`
-	Group            CCGroup `json:"group"`
+	Key              string `json:"key"`
+	Digest           string `json:"digest"`
+	WhitelistSeconds int    `json:"whitelist_seconds"`
+	CookieDomain     string `json:"cookie_domain,omitempty"`
+	BlockMode        string `json:"block_mode,omitempty"`
+	// BanSeconds is how long a banned client stays banned; zero means the global value. / R-CC-02
+	BanSeconds int     `json:"ban_seconds,omitempty"`
+	Group      CCGroup `json:"group"`
 }
 
 var (
@@ -187,7 +189,7 @@ func (f CCFilter) validate() bool {
 func (c CCPolicy) Validate() error {
 	if len(c.Key) < MinCCKeyBytes || len(c.Key) > 256 || c.Digest == "" || len(c.Digest) > 128 ||
 		c.WhitelistSeconds < MinCookieSeconds || c.WhitelistSeconds > MaxCookieSeconds ||
-		(c.BlockMode != "" && c.BlockMode != "PAGE" && c.BlockMode != "DROP") ||
+		(c.BlockMode != "" && c.BlockMode != "PAGE" && c.BlockMode != "DROP") || c.BanSeconds < 0 || c.BanSeconds > 2_592_000 ||
 		(c.CookieDomain != "" && (len(c.CookieDomain) > 253 || !cookieDomain.MatchString(c.CookieDomain))) ||
 		len(c.Group.Rules) > MaxCCRules {
 		return ErrInvalid

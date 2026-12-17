@@ -73,10 +73,29 @@ local function filter(f)
     end
 end
 
+-- firewall validates the policy's `firewall` section: the resolved global CC settings. / M7-04
+function M.firewall(section)
+    assert(type(section) == 'table', 'FIREWALL_INVALID')
+    for name in pairs(section) do assert(name == 'cc', 'FIREWALL_FIELD_UNKNOWN') end
+    local cc = section.cc
+    if cc == nil then return end
+    assert(type(cc) == 'table' and type(cc.enabled) == 'boolean' and integer(cc.ban_seconds, 1, 2592000)
+        and integer(cc.whitelist_seconds, 600, 604800) and integer(cc.auto_ipset_threshold, 0, 1000000)
+        and integer(cc.tls_handshake_limit, 0, 100000), 'FIREWALL_CC_INVALID')
+    assert(cc.block_mode == 'PAGE' or cc.block_mode == 'DROP' or cc.block_mode == 'IPSET', 'FIREWALL_BLOCK_MODE_INVALID')
+    for _, name in ipairs({ 'whitelist', 'blacklist' }) do
+        assert(type(cc[name]) == 'table' and #cc[name] <= 10000, 'FIREWALL_LIST_INVALID')
+        for _, entry in ipairs(cc[name]) do assert(type(entry) == 'string' and #entry <= 64, 'FIREWALL_LIST_INVALID') end
+        -- Compiling checks every entry parses; the result is kept by cdn.cc.firewall.
+        require('cdn.cc.iplist').compile(cc[name])
+    end
+end
+
 function M.cc(cc)
     assert(type(cc) == 'table' and type(cc.key) == 'string' and #cc.key >= 32 and type(cc.digest) == 'string'
         and cc.digest ~= '' and integer(cc.whitelist_seconds, 600, 604800), 'CC_INVALID')
     assert(cc.block_mode == nil or cc.block_mode == 'PAGE' or cc.block_mode == 'DROP', 'CC_BLOCK_MODE_INVALID')
+    assert(cc.ban_seconds == nil or integer(cc.ban_seconds, 1, 2592000), 'CC_BAN_SECONDS_INVALID')
     assert(cc.cookie_domain == nil or type(cc.cookie_domain) == 'string', 'CC_DOMAIN_INVALID')
     assert(type(cc.group) == 'table' and type(cc.group.rules) == 'table' and #cc.group.rules <= 10000, 'CC_GROUP_INVALID')
     for _, rule in ipairs(cc.group.rules) do

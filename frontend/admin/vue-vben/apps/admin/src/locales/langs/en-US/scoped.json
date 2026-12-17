@@ -22,5 +22,6 @@
   "edit": "Edit",
   "inherit": "Inherit",
   "inheritConfirm": "Clear this override and inherit?",
-  "preview": "Isolated preview"
+  "preview": "Isolated preview",
+  "firewall": "Firewall settings"
 }

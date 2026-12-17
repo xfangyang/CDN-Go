@@ -272,6 +272,16 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'config/firewall',
+        name: 'CdnConfigFirewall',
+        component: () => import('#/views/app/cdn/config/firewall/index.vue'),
+        meta: {
+          title: $t('scoped.firewall'),
+          icon: 'lucide:shield',
+          authority: ['cdn:config:view'],
+        },
+      },
+      {
         path: 'config/error-pages',
         name: 'CdnConfigErrorPages',
         component: () => import('#/views/app/cdn/config/error-pages/index.vue'),

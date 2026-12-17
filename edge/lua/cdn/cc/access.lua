@@ -9,6 +9,8 @@ local cookie = require('cdn.cc.cookie')
 local pages = require('cdn.cc.pages')
 local handlers = require('cdn.cc.handlers')
 local url_auth = require('cdn.cc.url_auth')
+local firewall = require('cdn.cc.firewall')
+local policy = require('cdn.policy')
 -- Preloaded with the rest: workers cannot read the runtime tree later; absent under busted.
 local random_loaded, resty_random = pcall(require, 'resty.random')
 if not random_loaded then resty_random = nil end
@@ -83,10 +85,10 @@ local function submit(site, request)
 end
 
 -- block ends a request the CC rules decided to refuse. R-CC-02
-local function block(site, rule)
+local function block(site, rule, fw)
     ngx.ctx.cdn_blocked_by = 'CC'
     ngx.ctx.cdn_cc_rule = rule and rule.id
-    if site.cc.block_mode == 'DROP' then
+    if firewall.effective_block_mode(fw, site.cc) == 'DROP' then
         ngx.ctx.cdn_billable, ngx.ctx.cdn_blocked = false, true
         return ngx.exit(444)
     end
@@ -123,11 +125,29 @@ function M.acl(site, request)
     return true
 end
 
+-- remember records a ban, so the client's next requests are refused without running the rules. / R-CC-02
+local function remember(site, request, fw, rule)
+    local seconds = firewall.ban_seconds(fw, site.cc)
+    firewall.ban(ngx.shared.cdn_cc, site.id, request.ip, seconds, rule and rule.id)
+end
+
 -- run returns true when the request was answered here.
 function M.run(site, request)
+    local fw = firewall.config(policy.value)
+    if fw and fw.enabled and firewall.blacklisted(fw, request.ip) then
+        -- 全局黑名单: refused on every site of the node, before anything else.
+        block(site, nil, fw)
+        return true
+    end
     if M.acl(site, request) then return true end
     local cc = site.cc
     if not cc then return false end
+    if fw and (not fw.enabled or firewall.whitelisted(fw, request.ip)) then return false end
+    local banned_by = firewall.banned(ngx.shared.cdn_cc, site.id, request.ip)
+    if banned_by and ngx.var.uri ~= challenge.ENDPOINT then
+        block(site, banned_by ~= '-' and { id = banned_by } or nil, fw)
+        return true
+    end
     if ngx.var.uri == challenge.ENDPOINT then
         submit(site, request)
         return true
@@ -148,7 +168,8 @@ function M.run(site, request)
         require('cdn.error_page').respond('403')
         return true
     elseif decision.kind == 'block' then
-        block(site, decision.rule)
+        remember(site, request, fw, decision.rule)
+        block(site, decision.rule, fw)
         return true
     elseif decision.kind == 'challenge' then
         show(site, facts, decision.challenge, env)

@@ -3,12 +3,14 @@
 package data
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/pkg/configbundle"
+	"cdn-go/pkg/firewallsetting"
 
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
@@ -233,4 +235,56 @@ func TestRACL01PostgresACLReachesNodesAndEditsRepublish(t *testing.T) {
 	require.NoError(t, err)
 	require.Nil(t, snapshot().ACL)
 	require.NotZero(t, site.Id)
+}
+
+// §9.12 全局 CC 配置 / R-CFG-01 / R-CC-07: the firewall section reaches a node only once configured,
+// resolved global → node, and ipset bans need the ipset capability.
+func TestM704PostgresFirewallSettingReachesNodes(t *testing.T) {
+	f, _, _ := aclTestRepos(t)
+	configs := &NodeConfigRepo{Store: f.dns.repo.Nodes, System: f.dns.repo.System,
+		Sources: []ConfigSnapshotSource{ScopedSnapshot{}, L2SnapshotSource{}, SiteSnapshotSource{Packages: f.repo}}}
+	nodes := f.dns.repo.Nodes
+	snapshot := func() (configbundle.Bundle, []string) {
+		t.Helper()
+		row, err := nodeRow(f.ctx, f.c, f.nodes[0].ID)
+		require.NoError(t, err)
+		b, required, err := configs.snapshotInputs(f.ctx, f.c, row, configbundle.Keys{})
+		require.NoError(t, err)
+		return b, required
+	}
+	update := func(scope string, id uint64, values string) error {
+		t.Helper()
+		current, err := nodes.GetScoped(f.ctx, &pb.GetScopedSettingRequest{Category: "FIREWALL_CC", Scope: scope, ScopeId: id})
+		require.NoError(t, err)
+		_, err = nodes.UpdateScoped(f.ctx, &pb.UpdateScopedSettingRequest{Category: "FIREWALL_CC", Scope: scope, ScopeId: id,
+			Revision: current.Revision, ValuesJson: values, UpdateMask: m301Mask("values_json")}, 1)
+		return err
+	}
+
+	b, required := snapshot()
+	require.Empty(t, b.Firewall, "nothing configured: older nodes keep working")
+	require.NotContains(t, required, firewallsetting.Capability)
+
+	require.Error(t, update("GLOBAL", 0, `{"block_mode":"BAN"}`))
+	require.Error(t, update("GLOBAL", 0, `{"global_blacklist":"not an address"}`))
+	require.NoError(t, update("GLOBAL", 0, `{"ban_seconds":600,"global_blacklist":"# probe\n203.0.113.0/24\n","block_mode":"DROP"}`))
+	b, required = snapshot()
+	var cc firewallsetting.CC
+	require.NoError(t, json.Unmarshal(b.Firewall["cc"], &cc))
+	require.Equal(t, 600, cc.BanSeconds)
+	require.Equal(t, "DROP", cc.BlockMode)
+	require.Equal(t, []string{"203.0.113.0/24"}, cc.Blacklist)
+	require.True(t, cc.Enabled)
+	require.Contains(t, required, firewallsetting.Capability)
+	require.NotContains(t, required, firewallsetting.IPSetCapability)
+	require.NoError(t, configbundle.ValidateFirewall(b.Firewall))
+
+	// A node-level value wins over the global one; ipset needs its own capability.
+	require.NoError(t, update("NODE", f.nodes[0].ID, `{"enabled":false,"block_mode":"IPSET"}`))
+	b, required = snapshot()
+	require.NoError(t, json.Unmarshal(b.Firewall["cc"], &cc))
+	require.False(t, cc.Enabled)
+	require.Equal(t, "IPSET", cc.BlockMode)
+	require.Equal(t, 600, cc.BanSeconds)
+	require.Contains(t, required, firewallsetting.IPSetCapability)
 }

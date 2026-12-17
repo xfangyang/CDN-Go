@@ -12,6 +12,7 @@ import (
 	"cdn-go/pkg/configvalue"
 	"cdn-go/pkg/edgepages"
 	viewer "cdn-go/pkg/entgo/viewer"
+	"cdn-go/pkg/firewallsetting"
 	"cdn-go/pkg/nginxsetting"
 	"context"
 	"encoding/json"
@@ -268,7 +269,7 @@ func (ScopedSnapshot) Snapshot(ctx context.Context, c *ent.Client, b *configbund
 		return nil, e
 	}
 	required := []string{}
-	for _, category := range []string{"NGINX", "ERROR_PAGE"} {
+	for _, category := range []string{"NGINX", "FIREWALL_CC", "ERROR_PAGE"} {
 		layers, _, _, e := scopedLayers(ctx, c, category, "NODE", id)
 		if e != nil {
 			return nil, e
@@ -288,6 +289,25 @@ func (ScopedSnapshot) Snapshot(ctx context.Context, c *ent.Client, b *configbund
 			b.Nginx = explicit
 			if len(explicit) > 0 {
 				required = append(required, nginxsetting.Capability)
+			}
+		} else if category == "FIREWALL_CC" {
+			// Sent only when an operator configured it, so nodes that predate the section keep working.
+			// The node gets the resolved values: lists are parsed here, once. / R-CC-02, R-CC-07
+			if len(explicit) == 0 {
+				continue
+			}
+			cc, e := firewallsetting.Resolve(explicit)
+			if e != nil {
+				return nil, e
+			}
+			raw, e := json.Marshal(cc)
+			if e != nil {
+				return nil, e
+			}
+			b.Firewall = map[string]json.RawMessage{"cc": raw}
+			required = append(required, firewallsetting.Capability)
+			if cc.NeedsIPSet() {
+				required = append(required, firewallsetting.IPSetCapability)
 			}
 		} else {
 			b.ErrorPages = map[string]string{}

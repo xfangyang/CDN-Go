@@ -1,0 +1,107 @@
+-- M7-04 / §9.12: the global white and black lists.
+local iplist = require('cdn.cc.iplist')
+local firewall = require('cdn.cc.firewall')
+
+describe('IP lists', function()
+    local list = iplist.compile({ '203.0.113.9', '198.51.100.0/24', '10.0.0.0/8', '172.16.5.128/25', '2001:db8::/32', '2001:db8:1::7' })
+    local empty = iplist.compile({})
+
+    it('matches single addresses and ranges', function()
+        assert.is_true(iplist.has(list, '203.0.113.9'))
+        assert.is_true(iplist.has(list, '198.51.100.250'))
+        assert.is_true(iplist.has(list, '10.200.3.4'))
+        assert.is_true(iplist.has(list, '172.16.5.200'))
+        assert.is_false(iplist.has(list, '172.16.5.127'))
+    end)
+    it('matches IPv6 and treats mapped IPv4 addresses as IPv4', function()
+        assert.is_true(iplist.has(list, '2001:db8:ffff::1'))
+        assert.is_true(iplist.has(list, '2001:db8:1::7'))
+        assert.is_true(iplist.has(list, '::ffff:203.0.113.9'))
+        assert.is_false(iplist.has(iplist.compile({ '2001:db8:1::7' }), '2001:db8:1::8'))
+    end)
+    it('0.0.0.0/0 covers every IPv4 address but no IPv6 one', function()
+        local everyone = iplist.compile({ '0.0.0.0/0' })
+        assert.is_true(iplist.has(everyone, '1.2.3.4'))
+        assert.is_false(iplist.has(everyone, '2001:db8::1'))
+    end)
+    it('an empty list, no list or a bad address match nothing', function()
+        assert.is_false(iplist.has(empty, '203.0.113.9'))
+        assert.is_false(iplist.has(nil, '203.0.113.9'))
+        assert.is_false(iplist.has(list, 'not an address'))
+        assert.is_false(iplist.has(list, nil))
+        assert.is_false(iplist.has(iplist.compile({ '192.0.2.0/24' }), '192.0.3.1'))
+    end)
+    it('refuses an entry that does not parse', function()
+        assert.has_error(function() iplist.compile({ 'nope' }) end, 'FIREWALL_LIST_ENTRY_INVALID')
+    end)
+    it('handles a long list with one lookup per prefix length', function()
+        local entries = {}
+        for i = 0, 9999 do entries[#entries + 1] = string.format('10.%d.%d.0/24', math.floor(i / 256), i % 256) end
+        local big = iplist.compile(entries)
+        assert.equals(1, #big.sets)
+        assert.is_true(iplist.has(big, '10.39.15.200'))
+        assert.is_false(iplist.has(big, '10.40.0.1'))
+    end)
+end)
+
+describe('firewall settings', function()
+    local policy = { firewall = { cc = { enabled = true, ban_seconds = 600, block_mode = 'IPSET', whitelist = { '192.0.2.1' }, blacklist = {} } } }
+
+    it('reads the section once and compiles its lists', function()
+        local fw = firewall.config(policy)
+        assert.is_true(firewall.whitelisted(fw, '192.0.2.1'))
+        assert.is_false(firewall.blacklisted(fw, '192.0.2.1'))
+        assert.equals(fw, firewall.config(policy))
+        assert.is_nil(firewall.config({}))
+        assert.is_nil(firewall.config(nil))
+        assert.is_false(firewall.whitelisted(nil, '192.0.2.1'))
+    end)
+    it('uses the site ban time before the global one, then the default', function()
+        local fw = firewall.config(policy)
+        assert.equals(90, firewall.ban_seconds(fw, { ban_seconds = 90 }))
+        assert.equals(600, firewall.ban_seconds(fw, {}))
+        assert.equals(360, firewall.ban_seconds(nil, nil))
+    end)
+    it('answers a refused request with the site mode, else DROP only when the global default is DROP', function()
+        local fw = firewall.config(policy)
+        assert.equals('DROP', firewall.effective_block_mode(fw, { block_mode = 'DROP' }))
+        assert.equals('PAGE', firewall.effective_block_mode(fw, nil))
+        assert.equals('DROP', firewall.effective_block_mode({ block_mode = 'DROP' }, {}))
+        assert.equals('PAGE', firewall.effective_block_mode(nil, {}))
+    end)
+end)
+
+describe('firewall section validation', function()
+    local schema = require('cdn.cc.schema')
+    local function section(extra)
+        local value = { enabled = true, ban_seconds = 360, whitelist_seconds = 21600, block_mode = 'PAGE', auto_ipset_threshold = 0,
+            tls_handshake_limit = 0, whitelist = {}, blacklist = {} }
+        for k, v in pairs(extra or {}) do value[k] = v end
+        return { cc = value }
+    end
+    it('accepts the resolved settings and an absent section', function()
+        assert.has_no.errors(function() schema.firewall(section()) end)
+        assert.has_no.errors(function() schema.firewall({}) end)
+        assert.has_no.errors(function() schema.firewall(section({ block_mode = 'IPSET', blacklist = { '203.0.113.0/24', '2001:db8::/32' } })) end)
+    end)
+    it('refuses malformed settings', function()
+        for _, bad in ipairs({
+            { enabled = 'yes' }, { ban_seconds = 0 }, { whitelist_seconds = 5 }, { block_mode = 'BAN' }, { auto_ipset_threshold = -1 },
+            { tls_handshake_limit = 1.5 }, { whitelist = 'x' }, { blacklist = { 'nope' } }, { blacklist = { 5 } },
+        }) do
+            assert.is_false(pcall(schema.firewall, section(bad)))
+        end
+        assert.is_false(pcall(schema.firewall, { waf = {} }))
+        assert.is_false(pcall(schema.firewall, 'x'))
+    end)
+    it('the policy loads with a valid section and refuses a bad one', function()
+        require('test.unit.lua_json')
+        local policy = require('cdn.policy')
+        local base = { schema_version = 1, node = { id = '1', hostname = 'n1.example.test' }, sites = {}, streams = {}, error_pages = {} }
+        assert.is_true(pcall(policy.validate, base), 'the base policy is valid')
+        base.firewall = section()
+        assert.is_true(pcall(policy.validate, base))
+        base.firewall = section({ block_mode = 'BAN' })
+        assert.is_false(pcall(policy.validate, base))
+    end)
+end)

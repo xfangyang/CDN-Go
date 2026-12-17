@@ -58,6 +58,8 @@ func TestRCC03CCPolicyContract(t *testing.T) {
 		"whitelist too low":  func(c *CCPolicy) { c.WhitelistSeconds = 599 },
 		"whitelist too high": func(c *CCPolicy) { c.WhitelistSeconds = 604801 },
 		"block mode":         func(c *CCPolicy) { c.BlockMode = "SPLASH" },
+		"ban seconds":        func(c *CCPolicy) { c.BanSeconds = 2_592_001 },
+		"negative ban":       func(c *CCPolicy) { c.BanSeconds = -1 },
 		"bare label domain":  func(c *CCPolicy) { c.CookieDomain = "com" },
 		"upper case domain":  func(c *CCPolicy) { c.CookieDomain = "Example.com" },
 		"duplicate rule":     func(c *CCPolicy) { c.Group.Rules = append(c.Group.Rules, c.Group.Rules[0]) },

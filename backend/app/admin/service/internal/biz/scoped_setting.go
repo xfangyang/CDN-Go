@@ -3,6 +3,7 @@ package biz
 import (
 	"cdn-go/pkg/configbundle"
 	"cdn-go/pkg/configvalue"
+	"cdn-go/pkg/firewallsetting"
 	"cdn-go/pkg/nginxsetting"
 	"cdn-go/pkg/resourcelimit"
 	"encoding/json"
@@ -16,6 +17,8 @@ func ScopedSchema(category string) (configvalue.Schema, error) {
 		return nginxsetting.Fields, nil
 	case "RESOURCE":
 		return resourcelimit.Fields, nil
+	case "FIREWALL_CC":
+		return firewallsetting.Fields, nil
 	case "ERROR_PAGE":
 		fields := configvalue.Schema{}
 		for _, name := range configbundle.PageNames {
@@ -62,6 +65,11 @@ func ResolveScoped(category string, layers ...map[string]json.RawMessage) (map[s
 	}
 	if category == "RESOURCE" {
 		return resourcelimit.Resolve(layers...)
+	}
+	if category == "FIREWALL_CC" {
+		if _, e = firewallsetting.Resolve(layers...); e != nil {
+			return nil, nil, ConfigError("INVALID_VALUE")
+		}
 	}
 	return schema.Resolve(layers...)
 }

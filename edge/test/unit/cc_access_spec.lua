@@ -1,5 +1,6 @@
 -- M7-02 / R-ACL-01 / R-CC-02 / R-CC-03: the Nginx glue with a fake ngx.
 -- Nginx supplies resty.random; the stub gives distinct bytes per call.
+require('test.unit.lua_json')
 local calls = 0
 package.preload['resty.random'] = function()
     return { bytes = function(n)
@@ -21,6 +22,8 @@ local function fake_dict()
     local data = {}
     return {
         get = function(_, key) return data[key] end,
+        set = function(_, key, value) data[key] = value; return true end,
+        delete = function(_, key) data[key] = nil end,
         incr = function(_, key, by, init) data[key] = (data[key] or init) + by; return data[key] end,
     }
 end
@@ -252,5 +255,89 @@ describe('policy schema for ACL and CC', function()
             schema.site({ acl = { default_action = 'ALLOW', rules = { { action = 'DENY',
                 conditions = { { field = 'status_404_count', op = 'gt', values = { '3' } } } } } } })
         end)
+    end)
+end)
+
+describe('M7-04 firewall settings in the access phase', function()
+    local policy = require('cdn.policy')
+    local function firewall(extra)
+        local value = { enabled = true, ban_seconds = 600, whitelist_seconds = 21600, block_mode = 'PAGE',
+            auto_ipset_threshold = 0, tls_handshake_limit = 0, whitelist = {}, blacklist = {} }
+        for k, v in pairs(extra or {}) do value[k] = v end
+        policy.value = { firewall = { cc = value } }
+    end
+    before_each(function() previous = _G.ngx end)
+    after_each(function() _G.ngx = previous; policy.value = nil; package.loaded['cdn.error_page'] = nil end)
+
+    it('R-CC-02 the global blacklist refuses a client on every site, even one without CC', function()
+        firewall({ blacklist = { '203.0.113.0/24', '2001:db8::/32' } })
+        install(vars())
+        assert.is_true(access.run(site(), { ip = '203.0.113.77' }))
+        assert.are.equal('ban', out.page)
+        assert.are.equal('CC', ngx.ctx.cdn_blocked_by)
+        install(vars())
+        assert.is_true(access.run(site(), { ip = '2001:db8::5' }))
+        install(vars())
+        assert.is_false(access.run(site(), { ip = '198.51.100.9' }))
+    end)
+
+    it('the global blacklist drops the connection when the default way is DROP', function()
+        firewall({ blacklist = { '203.0.113.9' }, block_mode = 'DROP' })
+        install(vars())
+        assert.is_true(access.run(site(), { ip = '203.0.113.9' }))
+        assert.are.equal(444, out.exit)
+    end)
+
+    it('a site may choose its own way to refuse, whatever the global default is', function()
+        firewall({ blacklist = { '203.0.113.9' }, block_mode = 'DROP' })
+        install(vars())
+        local cc = js_cc()
+        cc.block_mode = 'PAGE'
+        assert.is_true(access.run(site({ cc = cc }), { ip = '203.0.113.9' }))
+        assert.are.equal('ban', out.page)
+    end)
+
+    it('the global whitelist skips the CC rules of a site', function()
+        firewall({ whitelist = { '198.51.100.0/24' } })
+        install(vars())
+        assert.is_false(access.run(site({ cc = js_cc() }), { ip = '198.51.100.5' }))
+        assert.is_nil(out.page)
+        install(vars())
+        assert.is_false(access.run(site({ cc = js_cc() }), { ip = '198.51.100.250' }))
+        install(vars())
+        assert.is_true(access.run(site({ cc = js_cc() }), { ip = '203.0.113.5' }))
+    end)
+
+    it('the master switch turns every CC rule and list off, but not the ACL', function()
+        firewall({ enabled = false, blacklist = { '203.0.113.9' } })
+        local acl = { default_action = 'DENY', rules = { { action = 'ALLOW', conditions = { { field = 'ip', op = 'eq', values = { '198.51.100.1' } } } } } }
+        install(vars())
+        assert.is_false(access.run(site({ cc = js_cc() }), { ip = '203.0.113.9' }))
+        install(vars())
+        assert.is_true(access.run(site({ acl = acl }), { ip = '203.0.113.9' }))
+        assert.are.equal('403', out.page)
+    end)
+
+    it('R-CC-02 a banned client is refused at once for the ban time, then released', function()
+        firewall({ ban_seconds = 600 })
+        local dict = install(vars({ uri = '/p' }))
+        local cc = js_cc()
+        cc.group.rules[1].filter1 = { id = 'f1', type = 'RATE', params = { window_seconds = 60, total_threshold = 1 } }
+        local s = site({ cc = cc })
+        assert.is_false(access.run(s, { ip = '203.0.113.9' }))
+        assert.is_true(access.run(s, { ip = '203.0.113.9' }))
+        assert.are.equal('ban', out.page)
+        assert.is_not_nil(dict:get('ban:7:203.0.113.9'))
+        -- The ban is on the client: other clients are unaffected, and lifting it frees the client.
+        install(vars({ uri = '/p' }), { dict = dict })
+        assert.is_false(access.run(s, { ip = '198.51.100.1' }))
+        require('cdn.cc.firewall').unban(dict, '7', '203.0.113.9')
+        assert.is_nil(dict:get('ban:7:203.0.113.9'))
+    end)
+
+    it('without a firewall section the rules behave as before', function()
+        policy.value = {}
+        install(vars())
+        assert.is_true(access.run(site({ cc = js_cc() }), { ip = '203.0.113.9' }), 'the first view of a JS challenge is shown')
     end)
 end)

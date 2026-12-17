@@ -36,6 +36,8 @@ function M.validate(value)
     for _, name in ipairs({ 'sites', 'streams', 'error_pages' }) do
         assert(type(value[name]) == 'table', 'POLICY_COLLECTION_INVALID')
     end
+    -- M7-04: present only when the operator configured the firewall.
+    if value.firewall ~= nil then require('cdn.cc.schema').firewall(value.firewall) end
     local ids, domains, listens, package_limits = {}, {}, {}, {}
     for _, site in ipairs(value.sites) do
         local allowed = { id = true, user_id = true, user_package_id = true, hosts = true,

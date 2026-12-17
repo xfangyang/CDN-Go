@@ -124,7 +124,7 @@ func (b Bundle) Validate() error {
 	if _, err := nginxsetting.Resolve(b.Nginx); err != nil {
 		return ErrInvalid
 	}
-	if b.Nginx == nil || b.Firewall == nil || len(b.Firewall) != 0 || b.ErrorPages == nil || ValidateErrorPages(b.ErrorPages) != nil || b.Sites == nil || b.Streams == nil || b.Certificates == nil || b.CC == nil || len(b.CC) != 0 || b.ACL == nil || len(b.ACL) != 0 || b.WAFLibraries == nil || len(b.WAFLibraries) != 0 {
+	if b.Nginx == nil || b.Firewall == nil || ValidateFirewall(b.Firewall) != nil || b.ErrorPages == nil || ValidateErrorPages(b.ErrorPages) != nil || b.Sites == nil || b.Streams == nil || b.Certificates == nil || b.CC == nil || len(b.CC) != 0 || b.ACL == nil || len(b.ACL) != 0 || b.WAFLibraries == nil || len(b.WAFLibraries) != 0 {
 		return ErrInvalid
 	}
 	if b.SchemaVersion == SchemaVersion {

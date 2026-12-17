@@ -95,6 +95,8 @@ local function cidr(text)
     if bits < 0 or bits > maximum then return nil end
     return base, bits
 end
+M.cidr = cidr
+M.in_prefix = in_prefix
 
 local function lower(value) return value and value:lower() or '' end
 local function upper(value) return value and value:upper() or '' end
