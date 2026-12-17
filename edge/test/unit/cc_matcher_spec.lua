@@ -1,5 +1,5 @@
 -- M7-02 / R-ACL-01 / R-CC-01: the Lua matcher answers the same shared cases as the Go reference.
-require('lua_json')
+require('test.unit.lua_json')
 local json = require('dkjson')
 local matcher = require('cdn.cc.matcher')
 

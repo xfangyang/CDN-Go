@@ -24,4 +24,7 @@ files["lua/cdn/metering_rpc.lua"] = { globals = { "ngx" } }
 for _, module in ipairs({ "acme", "cache", "l2", "l2_schema", "proxy", "site_rules" }) do
     files["lua/cdn/" .. module .. ".lua"] = { globals = { "ngx" } }
 end
-files["lua/cdn/cc/*.lua"] = { globals = { "ngx" } }
+-- M7-02: CC challenge pages and tables carry long literal lines.
+files["lua/cdn/cc/*.lua"] = { globals = { "ngx" }, max_line_length = 170 }
+files["test/unit/cc_*.lua"] = { std = "luajit+busted", max_line_length = 170 }
+files["test/unit/sha256_pure.lua"] = { max_line_length = 170 }
