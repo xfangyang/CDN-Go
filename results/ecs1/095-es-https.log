@@ -1,0 +1,38 @@
+== es.env var names
+CDN_MASTER_ES_URL
+CDN_MASTER_ES_CA_FILE
+CDN_MASTER_ES_USERNAME
+CDN_MASTER_ES_PASSWORD
+es-ca.pem
+es.env
+files
+fixture.yaml.bak-testca
+license-releases
+license-test-only-initial.txt
+license-test-only-keys.json
+license-test-only-release.pem
+license-test-only-signing.pem
+master-test-only-config-signing.pem
+master-test-only-file-url.key
+master-test-only-keys.json
+postgres.env
+postgres-password
+prepare-es.log
+test-only-browser-ca.pem
+test-only-node-artifacts
+CDN_MASTER_ES_PASSWORD
+CDN_MASTER_ES_CA_FILE
+CDN_MASTER_ES_URL
+CDN_MASTER_ES_USERNAME
+user set: yes  pass set: yes
+== health
+{"cluster_name":"docker-cluster","status":"green","timed_out":false,"number_of_nodes":1,"number_of_data_nodes":1,"active_primary_shards":8,"active_shards":8,"relocating_shards":0,"initializing_shards":0,"unassigned_shards":0,"unassigned_primary_shards":0,"delayed_unassigned_shards":0,"number_of_pend
+== data streams
+index                                   docs.count store.size
+.ds-cdn-stat-minute-2026.12.16-000001           70    124.2kb
+.ds-cdn-waf-2026.12.16-000001                    0       249b
+.ds-cdn-access-2026.12.16-000001              1057    945.2kb
+.ds-cdn-node-metric-2026.12.16-000001         4930      3.9mb
+.ds-cdn-stream-access-2026.12.16-000001          0       249b
+== access doc count
+{"count":1057,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
