@@ -124,7 +124,37 @@ onMounted(captcha);
         data-testid="user-auth-success"
       />
 
-      <a-space class="my-4">
+      <!-- D1：验证码图片放在固定高度的按钮之外，避免撑出卡片。 -->
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <img
+          v-if="image"
+          :src="image"
+          :alt="$t('account.captcha')"
+          class="h-20 max-w-full rounded"
+          data-testid="user-captcha"
+        />
+        <a-button
+          type="link"
+          :loading="loading"
+          data-testid="user-captcha-refresh"
+          @click="captcha"
+        >
+          {{ $t('account.refreshCaptcha') }}
+        </a-button>
+      </div>
+
+      <a-button
+        type="primary"
+        block
+        :loading="mutation.isPending.value"
+        :disabled="!captchaId || loading"
+        data-testid="user-login-submit"
+        @click="submit"
+      >
+        {{ $t('account.login') }}
+      </a-button>
+
+      <a-space class="mt-4">
         <router-link to="/auth/register" data-testid="user-register-link">
           {{ $t('registration.register') }}
         </router-link>
@@ -133,30 +163,6 @@ onMounted(captcha);
           {{ $t('registration.forgot') }}
         </router-link>
       </a-space>
-
-      <a-button
-        :loading="loading"
-        data-testid="user-captcha-refresh"
-        @click="captcha"
-      >
-        {{ $t('account.refreshCaptcha') }}
-        <img
-          v-if="image"
-          :src="image"
-          :alt="$t('account.captcha')"
-          data-testid="user-captcha"
-        />
-      </a-button>
-
-      <a-button
-        type="primary"
-        :loading="mutation.isPending.value"
-        :disabled="!captchaId || loading"
-        data-testid="user-login-submit"
-        @click="submit"
-      >
-        {{ $t('account.login') }}
-      </a-button>
     </a-card>
   </Page>
 </template>
