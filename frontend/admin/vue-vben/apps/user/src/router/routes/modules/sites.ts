@@ -23,6 +23,12 @@ export default [
     component: () => import('#/views/cc/index.vue'),
   },
   {
+    path: 'acl',
+    name: 'UserAcl',
+    meta: userPageMeta('my-acl'),
+    component: () => import('#/views/acl/index.vue'),
+  },
+  {
     path: 'certificates',
     name: 'UserCertificates',
     meta: userPageMeta('my-certificates'),

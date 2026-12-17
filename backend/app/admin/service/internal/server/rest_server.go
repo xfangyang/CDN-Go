@@ -363,6 +363,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnUserV1.RegisterMyStreamServiceHTTPServer(srv, services.accounts.MyStreams)
 	cdnAdminV1.RegisterCcServiceHTTPServer(srv, services.accounts.Cc)
 	cdnUserV1.RegisterMyCcServiceHTTPServer(srv, services.accounts.MyCc)
+	cdnAdminV1.RegisterAclServiceHTTPServer(srv, services.accounts.Acl)
+	cdnUserV1.RegisterMyAclServiceHTTPServer(srv, services.accounts.MyAcl)
 	cdnAdminV1.RegisterCertificateServiceHTTPServer(srv, services.accounts.Certificates)
 	cdnUserV1.RegisterMyCertificateServiceHTTPServer(srv, services.accounts.MyCertificates)
 	cdnUserV1.RegisterMyDNSAPIServiceHTTPServer(srv, services.accounts.MyDNSAPIs)
@@ -427,6 +429,8 @@ type AccountServices struct {
 	MyStreams          *service.MyStreamService
 	Cc                 *service.CcService
 	MyCc               *service.MyCcService
+	Acl                *service.AclService
+	MyAcl              *service.MyAclService
 	Certificates       *service.CertificateService
 	MyCertificates     *service.MyCertificateService
 	MyDNSAPIs          *service.MyDNSAPIService

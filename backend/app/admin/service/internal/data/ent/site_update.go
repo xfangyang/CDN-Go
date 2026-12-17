@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/acl"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
@@ -71,6 +72,26 @@ func (_u *SiteUpdate) SetNillableGroupID(v *uint64) *SiteUpdate {
 // ClearGroupID clears the value of the "group_id" field.
 func (_u *SiteUpdate) ClearGroupID() *SiteUpdate {
 	_u.mutation.ClearGroupID()
+	return _u
+}
+
+// SetACLID sets the "acl_id" field.
+func (_u *SiteUpdate) SetACLID(v uint64) *SiteUpdate {
+	_u.mutation.SetACLID(v)
+	return _u
+}
+
+// SetNillableACLID sets the "acl_id" field if the given value is not nil.
+func (_u *SiteUpdate) SetNillableACLID(v *uint64) *SiteUpdate {
+	if v != nil {
+		_u.SetACLID(*v)
+	}
+	return _u
+}
+
+// ClearACLID clears the value of the "acl_id" field.
+func (_u *SiteUpdate) ClearACLID() *SiteUpdate {
+	_u.mutation.ClearACLID()
 	return _u
 }
 
@@ -292,6 +313,11 @@ func (_u *SiteUpdate) SetGroup(v *SiteGroup) *SiteUpdate {
 	return _u.SetGroupID(v.ID)
 }
 
+// SetACL sets the "acl" edge to the Acl entity.
+func (_u *SiteUpdate) SetACL(v *Acl) *SiteUpdate {
+	return _u.SetACLID(v.ID)
+}
+
 // AddDomainIDs adds the "domains" edge to the SiteDomain entity by IDs.
 func (_u *SiteUpdate) AddDomainIDs(ids ...uint64) *SiteUpdate {
 	_u.mutation.AddDomainIDs(ids...)
@@ -321,6 +347,12 @@ func (_u *SiteUpdate) ClearUserPackage() *SiteUpdate {
 // ClearGroup clears the "group" edge to the SiteGroup entity.
 func (_u *SiteUpdate) ClearGroup() *SiteUpdate {
 	_u.mutation.ClearGroup()
+	return _u
+}
+
+// ClearACL clears the "acl" edge to the Acl entity.
+func (_u *SiteUpdate) ClearACL() *SiteUpdate {
+	_u.mutation.ClearACL()
 	return _u
 }
 
@@ -391,6 +423,11 @@ func (_u *SiteUpdate) check() error {
 	if v, ok := _u.mutation.GroupID(); ok {
 		if err := site.GroupIDValidator(v); err != nil {
 			return &ValidationError{Name: "group_id", err: fmt.Errorf(`ent: validator failed for field "Site.group_id": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ACLID(); ok {
+		if err := site.ACLIDValidator(v); err != nil {
+			return &ValidationError{Name: "acl_id", err: fmt.Errorf(`ent: validator failed for field "Site.acl_id": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Status(); ok {
@@ -567,6 +604,35 @@ func (_u *SiteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ACLCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.ACLTable,
+			Columns: []string{site.ACLColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(acl.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ACLIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.ACLTable,
+			Columns: []string{site.ACLColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(acl.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.DomainsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -671,6 +737,26 @@ func (_u *SiteUpdateOne) SetNillableGroupID(v *uint64) *SiteUpdateOne {
 // ClearGroupID clears the value of the "group_id" field.
 func (_u *SiteUpdateOne) ClearGroupID() *SiteUpdateOne {
 	_u.mutation.ClearGroupID()
+	return _u
+}
+
+// SetACLID sets the "acl_id" field.
+func (_u *SiteUpdateOne) SetACLID(v uint64) *SiteUpdateOne {
+	_u.mutation.SetACLID(v)
+	return _u
+}
+
+// SetNillableACLID sets the "acl_id" field if the given value is not nil.
+func (_u *SiteUpdateOne) SetNillableACLID(v *uint64) *SiteUpdateOne {
+	if v != nil {
+		_u.SetACLID(*v)
+	}
+	return _u
+}
+
+// ClearACLID clears the value of the "acl_id" field.
+func (_u *SiteUpdateOne) ClearACLID() *SiteUpdateOne {
+	_u.mutation.ClearACLID()
 	return _u
 }
 
@@ -892,6 +978,11 @@ func (_u *SiteUpdateOne) SetGroup(v *SiteGroup) *SiteUpdateOne {
 	return _u.SetGroupID(v.ID)
 }
 
+// SetACL sets the "acl" edge to the Acl entity.
+func (_u *SiteUpdateOne) SetACL(v *Acl) *SiteUpdateOne {
+	return _u.SetACLID(v.ID)
+}
+
 // AddDomainIDs adds the "domains" edge to the SiteDomain entity by IDs.
 func (_u *SiteUpdateOne) AddDomainIDs(ids ...uint64) *SiteUpdateOne {
 	_u.mutation.AddDomainIDs(ids...)
@@ -921,6 +1012,12 @@ func (_u *SiteUpdateOne) ClearUserPackage() *SiteUpdateOne {
 // ClearGroup clears the "group" edge to the SiteGroup entity.
 func (_u *SiteUpdateOne) ClearGroup() *SiteUpdateOne {
 	_u.mutation.ClearGroup()
+	return _u
+}
+
+// ClearACL clears the "acl" edge to the Acl entity.
+func (_u *SiteUpdateOne) ClearACL() *SiteUpdateOne {
+	_u.mutation.ClearACL()
 	return _u
 }
 
@@ -1004,6 +1101,11 @@ func (_u *SiteUpdateOne) check() error {
 	if v, ok := _u.mutation.GroupID(); ok {
 		if err := site.GroupIDValidator(v); err != nil {
 			return &ValidationError{Name: "group_id", err: fmt.Errorf(`ent: validator failed for field "Site.group_id": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ACLID(); ok {
+		if err := site.ACLIDValidator(v); err != nil {
+			return &ValidationError{Name: "acl_id", err: fmt.Errorf(`ent: validator failed for field "Site.acl_id": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Status(); ok {
@@ -1190,6 +1292,35 @@ func (_u *SiteUpdateOne) sqlSave(ctx context.Context) (_node *Site, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(sitegroup.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ACLCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.ACLTable,
+			Columns: []string{site.ACLColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(acl.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ACLIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.ACLTable,
+			Columns: []string{site.ACLColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(acl.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

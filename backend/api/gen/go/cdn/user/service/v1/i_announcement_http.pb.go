@@ -31,11 +31,11 @@ type AnnouncementServiceHTTPServer interface {
 
 func RegisterAnnouncementServiceHTTPServer(s *http.Server, srv AnnouncementServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/announcements", _AnnouncementService_List0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/announcements", _AnnouncementService_List1_HTTP_Handler(srv))
 	r.GET("/api/user/v1/announcements/{id}", _AnnouncementService_Get0_HTTP_Handler(srv))
 }
 
-func _AnnouncementService_List0_HTTP_Handler(srv AnnouncementServiceHTTPServer) func(ctx http.Context) error {
+func _AnnouncementService_List1_HTTP_Handler(srv AnnouncementServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

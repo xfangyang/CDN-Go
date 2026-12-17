@@ -693,6 +693,10 @@ func (m *Site) validate(all bool) error {
 
 	}
 
+	if m.AclId != nil {
+		// no validation rules for AclId
+	}
+
 	if len(errors) > 0 {
 		return SiteMultiError(errors)
 	}

@@ -32,6 +32,30 @@ func (f AccountSecurityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccountSecurityMutation", m)
 }
 
+// The AclFunc type is an adapter to allow the use of ordinary
+// function as Acl mutator.
+type AclFunc func(context.Context, *ent.ACLMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AclFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ACLMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ACLMutation", m)
+}
+
+// The AclRuleFunc type is an adapter to allow the use of ordinary
+// function as AclRule mutator.
+type AclRuleFunc func(context.Context, *ent.AclRuleMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AclRuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AclRuleMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AclRuleMutation", m)
+}
+
 // The AnnouncementFunc type is an adapter to allow the use of ordinary
 // function as Announcement mutator.
 type AnnouncementFunc func(context.Context, *ent.AnnouncementMutation) (ent.Value, error)

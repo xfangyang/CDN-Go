@@ -80,6 +80,11 @@ func GroupID(v uint64) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldGroupID, v))
 }
 
+// ACLID applies equality check predicate on the "acl_id" field. It's identical to ACLIDEQ.
+func ACLID(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldACLID, v))
+}
+
 // HTTPEnabled applies equality check predicate on the "http_enabled" field. It's identical to HTTPEnabledEQ.
 func HTTPEnabled(v bool) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldHTTPEnabled, v))
@@ -288,6 +293,36 @@ func GroupIDIsNil() predicate.Site {
 // GroupIDNotNil applies the NotNil predicate on the "group_id" field.
 func GroupIDNotNil() predicate.Site {
 	return predicate.Site(sql.FieldNotNull(FieldGroupID))
+}
+
+// ACLIDEQ applies the EQ predicate on the "acl_id" field.
+func ACLIDEQ(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldACLID, v))
+}
+
+// ACLIDNEQ applies the NEQ predicate on the "acl_id" field.
+func ACLIDNEQ(v uint64) predicate.Site {
+	return predicate.Site(sql.FieldNEQ(FieldACLID, v))
+}
+
+// ACLIDIn applies the In predicate on the "acl_id" field.
+func ACLIDIn(vs ...uint64) predicate.Site {
+	return predicate.Site(sql.FieldIn(FieldACLID, vs...))
+}
+
+// ACLIDNotIn applies the NotIn predicate on the "acl_id" field.
+func ACLIDNotIn(vs ...uint64) predicate.Site {
+	return predicate.Site(sql.FieldNotIn(FieldACLID, vs...))
+}
+
+// ACLIDIsNil applies the IsNil predicate on the "acl_id" field.
+func ACLIDIsNil() predicate.Site {
+	return predicate.Site(sql.FieldIsNull(FieldACLID))
+}
+
+// ACLIDNotNil applies the NotNil predicate on the "acl_id" field.
+func ACLIDNotNil() predicate.Site {
+	return predicate.Site(sql.FieldNotNull(FieldACLID))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.
@@ -643,6 +678,29 @@ func HasGroup() predicate.Site {
 func HasGroupWith(preds ...predicate.SiteGroup) predicate.Site {
 	return predicate.Site(func(s *sql.Selector) {
 		step := newGroupStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasACL applies the HasEdge predicate on the "acl" edge.
+func HasACL() predicate.Site {
+	return predicate.Site(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ACLTable, ACLColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasACLWith applies the HasEdge predicate on the "acl" edge with a given conditions (other predicates).
+func HasACLWith(preds ...predicate.Acl) predicate.Site {
+	return predicate.Site(func(s *sql.Selector) {
+		step := newACLStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -38,14 +38,14 @@ type AreaServiceHTTPServer interface {
 
 func RegisterAreaServiceHTTPServer(s *http.Server, srv AreaServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/areas", _AreaService_List1_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/areas", _AreaService_List2_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/areas/{id}", _AreaService_Get1_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/areas", _AreaService_Create1_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/areas/{id}", _AreaService_Update1_HTTP_Handler(srv))
-	r.DELETE("/api/admin/v1/areas/{id}", _AreaService_Delete0_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/areas", _AreaService_Create2_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/areas/{id}", _AreaService_Update2_HTTP_Handler(srv))
+	r.DELETE("/api/admin/v1/areas/{id}", _AreaService_Delete1_HTTP_Handler(srv))
 }
 
-func _AreaService_List1_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Context) error {
+func _AreaService_List2_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -86,7 +86,7 @@ func _AreaService_Get1_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Con
 	}
 }
 
-func _AreaService_Create1_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Context) error {
+func _AreaService_Create2_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateAreaRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -108,7 +108,7 @@ func _AreaService_Create1_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.
 	}
 }
 
-func _AreaService_Update1_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Context) error {
+func _AreaService_Update2_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdateAreaRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -133,7 +133,7 @@ func _AreaService_Update1_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.
 	}
 }
 
-func _AreaService_Delete0_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Context) error {
+func _AreaService_Delete1_HTTP_Handler(srv AreaServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetAreaRequest
 		if err := ctx.BindQuery(&in); err != nil {

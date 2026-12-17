@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/acl"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
@@ -76,6 +77,20 @@ func (_c *SiteCreate) SetGroupID(v uint64) *SiteCreate {
 func (_c *SiteCreate) SetNillableGroupID(v *uint64) *SiteCreate {
 	if v != nil {
 		_c.SetGroupID(*v)
+	}
+	return _c
+}
+
+// SetACLID sets the "acl_id" field.
+func (_c *SiteCreate) SetACLID(v uint64) *SiteCreate {
+	_c.mutation.SetACLID(v)
+	return _c
+}
+
+// SetNillableACLID sets the "acl_id" field if the given value is not nil.
+func (_c *SiteCreate) SetNillableACLID(v *uint64) *SiteCreate {
+	if v != nil {
+		_c.SetACLID(*v)
 	}
 	return _c
 }
@@ -246,6 +261,11 @@ func (_c *SiteCreate) SetGroup(v *SiteGroup) *SiteCreate {
 	return _c.SetGroupID(v.ID)
 }
 
+// SetACL sets the "acl" edge to the Acl entity.
+func (_c *SiteCreate) SetACL(v *Acl) *SiteCreate {
+	return _c.SetACLID(v.ID)
+}
+
 // AddDomainIDs adds the "domains" edge to the SiteDomain entity by IDs.
 func (_c *SiteCreate) AddDomainIDs(ids ...uint64) *SiteCreate {
 	_c.mutation.AddDomainIDs(ids...)
@@ -381,6 +401,11 @@ func (_c *SiteCreate) check() error {
 	if v, ok := _c.mutation.GroupID(); ok {
 		if err := site.GroupIDValidator(v); err != nil {
 			return &ValidationError{Name: "group_id", err: fmt.Errorf(`ent: validator failed for field "Site.group_id": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ACLID(); ok {
+		if err := site.ACLIDValidator(v); err != nil {
+			return &ValidationError{Name: "acl_id", err: fmt.Errorf(`ent: validator failed for field "Site.acl_id": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Status(); !ok {
@@ -573,6 +598,23 @@ func (_c *SiteCreate) createSpec() (*Site, *sqlgraph.CreateSpec) {
 		_node.GroupID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.ACLIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   site.ACLTable,
+			Columns: []string{site.ACLColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(acl.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ACLID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.DomainsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -680,6 +722,24 @@ func (u *SiteUpsert) UpdateGroupID() *SiteUpsert {
 // ClearGroupID clears the value of the "group_id" field.
 func (u *SiteUpsert) ClearGroupID() *SiteUpsert {
 	u.SetNull(site.FieldGroupID)
+	return u
+}
+
+// SetACLID sets the "acl_id" field.
+func (u *SiteUpsert) SetACLID(v uint64) *SiteUpsert {
+	u.Set(site.FieldACLID, v)
+	return u
+}
+
+// UpdateACLID sets the "acl_id" field to the value that was provided on create.
+func (u *SiteUpsert) UpdateACLID() *SiteUpsert {
+	u.SetExcluded(site.FieldACLID)
+	return u
+}
+
+// ClearACLID clears the value of the "acl_id" field.
+func (u *SiteUpsert) ClearACLID() *SiteUpsert {
+	u.SetNull(site.FieldACLID)
 	return u
 }
 
@@ -969,6 +1029,27 @@ func (u *SiteUpsertOne) UpdateGroupID() *SiteUpsertOne {
 func (u *SiteUpsertOne) ClearGroupID() *SiteUpsertOne {
 	return u.Update(func(s *SiteUpsert) {
 		s.ClearGroupID()
+	})
+}
+
+// SetACLID sets the "acl_id" field.
+func (u *SiteUpsertOne) SetACLID(v uint64) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetACLID(v)
+	})
+}
+
+// UpdateACLID sets the "acl_id" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdateACLID() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateACLID()
+	})
+}
+
+// ClearACLID clears the value of the "acl_id" field.
+func (u *SiteUpsertOne) ClearACLID() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearACLID()
 	})
 }
 
@@ -1455,6 +1536,27 @@ func (u *SiteUpsertBulk) UpdateGroupID() *SiteUpsertBulk {
 func (u *SiteUpsertBulk) ClearGroupID() *SiteUpsertBulk {
 	return u.Update(func(s *SiteUpsert) {
 		s.ClearGroupID()
+	})
+}
+
+// SetACLID sets the "acl_id" field.
+func (u *SiteUpsertBulk) SetACLID(v uint64) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetACLID(v)
+	})
+}
+
+// UpdateACLID sets the "acl_id" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdateACLID() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateACLID()
+	})
+}
+
+// ClearACLID clears the value of the "acl_id" field.
+func (u *SiteUpsertBulk) ClearACLID() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearACLID()
 	})
 }
 

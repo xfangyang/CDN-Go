@@ -68,6 +68,73 @@ var (
 			},
 		},
 	}
+	// CdnACLColumns holds the columns for the "cdn_acl" table.
+	CdnACLColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "name", Type: field.TypeString, Size: 64},
+		{Name: "default_action", Type: field.TypeEnum, Enums: []string{"ALLOW", "DENY"}, Default: "ALLOW"},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "remark", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnACLTable holds the schema information for the "cdn_acl" table.
+	CdnACLTable = &schema.Table{
+		Name:       "cdn_acl",
+		Columns:    CdnACLColumns,
+		PrimaryKey: []*schema.Column{CdnACLColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "acl_user_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnACLColumns[3], CdnACLColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "acl_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnACLColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NULL",
+				},
+			},
+		},
+	}
+	// CdnACLRuleColumns holds the columns for the "cdn_acl_rule" table.
+	CdnACLRuleColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "conditions", Type: field.TypeJSON},
+		{Name: "action", Type: field.TypeEnum, Enums: []string{"ALLOW", "DENY"}},
+		{Name: "sort", Type: field.TypeInt, Default: 0},
+		{Name: "acl_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnACLRuleTable holds the schema information for the "cdn_acl_rule" table.
+	CdnACLRuleTable = &schema.Table{
+		Name:       "cdn_acl_rule",
+		Columns:    CdnACLRuleColumns,
+		PrimaryKey: []*schema.Column{CdnACLRuleColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_acl_rule_cdn_acl_acl",
+				Columns:    []*schema.Column{CdnACLRuleColumns[6]},
+				RefColumns: []*schema.Column{CdnACLColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "aclrule_acl_id_sort",
+				Unique:  false,
+				Columns: []*schema.Column{CdnACLRuleColumns[6], CdnACLRuleColumns[5]},
+			},
+		},
+	}
 	// CdnAnnouncementColumns holds the columns for the "cdn_announcement" table.
 	CdnAnnouncementColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -5010,6 +5077,7 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
 		{Name: "user_package_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
 		{Name: "group_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "acl_id", Type: field.TypeUint64, Nullable: true, SchemaType: map[string]string{"postgres": "bigint"}},
 	}
 	// CdnSiteTable holds the schema information for the "cdn_site" table.
 	CdnSiteTable = &schema.Table{
@@ -5028,6 +5096,12 @@ var (
 				Columns:    []*schema.Column{CdnSiteColumns[18]},
 				RefColumns: []*schema.Column{CdnSiteGroupColumns[0]},
 				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "cdn_site_cdn_acl_acl",
+				Columns:    []*schema.Column{CdnSiteColumns[19]},
+				RefColumns: []*schema.Column{CdnACLColumns[0]},
+				OnDelete:   schema.Restrict,
 			},
 		},
 		Indexes: []*schema.Index{
@@ -5048,6 +5122,14 @@ var (
 				Name:    "site_group_id",
 				Unique:  false,
 				Columns: []*schema.Column{CdnSiteColumns[18]},
+			},
+			{
+				Name:    "site_acl_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSiteColumns[19]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "acl_id IS NOT NULL",
+				},
 			},
 		},
 	}
@@ -6371,6 +6453,8 @@ var (
 	Tables = []*schema.Table{
 		SysAccessKeysTable,
 		CdnAccountSecurityTable,
+		CdnACLTable,
+		CdnACLRuleTable,
 		CdnAnnouncementTable,
 		SysApisTable,
 		SysAPIAuditLogsTable,
@@ -6525,6 +6609,13 @@ func init() {
 	}
 	CdnAccountSecurityTable.Annotation.Checks = map[string]string{
 		"cdn_account_security_version_check": "version > 0",
+	}
+	CdnACLTable.Annotation = &entsql.Annotation{
+		Table: "cdn_acl",
+	}
+	CdnACLRuleTable.ForeignKeys[0].RefTable = CdnACLTable
+	CdnACLRuleTable.Annotation = &entsql.Annotation{
+		Table: "cdn_acl_rule",
 	}
 	CdnAnnouncementTable.Annotation = &entsql.Annotation{
 		Table: "cdn_announcement",
@@ -7150,6 +7241,7 @@ func init() {
 	}
 	CdnSiteTable.ForeignKeys[0].RefTable = CdnUserPackageTable
 	CdnSiteTable.ForeignKeys[1].RefTable = CdnSiteGroupTable
+	CdnSiteTable.ForeignKeys[2].RefTable = CdnACLTable
 	CdnSiteTable.Annotation = &entsql.Annotation{
 		Table: "cdn_site",
 	}

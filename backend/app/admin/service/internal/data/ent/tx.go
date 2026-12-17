@@ -18,6 +18,10 @@ type Tx struct {
 	AccessKey *AccessKeyClient
 	// AccountSecurity is the client for interacting with the AccountSecurity builders.
 	AccountSecurity *AccountSecurityClient
+	// Acl is the client for interacting with the Acl builders.
+	Acl *ACLClient
+	// AclRule is the client for interacting with the AclRule builders.
+	AclRule *AclRuleClient
 	// Announcement is the client for interacting with the Announcement builders.
 	Announcement *AnnouncementClient
 	// Api is the client for interacting with the Api builders.
@@ -431,6 +435,8 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.AccessKey = NewAccessKeyClient(tx.config)
 	tx.AccountSecurity = NewAccountSecurityClient(tx.config)
+	tx.Acl = NewACLClient(tx.config)
+	tx.AclRule = NewAclRuleClient(tx.config)
 	tx.Announcement = NewAnnouncementClient(tx.config)
 	tx.Api = NewAPIClient(tx.config)
 	tx.ApiAuditLog = NewApiAuditLogClient(tx.config)

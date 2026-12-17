@@ -974,7 +974,9 @@ type Site struct {
 	// HTTPS tab; applies once a certificate is bound. / §9.9 HTTPS 设置
 	Https *SiteHTTPS `protobuf:"bytes,18,opt,name=https,proto3,oneof" json:"https,omitempty"`
 	// 高级设置 subset: WebSocket, hotlink, headers, error pages, URL redirects. / §9.9, M6-03
-	Advanced      *SiteAdvanced          `protobuf:"bytes,19,opt,name=advanced,proto3,oneof" json:"advanced,omitempty"`
+	Advanced *SiteAdvanced `protobuf:"bytes,19,opt,name=advanced,proto3,oneof" json:"advanced,omitempty"`
+	// The ACL applied to every request of the site; 0 or unset means none. / §9.9 访问控制, R-ACL-02
+	AclId         *uint64                `protobuf:"varint,20,opt,name=acl_id,json=aclId,proto3,oneof" json:"acl_id,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1142,6 +1144,13 @@ func (x *Site) GetAdvanced() *SiteAdvanced {
 		return x.Advanced
 	}
 	return nil
+}
+
+func (x *Site) GetAclId() uint64 {
+	if x != nil && x.AclId != nil {
+		return *x.AclId
+	}
+	return 0
 }
 
 func (x *Site) GetCreatedAt() *timestamppb.Timestamp {
@@ -3476,7 +3485,7 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\x0fSiteHealthCheck\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1a\n" +
-	"\bstatuses\x18\x03 \x03(\rR\bstatuses\"\x9e\b\n" +
+	"\bstatuses\x18\x03 \x03(\rR\bstatuses\"\xc5\b\n" +
 	"\x04Site\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1c\n" +
 	"\auser_id\x18\x02 \x01(\x04H\x00R\x06userId\x88\x01\x01\x12+\n" +
@@ -3500,7 +3509,9 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\vcache_rules\x18\x11 \x03(\v2\x1d.cdn.service.v1.SiteCacheRuleR\n" +
 	"cacheRules\x124\n" +
 	"\x05https\x18\x12 \x01(\v2\x19.cdn.service.v1.SiteHTTPSH\bR\x05https\x88\x01\x01\x12=\n" +
-	"\badvanced\x18\x13 \x01(\v2\x1c.cdn.service.v1.SiteAdvancedH\tR\badvanced\x88\x01\x01\x12:\n" +
+	"\badvanced\x18\x13 \x01(\v2\x1c.cdn.service.v1.SiteAdvancedH\tR\badvanced\x88\x01\x01\x12\x1a\n" +
+	"\x06acl_id\x18\x14 \x01(\x04H\n" +
+	"R\x05aclId\x88\x01\x01\x12:\n" +
 	"\n" +
 	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12:\n" +
 	"\n" +
@@ -3515,7 +3526,8 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\a_originB\t\n" +
 	"\a_remarkB\b\n" +
 	"\x06_httpsB\v\n" +
-	"\t_advanced\"\xda\x02\n" +
+	"\t_advancedB\t\n" +
+	"\a_acl_id\"\xda\x02\n" +
 	"\tSiteHTTPS\x12\x1f\n" +
 	"\vforce_https\x18\x01 \x01(\bR\n" +
 	"forceHttps\x12(\n" +

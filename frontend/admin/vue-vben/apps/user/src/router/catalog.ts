@@ -63,6 +63,12 @@ export const userPageCatalog = [
     title: 'cc.title',
   },
   {
+    key: 'my-acl',
+    path: '/acl',
+    permission: 'cdn:my-acl:view',
+    title: 'acl.title',
+  },
+  {
     key: 'my-certificates',
     path: '/certificates',
     permission: 'cdn:my-certificate:view',

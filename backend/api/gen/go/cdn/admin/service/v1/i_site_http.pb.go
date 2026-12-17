@@ -64,13 +64,13 @@ type SiteServiceHTTPServer interface {
 
 func RegisterSiteServiceHTTPServer(s *http.Server, srv SiteServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/sites", _SiteService_List28_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/sites", _SiteService_List29_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/sites/{id}", _SiteService_Get29_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/sites", _SiteService_Create19_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/sites/{id}", _SiteService_Update20_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/sites", _SiteService_Create20_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/sites/{id}", _SiteService_Update21_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/sites/{id}/enable", _SiteService_Enable3_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/sites/{id}/disable", _SiteService_Disable3_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/sites/{id}/delete", _SiteService_Delete11_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/sites/{id}/delete", _SiteService_Delete12_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/sites/batch", _SiteService_BatchCreate0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/site-groups", _SiteService_ListGroups0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/site-groups", _SiteService_CreateGroup0_HTTP_Handler(srv))
@@ -84,7 +84,7 @@ func RegisterSiteServiceHTTPServer(s *http.Server, srv SiteServiceHTTPServer) {
 	r.GET("/api/admin/v1/sites/{id}/dns-check", _SiteService_CheckDns0_HTTP_Handler(srv))
 }
 
-func _SiteService_List28_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+func _SiteService_List29_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -125,7 +125,7 @@ func _SiteService_Get29_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Co
 	}
 }
 
-func _SiteService_Create19_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+func _SiteService_Create20_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateSiteRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -147,7 +147,7 @@ func _SiteService_Create19_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http
 	}
 }
 
-func _SiteService_Update20_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+func _SiteService_Update21_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdateSiteRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -222,7 +222,7 @@ func _SiteService_Disable3_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http
 	}
 }
 
-func _SiteService_Delete11_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+func _SiteService_Delete12_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.DeleteSiteRequest
 		if err := ctx.Bind(&in); err != nil {

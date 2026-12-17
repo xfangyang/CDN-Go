@@ -622,6 +622,142 @@ export type cdnservicev1_GetAccountLogRequest = {
   id: number | undefined;
 };
 
+export interface MyAclService {
+  List(
+    request: cdnservicev1_ListAclsRequest,
+  ): Promise<cdnservicev1_ListAclsResponse>;
+  Create(
+    request: cdnservicev1_CreateAclRequest,
+  ): Promise<cdnservicev1_Acl>;
+  Update(
+    request: cdnservicev1_UpdateAclRequest,
+  ): Promise<cdnservicev1_Acl>;
+  Delete(
+    request: cdnservicev1_DeleteAclRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createMyAclServiceClient(
+  transport: ClientTransport,
+): MyAclService {
+  return {
+    List(request) {
+      const path = `/api/user/v1/acls`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'MyAclService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListAclsResponse>;
+    },
+    Create(request) {
+      const path = `/api/user/v1/acls`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyAclService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_Acl>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/acls/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'MyAclService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_Acl>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/user/v1/acls/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyAclService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+// Admin portal: unset user_id lists system ACLs, a user ID lists that user's own.
+// User portal: the caller's own plus enabled system ACLs.
+export type cdnservicev1_ListAclsRequest = {
+  userId?: string;
+};
+
+export type cdnservicev1_ListAclsResponse = {
+  items: cdnservicev1_Acl[] | undefined;
+  // Count cap of the owner's ACLs (user portal and admin with user_id); 0 when not limited.
+  limit: string | undefined;
+  // Rules allowed in one ACL. / site.acl_rules
+  ruleLimit: string | undefined;
+};
+
+export type cdnservicev1_Acl = {
+  createdAt: undefined | wellKnownTimestamp;
+  // ALLOW or DENY: applies when no rule matches.
+  defaultAction: string | undefined;
+  enabled: boolean | undefined;
+  id: string | undefined;
+  name: string | undefined;
+  remark: string | undefined;
+  revision: string | undefined;
+  // In match order; order is kept as sent. At least one.
+  rules: cdnservicev1_AclRule[] | undefined;
+  system: boolean | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  // Sites using it: the caller's own sites on the user portal, all on the admin portal.
+  usedBySites: string | undefined;
+  userId?: string;
+};
+
+// One rule: every condition must hold ("且"); the first matching rule decides.
+export type cdnservicev1_AclRule = {
+  // ALLOW or DENY.
+  action: string | undefined;
+  // Same fields and operators as a CC matcher, without the count-type fields.
+  conditions: cdnservicev1_CcCondition[] | undefined;
+};
+
+// One "且" member of a matcher. field, op and the operator/field table are in §9.12.
+export type cdnservicev1_CcCondition = {
+  field: string | undefined;
+  // Header name; only for field "header".
+  key: string | undefined;
+  op: string | undefined;
+  // "Any of" for positive operators, "none of" for negated ones.
+  values: string[] | undefined;
+};
+
+export type cdnservicev1_CreateAclRequest = {
+  data: cdnservicev1_Acl | undefined;
+};
+
+export type cdnservicev1_UpdateAclRequest = {
+  data: cdnservicev1_Acl | undefined;
+  id: string | undefined;
+};
+
+export type cdnservicev1_DeleteAclRequest = {
+  id: string | undefined;
+};
+
 export interface AnnouncementService {
   List(
     request: pagination_PagingRequest,
@@ -1271,16 +1407,6 @@ export type cdnservicev1_CcMatcher = {
   usedByRules: string | undefined;
   // Unset for a system matcher.
   userId?: string;
-};
-
-// One "且" member of a matcher. field, op and the operator/field table are in §9.12.
-export type cdnservicev1_CcCondition = {
-  field: string | undefined;
-  // Header name; only for field "header".
-  key: string | undefined;
-  op: string | undefined;
-  // "Any of" for positive operators, "none of" for negated ones.
-  values: string[] | undefined;
 };
 
 export type cdnservicev1_CreateCcMatcherRequest = {
@@ -3539,6 +3665,8 @@ export type cdnservicev1_ListSitesResponse = {
 };
 
 export type cdnservicev1_Site = {
+  // The ACL applied to every request of the site; 0 or unset means none. / §9.9 访问控制, R-ACL-02
+  aclId?: string;
   // 高级设置 subset: WebSocket, hotlink, headers, error pages, URL redirects. / §9.9, M6-03
   advanced?: cdnservicev1_SiteAdvanced;
   // Matched top to bottom, first hit wins; empty means nothing is cached. / §9.9 缓存设置, R-SITE-06
@@ -5121,6 +5249,7 @@ export class ApiClient {
   private _announcementService?: AnnouncementService;
   private _customerMessageService?: CustomerMessageService;
   private _licenseModeService?: LicenseModeService;
+  private _myAclService?: MyAclService;
   private _myCacheTaskService?: MyCacheTaskService;
   private _myCcService?: MyCcService;
   private _myCertificateService?: MyCertificateService;
@@ -5158,6 +5287,10 @@ export class ApiClient {
 
   get licenseModeService(): LicenseModeService {
     return this._licenseModeService ??= createLicenseModeServiceClient(this._transport);
+  }
+
+  get myAclService(): MyAclService {
+    return this._myAclService ??= createMyAclServiceClient(this._transport);
   }
 
   get myCacheTaskService(): MyCacheTaskService {

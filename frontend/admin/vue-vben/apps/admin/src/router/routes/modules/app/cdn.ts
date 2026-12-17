@@ -323,6 +323,16 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'acl',
+        name: 'CdnAcl',
+        component: () => import('#/views/app/cdn/acl/index.vue'),
+        meta: {
+          title: $t('acl.title'),
+          icon: 'lucide:shield-check',
+          authority: ['cdn:acl:view'],
+        },
+      },
+      {
         path: 'certificates',
         name: 'CdnCertificates',
         component: () => import('#/views/app/cdn/certificate/index.vue'),

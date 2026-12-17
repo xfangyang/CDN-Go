@@ -1,6 +1,7 @@
 export { userApi } from './client';
 export * from './composables/account';
 export * from './composables/account-log';
+export * from './composables/acl';
 export * from './composables/auth';
 export * from './composables/cache-tasks';
 export * from './composables/cc';

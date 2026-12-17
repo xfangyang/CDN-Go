@@ -1,0 +1,42 @@
+{
+  "title": "Access control (ACL)",
+  "create": "New ACL",
+  "edit": "Edit ACL",
+  "delete": "Delete",
+  "deleteConfirm": "Delete this ACL? An ACL used by a website cannot be deleted.",
+  "name": "Name",
+  "scope": "Scope",
+  "system": "System",
+  "mine": "Mine",
+  "defaultAction": "Default action",
+  "defaultActionHelp": "Applies when no rule matches; a denied visitor gets a 403 page.",
+  "rules": "Rules",
+  "rulesHelp": "Rules are checked in order and the first match decides; the conditions of one rule must all hold. At least one rule is required.",
+  "ruleNo": "Rule {no}",
+  "ruleCount": "{count}",
+  "addRule": "Add rule",
+  "addCondition": "Add condition",
+  "up": "Up",
+  "down": "Down",
+  "remove": "Remove",
+  "usedBy": "Used by sites",
+  "enabled": "Enabled",
+  "on": "On",
+  "off": "Off",
+  "remark": "Remark",
+  "actions": "Actions",
+  "limitHint": "Up to {limit} ACLs, {rules} rules each",
+  "saveFailed": "Could not save. Please try again.",
+  "action": {
+    "ALLOW": "Allow",
+    "DENY": "Deny"
+  },
+  "problem": {
+    "name": "Enter a name.",
+    "noRules": "At least one rule is required.",
+    "tooManyRules": "Too many rules.",
+    "noConditions": "Every rule needs at least one condition.",
+    "headerName": "Enter the header name.",
+    "noValues": "Enter a value."
+  }
+}

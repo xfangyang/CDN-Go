@@ -31,11 +31,11 @@ type CacheTaskServiceHTTPServer interface {
 
 func RegisterCacheTaskServiceHTTPServer(s *http.Server, srv CacheTaskServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/cache-tasks", _CacheTaskService_List2_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/cache-tasks", _CacheTaskService_Create2_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/cache-tasks", _CacheTaskService_List3_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/cache-tasks", _CacheTaskService_Create3_HTTP_Handler(srv))
 }
 
-func _CacheTaskService_List2_HTTP_Handler(srv CacheTaskServiceHTTPServer) func(ctx http.Context) error {
+func _CacheTaskService_List3_HTTP_Handler(srv CacheTaskServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -54,7 +54,7 @@ func _CacheTaskService_List2_HTTP_Handler(srv CacheTaskServiceHTTPServer) func(c
 	}
 }
 
-func _CacheTaskService_Create2_HTTP_Handler(srv CacheTaskServiceHTTPServer) func(ctx http.Context) error {
+func _CacheTaskService_Create3_HTTP_Handler(srv CacheTaskServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateCacheTaskRequest
 		if err := ctx.Bind(&in); err != nil {

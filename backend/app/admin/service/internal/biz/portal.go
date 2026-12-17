@@ -65,6 +65,7 @@ func UserNavigation(a PortalAccess) (*pb.UserPortalNavigation, error) {
 		{Key: "my-sites", Path: "/sites", Permission: "cdn:my-site:view"},
 		{Key: "my-streams", Path: "/streams", Permission: "cdn:my-stream:view"},
 		{Key: "my-cc", Path: "/cc", Permission: "cdn:my-cc:view"},
+		{Key: "my-acl", Path: "/acl", Permission: "cdn:my-acl:view"},
 		{Key: "my-certificates", Path: "/certificates", Permission: "cdn:my-certificate:view"},
 		{Key: "my-dns-apis", Path: "/dns-apis", Permission: "cdn:my-certificate:view"},
 		{Key: "my-cache-tasks", Path: "/cache-tasks", Permission: "cdn:my-cache-task:view"},

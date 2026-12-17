@@ -38,14 +38,14 @@ type MyDNSAPIServiceHTTPServer interface {
 
 func RegisterMyDNSAPIServiceHTTPServer(s *http.Server, srv MyDNSAPIServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/dns-apis", _MyDNSAPIService_List8_HTTP_Handler(srv))
+	r.GET("/api/user/v1/dns-apis", _MyDNSAPIService_List9_HTTP_Handler(srv))
 	r.GET("/api/user/v1/dns-apis/{id}", _MyDNSAPIService_Get6_HTTP_Handler(srv))
-	r.POST("/api/user/v1/dns-apis", _MyDNSAPIService_Create4_HTTP_Handler(srv))
-	r.PUT("/api/user/v1/dns-apis/{id}", _MyDNSAPIService_Update4_HTTP_Handler(srv))
-	r.POST("/api/user/v1/dns-apis/{id}/delete", _MyDNSAPIService_Delete3_HTTP_Handler(srv))
+	r.POST("/api/user/v1/dns-apis", _MyDNSAPIService_Create5_HTTP_Handler(srv))
+	r.PUT("/api/user/v1/dns-apis/{id}", _MyDNSAPIService_Update5_HTTP_Handler(srv))
+	r.POST("/api/user/v1/dns-apis/{id}/delete", _MyDNSAPIService_Delete4_HTTP_Handler(srv))
 }
 
-func _MyDNSAPIService_List8_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
+func _MyDNSAPIService_List9_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -86,7 +86,7 @@ func _MyDNSAPIService_Get6_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx 
 	}
 }
 
-func _MyDNSAPIService_Create4_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
+func _MyDNSAPIService_Create5_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateUserDNSAPIRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -108,7 +108,7 @@ func _MyDNSAPIService_Create4_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(c
 	}
 }
 
-func _MyDNSAPIService_Update4_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
+func _MyDNSAPIService_Update5_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdateUserDNSAPIRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -133,7 +133,7 @@ func _MyDNSAPIService_Update4_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(c
 	}
 }
 
-func _MyDNSAPIService_Delete3_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
+func _MyDNSAPIService_Delete4_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.DeleteUserDNSAPIRequest
 		if err := ctx.Bind(&in); err != nil {

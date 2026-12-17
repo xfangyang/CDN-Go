@@ -170,6 +170,8 @@ message Site {
   optional SiteHTTPS https = 18;
   // 高级设置 subset: WebSocket, hotlink, headers, error pages, URL redirects. / §9.9, M6-03
   optional SiteAdvanced advanced = 19;
+  // The ACL applied to every request of the site; 0 or unset means none. / §9.9 访问控制, R-ACL-02
+  optional uint64 acl_id = 20 [json_name = "aclId"];
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
 }

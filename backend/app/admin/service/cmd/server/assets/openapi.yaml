@@ -222,6 +222,85 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/CreateAccessKeyResponse'
+    /api/admin/v1/acls:
+        get:
+            tags:
+                - AclService
+            operationId: AclService_List
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAclsResponse'
+        post:
+            tags:
+                - AclService
+            operationId: AclService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateAclRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Acl'
+    /api/admin/v1/acls/{id}:
+        put:
+            tags:
+                - AclService
+            operationId: AclService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateAclRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Acl'
+    /api/admin/v1/acls/{id}/delete:
+        post:
+            tags:
+                - AclService
+            operationId: AclService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteAclRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/admin/v1/announcements:
         get:
             tags:
@@ -13243,6 +13322,85 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserExistsResponse'
+    /api/user/v1/acls:
+        get:
+            tags:
+                - MyAclService
+            operationId: MyAclService_List
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAclsResponse'
+        post:
+            tags:
+                - MyAclService
+            operationId: MyAclService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateAclRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Acl'
+    /api/user/v1/acls/{id}:
+        put:
+            tags:
+                - MyAclService
+            operationId: MyAclService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateAclRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Acl'
+    /api/user/v1/acls/{id}/delete:
+        post:
+            tags:
+                - MyAclService
+            operationId: MyAclService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteAclRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/user/v1/announcements:
         get:
             tags:
@@ -16820,6 +16978,52 @@ components:
                     type: string
                     format: date-time
             description: Deliberately excludes request bodies, credentials, signatures and internal diagnostics.
+        Acl:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                name:
+                    type: string
+                defaultAction:
+                    type: string
+                    description: 'ALLOW or DENY: applies when no rule matches.'
+                enabled:
+                    type: boolean
+                remark:
+                    type: string
+                revision:
+                    type: string
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AclRule'
+                    description: In match order; order is kept as sent. At least one.
+                system:
+                    type: boolean
+                usedBySites:
+                    type: string
+                    description: 'Sites using it: the caller''s own sites on the user portal, all on the admin portal.'
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        AclRule:
+            type: object
+            properties:
+                conditions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CcCondition'
+                    description: Same fields and operators as a CC matcher, without the count-type fields.
+                action:
+                    type: string
+                    description: ALLOW or DENY.
+            description: 'One rule: every condition must hold ("且"); the first matching rule decides.'
         ActionDistributionResponse:
             type: object
             properties:
@@ -18324,6 +18528,11 @@ components:
                 secret:
                     type: string
             description: 创建访问凭证 - 回应（secret 仅本次明文返回，服务端只存 SHA-256 摘要）
+        CreateAclRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/Acl'
         CreateAnnouncementRequest:
             type: object
             properties:
@@ -19011,6 +19220,11 @@ components:
                     description: 空闲连接数
                     format: uint32
             description: 数据库信息
+        DeleteAclRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         DeleteCcObjectRequest:
             type: object
             properties:
@@ -20346,6 +20560,19 @@ components:
                         $ref: '#/components/schemas/AccountLog'
                 total:
                     type: string
+        ListAclsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Acl'
+                limit:
+                    type: string
+                    description: Count cap of the owner's ACLs (user portal and admin with user_id); 0 when not limited.
+                ruleLimit:
+                    type: string
+                    description: Rules allowed in one ACL. / site.acl_rules
         ListAdminBalanceTxnsResponse:
             type: object
             properties:
@@ -24888,6 +25115,9 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/SiteAdvanced'
                     description: '高级设置 subset: WebSocket, hotlink, headers, error pages, URL redirects. / §9.9, M6-03'
+                aclId:
+                    type: string
+                    description: The ACL applied to every request of the site; 0 or unset means none. / §9.9 访问控制, R-ACL-02
                 createdAt:
                     type: string
                     format: date-time
@@ -25808,6 +26038,13 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新访问凭证 - 请求
+        UpdateAclRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/Acl'
         UpdateAnnouncementRequest:
             type: object
             properties:
@@ -27324,6 +27561,7 @@ tags:
       description: OpenAPI 访问凭证（AK/SK）管理 — BFF
     - name: AccountLogService
     - name: AccountSecurityService
+    - name: AclService
     - name: AdminPortalService
       description: 后台前端初始化数据与配置服务
     - name: AnnouncementService
@@ -27397,6 +27635,7 @@ tags:
     - name: MonitorSettingsService
     - name: MonitorSwitchLogService
     - name: MonitorTargetService
+    - name: MyAclService
     - name: MyCacheTaskService
     - name: MyCcService
     - name: MyCertificateService

@@ -40,15 +40,15 @@ type DNSAccountServiceHTTPServer interface {
 
 func RegisterDNSAccountServiceHTTPServer(s *http.Server, srv DNSAccountServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/dns-accounts", _DNSAccountService_List6_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/dns-accounts", _DNSAccountService_List7_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/dns-accounts/{id}", _DNSAccountService_Get6_HTTP_Handler(srv))
-	r.POST("/api/admin/v1/dns-accounts", _DNSAccountService_Create6_HTTP_Handler(srv))
-	r.PUT("/api/admin/v1/dns-accounts/{id}", _DNSAccountService_Update5_HTTP_Handler(srv))
-	r.DELETE("/api/admin/v1/dns-accounts/{id}", _DNSAccountService_Delete2_HTTP_Handler(srv))
+	r.POST("/api/admin/v1/dns-accounts", _DNSAccountService_Create7_HTTP_Handler(srv))
+	r.PUT("/api/admin/v1/dns-accounts/{id}", _DNSAccountService_Update6_HTTP_Handler(srv))
+	r.DELETE("/api/admin/v1/dns-accounts/{id}", _DNSAccountService_Delete3_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/dns-accounts/{id}/test-connection", _DNSAccountService_TestConnection0_HTTP_Handler(srv))
 }
 
-func _DNSAccountService_List6_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(ctx http.Context) error {
+func _DNSAccountService_List7_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -89,7 +89,7 @@ func _DNSAccountService_Get6_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(
 	}
 }
 
-func _DNSAccountService_Create6_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(ctx http.Context) error {
+func _DNSAccountService_Create7_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.CreateDNSAccountRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -111,7 +111,7 @@ func _DNSAccountService_Create6_HTTP_Handler(srv DNSAccountServiceHTTPServer) fu
 	}
 }
 
-func _DNSAccountService_Update5_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(ctx http.Context) error {
+func _DNSAccountService_Update6_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.UpdateDNSAccountRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -136,7 +136,7 @@ func _DNSAccountService_Update5_HTTP_Handler(srv DNSAccountServiceHTTPServer) fu
 	}
 }
 
-func _DNSAccountService_Delete2_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(ctx http.Context) error {
+func _DNSAccountService_Delete3_HTTP_Handler(srv DNSAccountServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.GetDNSAccountRequest
 		if err := ctx.BindQuery(&in); err != nil {

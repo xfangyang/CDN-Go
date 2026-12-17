@@ -5,6 +5,8 @@ package ent
 import (
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
+	"cdn-go/app/admin/service/internal/data/ent/acl"
+	"cdn-go/app/admin/service/internal/data/ent/aclrule"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
@@ -216,6 +218,8 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			accesskey.Table:                accesskey.ValidColumn,
 			accountsecurity.Table:          accountsecurity.ValidColumn,
+			acl.Table:                      acl.ValidColumn,
+			aclrule.Table:                  aclrule.ValidColumn,
 			announcement.Table:             announcement.ValidColumn,
 			api.Table:                      api.ValidColumn,
 			apiauditlog.Table:              apiauditlog.ValidColumn,

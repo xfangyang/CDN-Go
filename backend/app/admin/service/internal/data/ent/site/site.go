@@ -26,6 +26,8 @@ const (
 	FieldUserPackageID = "user_package_id"
 	// FieldGroupID holds the string denoting the group_id field in the database.
 	FieldGroupID = "group_id"
+	// FieldACLID holds the string denoting the acl_id field in the database.
+	FieldACLID = "acl_id"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldDisableReasons holds the string denoting the disable_reasons field in the database.
@@ -56,6 +58,8 @@ const (
 	EdgeUserPackage = "user_package"
 	// EdgeGroup holds the string denoting the group edge name in mutations.
 	EdgeGroup = "group"
+	// EdgeACL holds the string denoting the acl edge name in mutations.
+	EdgeACL = "acl"
 	// EdgeDomains holds the string denoting the domains edge name in mutations.
 	EdgeDomains = "domains"
 	// Table holds the table name of the site in the database.
@@ -74,6 +78,13 @@ const (
 	GroupInverseTable = "cdn_site_group"
 	// GroupColumn is the table column denoting the group relation/edge.
 	GroupColumn = "group_id"
+	// ACLTable is the table that holds the acl relation/edge.
+	ACLTable = "cdn_site"
+	// ACLInverseTable is the table name for the Acl entity.
+	// It exists in this package in order to avoid circular dependency with the "acl" package.
+	ACLInverseTable = "cdn_acl"
+	// ACLColumn is the table column denoting the acl relation/edge.
+	ACLColumn = "acl_id"
 	// DomainsTable is the table that holds the domains relation/edge.
 	DomainsTable = "cdn_site_domain"
 	// DomainsInverseTable is the table name for the SiteDomain entity.
@@ -91,6 +102,7 @@ var Columns = []string{
 	FieldUserID,
 	FieldUserPackageID,
 	FieldGroupID,
+	FieldACLID,
 	FieldStatus,
 	FieldDisableReasons,
 	FieldHTTPEnabled,
@@ -129,6 +141,8 @@ var (
 	UserPackageIDValidator func(uint64) error
 	// GroupIDValidator is a validator for the "group_id" field. It is called by the builders before save.
 	GroupIDValidator func(uint64) error
+	// ACLIDValidator is a validator for the "acl_id" field. It is called by the builders before save.
+	ACLIDValidator func(uint64) error
 	// DefaultDisableReasons holds the default value on creation for the "disable_reasons" field.
 	DefaultDisableReasons []string
 	// DefaultHTTPEnabled holds the default value on creation for the "http_enabled" field.
@@ -218,6 +232,11 @@ func ByGroupID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGroupID, opts...).ToFunc()
 }
 
+// ByACLID orders the results by the acl_id field.
+func ByACLID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldACLID, opts...).ToFunc()
+}
+
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
@@ -277,6 +296,13 @@ func ByGroupField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByACLField orders the results by acl field.
+func ByACLField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newACLStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByDomainsCount orders the results by domains count.
 func ByDomainsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -302,6 +328,13 @@ func newGroupStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(GroupInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, GroupTable, GroupColumn),
+	)
+}
+func newACLStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ACLInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, ACLTable, ACLColumn),
 	)
 }
 func newDomainsStep() *sqlgraph.Step {

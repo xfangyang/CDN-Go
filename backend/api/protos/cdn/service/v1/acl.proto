@@ -1,0 +1,72 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "cdn/service/v1/cc.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+// ACL：默认动作加有序规则，拒绝返回 403（§9.13）。管理端维护系统级 ACL（所有用户可选），
+// 用户端只维护自己的，并可引用系统级的。 / R-ACL-01, R-ACL-02
+
+service AclService {
+  rpc List(ListAclsRequest) returns (ListAclsResponse) {}
+  rpc Create(CreateAclRequest) returns (Acl) {}
+  rpc Update(UpdateAclRequest) returns (Acl) {}
+  rpc Delete(DeleteAclRequest) returns (google.protobuf.Empty) {}
+}
+
+service MyAclService {
+  rpc List(ListAclsRequest) returns (ListAclsResponse) {}
+  rpc Create(CreateAclRequest) returns (Acl) {}
+  rpc Update(UpdateAclRequest) returns (Acl) {}
+  rpc Delete(DeleteAclRequest) returns (google.protobuf.Empty) {}
+}
+
+// One rule: every condition must hold ("且"); the first matching rule decides.
+message AclRule {
+  // Same fields and operators as a CC matcher, without the count-type fields.
+  repeated CcCondition conditions = 1;
+  // ALLOW or DENY.
+  string action = 2;
+}
+
+message Acl {
+  uint64 id = 1;
+  optional uint64 user_id = 2 [json_name = "userId"];
+  string name = 3;
+  // ALLOW or DENY: applies when no rule matches.
+  string default_action = 4 [json_name = "defaultAction"];
+  bool enabled = 5;
+  string remark = 6;
+  uint64 revision = 7;
+  // In match order; order is kept as sent. At least one.
+  repeated AclRule rules = 8;
+  bool system = 9;
+  // Sites using it: the caller's own sites on the user portal, all on the admin portal.
+  uint64 used_by_sites = 10 [json_name = "usedBySites"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+// Admin portal: unset user_id lists system ACLs, a user ID lists that user's own.
+// User portal: the caller's own plus enabled system ACLs.
+message ListAclsRequest {
+  optional uint64 user_id = 1 [json_name = "userId"];
+}
+message ListAclsResponse {
+  repeated Acl items = 1;
+  // Count cap of the owner's ACLs (user portal and admin with user_id); 0 when not limited.
+  uint64 limit = 2;
+  // Rules allowed in one ACL. / site.acl_rules
+  uint64 rule_limit = 3 [json_name = "ruleLimit"];
+}
+message CreateAclRequest {
+  Acl data = 1;
+}
+message UpdateAclRequest {
+  uint64 id = 1;
+  Acl data = 2;
+}
+message DeleteAclRequest {
+  uint64 id = 1;
+}

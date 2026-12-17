@@ -7,6 +7,8 @@ import (
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
+	"cdn-go/app/admin/service/internal/data/ent/acl"
+	"cdn-go/app/admin/service/internal/data/ent/aclrule"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
@@ -225,6 +227,98 @@ func init() {
 	accountsecurityDescID := accountsecurityMixinFields0[0].Descriptor()
 	// accountsecurity.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	accountsecurity.IDValidator = accountsecurityDescID.Validators[0].(func(uint64) error)
+	aclMixin := schema.Acl{}.Mixin()
+	aclMixinFields0 := aclMixin[0].Fields()
+	_ = aclMixinFields0
+	aclMixinFields1 := aclMixin[1].Fields()
+	_ = aclMixinFields1
+	aclFields := schema.Acl{}.Fields()
+	_ = aclFields
+	// aclDescCreatedAt is the schema descriptor for created_at field.
+	aclDescCreatedAt := aclMixinFields1[0].Descriptor()
+	// acl.DefaultCreatedAt holds the default value on creation for the created_at field.
+	acl.DefaultCreatedAt = aclDescCreatedAt.Default.(func() time.Time)
+	// aclDescUpdatedAt is the schema descriptor for updated_at field.
+	aclDescUpdatedAt := aclMixinFields1[1].Descriptor()
+	// acl.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	acl.DefaultUpdatedAt = aclDescUpdatedAt.Default.(func() time.Time)
+	// acl.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	acl.UpdateDefaultUpdatedAt = aclDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// aclDescUserID is the schema descriptor for user_id field.
+	aclDescUserID := aclFields[0].Descriptor()
+	// acl.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	acl.UserIDValidator = aclDescUserID.Validators[0].(func(uint64) error)
+	// aclDescName is the schema descriptor for name field.
+	aclDescName := aclFields[1].Descriptor()
+	// acl.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	acl.NameValidator = func() func(string) error {
+		validators := aclDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// aclDescEnabled is the schema descriptor for enabled field.
+	aclDescEnabled := aclFields[3].Descriptor()
+	// acl.DefaultEnabled holds the default value on creation for the enabled field.
+	acl.DefaultEnabled = aclDescEnabled.Default.(bool)
+	// aclDescRemark is the schema descriptor for remark field.
+	aclDescRemark := aclFields[4].Descriptor()
+	// acl.DefaultRemark holds the default value on creation for the remark field.
+	acl.DefaultRemark = aclDescRemark.Default.(string)
+	// acl.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	acl.RemarkValidator = aclDescRemark.Validators[0].(func(string) error)
+	// aclDescRevision is the schema descriptor for revision field.
+	aclDescRevision := aclFields[5].Descriptor()
+	// acl.DefaultRevision holds the default value on creation for the revision field.
+	acl.DefaultRevision = aclDescRevision.Default.(uint64)
+	// acl.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	acl.RevisionValidator = aclDescRevision.Validators[0].(func(uint64) error)
+	// aclDescID is the schema descriptor for id field.
+	aclDescID := aclMixinFields0[0].Descriptor()
+	// acl.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	acl.IDValidator = aclDescID.Validators[0].(func(uint64) error)
+	aclruleMixin := schema.AclRule{}.Mixin()
+	aclruleMixinFields0 := aclruleMixin[0].Fields()
+	_ = aclruleMixinFields0
+	aclruleMixinFields1 := aclruleMixin[1].Fields()
+	_ = aclruleMixinFields1
+	aclruleFields := schema.AclRule{}.Fields()
+	_ = aclruleFields
+	// aclruleDescCreatedAt is the schema descriptor for created_at field.
+	aclruleDescCreatedAt := aclruleMixinFields1[0].Descriptor()
+	// aclrule.DefaultCreatedAt holds the default value on creation for the created_at field.
+	aclrule.DefaultCreatedAt = aclruleDescCreatedAt.Default.(func() time.Time)
+	// aclruleDescUpdatedAt is the schema descriptor for updated_at field.
+	aclruleDescUpdatedAt := aclruleMixinFields1[1].Descriptor()
+	// aclrule.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	aclrule.DefaultUpdatedAt = aclruleDescUpdatedAt.Default.(func() time.Time)
+	// aclrule.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	aclrule.UpdateDefaultUpdatedAt = aclruleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// aclruleDescACLID is the schema descriptor for acl_id field.
+	aclruleDescACLID := aclruleFields[0].Descriptor()
+	// aclrule.ACLIDValidator is a validator for the "acl_id" field. It is called by the builders before save.
+	aclrule.ACLIDValidator = aclruleDescACLID.Validators[0].(func(uint64) error)
+	// aclruleDescConditions is the schema descriptor for conditions field.
+	aclruleDescConditions := aclruleFields[1].Descriptor()
+	// aclrule.DefaultConditions holds the default value on creation for the conditions field.
+	aclrule.DefaultConditions = aclruleDescConditions.Default.([]biz.CCCondition)
+	// aclruleDescSort is the schema descriptor for sort field.
+	aclruleDescSort := aclruleFields[3].Descriptor()
+	// aclrule.DefaultSort holds the default value on creation for the sort field.
+	aclrule.DefaultSort = aclruleDescSort.Default.(int)
+	// aclruleDescID is the schema descriptor for id field.
+	aclruleDescID := aclruleMixinFields0[0].Descriptor()
+	// aclrule.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	aclrule.IDValidator = aclruleDescID.Validators[0].(func(uint64) error)
 	announcementMixin := schema.Announcement{}.Mixin()
 	announcementMixinFields0 := announcementMixin[0].Fields()
 	_ = announcementMixinFields0
@@ -5033,50 +5127,54 @@ func init() {
 	siteDescGroupID := siteFields[2].Descriptor()
 	// site.GroupIDValidator is a validator for the "group_id" field. It is called by the builders before save.
 	site.GroupIDValidator = siteDescGroupID.Validators[0].(func(uint64) error)
+	// siteDescACLID is the schema descriptor for acl_id field.
+	siteDescACLID := siteFields[3].Descriptor()
+	// site.ACLIDValidator is a validator for the "acl_id" field. It is called by the builders before save.
+	site.ACLIDValidator = siteDescACLID.Validators[0].(func(uint64) error)
 	// siteDescDisableReasons is the schema descriptor for disable_reasons field.
-	siteDescDisableReasons := siteFields[4].Descriptor()
+	siteDescDisableReasons := siteFields[5].Descriptor()
 	// site.DefaultDisableReasons holds the default value on creation for the disable_reasons field.
 	site.DefaultDisableReasons = siteDescDisableReasons.Default.([]string)
 	// siteDescHTTPEnabled is the schema descriptor for http_enabled field.
-	siteDescHTTPEnabled := siteFields[5].Descriptor()
+	siteDescHTTPEnabled := siteFields[6].Descriptor()
 	// site.DefaultHTTPEnabled holds the default value on creation for the http_enabled field.
 	site.DefaultHTTPEnabled = siteDescHTTPEnabled.Default.(bool)
 	// siteDescHTTPPorts is the schema descriptor for http_ports field.
-	siteDescHTTPPorts := siteFields[6].Descriptor()
+	siteDescHTTPPorts := siteFields[7].Descriptor()
 	// site.DefaultHTTPPorts holds the default value on creation for the http_ports field.
 	site.DefaultHTTPPorts = siteDescHTTPPorts.Default.([]int)
 	// siteDescHTTPSEnabled is the schema descriptor for https_enabled field.
-	siteDescHTTPSEnabled := siteFields[7].Descriptor()
+	siteDescHTTPSEnabled := siteFields[8].Descriptor()
 	// site.DefaultHTTPSEnabled holds the default value on creation for the https_enabled field.
 	site.DefaultHTTPSEnabled = siteDescHTTPSEnabled.Default.(bool)
 	// siteDescHTTPSPorts is the schema descriptor for https_ports field.
-	siteDescHTTPSPorts := siteFields[8].Descriptor()
+	siteDescHTTPSPorts := siteFields[9].Descriptor()
 	// site.DefaultHTTPSPorts holds the default value on creation for the https_ports field.
 	site.DefaultHTTPSPorts = siteDescHTTPSPorts.Default.([]int)
 	// siteDescCertificateID is the schema descriptor for certificate_id field.
-	siteDescCertificateID := siteFields[9].Descriptor()
+	siteDescCertificateID := siteFields[10].Descriptor()
 	// site.DefaultCertificateID holds the default value on creation for the certificate_id field.
 	site.DefaultCertificateID = siteDescCertificateID.Default.(uint64)
 	// siteDescL2ConfigID is the schema descriptor for l2_config_id field.
-	siteDescL2ConfigID := siteFields[10].Descriptor()
+	siteDescL2ConfigID := siteFields[11].Descriptor()
 	// site.DefaultL2ConfigID holds the default value on creation for the l2_config_id field.
 	site.DefaultL2ConfigID = siteDescL2ConfigID.Default.(uint64)
 	// siteDescSettings is the schema descriptor for settings field.
-	siteDescSettings := siteFields[11].Descriptor()
+	siteDescSettings := siteFields[12].Descriptor()
 	// site.DefaultSettings holds the default value on creation for the settings field.
 	site.DefaultSettings = siteDescSettings.Default.(json.RawMessage)
 	// siteDescSettingsSchemaVersion is the schema descriptor for settings_schema_version field.
-	siteDescSettingsSchemaVersion := siteFields[12].Descriptor()
+	siteDescSettingsSchemaVersion := siteFields[13].Descriptor()
 	// site.DefaultSettingsSchemaVersion holds the default value on creation for the settings_schema_version field.
 	site.DefaultSettingsSchemaVersion = siteDescSettingsSchemaVersion.Default.(uint32)
 	// siteDescRemark is the schema descriptor for remark field.
-	siteDescRemark := siteFields[13].Descriptor()
+	siteDescRemark := siteFields[14].Descriptor()
 	// site.DefaultRemark holds the default value on creation for the remark field.
 	site.DefaultRemark = siteDescRemark.Default.(string)
 	// site.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
 	site.RemarkValidator = siteDescRemark.Validators[0].(func(string) error)
 	// siteDescRevision is the schema descriptor for revision field.
-	siteDescRevision := siteFields[14].Descriptor()
+	siteDescRevision := siteFields[15].Descriptor()
 	// site.DefaultRevision holds the default value on creation for the revision field.
 	site.DefaultRevision = siteDescRevision.Default.(uint64)
 	// site.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.

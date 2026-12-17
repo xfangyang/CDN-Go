@@ -57,14 +57,14 @@ type MyStreamServiceHTTPServer interface {
 
 func RegisterMyStreamServiceHTTPServer(s *http.Server, srv MyStreamServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/streams", _MyStreamService_List7_HTTP_Handler(srv))
+	r.GET("/api/user/v1/streams", _MyStreamService_List8_HTTP_Handler(srv))
 	r.GET("/api/user/v1/streams/{id}", _MyStreamService_Get5_HTTP_Handler(srv))
-	r.POST("/api/user/v1/streams", _MyStreamService_Create3_HTTP_Handler(srv))
-	r.PUT("/api/user/v1/streams/{id}", _MyStreamService_Update3_HTTP_Handler(srv))
+	r.POST("/api/user/v1/streams", _MyStreamService_Create4_HTTP_Handler(srv))
+	r.PUT("/api/user/v1/streams/{id}", _MyStreamService_Update4_HTTP_Handler(srv))
 	r.POST("/api/user/v1/streams/batch-update", _MyStreamService_BatchUpdate1_HTTP_Handler(srv))
 	r.POST("/api/user/v1/streams/{id}/enable", _MyStreamService_Enable1_HTTP_Handler(srv))
 	r.POST("/api/user/v1/streams/{id}/disable", _MyStreamService_Disable1_HTTP_Handler(srv))
-	r.POST("/api/user/v1/streams/{id}/delete", _MyStreamService_Delete2_HTTP_Handler(srv))
+	r.POST("/api/user/v1/streams/{id}/delete", _MyStreamService_Delete3_HTTP_Handler(srv))
 	r.POST("/api/user/v1/streams/batch", _MyStreamService_BatchCreate1_HTTP_Handler(srv))
 	r.GET("/api/user/v1/stream-groups", _MyStreamService_ListGroups1_HTTP_Handler(srv))
 	r.POST("/api/user/v1/stream-groups", _MyStreamService_CreateGroup1_HTTP_Handler(srv))
@@ -74,7 +74,7 @@ func RegisterMyStreamServiceHTTPServer(s *http.Server, srv MyStreamServiceHTTPSe
 	r.PUT("/api/user/v1/stream-defaults", _MyStreamService_UpdateDefaults1_HTTP_Handler(srv))
 }
 
-func _MyStreamService_List7_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
+func _MyStreamService_List8_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.ListStreamsRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -115,7 +115,7 @@ func _MyStreamService_Get5_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx 
 	}
 }
 
-func _MyStreamService_Create3_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
+func _MyStreamService_Create4_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.CreateStreamRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -137,7 +137,7 @@ func _MyStreamService_Create3_HTTP_Handler(srv MyStreamServiceHTTPServer) func(c
 	}
 }
 
-func _MyStreamService_Update3_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
+func _MyStreamService_Update4_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.UpdateStreamRequest
 		if err := ctx.Bind(&in); err != nil {
@@ -234,7 +234,7 @@ func _MyStreamService_Disable1_HTTP_Handler(srv MyStreamServiceHTTPServer) func(
 	}
 }
 
-func _MyStreamService_Delete2_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
+func _MyStreamService_Delete3_HTTP_Handler(srv MyStreamServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.DeleteStreamRequest
 		if err := ctx.Bind(&in); err != nil {

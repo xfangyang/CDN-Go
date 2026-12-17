@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/acl"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
@@ -29,6 +30,7 @@ type SiteQuery struct {
 	predicates      []predicate.Site
 	withUserPackage *UserPackageQuery
 	withGroup       *SiteGroupQuery
+	withACL         *ACLQuery
 	withDomains     *SiteDomainQuery
 	modifiers       []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -104,6 +106,28 @@ func (_q *SiteQuery) QueryGroup() *SiteGroupQuery {
 			sqlgraph.From(site.Table, site.FieldID, selector),
 			sqlgraph.To(sitegroup.Table, sitegroup.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, site.GroupTable, site.GroupColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryACL chains the current query on the "acl" edge.
+func (_q *SiteQuery) QueryACL() *ACLQuery {
+	query := (&ACLClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(site.Table, site.FieldID, selector),
+			sqlgraph.To(acl.Table, acl.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, site.ACLTable, site.ACLColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -327,6 +351,7 @@ func (_q *SiteQuery) Clone() *SiteQuery {
 		predicates:      append([]predicate.Site{}, _q.predicates...),
 		withUserPackage: _q.withUserPackage.Clone(),
 		withGroup:       _q.withGroup.Clone(),
+		withACL:         _q.withACL.Clone(),
 		withDomains:     _q.withDomains.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -354,6 +379,17 @@ func (_q *SiteQuery) WithGroup(opts ...func(*SiteGroupQuery)) *SiteQuery {
 		opt(query)
 	}
 	_q.withGroup = query
+	return _q
+}
+
+// WithACL tells the query-builder to eager-load the nodes that are connected to
+// the "acl" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *SiteQuery) WithACL(opts ...func(*ACLQuery)) *SiteQuery {
+	query := (&ACLClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withACL = query
 	return _q
 }
 
@@ -446,9 +482,10 @@ func (_q *SiteQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Site, e
 	var (
 		nodes       = []*Site{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withUserPackage != nil,
 			_q.withGroup != nil,
+			_q.withACL != nil,
 			_q.withDomains != nil,
 		}
 	)
@@ -482,6 +519,12 @@ func (_q *SiteQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Site, e
 	if query := _q.withGroup; query != nil {
 		if err := _q.loadGroup(ctx, query, nodes, nil,
 			func(n *Site, e *SiteGroup) { n.Edges.Group = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withACL; query != nil {
+		if err := _q.loadACL(ctx, query, nodes, nil,
+			func(n *Site, e *Acl) { n.Edges.ACL = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -556,6 +599,38 @@ func (_q *SiteQuery) loadGroup(ctx context.Context, query *SiteGroupQuery, nodes
 	}
 	return nil
 }
+func (_q *SiteQuery) loadACL(ctx context.Context, query *ACLQuery, nodes []*Site, init func(*Site), assign func(*Site, *Acl)) error {
+	ids := make([]uint64, 0, len(nodes))
+	nodeids := make(map[uint64][]*Site)
+	for i := range nodes {
+		if nodes[i].ACLID == nil {
+			continue
+		}
+		fk := *nodes[i].ACLID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(acl.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "acl_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *SiteQuery) loadDomains(ctx context.Context, query *SiteDomainQuery, nodes []*Site, init func(*Site), assign func(*Site, *SiteDomain)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uint64]*Site)
@@ -620,6 +695,9 @@ func (_q *SiteQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withGroup != nil {
 			_spec.Node.AddColumnOnce(site.FieldGroupID)
+		}
+		if _q.withACL != nil {
+			_spec.Node.AddColumnOnce(site.FieldACLID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

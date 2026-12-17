@@ -9,6 +9,8 @@ import (
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent/accesskey"
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
+	"cdn-go/app/admin/service/internal/data/ent/acl"
+	"cdn-go/app/admin/service/internal/data/ent/aclrule"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
@@ -174,6 +176,8 @@ const (
 	// Node types.
 	TypeAccessKey                = "AccessKey"
 	TypeAccountSecurity          = "AccountSecurity"
+	TypeACL                      = "Acl"
+	TypeAclRule                  = "AclRule"
 	TypeAnnouncement             = "Announcement"
 	TypeAPI                      = "Api"
 	TypeApiAuditLog              = "ApiAuditLog"
@@ -2335,6 +2339,1609 @@ func (m *AccountSecurityMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AccountSecurityMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown AccountSecurity edge %s", name)
+}
+
+// ACLMutation represents an operation that mutates the Acl nodes in the graph.
+type ACLMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	user_id        *uint64
+	adduser_id     *int64
+	name           *string
+	default_action *acl.DefaultAction
+	enabled        *bool
+	remark         *string
+	revision       *uint64
+	addrevision    *int64
+	clearedFields  map[string]struct{}
+	rules          map[uint64]struct{}
+	removedrules   map[uint64]struct{}
+	clearedrules   bool
+	done           bool
+	oldValue       func(context.Context) (*Acl, error)
+	predicates     []predicate.Acl
+}
+
+var _ ent.Mutation = (*ACLMutation)(nil)
+
+// aclOption allows management of the mutation configuration using functional options.
+type aclOption func(*ACLMutation)
+
+// newACLMutation creates new mutation for the Acl entity.
+func newACLMutation(c config, op Op, opts ...aclOption) *ACLMutation {
+	m := &ACLMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeACL,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAclID sets the ID field of the mutation.
+func withAclID(id uint64) aclOption {
+	return func(m *ACLMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Acl
+		)
+		m.oldValue = func(ctx context.Context) (*Acl, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Acl.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAcl sets the old Acl of the mutation.
+func withAcl(node *Acl) aclOption {
+	return func(m *ACLMutation) {
+		m.oldValue = func(context.Context) (*Acl, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ACLMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ACLMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Acl entities.
+func (m *ACLMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ACLMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ACLMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Acl.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ACLMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ACLMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Acl entity.
+// If the Acl object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ACLMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ACLMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ACLMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ACLMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Acl entity.
+// If the Acl object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ACLMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ACLMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *ACLMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ACLMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the Acl entity.
+// If the Acl object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ACLMutation) OldUserID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *ACLMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *ACLMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *ACLMutation) ClearUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	m.clearedFields[acl.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *ACLMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[acl.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ACLMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	delete(m.clearedFields, acl.FieldUserID)
+}
+
+// SetName sets the "name" field.
+func (m *ACLMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *ACLMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Acl entity.
+// If the Acl object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ACLMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *ACLMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDefaultAction sets the "default_action" field.
+func (m *ACLMutation) SetDefaultAction(aa acl.DefaultAction) {
+	m.default_action = &aa
+}
+
+// DefaultAction returns the value of the "default_action" field in the mutation.
+func (m *ACLMutation) DefaultAction() (r acl.DefaultAction, exists bool) {
+	v := m.default_action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDefaultAction returns the old "default_action" field's value of the Acl entity.
+// If the Acl object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ACLMutation) OldDefaultAction(ctx context.Context) (v acl.DefaultAction, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDefaultAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDefaultAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDefaultAction: %w", err)
+	}
+	return oldValue.DefaultAction, nil
+}
+
+// ResetDefaultAction resets all changes to the "default_action" field.
+func (m *ACLMutation) ResetDefaultAction() {
+	m.default_action = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *ACLMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *ACLMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the Acl entity.
+// If the Acl object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ACLMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *ACLMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *ACLMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *ACLMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the Acl entity.
+// If the Acl object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ACLMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *ACLMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *ACLMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *ACLMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the Acl entity.
+// If the Acl object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ACLMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *ACLMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *ACLMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *ACLMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// AddRuleIDs adds the "rules" edge to the AclRule entity by ids.
+func (m *ACLMutation) AddRuleIDs(ids ...uint64) {
+	if m.rules == nil {
+		m.rules = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.rules[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRules clears the "rules" edge to the AclRule entity.
+func (m *ACLMutation) ClearRules() {
+	m.clearedrules = true
+}
+
+// RulesCleared reports if the "rules" edge to the AclRule entity was cleared.
+func (m *ACLMutation) RulesCleared() bool {
+	return m.clearedrules
+}
+
+// RemoveRuleIDs removes the "rules" edge to the AclRule entity by IDs.
+func (m *ACLMutation) RemoveRuleIDs(ids ...uint64) {
+	if m.removedrules == nil {
+		m.removedrules = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.rules, ids[i])
+		m.removedrules[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRules returns the removed IDs of the "rules" edge to the AclRule entity.
+func (m *ACLMutation) RemovedRulesIDs() (ids []uint64) {
+	for id := range m.removedrules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RulesIDs returns the "rules" edge IDs in the mutation.
+func (m *ACLMutation) RulesIDs() (ids []uint64) {
+	for id := range m.rules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRules resets all changes to the "rules" edge.
+func (m *ACLMutation) ResetRules() {
+	m.rules = nil
+	m.clearedrules = false
+	m.removedrules = nil
+}
+
+// Where appends a list predicates to the ACLMutation builder.
+func (m *ACLMutation) Where(ps ...predicate.Acl) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ACLMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ACLMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Acl, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ACLMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ACLMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Acl).
+func (m *ACLMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ACLMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, acl.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, acl.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, acl.FieldUserID)
+	}
+	if m.name != nil {
+		fields = append(fields, acl.FieldName)
+	}
+	if m.default_action != nil {
+		fields = append(fields, acl.FieldDefaultAction)
+	}
+	if m.enabled != nil {
+		fields = append(fields, acl.FieldEnabled)
+	}
+	if m.remark != nil {
+		fields = append(fields, acl.FieldRemark)
+	}
+	if m.revision != nil {
+		fields = append(fields, acl.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ACLMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case acl.FieldCreatedAt:
+		return m.CreatedAt()
+	case acl.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case acl.FieldUserID:
+		return m.UserID()
+	case acl.FieldName:
+		return m.Name()
+	case acl.FieldDefaultAction:
+		return m.DefaultAction()
+	case acl.FieldEnabled:
+		return m.Enabled()
+	case acl.FieldRemark:
+		return m.Remark()
+	case acl.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ACLMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case acl.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case acl.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case acl.FieldUserID:
+		return m.OldUserID(ctx)
+	case acl.FieldName:
+		return m.OldName(ctx)
+	case acl.FieldDefaultAction:
+		return m.OldDefaultAction(ctx)
+	case acl.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case acl.FieldRemark:
+		return m.OldRemark(ctx)
+	case acl.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown Acl field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ACLMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case acl.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case acl.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case acl.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case acl.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case acl.FieldDefaultAction:
+		v, ok := value.(acl.DefaultAction)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDefaultAction(v)
+		return nil
+	case acl.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case acl.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case acl.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Acl field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ACLMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, acl.FieldUserID)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, acl.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ACLMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case acl.FieldUserID:
+		return m.AddedUserID()
+	case acl.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ACLMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case acl.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case acl.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Acl numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ACLMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(acl.FieldUserID) {
+		fields = append(fields, acl.FieldUserID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ACLMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ACLMutation) ClearField(name string) error {
+	switch name {
+	case acl.FieldUserID:
+		m.ClearUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown Acl nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ACLMutation) ResetField(name string) error {
+	switch name {
+	case acl.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case acl.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case acl.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case acl.FieldName:
+		m.ResetName()
+		return nil
+	case acl.FieldDefaultAction:
+		m.ResetDefaultAction()
+		return nil
+	case acl.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case acl.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case acl.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown Acl field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ACLMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.rules != nil {
+		edges = append(edges, acl.EdgeRules)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ACLMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case acl.EdgeRules:
+		ids := make([]ent.Value, 0, len(m.rules))
+		for id := range m.rules {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ACLMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedrules != nil {
+		edges = append(edges, acl.EdgeRules)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ACLMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case acl.EdgeRules:
+		ids := make([]ent.Value, 0, len(m.removedrules))
+		for id := range m.removedrules {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ACLMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedrules {
+		edges = append(edges, acl.EdgeRules)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ACLMutation) EdgeCleared(name string) bool {
+	switch name {
+	case acl.EdgeRules:
+		return m.clearedrules
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ACLMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Acl unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ACLMutation) ResetEdge(name string) error {
+	switch name {
+	case acl.EdgeRules:
+		m.ResetRules()
+		return nil
+	}
+	return fmt.Errorf("unknown Acl edge %s", name)
+}
+
+// AclRuleMutation represents an operation that mutates the AclRule nodes in the graph.
+type AclRuleMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uint64
+	created_at       *time.Time
+	updated_at       *time.Time
+	conditions       *[]biz.CCCondition
+	appendconditions []biz.CCCondition
+	action           *aclrule.Action
+	sort             *int
+	addsort          *int
+	clearedFields    map[string]struct{}
+	acl              *uint64
+	clearedacl       bool
+	done             bool
+	oldValue         func(context.Context) (*AclRule, error)
+	predicates       []predicate.AclRule
+}
+
+var _ ent.Mutation = (*AclRuleMutation)(nil)
+
+// aclruleOption allows management of the mutation configuration using functional options.
+type aclruleOption func(*AclRuleMutation)
+
+// newAclRuleMutation creates new mutation for the AclRule entity.
+func newAclRuleMutation(c config, op Op, opts ...aclruleOption) *AclRuleMutation {
+	m := &AclRuleMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAclRule,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAclRuleID sets the ID field of the mutation.
+func withAclRuleID(id uint64) aclruleOption {
+	return func(m *AclRuleMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AclRule
+		)
+		m.oldValue = func(ctx context.Context) (*AclRule, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AclRule.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAclRule sets the old AclRule of the mutation.
+func withAclRule(node *AclRule) aclruleOption {
+	return func(m *AclRuleMutation) {
+		m.oldValue = func(context.Context) (*AclRule, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AclRuleMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AclRuleMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AclRule entities.
+func (m *AclRuleMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AclRuleMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AclRuleMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AclRule.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AclRuleMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AclRuleMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AclRule entity.
+// If the AclRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AclRuleMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AclRuleMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AclRuleMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AclRuleMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AclRule entity.
+// If the AclRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AclRuleMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AclRuleMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetACLID sets the "acl_id" field.
+func (m *AclRuleMutation) SetACLID(u uint64) {
+	m.acl = &u
+}
+
+// ACLID returns the value of the "acl_id" field in the mutation.
+func (m *AclRuleMutation) ACLID() (r uint64, exists bool) {
+	v := m.acl
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldACLID returns the old "acl_id" field's value of the AclRule entity.
+// If the AclRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AclRuleMutation) OldACLID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldACLID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldACLID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldACLID: %w", err)
+	}
+	return oldValue.ACLID, nil
+}
+
+// ResetACLID resets all changes to the "acl_id" field.
+func (m *AclRuleMutation) ResetACLID() {
+	m.acl = nil
+}
+
+// SetConditions sets the "conditions" field.
+func (m *AclRuleMutation) SetConditions(bc []biz.CCCondition) {
+	m.conditions = &bc
+	m.appendconditions = nil
+}
+
+// Conditions returns the value of the "conditions" field in the mutation.
+func (m *AclRuleMutation) Conditions() (r []biz.CCCondition, exists bool) {
+	v := m.conditions
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConditions returns the old "conditions" field's value of the AclRule entity.
+// If the AclRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AclRuleMutation) OldConditions(ctx context.Context) (v []biz.CCCondition, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConditions is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConditions requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConditions: %w", err)
+	}
+	return oldValue.Conditions, nil
+}
+
+// AppendConditions adds bc to the "conditions" field.
+func (m *AclRuleMutation) AppendConditions(bc []biz.CCCondition) {
+	m.appendconditions = append(m.appendconditions, bc...)
+}
+
+// AppendedConditions returns the list of values that were appended to the "conditions" field in this mutation.
+func (m *AclRuleMutation) AppendedConditions() ([]biz.CCCondition, bool) {
+	if len(m.appendconditions) == 0 {
+		return nil, false
+	}
+	return m.appendconditions, true
+}
+
+// ResetConditions resets all changes to the "conditions" field.
+func (m *AclRuleMutation) ResetConditions() {
+	m.conditions = nil
+	m.appendconditions = nil
+}
+
+// SetAction sets the "action" field.
+func (m *AclRuleMutation) SetAction(a aclrule.Action) {
+	m.action = &a
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *AclRuleMutation) Action() (r aclrule.Action, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the AclRule entity.
+// If the AclRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AclRuleMutation) OldAction(ctx context.Context) (v aclrule.Action, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *AclRuleMutation) ResetAction() {
+	m.action = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *AclRuleMutation) SetSort(i int) {
+	m.sort = &i
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *AclRuleMutation) Sort() (r int, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the AclRule entity.
+// If the AclRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AclRuleMutation) OldSort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds i to the "sort" field.
+func (m *AclRuleMutation) AddSort(i int) {
+	if m.addsort != nil {
+		*m.addsort += i
+	} else {
+		m.addsort = &i
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *AclRuleMutation) AddedSort() (r int, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *AclRuleMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// ClearACL clears the "acl" edge to the Acl entity.
+func (m *AclRuleMutation) ClearACL() {
+	m.clearedacl = true
+	m.clearedFields[aclrule.FieldACLID] = struct{}{}
+}
+
+// ACLCleared reports if the "acl" edge to the Acl entity was cleared.
+func (m *AclRuleMutation) ACLCleared() bool {
+	return m.clearedacl
+}
+
+// ACLIDs returns the "acl" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ACLID instead. It exists only for internal usage by the builders.
+func (m *AclRuleMutation) ACLIDs() (ids []uint64) {
+	if id := m.acl; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetACL resets all changes to the "acl" edge.
+func (m *AclRuleMutation) ResetACL() {
+	m.acl = nil
+	m.clearedacl = false
+}
+
+// Where appends a list predicates to the AclRuleMutation builder.
+func (m *AclRuleMutation) Where(ps ...predicate.AclRule) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AclRuleMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AclRuleMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AclRule, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AclRuleMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AclRuleMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AclRule).
+func (m *AclRuleMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AclRuleMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, aclrule.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, aclrule.FieldUpdatedAt)
+	}
+	if m.acl != nil {
+		fields = append(fields, aclrule.FieldACLID)
+	}
+	if m.conditions != nil {
+		fields = append(fields, aclrule.FieldConditions)
+	}
+	if m.action != nil {
+		fields = append(fields, aclrule.FieldAction)
+	}
+	if m.sort != nil {
+		fields = append(fields, aclrule.FieldSort)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AclRuleMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case aclrule.FieldCreatedAt:
+		return m.CreatedAt()
+	case aclrule.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case aclrule.FieldACLID:
+		return m.ACLID()
+	case aclrule.FieldConditions:
+		return m.Conditions()
+	case aclrule.FieldAction:
+		return m.Action()
+	case aclrule.FieldSort:
+		return m.Sort()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AclRuleMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case aclrule.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case aclrule.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case aclrule.FieldACLID:
+		return m.OldACLID(ctx)
+	case aclrule.FieldConditions:
+		return m.OldConditions(ctx)
+	case aclrule.FieldAction:
+		return m.OldAction(ctx)
+	case aclrule.FieldSort:
+		return m.OldSort(ctx)
+	}
+	return nil, fmt.Errorf("unknown AclRule field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AclRuleMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case aclrule.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case aclrule.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case aclrule.FieldACLID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetACLID(v)
+		return nil
+	case aclrule.FieldConditions:
+		v, ok := value.([]biz.CCCondition)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConditions(v)
+		return nil
+	case aclrule.FieldAction:
+		v, ok := value.(aclrule.Action)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case aclrule.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AclRule field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AclRuleMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort != nil {
+		fields = append(fields, aclrule.FieldSort)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AclRuleMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case aclrule.FieldSort:
+		return m.AddedSort()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AclRuleMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case aclrule.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AclRule numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AclRuleMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AclRuleMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AclRuleMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AclRule nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AclRuleMutation) ResetField(name string) error {
+	switch name {
+	case aclrule.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case aclrule.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case aclrule.FieldACLID:
+		m.ResetACLID()
+		return nil
+	case aclrule.FieldConditions:
+		m.ResetConditions()
+		return nil
+	case aclrule.FieldAction:
+		m.ResetAction()
+		return nil
+	case aclrule.FieldSort:
+		m.ResetSort()
+		return nil
+	}
+	return fmt.Errorf("unknown AclRule field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AclRuleMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.acl != nil {
+		edges = append(edges, aclrule.EdgeACL)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AclRuleMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case aclrule.EdgeACL:
+		if id := m.acl; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AclRuleMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AclRuleMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AclRuleMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedacl {
+		edges = append(edges, aclrule.EdgeACL)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AclRuleMutation) EdgeCleared(name string) bool {
+	switch name {
+	case aclrule.EdgeACL:
+		return m.clearedacl
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AclRuleMutation) ClearEdge(name string) error {
+	switch name {
+	case aclrule.EdgeACL:
+		m.ClearACL()
+		return nil
+	}
+	return fmt.Errorf("unknown AclRule unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AclRuleMutation) ResetEdge(name string) error {
+	switch name {
+	case aclrule.EdgeACL:
+		m.ResetACL()
+		return nil
+	}
+	return fmt.Errorf("unknown AclRule edge %s", name)
 }
 
 // AnnouncementMutation represents an operation that mutates the Announcement nodes in the graph.
@@ -136515,6 +138122,8 @@ type SiteMutation struct {
 	cleareduser_package        bool
 	group                      *uint64
 	clearedgroup               bool
+	acl                        *uint64
+	clearedacl                 bool
 	domains                    map[uint64]struct{}
 	removeddomains             map[uint64]struct{}
 	cleareddomains             bool
@@ -136838,6 +138447,55 @@ func (m *SiteMutation) GroupIDCleared() bool {
 func (m *SiteMutation) ResetGroupID() {
 	m.group = nil
 	delete(m.clearedFields, site.FieldGroupID)
+}
+
+// SetACLID sets the "acl_id" field.
+func (m *SiteMutation) SetACLID(u uint64) {
+	m.acl = &u
+}
+
+// ACLID returns the value of the "acl_id" field in the mutation.
+func (m *SiteMutation) ACLID() (r uint64, exists bool) {
+	v := m.acl
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldACLID returns the old "acl_id" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldACLID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldACLID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldACLID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldACLID: %w", err)
+	}
+	return oldValue.ACLID, nil
+}
+
+// ClearACLID clears the value of the "acl_id" field.
+func (m *SiteMutation) ClearACLID() {
+	m.acl = nil
+	m.clearedFields[site.FieldACLID] = struct{}{}
+}
+
+// ACLIDCleared returns if the "acl_id" field was cleared in this mutation.
+func (m *SiteMutation) ACLIDCleared() bool {
+	_, ok := m.clearedFields[site.FieldACLID]
+	return ok
+}
+
+// ResetACLID resets all changes to the "acl_id" field.
+func (m *SiteMutation) ResetACLID() {
+	m.acl = nil
+	delete(m.clearedFields, site.FieldACLID)
 }
 
 // SetStatus sets the "status" field.
@@ -137515,6 +139173,33 @@ func (m *SiteMutation) ResetGroup() {
 	m.clearedgroup = false
 }
 
+// ClearACL clears the "acl" edge to the Acl entity.
+func (m *SiteMutation) ClearACL() {
+	m.clearedacl = true
+	m.clearedFields[site.FieldACLID] = struct{}{}
+}
+
+// ACLCleared reports if the "acl" edge to the Acl entity was cleared.
+func (m *SiteMutation) ACLCleared() bool {
+	return m.ACLIDCleared() || m.clearedacl
+}
+
+// ACLIDs returns the "acl" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ACLID instead. It exists only for internal usage by the builders.
+func (m *SiteMutation) ACLIDs() (ids []uint64) {
+	if id := m.acl; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetACL resets all changes to the "acl" edge.
+func (m *SiteMutation) ResetACL() {
+	m.acl = nil
+	m.clearedacl = false
+}
+
 // AddDomainIDs adds the "domains" edge to the SiteDomain entity by ids.
 func (m *SiteMutation) AddDomainIDs(ids ...uint64) {
 	if m.domains == nil {
@@ -137603,7 +139288,7 @@ func (m *SiteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SiteMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, site.FieldCreatedAt)
 	}
@@ -137618,6 +139303,9 @@ func (m *SiteMutation) Fields() []string {
 	}
 	if m.group != nil {
 		fields = append(fields, site.FieldGroupID)
+	}
+	if m.acl != nil {
+		fields = append(fields, site.FieldACLID)
 	}
 	if m.status != nil {
 		fields = append(fields, site.FieldStatus)
@@ -137676,6 +139364,8 @@ func (m *SiteMutation) Field(name string) (ent.Value, bool) {
 		return m.UserPackageID()
 	case site.FieldGroupID:
 		return m.GroupID()
+	case site.FieldACLID:
+		return m.ACLID()
 	case site.FieldStatus:
 		return m.Status()
 	case site.FieldDisableReasons:
@@ -137721,6 +139411,8 @@ func (m *SiteMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldUserPackageID(ctx)
 	case site.FieldGroupID:
 		return m.OldGroupID(ctx)
+	case site.FieldACLID:
+		return m.OldACLID(ctx)
 	case site.FieldStatus:
 		return m.OldStatus(ctx)
 	case site.FieldDisableReasons:
@@ -137790,6 +139482,13 @@ func (m *SiteMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetGroupID(v)
+		return nil
+	case site.FieldACLID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetACLID(v)
 		return nil
 	case site.FieldStatus:
 		v, ok := value.(site.Status)
@@ -137978,6 +139677,9 @@ func (m *SiteMutation) ClearedFields() []string {
 	if m.FieldCleared(site.FieldGroupID) {
 		fields = append(fields, site.FieldGroupID)
 	}
+	if m.FieldCleared(site.FieldACLID) {
+		fields = append(fields, site.FieldACLID)
+	}
 	if m.FieldCleared(site.FieldDeletedAt) {
 		fields = append(fields, site.FieldDeletedAt)
 	}
@@ -137997,6 +139699,9 @@ func (m *SiteMutation) ClearField(name string) error {
 	switch name {
 	case site.FieldGroupID:
 		m.ClearGroupID()
+		return nil
+	case site.FieldACLID:
+		m.ClearACLID()
 		return nil
 	case site.FieldDeletedAt:
 		m.ClearDeletedAt()
@@ -138023,6 +139728,9 @@ func (m *SiteMutation) ResetField(name string) error {
 		return nil
 	case site.FieldGroupID:
 		m.ResetGroupID()
+		return nil
+	case site.FieldACLID:
+		m.ResetACLID()
 		return nil
 	case site.FieldStatus:
 		m.ResetStatus()
@@ -138069,12 +139777,15 @@ func (m *SiteMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *SiteMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.user_package != nil {
 		edges = append(edges, site.EdgeUserPackage)
 	}
 	if m.group != nil {
 		edges = append(edges, site.EdgeGroup)
+	}
+	if m.acl != nil {
+		edges = append(edges, site.EdgeACL)
 	}
 	if m.domains != nil {
 		edges = append(edges, site.EdgeDomains)
@@ -138094,6 +139805,10 @@ func (m *SiteMutation) AddedIDs(name string) []ent.Value {
 		if id := m.group; id != nil {
 			return []ent.Value{*id}
 		}
+	case site.EdgeACL:
+		if id := m.acl; id != nil {
+			return []ent.Value{*id}
+		}
 	case site.EdgeDomains:
 		ids := make([]ent.Value, 0, len(m.domains))
 		for id := range m.domains {
@@ -138106,7 +139821,7 @@ func (m *SiteMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *SiteMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.removeddomains != nil {
 		edges = append(edges, site.EdgeDomains)
 	}
@@ -138129,12 +139844,15 @@ func (m *SiteMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *SiteMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.cleareduser_package {
 		edges = append(edges, site.EdgeUserPackage)
 	}
 	if m.clearedgroup {
 		edges = append(edges, site.EdgeGroup)
+	}
+	if m.clearedacl {
+		edges = append(edges, site.EdgeACL)
 	}
 	if m.cleareddomains {
 		edges = append(edges, site.EdgeDomains)
@@ -138150,6 +139868,8 @@ func (m *SiteMutation) EdgeCleared(name string) bool {
 		return m.cleareduser_package
 	case site.EdgeGroup:
 		return m.clearedgroup
+	case site.EdgeACL:
+		return m.clearedacl
 	case site.EdgeDomains:
 		return m.cleareddomains
 	}
@@ -138166,6 +139886,9 @@ func (m *SiteMutation) ClearEdge(name string) error {
 	case site.EdgeGroup:
 		m.ClearGroup()
 		return nil
+	case site.EdgeACL:
+		m.ClearACL()
+		return nil
 	}
 	return fmt.Errorf("unknown Site unique edge %s", name)
 }
@@ -138179,6 +139902,9 @@ func (m *SiteMutation) ResetEdge(name string) error {
 		return nil
 	case site.EdgeGroup:
 		m.ResetGroup()
+		return nil
+	case site.EdgeACL:
+		m.ResetACL()
 		return nil
 	case site.EdgeDomains:
 		m.ResetDomains()

@@ -1,0 +1,21 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/acl.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+service MyAclService {
+  rpc List(cdn.service.v1.ListAclsRequest) returns (cdn.service.v1.ListAclsResponse) {
+    option (google.api.http) = {get: "/api/user/v1/acls"};
+  }
+  rpc Create(cdn.service.v1.CreateAclRequest) returns (cdn.service.v1.Acl) {
+    option (google.api.http) = {post: "/api/user/v1/acls" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateAclRequest) returns (cdn.service.v1.Acl) {
+    option (google.api.http) = {put: "/api/user/v1/acls/{id}" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteAclRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/user/v1/acls/{id}/delete" body: "*"};
+  }
+}

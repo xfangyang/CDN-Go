@@ -4,6 +4,7 @@
  */
 
 export * from './access_key';
+export * from './acl';
 
 // 管理门户相关
 export * from './admin-portal';

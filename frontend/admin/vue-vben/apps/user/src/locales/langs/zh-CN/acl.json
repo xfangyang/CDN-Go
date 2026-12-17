@@ -1,0 +1,42 @@
+{
+  "title": "访问控制 ACL",
+  "create": "新建 ACL",
+  "edit": "编辑 ACL",
+  "delete": "删除",
+  "deleteConfirm": "确定删除这个 ACL 吗？被网站使用的 ACL 不能删除。",
+  "name": "名称",
+  "scope": "范围",
+  "system": "系统",
+  "mine": "我的",
+  "defaultAction": "默认动作",
+  "defaultActionHelp": "所有规则都没有命中时执行的动作；拒绝时访问者收到 403 页面。",
+  "rules": "规则",
+  "rulesHelp": "按顺序匹配，命中第一条规则就执行它的动作；一条规则里的多个条件是“且”的关系。至少需要一条规则。",
+  "ruleNo": "第 {no} 条",
+  "ruleCount": "{count} 条",
+  "addRule": "添加规则",
+  "addCondition": "添加条件",
+  "up": "上移",
+  "down": "下移",
+  "remove": "删除",
+  "usedBy": "被网站使用",
+  "enabled": "启用",
+  "on": "启用",
+  "off": "停用",
+  "remark": "备注",
+  "actions": "操作",
+  "limitHint": "ACL 数量上限 {limit}，单个 ACL 最多 {rules} 条规则",
+  "saveFailed": "保存失败，请稍后重试。",
+  "action": {
+    "ALLOW": "允许",
+    "DENY": "拒绝"
+  },
+  "problem": {
+    "name": "请填写名称。",
+    "noRules": "至少需要一条规则。",
+    "tooManyRules": "规则数超过上限。",
+    "noConditions": "每条规则至少需要一个条件。",
+    "headerName": "请填写请求头名。",
+    "noValues": "请填写匹配值。"
+  }
+}

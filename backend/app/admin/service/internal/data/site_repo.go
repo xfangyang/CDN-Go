@@ -175,7 +175,7 @@ func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.S
 	advanced := biz.SiteAdvancedDTO(advancedSettings(settings))
 	advanced.AccessLog = biz.SiteAccessLogDTO(settings.Log)
 	return &pb.Site{
-		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, Status: status,
+		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, AclId: row.ACLID, Status: status,
 		DisableReasons: reasons, Domains: domains, HttpEnabled: &httpEnabled, HttpPorts: toUint32s(row.HTTPPorts),
 		HttpsEnabled: &httpsEnabled, HttpsPorts: toUint32s(row.HTTPSPorts), CertificateId: &certificate,
 		Origin: biz.SiteOriginDTO(settings.Origin), CacheRules: biz.SiteCacheDTO(settings.Cache), Https: biz.SiteHTTPSDTO(httpsSettings(settings)), Advanced: advanced, Cname: pkg.CnameFqdn, Remark: &remark, Revision: row.Revision,
@@ -485,6 +485,9 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		if err = checkSiteGroup(ctx, tx.Client(), d.GetGroupId(), uint64(owner)); err != nil {
 			return err
 		}
+		if err = checkSiteACL(ctx, tx.Client(), d.GetAclId(), uint64(owner)); err != nil {
+			return err
+		}
 		if err = r.checkQuota(ctx, tx, pkg, 0, siteDomainNames(domains), ports); err != nil {
 			return err
 		}
@@ -501,7 +504,7 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 		now := r.nodes().Now()
 		row, err := tx.Site.Create().SetUserID(uint64(owner)).SetUserPackageID(pkg.ID).
 			SetHTTPEnabled(ports.HTTPEnabled).SetHTTPPorts(ports.HTTPPorts).SetHTTPSEnabled(ports.HTTPSEnabled).SetHTTPSPorts(ports.HTTPSPorts).
-			SetCertificateID(d.GetCertificateId()).SetNillableGroupID(siteGroupID(d.GetGroupId())).SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
+			SetCertificateID(d.GetCertificateId()).SetNillableGroupID(siteGroupID(d.GetGroupId())).SetNillableACLID(siteGroupID(d.GetAclId())).SetSettings(settings).SetSettingsSchemaVersion(biz.SiteSettingsVersion).SetRemark(d.GetRemark()).
 			SetCreatedAt(now).SetUpdatedAt(now).Save(ctx)
 		if err != nil {
 			return err
@@ -608,6 +611,15 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 					update.ClearGroupID()
 				} else {
 					update.SetGroupID(req.Data.GetGroupId())
+				}
+			case "acl_id", "aclId":
+				if err = checkSiteACL(ctx, tx.Client(), req.Data.GetAclId(), row.UserID); err != nil {
+					return err
+				}
+				if req.Data.GetAclId() == 0 {
+					update.ClearACLID()
+				} else {
+					update.SetACLID(req.Data.GetAclId())
 				}
 			case "remark":
 				if len(req.Data.GetRemark()) > 255 {

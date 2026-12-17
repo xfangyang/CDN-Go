@@ -31,11 +31,11 @@ type CustomerMessageServiceHTTPServer interface {
 
 func RegisterCustomerMessageServiceHTTPServer(s *http.Server, srv CustomerMessageServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/customer-messages", _CustomerMessageService_List14_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/customer-messages", _CustomerMessageService_List15_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/customer-messages/{id}", _CustomerMessageService_Get14_HTTP_Handler(srv))
 }
 
-func _CustomerMessageService_List14_HTTP_Handler(srv CustomerMessageServiceHTTPServer) func(ctx http.Context) error {
+func _CustomerMessageService_List15_HTTP_Handler(srv CustomerMessageServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

@@ -159,6 +159,54 @@ func (f AccountSecurityMutationRuleFunc) EvalMutation(ctx context.Context, m ent
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AccountSecurityMutation", m)
 }
 
+// The AclQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type AclQueryRuleFunc func(context.Context, *ent.ACLQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f AclQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ACLQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.ACLQuery", q)
+}
+
+// The AclMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type AclMutationRuleFunc func(context.Context, *ent.ACLMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f AclMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.ACLMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ACLMutation", m)
+}
+
+// The AclRuleQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type AclRuleQueryRuleFunc func(context.Context, *ent.AclRuleQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f AclRuleQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.AclRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.AclRuleQuery", q)
+}
+
+// The AclRuleMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type AclRuleMutationRuleFunc func(context.Context, *ent.AclRuleMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f AclRuleMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.AclRuleMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AclRuleMutation", m)
+}
+
 // The AnnouncementQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type AnnouncementQueryRuleFunc func(context.Context, *ent.AnnouncementQuery) error
@@ -3558,6 +3606,10 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.AccountSecurityQuery:
 		return q.Filter(), nil
+	case *ent.ACLQuery:
+		return q.Filter(), nil
+	case *ent.AclRuleQuery:
+		return q.Filter(), nil
 	case *ent.AnnouncementQuery:
 		return q.Filter(), nil
 	case *ent.APIQuery:
@@ -3848,6 +3900,10 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.AccessKeyMutation:
 		return m.Filter(), nil
 	case *ent.AccountSecurityMutation:
+		return m.Filter(), nil
+	case *ent.ACLMutation:
+		return m.Filter(), nil
+	case *ent.AclRuleMutation:
 		return m.Filter(), nil
 	case *ent.AnnouncementMutation:
 		return m.Filter(), nil

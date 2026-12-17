@@ -12,6 +12,12 @@ type AccessKey func(*sql.Selector)
 // AccountSecurity is the predicate function for accountsecurity builders.
 type AccountSecurity func(*sql.Selector)
 
+// Acl is the predicate function for acl builders.
+type Acl func(*sql.Selector)
+
+// AclRule is the predicate function for aclrule builders.
+type AclRule func(*sql.Selector)
+
 // Announcement is the predicate function for announcement builders.
 type Announcement func(*sql.Selector)
 

@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"cdn-go/app/admin/service/internal/data/ent/acl"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
 	"cdn-go/app/admin/service/internal/data/ent/userpackage"
@@ -30,6 +31,8 @@ type Site struct {
 	UserPackageID uint64 `json:"user_package_id,omitempty"`
 	// GroupID holds the value of the "group_id" field.
 	GroupID *uint64 `json:"group_id,omitempty"`
+	// ACLID holds the value of the "acl_id" field.
+	ACLID *uint64 `json:"acl_id,omitempty"`
 	// Status holds the value of the "status" field.
 	Status site.Status `json:"status,omitempty"`
 	// DisableReasons holds the value of the "disable_reasons" field.
@@ -68,11 +71,13 @@ type SiteEdges struct {
 	UserPackage *UserPackage `json:"user_package,omitempty"`
 	// Group holds the value of the group edge.
 	Group *SiteGroup `json:"group,omitempty"`
+	// ACL holds the value of the acl edge.
+	ACL *Acl `json:"acl,omitempty"`
 	// Domains holds the value of the domains edge.
 	Domains []*SiteDomain `json:"domains,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // UserPackageOrErr returns the UserPackage value or an error if the edge
@@ -97,10 +102,21 @@ func (e SiteEdges) GroupOrErr() (*SiteGroup, error) {
 	return nil, &NotLoadedError{edge: "group"}
 }
 
+// ACLOrErr returns the ACL value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e SiteEdges) ACLOrErr() (*Acl, error) {
+	if e.ACL != nil {
+		return e.ACL, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: acl.Label}
+	}
+	return nil, &NotLoadedError{edge: "acl"}
+}
+
 // DomainsOrErr returns the Domains value or an error if the edge
 // was not loaded in eager-loading.
 func (e SiteEdges) DomainsOrErr() ([]*SiteDomain, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.Domains, nil
 	}
 	return nil, &NotLoadedError{edge: "domains"}
@@ -115,7 +131,7 @@ func (*Site) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case site.FieldHTTPEnabled, site.FieldHTTPSEnabled:
 			values[i] = new(sql.NullBool)
-		case site.FieldID, site.FieldUserID, site.FieldUserPackageID, site.FieldGroupID, site.FieldCertificateID, site.FieldL2ConfigID, site.FieldSettingsSchemaVersion, site.FieldRevision:
+		case site.FieldID, site.FieldUserID, site.FieldUserPackageID, site.FieldGroupID, site.FieldACLID, site.FieldCertificateID, site.FieldL2ConfigID, site.FieldSettingsSchemaVersion, site.FieldRevision:
 			values[i] = new(sql.NullInt64)
 		case site.FieldStatus, site.FieldRemark:
 			values[i] = new(sql.NullString)
@@ -172,6 +188,13 @@ func (_m *Site) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.GroupID = new(uint64)
 				*_m.GroupID = uint64(value.Int64)
+			}
+		case site.FieldACLID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field acl_id", values[i])
+			} else if value.Valid {
+				_m.ACLID = new(uint64)
+				*_m.ACLID = uint64(value.Int64)
 			}
 		case site.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -283,6 +306,11 @@ func (_m *Site) QueryGroup() *SiteGroupQuery {
 	return NewSiteClient(_m.config).QueryGroup(_m)
 }
 
+// QueryACL queries the "acl" edge of the Site entity.
+func (_m *Site) QueryACL() *ACLQuery {
+	return NewSiteClient(_m.config).QueryACL(_m)
+}
+
 // QueryDomains queries the "domains" edge of the Site entity.
 func (_m *Site) QueryDomains() *SiteDomainQuery {
 	return NewSiteClient(_m.config).QueryDomains(_m)
@@ -325,6 +353,11 @@ func (_m *Site) String() string {
 	builder.WriteString(", ")
 	if v := _m.GroupID; v != nil {
 		builder.WriteString("group_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ACLID; v != nil {
+		builder.WriteString("acl_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

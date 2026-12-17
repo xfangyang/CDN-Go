@@ -51,6 +51,8 @@ func (Site) Fields() []ent.Field {
 		field.Uint64("user_id").Positive().Immutable(),
 		field.Uint64("user_package_id").Positive(),
 		field.Uint64("group_id").Positive().Optional().Nillable(),
+		// acl_id is the ACL chosen in 高级设置 → 访问控制; an ACL in use cannot be deleted. / R-ACL-02
+		field.Uint64("acl_id").Positive().Optional().Nillable(),
 		field.Enum("status").Values("ENABLED", "DISABLED").Default("ENABLED"),
 		field.JSON("disable_reasons", []string{}).Default([]string{}),
 		field.Bool("http_enabled").Default(true),
@@ -72,6 +74,7 @@ func (Site) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("user_package", UserPackage.Type).Field("user_package_id").Required().Unique().Annotations(restrict),
 		edge.To("group", SiteGroup.Type).Field("group_id").Unique().Annotations(entsql.OnDelete(entsql.SetNull)),
+		edge.To("acl", Acl.Type).Field("acl_id").Unique().Annotations(restrict),
 		edge.To("domains", SiteDomain.Type),
 	}
 }
@@ -80,6 +83,7 @@ func (Site) Indexes() []ent.Index {
 		index.Fields("user_id", "id"),
 		index.Fields("user_package_id").Annotations(entsql.IndexWhere("deleted_at IS NULL")),
 		index.Fields("group_id"),
+		index.Fields("acl_id").Annotations(entsql.IndexWhere("acl_id IS NOT NULL")),
 	}
 }
 
