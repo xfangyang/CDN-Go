@@ -1,0 +1,34 @@
+2026/12/18 00:06:28 Agent operation failed: CONFIG_RELOAD_FAILED: configuration application failed at CONFIG_RELOAD_FAILED
+10
+11
+7
+8
+9
+/opt/cdn-go/agent/bundles/11/runtime:
+client_body_temp
+conf
+fastcgi_temp
+logs
+lua
+pages
+policy
+proxy_temp
+scgi_temp
+uwsgi_temp
+
+/opt/cdn-go/agent/bundles/11/runtime/conf:
+certs
+default-http.conf
+default-https.conf
+hooks
+http-logging.conf
+nginx.conf
+sites
+/opt/cdn-go/agent/bundles/10/runtime/logs/error.log
+/opt/cdn-go/agent/bundles/11/runtime/logs/error.log
+/opt/cdn-go/agent/bundles/9/runtime/logs/error.log
+== /opt/cdn-go/agent/bundles/10/runtime/logs/error.log
+== /opt/cdn-go/agent/bundles/11/runtime/logs/error.log
+ng=/opt/cdn-go/edge/runtime/nginx/sbin/nginx
+nginx: the configuration file /opt/cdn-go/agent/bundles/11/runtime/conf/nginx.conf syntax is ok
+nginx: configuration file /opt/cdn-go/agent/bundles/11/runtime/conf/nginx.conf test is successful
