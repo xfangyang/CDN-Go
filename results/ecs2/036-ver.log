@@ -1,0 +1,9 @@
+0.8.1
+active
+active
+site http=200
+Dec 17 09:55:38 iZt4nii02z9tkgqhtnibckZ cdn-agent[46209]: 2026/12/17 09:55:38 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=9": dial tcp 172.31.192.1:184
+Dec 17 09:55:39 iZt4nii02z9tkgqhtnibckZ cdn-agent[46209]: 2026/12/17 09:55:39 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=9": dial tcp 172.31.192.1:184
+Dec 17 09:55:40 iZt4nii02z9tkgqhtnibckZ cdn-agent[46209]: 2026/12/17 09:55:40 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=9": dial tcp 172.31.192.1:184
+Dec 17 09:55:41 iZt4nii02z9tkgqhtnibckZ cdn-agent[46209]: 2026/12/17 09:55:41 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=9": dial tcp 172.31.192.1:184
+10 6 7 8 9 
