@@ -9,6 +9,9 @@ import (
 
 const TelemetryTask = "ES_PROJECT"
 
+// TelemetryTaskPriority sorts statistics projection behind every other task kind (default priority is 0).
+const TelemetryTaskPriority int32 = -10
+
 type UsageRepository interface {
 	StoreUsage(context.Context, uint64, []usageproto.Row) error
 }

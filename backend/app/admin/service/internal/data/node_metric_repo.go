@@ -72,7 +72,14 @@ func (r *NodeMetricRepo) record(ctx context.Context, tx *ent.Tx, nodeID uint64, 
 	if e != nil {
 		return e
 	}
-	return RecordSystemTaskTx(ctx, tx, task, biz.TaskOptions{Name: "同步节点统计到 ES", ResourceType: "node", ResourceID: strconv.FormatUint(nodeID, 10)})
+	return RecordSystemTaskTx(ctx, tx, task, telemetryTaskOptions(nodeID))
+}
+
+// telemetryTaskOptions makes statistics projection the lowest priority: it is retried indefinitely while Elasticsearch is
+// unreachable, and the queue is claimed oldest-first, so at equal priority thousands of failing projections starve
+// configuration builds (found on the M7-05 real-node run).
+func telemetryTaskOptions(nodeID uint64) biz.TaskOptions {
+	return biz.TaskOptions{Name: "同步节点统计到 ES", ResourceType: "node", ResourceID: strconv.FormatUint(nodeID, 10), Priority: biz.TelemetryTaskPriority}
 }
 
 func (r *NodeMetricRepo) HeartbeatTx(ctx context.Context, tx *ent.Tx, nodeID uint64, req *pb.HeartbeatRequest, received time.Time) error {
