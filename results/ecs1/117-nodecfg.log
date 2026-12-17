@@ -1,0 +1,33 @@
+id|1
+created_at|2026-12-16 06:57:01.496254+00
+updated_at|2026-12-17 16:00:01.667223+00
+node_id|1
+desired_version|10
+applied_version|10
+requested_generation|11
+built_generation|10
+status|PENDING
+last_error|
+key_day|2026-12-17
+keys_ciphertext|enc:v1:test-only:bvBS3taKol_xnP0Wx1ReT3pf-gs4gbO2Jl6YK11rwzU6qBY7cP4hhij6Ml7L7oltc_2mpvnDca2L8yv2Ll4oSMZH7ByYNUOQ4V9e3_DtnE5c-PNF2qVuZ_TjUqXgJMJrH0GFNh7eYLWNOB3gFF20XqpzFUR6hJ1PXiMJe5NkhPq7Y66Co2kHA15ImyDMMg_7YTgQeofh-vzy8v3P8zA0dnE
+id|1
+created_at|2026-12-16 06:48:46.384959+00
+updated_at|2026-12-17 16:04:11.782924+00
+node_id|1
+installation_id|da6ba3e3-c85d-4bd7-803a-9d67e5107ce7
+registration_request_id|1dbe7cba-6691-4978-801d-987fc1073e01
+credential_hash|c48b1c90967248486daf08fc49456c0eb46105d8a723b53206d96623be6cb83f
+credential_ciphertext|enc:v1:test-only:OKd4xXI1ZrDC3CpPjV-MDQvGR8011iM1z-Kuiz9TNOAVAXO4ZsgXiTeKFCSeF7y5G7wd5a-DI4GhNkJr
+agent_version|0.8.2
+openresty_version|1.31.1.1
+capabilities|["config.apply.v1", "nginx-settings-v1", "agent.upgrade.v1", "ipset-ban-v1", "l2-routing-v1", "package-connection-limit-v1", "origin-pool-v1", "site-https-v1", "site-advanced-v1", "site-transfer-v1", "origin-health-v1", "origin-tuning-v1", "site-tls-v1", "stream-proxy-v1", "site-access-control-v1", "firewall-cc-v1", "http3"]
+os|linux
+arch|amd64
+last_heartbeat_at|2026-12-17 16:04:11.782912+00
+online|t
+es_api_key_id|0B09fqIBE_b1xTq075yq
+credential_revoked_at|
+supported_schema_versions|[1, 2]
+reported_ips|["127.0.0.1", "172.17.0.1", "172.31.192.2", "::1", "fe80::216:3eff:fe1b:aa73"]
+reported_applied_version|10
+metrics|{"boot_id": "ca47a62a-99df-4b06-b516-169ddd713722", "sampled_at": {"nanos": 776766181, "seconds": 1797523451}, "connections": 11, "disk_used_bytes": 8946950144, "disk_total_bytes": 41882943488, "network_sent_bps": 3858.4948577544496, "memory_used_bytes": 692887552, "memory_total_bytes": 3803365376, "network_sent_bytes": 163528186, "network_interval_ms": 14996, "network_received_bps": 5153.195123172679, "network_received_bytes": 808991236}
