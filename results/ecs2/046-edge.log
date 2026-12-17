@@ -1,0 +1,20 @@
+6:error_log '/var/log/cdn-go/error.log' warn;
+61:        access_log off;
+91:        access_log off;
+ls: cannot access '/opt/cdn-go/agent/bundles/11/runtime/lua/cdn/cc': No such file or directory
+/opt/cdn-go/agent/bundles/11/runtime/lua/cdn:
+cache.lua
+error_page.lua
+init.lua
+l2.lua
+l2_schema.lua
+l2_select.lua
+logger.lua
+metering.lua
+metering_rpc.lua
+policy.lua
+proxy.lua
+redact.lua
+router.lua
+/opt/cdn-go/agent/bundles/11/runtime/logs/error.log
+/var/log/cdn-go/error.log
