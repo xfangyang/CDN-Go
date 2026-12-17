@@ -17819,6 +17819,14 @@ components:
                     type: boolean
                 usedByRules:
                     type: string
+                secret:
+                    type: string
+                    description: |-
+                        URL_AUTH only, write only: required when creating, empty on update keeps the stored
+                         secret. It is never returned. / §9.12
+                hasSecret:
+                    type: boolean
+                    description: True when a signing secret is stored.
                 createdAt:
                     type: string
                     format: date-time

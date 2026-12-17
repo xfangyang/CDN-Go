@@ -483,14 +483,15 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "CcFilter",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			ccfilter.FieldCreatedAt: {Type: field.TypeTime, Column: ccfilter.FieldCreatedAt},
-			ccfilter.FieldUpdatedAt: {Type: field.TypeTime, Column: ccfilter.FieldUpdatedAt},
-			ccfilter.FieldUserID:    {Type: field.TypeUint64, Column: ccfilter.FieldUserID},
-			ccfilter.FieldName:      {Type: field.TypeString, Column: ccfilter.FieldName},
-			ccfilter.FieldType:      {Type: field.TypeEnum, Column: ccfilter.FieldType},
-			ccfilter.FieldParams:    {Type: field.TypeJSON, Column: ccfilter.FieldParams},
-			ccfilter.FieldEnabled:   {Type: field.TypeBool, Column: ccfilter.FieldEnabled},
-			ccfilter.FieldRemark:    {Type: field.TypeString, Column: ccfilter.FieldRemark},
+			ccfilter.FieldCreatedAt:        {Type: field.TypeTime, Column: ccfilter.FieldCreatedAt},
+			ccfilter.FieldUpdatedAt:        {Type: field.TypeTime, Column: ccfilter.FieldUpdatedAt},
+			ccfilter.FieldUserID:           {Type: field.TypeUint64, Column: ccfilter.FieldUserID},
+			ccfilter.FieldName:             {Type: field.TypeString, Column: ccfilter.FieldName},
+			ccfilter.FieldType:             {Type: field.TypeEnum, Column: ccfilter.FieldType},
+			ccfilter.FieldParams:           {Type: field.TypeJSON, Column: ccfilter.FieldParams},
+			ccfilter.FieldSecretCiphertext: {Type: field.TypeString, Column: ccfilter.FieldSecretCiphertext},
+			ccfilter.FieldEnabled:          {Type: field.TypeBool, Column: ccfilter.FieldEnabled},
+			ccfilter.FieldRemark:           {Type: field.TypeString, Column: ccfilter.FieldRemark},
 		},
 	}
 	graph.Nodes[15] = &sqlgraph.Node{
@@ -5912,6 +5913,11 @@ func (f *CcFilterFilter) WhereType(p entql.StringP) {
 // WhereParams applies the entql json.RawMessage predicate on the params field.
 func (f *CcFilterFilter) WhereParams(p entql.BytesP) {
 	f.Where(p.Field(ccfilter.FieldParams))
+}
+
+// WhereSecretCiphertext applies the entql string predicate on the secret_ciphertext field.
+func (f *CcFilterFilter) WhereSecretCiphertext(p entql.StringP) {
+	f.Where(p.Field(ccfilter.FieldSecretCiphertext))
 }
 
 // WhereEnabled applies the entql bool predicate on the enabled field.

@@ -193,3 +193,20 @@ func TestM701NameRules(t *testing.T) {
 		}
 	}
 }
+
+// §9.12 URL 鉴权: the secret is plain visible ASCII of bounded length.
+func TestM703SecretValidation(t *testing.T) {
+	for _, good := range []string{"12345678", "test-only-secret", strings.Repeat("k", CCSecretMax), "Ab!#$%&()*+,-./:;<=>?@[]^_`{|}~"} {
+		if err := ValidCCSecret(good); err != nil {
+			t.Errorf("%q: %v", good, err)
+		}
+	}
+	for _, bad := range []string{"", "short", strings.Repeat("k", CCSecretMax+1), "has space1", "tab\there12", "中文密钥中文密钥", "del\x7fchars12"} {
+		if ValidCCSecret(bad) == nil {
+			t.Errorf("%q must be refused", bad)
+		}
+	}
+	if CCFilterSecretAAD(7) != "master:cc-filter:7:secret" {
+		t.Fatal("the AAD is part of the key rotation inventory")
+	}
+}

@@ -96,6 +96,11 @@ message CcFilter {
   string remark = 7;
   bool system = 8;
   uint64 used_by_rules = 9 [json_name = "usedByRules"];
+  // URL_AUTH only, write only: required when creating, empty on update keeps the stored
+  // secret. It is never returned. / §9.12
+  string secret = 10;
+  // True when a signing secret is stored.
+  bool has_secret = 11 [json_name = "hasSecret"];
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
 }

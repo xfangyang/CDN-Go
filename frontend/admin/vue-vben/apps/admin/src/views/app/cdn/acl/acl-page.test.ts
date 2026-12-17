@@ -70,6 +70,16 @@ describe('m7-06 ACL page', () => {
     expect(links('acl.edit')).toHaveLength(1);
   });
 
+  it('opens a list row for editing (rows are reactive proxies, which structuredClone refuses)', async () => {
+    await mountPage(false);
+    links('acl.edit')[0]?.click();
+    await flushPromises();
+    const name = document.body.querySelector(
+      '.ant-modal input',
+    ) as HTMLInputElement;
+    expect(name.value).toBe('my-acl');
+  });
+
   it('the admin portal edits system ACLs only', async () => {
     await mountPage(true);
     expect(links('acl.edit')).toHaveLength(1);

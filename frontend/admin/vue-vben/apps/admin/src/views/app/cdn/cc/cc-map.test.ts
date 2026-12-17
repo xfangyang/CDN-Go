@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { filter2ToApi, groupOf, listOf, matcherOf, paramsOf } from './cc-map';
+import {
+  filter2ToApi,
+  filterOf,
+  groupOf,
+  listOf,
+  matcherOf,
+  paramsOf,
+} from './cc-map';
 
 describe('m7-01 CC response mapping', () => {
   it('fills defaults for fields the server leaves out', () => {
@@ -42,5 +49,17 @@ describe('m7-01 CC response mapping', () => {
       limit: '0',
       ruleLimit: undefined,
     });
+  });
+
+  it('m7-03 a filter row shows whether a secret is stored and never carries one', () => {
+    const stored = filterOf({
+      hasSecret: true,
+      id: '4',
+      name: 'signed',
+      type: 'URL_AUTH',
+    });
+    expect(stored.hasSecret).toBe(true);
+    expect(stored.secret).toBe('');
+    expect(filterOf({ id: '5' }).hasSecret).toBe(false);
   });
 });

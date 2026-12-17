@@ -45,8 +45,8 @@ function M.headers()
         mask = mask + 2
     end
     set('log_mask', mask)
-    set('uri', redact.url(ngx.var.request_uri))
-    set('args', redact.query(ngx.var.args))
+    set('uri', redact.url(ngx.var.request_uri, ctx.cdn_redact_params))
+    set('args', redact.query(ngx.var.args, ctx.cdn_redact_params))
     set('referer', redact.url(ngx.var.http_referer))
     set('user_agent', redact.text(ngx.var.http_user_agent))
     set('blocked_by', ctx.cdn_blocked_by)

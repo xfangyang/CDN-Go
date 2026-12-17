@@ -8,6 +8,7 @@ local challenge = require('cdn.cc.challenge')
 local cookie = require('cdn.cc.cookie')
 local pages = require('cdn.cc.pages')
 local handlers = require('cdn.cc.handlers')
+local url_auth = require('cdn.cc.url_auth')
 -- Preloaded with the rest: workers cannot read the runtime tree later; absent under busted.
 local random_loaded, resty_random = pcall(require, 'resty.random')
 if not random_loaded then resty_random = nil end
@@ -46,7 +47,7 @@ function M.env()
             assert(bytes, 'CC_RANDOM_UNAVAILABLE')
             return bytes
         end,
-        handlers = handlers, pool_dir = ngx.var.cdn_cc_dir,
+        handlers = handlers, pool_dir = ngx.var.cdn_cc_dir, md5 = ngx.md5,
     }
 end
 
@@ -132,9 +133,21 @@ function M.run(site, request)
         return true
     end
     local env, facts = M.env(), M.facts(site, request)
+    local signed = url_auth.names(cc)
+    if #signed > 0 then
+        -- The signature parameters are read for URL_AUTH and kept out of the logs, matched or not. / §9.12
+        facts.args = ngx.req.get_uri_args(100)
+        ngx.ctx.cdn_redact_params = signed
+    end
     local decision = engine.evaluate(env, cc, facts)
     if #decision.logs > 0 then ngx.ctx.cdn_cc_logs = decision.logs end
-    if decision.kind == 'block' then
+    if decision.kind == 'deny' then
+        -- An invalid or missing URL signature: this request is refused, the client is not banned yet.
+        ngx.ctx.cdn_blocked_by = 'CC'
+        ngx.ctx.cdn_cc_rule = decision.rule and decision.rule.id
+        require('cdn.error_page').respond('403')
+        return true
+    elseif decision.kind == 'block' then
         block(site, decision.rule)
         return true
     elseif decision.kind == 'challenge' then

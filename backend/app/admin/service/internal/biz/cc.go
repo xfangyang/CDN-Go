@@ -3,6 +3,7 @@ package biz
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/netip"
 	"regexp"
 	"slices"
@@ -148,6 +149,12 @@ func CCError(reason string) error {
 		return kerrors.BadRequest("CC_"+reason, "规则组至少需要一条规则")
 	case "FILTER_TYPE_FIXED":
 		return kerrors.BadRequest("CC_"+reason, "过滤器类型创建后不能修改")
+	case "SECRET_REQUIRED":
+		return kerrors.BadRequest("CC_"+reason, "URL 鉴权必须设置签名密钥")
+	case "SECRET_INVALID":
+		return kerrors.BadRequest("CC_"+reason, "签名密钥为 8～128 个可见字符，不能含空格")
+	case "SECRET_NOT_ALLOWED":
+		return kerrors.BadRequest("CC_"+reason, "只有 URL 鉴权过滤器有签名密钥")
 	case "RULE_REFERENCE":
 		return kerrors.BadRequest("CC_"+reason, "规则引用的匹配器或过滤器不存在、已停用或不可用")
 	}
@@ -157,6 +164,32 @@ func CCError(reason string) error {
 // ccInvalid is a validation failure that tells the user what to fix.
 func ccInvalid(reason, message string) error {
 	return kerrors.BadRequest("CC_"+reason, message)
+}
+
+// CCSecretMin and CCSecretMax bound the URL authentication signing secret.
+const (
+	CCSecretMin = 8
+	CCSecretMax = 128
+)
+
+// ValidCCSecret checks a URL authentication secret: visible ASCII only, so the signer
+// and the node concatenate exactly the same bytes whatever the client's encoding. / §9.12
+func ValidCCSecret(secret string) error {
+	if len(secret) < CCSecretMin || len(secret) > CCSecretMax {
+		return CCError("SECRET_INVALID")
+	}
+	for i := 0; i < len(secret); i++ {
+		if secret[i] <= ' ' || secret[i] >= 0x7f {
+			return CCError("SECRET_INVALID")
+		}
+	}
+	return nil
+}
+
+// CCFilterSecretAAD binds a sealed secret to its filter so a ciphertext cannot be moved
+// to another row. The same expression is in the key rotation inventory. / M2-08
+func CCFilterSecretAAD(id uint64) string {
+	return fmt.Sprintf("master:cc-filter:%d:secret", id)
 }
 
 func ValidCCName(name string) (string, error) {

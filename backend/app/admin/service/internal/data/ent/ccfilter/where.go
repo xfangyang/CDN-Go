@@ -74,6 +74,11 @@ func Name(v string) predicate.CcFilter {
 	return predicate.CcFilter(sql.FieldEQ(FieldName, v))
 }
 
+// SecretCiphertext applies equality check predicate on the "secret_ciphertext" field. It's identical to SecretCiphertextEQ.
+func SecretCiphertext(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldEQ(FieldSecretCiphertext, v))
+}
+
 // Enabled applies equality check predicate on the "enabled" field. It's identical to EnabledEQ.
 func Enabled(v bool) predicate.CcFilter {
 	return predicate.CcFilter(sql.FieldEQ(FieldEnabled, v))
@@ -297,6 +302,81 @@ func TypeIn(vs ...Type) predicate.CcFilter {
 // TypeNotIn applies the NotIn predicate on the "type" field.
 func TypeNotIn(vs ...Type) predicate.CcFilter {
 	return predicate.CcFilter(sql.FieldNotIn(FieldType, vs...))
+}
+
+// SecretCiphertextEQ applies the EQ predicate on the "secret_ciphertext" field.
+func SecretCiphertextEQ(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldEQ(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextNEQ applies the NEQ predicate on the "secret_ciphertext" field.
+func SecretCiphertextNEQ(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldNEQ(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextIn applies the In predicate on the "secret_ciphertext" field.
+func SecretCiphertextIn(vs ...string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldIn(FieldSecretCiphertext, vs...))
+}
+
+// SecretCiphertextNotIn applies the NotIn predicate on the "secret_ciphertext" field.
+func SecretCiphertextNotIn(vs ...string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldNotIn(FieldSecretCiphertext, vs...))
+}
+
+// SecretCiphertextGT applies the GT predicate on the "secret_ciphertext" field.
+func SecretCiphertextGT(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldGT(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextGTE applies the GTE predicate on the "secret_ciphertext" field.
+func SecretCiphertextGTE(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldGTE(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextLT applies the LT predicate on the "secret_ciphertext" field.
+func SecretCiphertextLT(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldLT(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextLTE applies the LTE predicate on the "secret_ciphertext" field.
+func SecretCiphertextLTE(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldLTE(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextContains applies the Contains predicate on the "secret_ciphertext" field.
+func SecretCiphertextContains(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldContains(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextHasPrefix applies the HasPrefix predicate on the "secret_ciphertext" field.
+func SecretCiphertextHasPrefix(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldHasPrefix(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextHasSuffix applies the HasSuffix predicate on the "secret_ciphertext" field.
+func SecretCiphertextHasSuffix(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldHasSuffix(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextIsNil applies the IsNil predicate on the "secret_ciphertext" field.
+func SecretCiphertextIsNil() predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldIsNull(FieldSecretCiphertext))
+}
+
+// SecretCiphertextNotNil applies the NotNil predicate on the "secret_ciphertext" field.
+func SecretCiphertextNotNil() predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldNotNull(FieldSecretCiphertext))
+}
+
+// SecretCiphertextEqualFold applies the EqualFold predicate on the "secret_ciphertext" field.
+func SecretCiphertextEqualFold(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldEqualFold(FieldSecretCiphertext, v))
+}
+
+// SecretCiphertextContainsFold applies the ContainsFold predicate on the "secret_ciphertext" field.
+func SecretCiphertextContainsFold(v string) predicate.CcFilter {
+	return predicate.CcFilter(sql.FieldContainsFold(FieldSecretCiphertext, v))
 }
 
 // EnabledEQ applies the EQ predicate on the "enabled" field.

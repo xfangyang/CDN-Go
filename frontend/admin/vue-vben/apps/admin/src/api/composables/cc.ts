@@ -45,10 +45,12 @@ const matcherData = (m: CcMatcherRow): ApiMatcher => ({
 const filterData = (f: CcFilterRow): ApiFilter => ({
   createdAt: undefined,
   enabled: f.enabled,
+  hasSecret: undefined,
   id: undefined,
   name: f.name,
   params: f.params,
   remark: f.remark,
+  secret: f.type === 'URL_AUTH' && f.secret ? f.secret : undefined,
   system: undefined,
   type: f.type,
   updatedAt: undefined,

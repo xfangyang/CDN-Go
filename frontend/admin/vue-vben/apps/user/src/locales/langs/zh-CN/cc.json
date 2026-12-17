@@ -58,7 +58,9 @@
     "sameFilter": "过滤器 2 不能与过滤器 1 相同。",
     "noConditions": "至少需要一个条件。",
     "headerName": "请求头条件需要填写头名。",
-    "noValues": "请填写匹配值。"
+    "noValues": "请填写匹配值。",
+    "secretRequired": "URL 鉴权必须设置签名密钥。",
+    "secretInvalid": "签名密钥为 8～128 个可见字符，不能含空格。"
   },
   "field": {
     "ip": "IP 地址",
@@ -130,5 +132,9 @@
     "totalThreshold": "总请求阈值",
     "urlThreshold": "同一 URL 阈值",
     "allowedFailures": "允许验证失败次数"
-  }
+  },
+  "secret": "签名密钥",
+  "secretNew": "8～128 位可见字符，不含空格",
+  "secretKeep": "已设置；留空表示不修改",
+  "secretHelp": "用于生成和校验带签名的地址，保存后不会再显示。"
 }

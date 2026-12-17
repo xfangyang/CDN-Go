@@ -37,6 +37,7 @@ import {
   ACL_ACTIONS,
   ACL_FIELDS,
   aclProblem,
+  cloneRow,
   emptyAcl,
   emptyAclRule,
 } from './acl-form';
@@ -106,7 +107,7 @@ const saving = ref(false);
 
 function edit(row?: AclRow) {
   formError.value = '';
-  form.value = row ? structuredClone(row) : emptyAcl(!!props.admin);
+  form.value = row ? cloneRow(row) : emptyAcl(!!props.admin);
 }
 async function save() {
   const current = form.value;

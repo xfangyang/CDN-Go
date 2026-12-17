@@ -25,18 +25,27 @@ function M.value(value, depth)
     end
     return result
 end
-function M.query(value)
+-- hidden is the set of extra parameter names to redact (URL authentication signatures), as
+-- a list; names are compared in lower case.
+local function hidden_set(list)
+    if type(list) ~= 'table' or #list == 0 then return nil end
+    local set = {}
+    for _, name in ipairs(list) do set[tostring(name):lower()] = true end
+    return set
+end
+function M.query(value, extra)
+    local hidden = hidden_set(extra)
     return (tostring(value or ''):gsub('([^&;=?]+)=([^&;#]*)', function(key, v)
         local decoded = ngx.unescape_uri(key):lower()
-        if secret(decoded) then return key .. '=[REDACTED]' end
+        if secret(decoded) or (hidden and hidden[decoded]) then return key .. '=[REDACTED]' end
         return key .. '=' .. M.text(v)
     end))
 end
-function M.url(value)
+function M.url(value, extra)
     value = M.text(value):gsub('(https?://)[^/@]+@', '%1[REDACTED]@')
     local base, query = value:match('^(.-)%?(.*)$')
     if not base then return value end
-    return base .. '?' .. M.query(query)
+    return base .. '?' .. M.query(query, extra)
 end
 function M.body(raw, content_type, limit)
     local value

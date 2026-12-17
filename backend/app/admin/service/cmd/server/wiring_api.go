@@ -249,7 +249,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	mySites := &service.MySiteService{Repo: siteRepo}
 	streamRepo := data.NewStreamRepo(dnsRepo.PackageDNS, packageEntitlements)
 	streams, myStreams := service.NewStreamService(streamRepo), service.NewMyStreamService(streamRepo)
-	ccRepo := data.NewCcRepo(siteRepo)
+	ccRepo := data.NewCcRepo(siteRepo, infra.secrets)
 	if err := ccRepo.EnsureBuiltin(ctx.Context()); err != nil {
 		rollback()
 		return nil, nil, err

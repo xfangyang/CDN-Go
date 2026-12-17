@@ -41,10 +41,12 @@ interface ApiParams {
 }
 interface ApiFilter {
   enabled?: boolean;
+  hasSecret?: boolean;
   id?: string;
   name?: string;
   params?: ApiParams;
   remark?: string;
+  secret?: string;
   system?: boolean;
   type?: string;
   usedByRules?: string;
@@ -103,10 +105,13 @@ export const paramsOf = (p: ApiParams | undefined): CcFilterParams => ({
 
 export const filterOf = (f: ApiFilter): CcFilterRow => ({
   enabled: f.enabled ?? false,
+  hasSecret: f.hasSecret ?? false,
   id: f.id ?? '',
   name: f.name ?? '',
   params: paramsOf(f.params),
   remark: f.remark ?? '',
+  // The server never returns a secret.
+  secret: '',
   system: f.system ?? false,
   type: f.type ?? '',
   usedByRules: f.usedByRules ?? '0',

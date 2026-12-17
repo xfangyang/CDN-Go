@@ -8,6 +8,7 @@ import {
   defaultParams,
   emptyCondition,
   emptyRule,
+  filterProblem,
   groupProblem,
   matcherProblem,
   moveRule,
@@ -144,5 +145,49 @@ describe('m7-01 CC form helpers', () => {
         conditions: [{ field: 'ua', key: '', op: 'eq', values: ['a'] }],
       }),
     ).toBe('');
+  });
+});
+
+describe('m7-03 URL authentication secret', () => {
+  const base = {
+    enabled: true,
+    hasSecret: false,
+    id: '',
+    name: 'signed',
+    params: defaultParams('URL_AUTH'),
+    remark: '',
+    secret: '',
+    system: false,
+    type: 'URL_AUTH',
+    usedByRules: '0',
+  };
+
+  it('§9.12 a new URL_AUTH filter needs a secret of 8 to 128 visible characters', () => {
+    expect(filterProblem(base)).toBe('secretRequired');
+    expect(filterProblem({ ...base, secret: 'short' })).toBe('secretInvalid');
+    expect(filterProblem({ ...base, secret: 'has a space' })).toBe(
+      'secretInvalid',
+    );
+    expect(filterProblem({ ...base, secret: '密钥密钥密钥密钥密钥' })).toBe(
+      'secretInvalid',
+    );
+    expect(filterProblem({ ...base, secret: 'x'.repeat(129) })).toBe(
+      'secretInvalid',
+    );
+    expect(filterProblem({ ...base, secret: 'test-only-secret' })).toBe('');
+  });
+
+  it('an edit may leave the secret empty only when one is stored', () => {
+    expect(filterProblem({ ...base, hasSecret: true, id: '3' })).toBe('');
+    expect(
+      filterProblem({ ...base, hasSecret: true, id: '3', secret: 'bad' }),
+    ).toBe('secretInvalid');
+  });
+
+  it('other types need no secret, and still need a name', () => {
+    expect(
+      filterProblem({ ...base, params: defaultParams('JS'), type: 'JS' }),
+    ).toBe('');
+    expect(filterProblem({ ...base, name: ' ' })).toBe('name');
   });
 });

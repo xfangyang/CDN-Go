@@ -1077,10 +1077,15 @@ export type cdnservicev1_ListCcFiltersResponse = {
 export type cdnservicev1_CcFilter = {
   createdAt: undefined | wellKnownTimestamp;
   enabled: boolean | undefined;
+  // True when a signing secret is stored.
+  hasSecret: boolean | undefined;
   id: string | undefined;
   name: string | undefined;
   params: cdnservicev1_CcFilterParams | undefined;
   remark: string | undefined;
+  // URL_AUTH only, write only: required when creating, empty on update keeps the stored
+  // secret. It is never returned. / §9.12
+  secret: string | undefined;
   system: boolean | undefined;
   // RATE, JS, SHIELD5, CLICK, CLICK_SIMPLE, SLIDE, SLIDE_SIMPLE, CAPTCHA, ROTATE, REDIRECT302, URL_AUTH.
   type: string | undefined;

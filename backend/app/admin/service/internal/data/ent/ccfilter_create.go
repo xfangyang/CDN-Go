@@ -91,6 +91,20 @@ func (_c *CcFilterCreate) SetNillableParams(v *biz.CCFilterParams) *CcFilterCrea
 	return _c
 }
 
+// SetSecretCiphertext sets the "secret_ciphertext" field.
+func (_c *CcFilterCreate) SetSecretCiphertext(v string) *CcFilterCreate {
+	_c.mutation.SetSecretCiphertext(v)
+	return _c
+}
+
+// SetNillableSecretCiphertext sets the "secret_ciphertext" field if the given value is not nil.
+func (_c *CcFilterCreate) SetNillableSecretCiphertext(v *string) *CcFilterCreate {
+	if v != nil {
+		_c.SetSecretCiphertext(*v)
+	}
+	return _c
+}
+
 // SetEnabled sets the "enabled" field.
 func (_c *CcFilterCreate) SetEnabled(v bool) *CcFilterCreate {
 	_c.mutation.SetEnabled(v)
@@ -287,6 +301,10 @@ func (_c *CcFilterCreate) createSpec() (*CcFilter, *sqlgraph.CreateSpec) {
 		_spec.SetField(ccfilter.FieldParams, field.TypeJSON, value)
 		_node.Params = value
 	}
+	if value, ok := _c.mutation.SecretCiphertext(); ok {
+		_spec.SetField(ccfilter.FieldSecretCiphertext, field.TypeString, value)
+		_node.SecretCiphertext = &value
+	}
 	if value, ok := _c.mutation.Enabled(); ok {
 		_spec.SetField(ccfilter.FieldEnabled, field.TypeBool, value)
 		_node.Enabled = value
@@ -380,6 +398,24 @@ func (u *CcFilterUpsert) SetParams(v biz.CCFilterParams) *CcFilterUpsert {
 // UpdateParams sets the "params" field to the value that was provided on create.
 func (u *CcFilterUpsert) UpdateParams() *CcFilterUpsert {
 	u.SetExcluded(ccfilter.FieldParams)
+	return u
+}
+
+// SetSecretCiphertext sets the "secret_ciphertext" field.
+func (u *CcFilterUpsert) SetSecretCiphertext(v string) *CcFilterUpsert {
+	u.Set(ccfilter.FieldSecretCiphertext, v)
+	return u
+}
+
+// UpdateSecretCiphertext sets the "secret_ciphertext" field to the value that was provided on create.
+func (u *CcFilterUpsert) UpdateSecretCiphertext() *CcFilterUpsert {
+	u.SetExcluded(ccfilter.FieldSecretCiphertext)
+	return u
+}
+
+// ClearSecretCiphertext clears the value of the "secret_ciphertext" field.
+func (u *CcFilterUpsert) ClearSecretCiphertext() *CcFilterUpsert {
+	u.SetNull(ccfilter.FieldSecretCiphertext)
 	return u
 }
 
@@ -503,6 +539,27 @@ func (u *CcFilterUpsertOne) SetParams(v biz.CCFilterParams) *CcFilterUpsertOne {
 func (u *CcFilterUpsertOne) UpdateParams() *CcFilterUpsertOne {
 	return u.Update(func(s *CcFilterUpsert) {
 		s.UpdateParams()
+	})
+}
+
+// SetSecretCiphertext sets the "secret_ciphertext" field.
+func (u *CcFilterUpsertOne) SetSecretCiphertext(v string) *CcFilterUpsertOne {
+	return u.Update(func(s *CcFilterUpsert) {
+		s.SetSecretCiphertext(v)
+	})
+}
+
+// UpdateSecretCiphertext sets the "secret_ciphertext" field to the value that was provided on create.
+func (u *CcFilterUpsertOne) UpdateSecretCiphertext() *CcFilterUpsertOne {
+	return u.Update(func(s *CcFilterUpsert) {
+		s.UpdateSecretCiphertext()
+	})
+}
+
+// ClearSecretCiphertext clears the value of the "secret_ciphertext" field.
+func (u *CcFilterUpsertOne) ClearSecretCiphertext() *CcFilterUpsertOne {
+	return u.Update(func(s *CcFilterUpsert) {
+		s.ClearSecretCiphertext()
 	})
 }
 
@@ -796,6 +853,27 @@ func (u *CcFilterUpsertBulk) SetParams(v biz.CCFilterParams) *CcFilterUpsertBulk
 func (u *CcFilterUpsertBulk) UpdateParams() *CcFilterUpsertBulk {
 	return u.Update(func(s *CcFilterUpsert) {
 		s.UpdateParams()
+	})
+}
+
+// SetSecretCiphertext sets the "secret_ciphertext" field.
+func (u *CcFilterUpsertBulk) SetSecretCiphertext(v string) *CcFilterUpsertBulk {
+	return u.Update(func(s *CcFilterUpsert) {
+		s.SetSecretCiphertext(v)
+	})
+}
+
+// UpdateSecretCiphertext sets the "secret_ciphertext" field to the value that was provided on create.
+func (u *CcFilterUpsertBulk) UpdateSecretCiphertext() *CcFilterUpsertBulk {
+	return u.Update(func(s *CcFilterUpsert) {
+		s.UpdateSecretCiphertext()
+	})
+}
+
+// ClearSecretCiphertext clears the value of the "secret_ciphertext" field.
+func (u *CcFilterUpsertBulk) ClearSecretCiphertext() *CcFilterUpsertBulk {
+	return u.Update(func(s *CcFilterUpsert) {
+		s.ClearSecretCiphertext()
 	})
 }
 

@@ -49,6 +49,15 @@ type CCFilterParams struct {
 	AllowedFailures int `json:"allowed_failures,omitempty"`
 	TotalThreshold  int `json:"total_threshold,omitempty"`
 	URLThreshold    int `json:"url_threshold,omitempty"`
+	// URL_AUTH only. Secret is the signing secret the node needs to check signatures; the
+	// bundle travels signed over TLS like certificate private keys do. / §9.12, M7-03
+	Mode           string `json:"mode,omitempty"`
+	SignParam      string `json:"sign_param,omitempty"`
+	TimeParam      string `json:"time_param,omitempty"`
+	MaxSkewSeconds int    `json:"max_skew_seconds,omitempty"`
+	MaxUses        int    `json:"max_uses,omitempty"`
+	IPAuth         bool   `json:"ip_auth,omitempty"`
+	Secret         string `json:"secret,omitempty"`
 }
 
 type CCFilter struct {
@@ -143,9 +152,33 @@ func (a ACLPolicy) Validate() error {
 	return nil
 }
 
+var paramName = regexp.MustCompile(`^[A-Za-z0-9_]{1,32}$`)
+
+// validURLAuth checks the URL_AUTH parameters, and that no other type carries them.
+func (p CCFilterParams) validURLAuth(isURLAuth bool) bool {
+	if !isURLAuth {
+		return p.Mode == "" && p.SignParam == "" && p.TimeParam == "" && p.MaxSkewSeconds == 0 && p.MaxUses == 0 && !p.IPAuth &&
+			p.Secret == ""
+	}
+	if (p.Mode != "A" && p.Mode != "B") || !paramName.MatchString(p.SignParam) || len(p.Secret) < 8 || len(p.Secret) > 128 ||
+		p.MaxSkewSeconds < 1 || p.MaxSkewSeconds > 2_592_000 || p.MaxUses < 0 || p.MaxUses > 1_000_000 ||
+		p.TotalThreshold != 0 || p.URLThreshold != 0 {
+		return false
+	}
+	for i := 0; i < len(p.Secret); i++ {
+		if p.Secret[i] <= ' ' || p.Secret[i] >= 0x7f {
+			return false
+		}
+	}
+	if p.Mode == "A" {
+		return paramName.MatchString(p.TimeParam) && p.TimeParam != p.SignParam
+	}
+	return p.TimeParam == ""
+}
+
 func (f CCFilter) validate() bool {
 	p := f.Params
-	return validID(f.ID) && slices.Contains(filterTypes, f.Type) && p.WindowSeconds >= 1 && p.WindowSeconds <= 3600 &&
+	return p.validURLAuth(f.Type == "URL_AUTH") && validID(f.ID) && slices.Contains(filterTypes, f.Type) && p.WindowSeconds >= 1 && p.WindowSeconds <= 3600 &&
 		p.AllowedFailures >= 0 && p.AllowedFailures <= 100 && p.TotalThreshold >= 0 && p.TotalThreshold <= 1_000_000_000 &&
 		p.URLThreshold >= 0 && p.URLThreshold <= 1_000_000_000
 }

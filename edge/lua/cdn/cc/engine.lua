@@ -10,7 +10,9 @@
 -- env supplies the clock, the shared dict, the regex and random sources, so the engine
 -- runs the same under busted and Nginx:
 --   now (seconds), dict, regex(subject, pattern), crc32(text), random(n) -> n raw bytes,
---   handlers = { [filter type] = function(env, cc, req, filter) -> 'pass'|'fail' }  (URL_AUTH, M7-03)
+--   handlers = { [filter type] = function(env, cc, req, filter) -> 'pass'|'fail'|'deny' }  (URL_AUTH, M7-03)
+--   md5(text) -> hex, for URL authentication
+-- 'deny' refuses this request (a 403) without banning the client; 'fail' is the filter failing.
 local matcher = require('cdn.cc.matcher')
 local cookie = require('cdn.cc.cookie')
 local challenge = require('cdn.cc.challenge')
@@ -71,7 +73,7 @@ end
 -- Evaluate one matched rule: filter 1, then filter 2 when filter 1 failed.
 local function run_rule(env, cc, req, rule)
     local result, pending = run_filter(env, cc, req, rule, 1, rule.filter1)
-    if result == 'fail' and rule.filter2 then
+    if (result == 'fail' or result == 'deny') and rule.filter2 then
         result, pending = run_filter(env, cc, req, rule, 2, rule.filter2)
     end
     return result, pending
@@ -80,7 +82,8 @@ end
 -- evaluate returns a decision:
 --   { kind = 'pass', logs = { ... } }
 --   { kind = 'challenge', challenge = { type, filter, rule }, logs }
---   { kind = 'block', rule = rule, logs }
+--   { kind = 'block', rule = rule, logs }   the client is banned
+--   { kind = 'deny', rule = rule, logs }    this request is refused (403), the client is not banned
 -- A LOG rule that fails only writes a log entry and the request goes on. / R-CC-01, R-CC-02
 function M.evaluate(env, cc, req)
     local decision = { kind = 'pass', logs = {} }
@@ -92,9 +95,9 @@ function M.evaluate(env, cc, req)
             if result == 'challenge' then
                 decision.kind, decision.challenge = 'challenge', pending
                 return decision
-            elseif result == 'fail' then
+            elseif result == 'fail' or result == 'deny' then
                 if rule.action == 'BLOCK' then
-                    decision.kind, decision.rule = 'block', rule
+                    decision.kind, decision.rule = result == 'deny' and 'deny' or 'block', rule
                     return decision
                 end
                 decision.logs[#decision.logs + 1] = { rule_id = rule.id, filter_id = rule.filter1.id }

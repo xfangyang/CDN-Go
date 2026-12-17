@@ -24,6 +24,7 @@ const matcher = (id: string, name: string, system: boolean) => ({
 });
 const filter = (id: string, name: string, system: boolean) => ({
   enabled: true,
+  hasSecret: false,
   id,
   name,
   params: {
@@ -39,6 +40,7 @@ const filter = (id: string, name: string, system: boolean) => ({
     windowSeconds: 60,
   },
   remark: '',
+  secret: '',
   system,
   type: 'SLIDE',
   usedByRules: '1',
@@ -169,5 +171,69 @@ describe('m7-01 CC page', () => {
     expect(document.body.textContent).toContain('CC 服务不可用');
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
+  });
+
+  it('m7-03 editing a URL authentication filter keeps the stored secret unless a new one is typed', async () => {
+    const api = fakeApi();
+    const signed = {
+      ...filter('3', 'my-signed', false),
+      hasSecret: true,
+      params: {
+        ...filter('3', 'x', false).params,
+        maxSkewSeconds: 300,
+        mode: 'A',
+        signParam: 'sign',
+        timeParam: 't',
+      },
+      type: 'URL_AUTH',
+    };
+    api.listFilters = () =>
+      Promise.resolve({
+        items: [signed],
+        limit: '10',
+        ruleLimit: '100',
+      } as never);
+    (api.updateFilter as ReturnType<typeof vi.fn>).mockResolvedValue(signed);
+    await mountPage(false, api);
+    const tab = [...document.body.querySelectorAll('.ant-tabs-tab')].find((t) =>
+      t.textContent?.includes('cc.tabFilters'),
+    ) as HTMLElement;
+    tab.click();
+    await flushPromises();
+    const active = document.body.querySelector('.ant-tabs-tabpane-active');
+    const edit = [...(active?.querySelectorAll('a') ?? [])].find(
+      (a) => a.textContent === 'cc.edit',
+    ) as HTMLElement;
+    edit.click();
+    await flushPromises();
+    const secret = document.body.querySelector(
+      '[data-testid="cc-filter-secret"]',
+    ) as HTMLInputElement;
+    expect(secret.placeholder).toBe('cc.secretKeep');
+    expect(secret.value).toBe('');
+    const save = () =>
+      (
+        document.body.querySelector(
+          '.ant-modal-footer .ant-btn-primary',
+        ) as HTMLButtonElement
+      ).click();
+    // A malformed new secret is refused before the server is called.
+    secret.value = 'bad';
+    secret.dispatchEvent(new Event('input', { bubbles: true }));
+    await flushPromises();
+    save();
+    await flushPromises();
+    expect(document.body.textContent).toContain('cc.problem.secretInvalid');
+    expect(api.updateFilter).not.toHaveBeenCalled();
+    // Empty keeps the stored secret: the request carries none.
+    secret.value = '';
+    secret.dispatchEvent(new Event('input', { bubbles: true }));
+    await flushPromises();
+    save();
+    await flushPromises();
+    expect(api.updateFilter).toHaveBeenCalledTimes(1);
+    expect(
+      (api.updateFilter as ReturnType<typeof vi.fn>).mock.calls[0]?.[1].secret,
+    ).toBe('');
   });
 });

@@ -53,6 +53,8 @@ func (CcFilter) Fields() []ent.Field {
 		field.String("name").NotEmpty().MaxLen(64),
 		field.Enum("type").Values(biz.CCFilterTypes...).Immutable(),
 		field.JSON("params", biz.CCFilterParams{}).Default(biz.CCFilterParams{}),
+		// URL_AUTH signing secret, sealed with the master key (M7-03). NULL for every other type.
+		field.String("secret_ciphertext").Optional().Nillable().Sensitive(),
 		field.Bool("enabled").Default(true),
 		field.String("remark").MaxLen(255).Default(""),
 	}

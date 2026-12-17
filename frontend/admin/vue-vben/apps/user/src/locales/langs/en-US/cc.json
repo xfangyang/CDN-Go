@@ -58,7 +58,9 @@
     "sameFilter": "Filter 2 must differ from filter 1.",
     "noConditions": "At least one condition is required.",
     "headerName": "A header condition needs a header name.",
-    "noValues": "Enter the values to match."
+    "noValues": "Enter the values to match.",
+    "secretRequired": "URL authentication needs a signing secret.",
+    "secretInvalid": "The secret is 8–128 visible characters with no spaces."
   },
   "field": {
     "ip": "IP address",
@@ -130,5 +132,9 @@
     "totalThreshold": "Total request threshold",
     "urlThreshold": "Same-URL threshold",
     "allowedFailures": "Allowed failures"
-  }
+  },
+  "secret": "Signing secret",
+  "secretNew": "8–128 visible characters, no spaces",
+  "secretKeep": "Already set; leave empty to keep it",
+  "secretHelp": "Used to sign and verify URLs. It is not shown again after saving."
 }

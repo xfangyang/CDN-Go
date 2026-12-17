@@ -724,11 +724,11 @@ func init() {
 	// ccfilter.DefaultParams holds the default value on creation for the params field.
 	ccfilter.DefaultParams = ccfilterDescParams.Default.(biz.CCFilterParams)
 	// ccfilterDescEnabled is the schema descriptor for enabled field.
-	ccfilterDescEnabled := ccfilterFields[4].Descriptor()
+	ccfilterDescEnabled := ccfilterFields[5].Descriptor()
 	// ccfilter.DefaultEnabled holds the default value on creation for the enabled field.
 	ccfilter.DefaultEnabled = ccfilterDescEnabled.Default.(bool)
 	// ccfilterDescRemark is the schema descriptor for remark field.
-	ccfilterDescRemark := ccfilterFields[5].Descriptor()
+	ccfilterDescRemark := ccfilterFields[6].Descriptor()
 	// ccfilter.DefaultRemark holds the default value on creation for the remark field.
 	ccfilter.DefaultRemark = ccfilterDescRemark.Default.(string)
 	// ccfilter.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.

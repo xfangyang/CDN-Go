@@ -2,6 +2,8 @@
 // rule-group tabs. Keep this file the same in apps/admin and apps/user. The
 // field and operator table mirrors backend biz/cc.go; the server validates too.
 
+import { toRaw } from 'vue';
+
 export interface CcCondition {
   field: string;
   key: string;
@@ -35,10 +37,14 @@ export interface CcFilterParams {
 
 export interface CcFilterRow {
   enabled: boolean;
+  /** URL_AUTH: a signing secret is stored. The secret itself is never returned. */
+  hasSecret: boolean;
   id: string;
   name: string;
   params: CcFilterParams;
   remark: string;
+  /** URL_AUTH: write only; empty on edit keeps the stored secret. */
+  secret: string;
   system: boolean;
   type: string;
   usedByRules: string;
@@ -283,6 +289,17 @@ export function groupProblem(group: CcGroupRow, ruleLimit: number): string {
   return '';
 }
 
+/** URL authentication secret: 8–128 visible ASCII characters, no spaces. */
+export const SECRET_PATTERN = /^[\u0021-\u007E]{8,128}$/;
+
+/** Client-side check of a filter form; the server checks the rest. */
+export function filterProblem(f: CcFilterRow): string {
+  if (!f.name.trim()) return 'name';
+  if (f.type !== 'URL_AUTH') return '';
+  if (!f.secret) return f.hasSecret ? '' : 'secretRequired';
+  return SECRET_PATTERN.test(f.secret) ? '' : 'secretInvalid';
+}
+
 export function matcherProblem(m: CcMatcherRow): string {
   if (!m.name.trim()) return 'name';
   if (m.conditions.length === 0) return 'noConditions';
@@ -291,4 +308,12 @@ export function matcherProblem(m: CcMatcherRow): string {
     if (needsValues(c.op) && c.values.length === 0) return 'noValues';
   }
   return '';
+}
+
+/**
+ * Copies a list row into a form. `structuredClone` throws on the reactive proxies Vue
+ * wraps list rows in, so the proxy is unwrapped first (rows hold only plain values).
+ */
+export function cloneRow<T extends object>(row: T): T {
+  return structuredClone(toRaw(row));
 }

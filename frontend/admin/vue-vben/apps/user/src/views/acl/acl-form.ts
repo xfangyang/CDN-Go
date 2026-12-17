@@ -3,6 +3,8 @@
 // operators, without the count-type fields. / R-ACL-01, R-ACL-02
 import type { CcCondition } from '../cc/cc-form';
 
+import { toRaw } from 'vue';
+
 import { CC_FIELDS, needsValues } from '../cc/cc-form';
 
 export interface AclRuleRow {
@@ -81,4 +83,12 @@ export function aclProblem(acl: AclRow, ruleLimit: number): string {
     }
   }
   return '';
+}
+
+/**
+ * Copies a list row into a form. `structuredClone` throws on the reactive proxies Vue
+ * wraps list rows in, so the proxy is unwrapped first (rows hold only plain values).
+ */
+export function cloneRow<T extends object>(row: T): T {
+  return structuredClone(toRaw(row));
 }

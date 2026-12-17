@@ -132,3 +132,50 @@ func TestM702SitePolicyCarriesAccessControl(t *testing.T) {
 		t.Fatal("a site with a weak CC key must be refused")
 	}
 }
+
+func urlAuthPolicy(mutate func(*CCFilterParams)) CCPolicy {
+	params := CCFilterParams{WindowSeconds: 60, AllowedFailures: 3, Mode: "A", SignParam: "sign", TimeParam: "t", MaxSkewSeconds: 300,
+		Secret: "test-only-secret"}
+	if mutate != nil {
+		mutate(&params)
+	}
+	policy := okCC()
+	policy.Group.Rules[0].Filter1 = CCFilter{ID: "20", Type: "URL_AUTH", Params: params}
+	policy.Group.Rules[0].Filter2 = nil
+	return policy
+}
+
+// §9.12 URL 鉴权: the node gets both modes' parameters and the signing secret, and only URL_AUTH may carry them.
+func TestM703URLAuthPolicyContract(t *testing.T) {
+	for name, mutate := range map[string]func(*CCFilterParams){
+		"mode A": nil,
+		"mode B": func(p *CCFilterParams) { p.Mode, p.TimeParam, p.IPAuth, p.MaxUses = "B", "", true, 3 },
+	} {
+		if err := urlAuthPolicy(mutate).Validate(); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	bad := map[string]func(*CCFilterParams){
+		"mode":            func(p *CCFilterParams) { p.Mode = "C" },
+		"no secret":       func(p *CCFilterParams) { p.Secret = "" },
+		"short secret":    func(p *CCFilterParams) { p.Secret = "abc" },
+		"space in secret": func(p *CCFilterParams) { p.Secret = "has a space!" },
+		"sign param":      func(p *CCFilterParams) { p.SignParam = "bad name" },
+		"same param":      func(p *CCFilterParams) { p.TimeParam = "sign" },
+		"A needs time":    func(p *CCFilterParams) { p.TimeParam = "" },
+		"B has no time":   func(p *CCFilterParams) { p.Mode = "B" },
+		"skew zero":       func(p *CCFilterParams) { p.MaxSkewSeconds = 0 },
+		"negative uses":   func(p *CCFilterParams) { p.MaxUses = -1 },
+		"rate thresholds": func(p *CCFilterParams) { p.TotalThreshold = 5 },
+	}
+	for name, mutate := range bad {
+		if urlAuthPolicy(mutate).Validate() == nil {
+			t.Errorf("%s must be refused", name)
+		}
+	}
+	other := okCC()
+	other.Group.Rules[0].Filter1.Params.Secret = "leaks to a rate filter"
+	if other.Validate() == nil {
+		t.Error("only URL_AUTH may carry a secret")
+	}
+}

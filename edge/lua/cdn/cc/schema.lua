@@ -56,6 +56,21 @@ local function filter(f)
     for _, name in ipairs({ 'total_threshold', 'url_threshold' }) do
         assert(p[name] == nil or integer(p[name], 0, 1000000000), 'CC_THRESHOLD_INVALID')
     end
+    if f.type == 'URL_AUTH' then
+        local function param(value) return type(value) == 'string' and value:match('^[%w_]+$') and #value <= 32 end
+        assert(p.mode == 'A' or p.mode == 'B', 'URL_AUTH_MODE_INVALID')
+        assert(type(p.secret) == 'string' and #p.secret >= 8 and #p.secret <= 128 and not p.secret:find('[%c%s\127-\255]'),
+            'URL_AUTH_SECRET_INVALID')
+        assert(param(p.sign_param), 'URL_AUTH_PARAM_INVALID')
+        if p.mode == 'A' then
+            assert(param(p.time_param) and p.time_param ~= p.sign_param, 'URL_AUTH_PARAM_INVALID')
+        else
+            assert(p.time_param == nil, 'URL_AUTH_PARAM_INVALID')
+        end
+        assert(integer(p.max_skew_seconds, 1, 2592000), 'URL_AUTH_SKEW_INVALID')
+        assert(p.max_uses == nil or integer(p.max_uses, 0, 1000000), 'URL_AUTH_USES_INVALID')
+        assert(p.ip_auth == nil or type(p.ip_auth) == 'boolean', 'URL_AUTH_IP_INVALID')
+    end
 end
 
 function M.cc(cc)

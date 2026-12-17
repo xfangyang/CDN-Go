@@ -351,12 +351,17 @@ type CcFilter struct {
 	UserId *uint64                `protobuf:"varint,2,opt,name=user_id,json=userId,proto3,oneof" json:"user_id,omitempty"`
 	Name   string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	// RATE, JS, SHIELD5, CLICK, CLICK_SIMPLE, SLIDE, SLIDE_SIMPLE, CAPTCHA, ROTATE, REDIRECT302, URL_AUTH.
-	Type          string                 `protobuf:"bytes,4,opt,name=type,proto3" json:"type,omitempty"`
-	Params        *CcFilterParams        `protobuf:"bytes,5,opt,name=params,proto3" json:"params,omitempty"`
-	Enabled       bool                   `protobuf:"varint,6,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	Remark        string                 `protobuf:"bytes,7,opt,name=remark,proto3" json:"remark,omitempty"`
-	System        bool                   `protobuf:"varint,8,opt,name=system,proto3" json:"system,omitempty"`
-	UsedByRules   uint64                 `protobuf:"varint,9,opt,name=used_by_rules,json=usedByRules,proto3" json:"used_by_rules,omitempty"`
+	Type        string          `protobuf:"bytes,4,opt,name=type,proto3" json:"type,omitempty"`
+	Params      *CcFilterParams `protobuf:"bytes,5,opt,name=params,proto3" json:"params,omitempty"`
+	Enabled     bool            `protobuf:"varint,6,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Remark      string          `protobuf:"bytes,7,opt,name=remark,proto3" json:"remark,omitempty"`
+	System      bool            `protobuf:"varint,8,opt,name=system,proto3" json:"system,omitempty"`
+	UsedByRules uint64          `protobuf:"varint,9,opt,name=used_by_rules,json=usedByRules,proto3" json:"used_by_rules,omitempty"`
+	// URL_AUTH only, write only: required when creating, empty on update keeps the stored
+	// secret. It is never returned. / §9.12
+	Secret string `protobuf:"bytes,10,opt,name=secret,proto3" json:"secret,omitempty"`
+	// True when a signing secret is stored.
+	HasSecret     bool                   `protobuf:"varint,11,opt,name=has_secret,json=hasSecret,proto3" json:"has_secret,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -454,6 +459,20 @@ func (x *CcFilter) GetUsedByRules() uint64 {
 		return x.UsedByRules
 	}
 	return 0
+}
+
+func (x *CcFilter) GetSecret() string {
+	if x != nil {
+		return x.Secret
+	}
+	return ""
+}
+
+func (x *CcFilter) GetHasSecret() bool {
+	if x != nil {
+		return x.HasSecret
+	}
+	return false
 }
 
 func (x *CcFilter) GetCreatedAt() *timestamppb.Timestamp {
@@ -1380,7 +1399,7 @@ const file_cdn_service_v1_cc_proto_rawDesc = "" +
 	"\x10max_skew_seconds\x18\b \x01(\rR\x0emaxSkewSeconds\x12\x19\n" +
 	"\bmax_uses\x18\t \x01(\rR\amaxUses\x12\x17\n" +
 	"\aip_auth\x18\n" +
-	" \x01(\bR\x06ipAuth\"\x8a\x03\n" +
+	" \x01(\bR\x06ipAuth\"\xc1\x03\n" +
 	"\bCcFilter\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1c\n" +
 	"\auser_id\x18\x02 \x01(\x04H\x00R\x06userId\x88\x01\x01\x12\x12\n" +
@@ -1390,7 +1409,11 @@ const file_cdn_service_v1_cc_proto_rawDesc = "" +
 	"\aenabled\x18\x06 \x01(\bR\aenabled\x12\x16\n" +
 	"\x06remark\x18\a \x01(\tR\x06remark\x12\x16\n" +
 	"\x06system\x18\b \x01(\bR\x06system\x12\"\n" +
-	"\rused_by_rules\x18\t \x01(\x04R\vusedByRules\x12:\n" +
+	"\rused_by_rules\x18\t \x01(\x04R\vusedByRules\x12\x16\n" +
+	"\x06secret\x18\n" +
+	" \x01(\tR\x06secret\x12\x1d\n" +
+	"\n" +
+	"has_secret\x18\v \x01(\bR\thasSecret\x12:\n" +
 	"\n" +
 	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12:\n" +
 	"\n" +

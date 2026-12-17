@@ -13896,22 +13896,23 @@ func (m *CacheTaskNodeMutation) ResetEdge(name string) error {
 // CcFilterMutation represents an operation that mutates the CcFilter nodes in the graph.
 type CcFilterMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *uint64
-	created_at    *time.Time
-	updated_at    *time.Time
-	user_id       *uint64
-	adduser_id    *int64
-	name          *string
-	_type         *ccfilter.Type
-	params        *biz.CCFilterParams
-	enabled       *bool
-	remark        *string
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*CcFilter, error)
-	predicates    []predicate.CcFilter
+	op                Op
+	typ               string
+	id                *uint64
+	created_at        *time.Time
+	updated_at        *time.Time
+	user_id           *uint64
+	adduser_id        *int64
+	name              *string
+	_type             *ccfilter.Type
+	params            *biz.CCFilterParams
+	secret_ciphertext *string
+	enabled           *bool
+	remark            *string
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*CcFilter, error)
+	predicates        []predicate.CcFilter
 }
 
 var _ ent.Mutation = (*CcFilterMutation)(nil)
@@ -14268,6 +14269,55 @@ func (m *CcFilterMutation) ResetParams() {
 	m.params = nil
 }
 
+// SetSecretCiphertext sets the "secret_ciphertext" field.
+func (m *CcFilterMutation) SetSecretCiphertext(s string) {
+	m.secret_ciphertext = &s
+}
+
+// SecretCiphertext returns the value of the "secret_ciphertext" field in the mutation.
+func (m *CcFilterMutation) SecretCiphertext() (r string, exists bool) {
+	v := m.secret_ciphertext
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSecretCiphertext returns the old "secret_ciphertext" field's value of the CcFilter entity.
+// If the CcFilter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CcFilterMutation) OldSecretCiphertext(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSecretCiphertext is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSecretCiphertext requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecretCiphertext: %w", err)
+	}
+	return oldValue.SecretCiphertext, nil
+}
+
+// ClearSecretCiphertext clears the value of the "secret_ciphertext" field.
+func (m *CcFilterMutation) ClearSecretCiphertext() {
+	m.secret_ciphertext = nil
+	m.clearedFields[ccfilter.FieldSecretCiphertext] = struct{}{}
+}
+
+// SecretCiphertextCleared returns if the "secret_ciphertext" field was cleared in this mutation.
+func (m *CcFilterMutation) SecretCiphertextCleared() bool {
+	_, ok := m.clearedFields[ccfilter.FieldSecretCiphertext]
+	return ok
+}
+
+// ResetSecretCiphertext resets all changes to the "secret_ciphertext" field.
+func (m *CcFilterMutation) ResetSecretCiphertext() {
+	m.secret_ciphertext = nil
+	delete(m.clearedFields, ccfilter.FieldSecretCiphertext)
+}
+
 // SetEnabled sets the "enabled" field.
 func (m *CcFilterMutation) SetEnabled(b bool) {
 	m.enabled = &b
@@ -14374,7 +14424,7 @@ func (m *CcFilterMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CcFilterMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, ccfilter.FieldCreatedAt)
 	}
@@ -14392,6 +14442,9 @@ func (m *CcFilterMutation) Fields() []string {
 	}
 	if m.params != nil {
 		fields = append(fields, ccfilter.FieldParams)
+	}
+	if m.secret_ciphertext != nil {
+		fields = append(fields, ccfilter.FieldSecretCiphertext)
 	}
 	if m.enabled != nil {
 		fields = append(fields, ccfilter.FieldEnabled)
@@ -14419,6 +14472,8 @@ func (m *CcFilterMutation) Field(name string) (ent.Value, bool) {
 		return m.GetType()
 	case ccfilter.FieldParams:
 		return m.Params()
+	case ccfilter.FieldSecretCiphertext:
+		return m.SecretCiphertext()
 	case ccfilter.FieldEnabled:
 		return m.Enabled()
 	case ccfilter.FieldRemark:
@@ -14444,6 +14499,8 @@ func (m *CcFilterMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldType(ctx)
 	case ccfilter.FieldParams:
 		return m.OldParams(ctx)
+	case ccfilter.FieldSecretCiphertext:
+		return m.OldSecretCiphertext(ctx)
 	case ccfilter.FieldEnabled:
 		return m.OldEnabled(ctx)
 	case ccfilter.FieldRemark:
@@ -14498,6 +14555,13 @@ func (m *CcFilterMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetParams(v)
+		return nil
+	case ccfilter.FieldSecretCiphertext:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSecretCiphertext(v)
 		return nil
 	case ccfilter.FieldEnabled:
 		v, ok := value.(bool)
@@ -14561,6 +14625,9 @@ func (m *CcFilterMutation) ClearedFields() []string {
 	if m.FieldCleared(ccfilter.FieldUserID) {
 		fields = append(fields, ccfilter.FieldUserID)
 	}
+	if m.FieldCleared(ccfilter.FieldSecretCiphertext) {
+		fields = append(fields, ccfilter.FieldSecretCiphertext)
+	}
 	return fields
 }
 
@@ -14577,6 +14644,9 @@ func (m *CcFilterMutation) ClearField(name string) error {
 	switch name {
 	case ccfilter.FieldUserID:
 		m.ClearUserID()
+		return nil
+	case ccfilter.FieldSecretCiphertext:
+		m.ClearSecretCiphertext()
 		return nil
 	}
 	return fmt.Errorf("unknown CcFilter nullable field %s", name)
@@ -14603,6 +14673,9 @@ func (m *CcFilterMutation) ResetField(name string) error {
 		return nil
 	case ccfilter.FieldParams:
 		m.ResetParams()
+		return nil
+	case ccfilter.FieldSecretCiphertext:
+		m.ResetSecretCiphertext()
 		return nil
 	case ccfilter.FieldEnabled:
 		m.ResetEnabled()

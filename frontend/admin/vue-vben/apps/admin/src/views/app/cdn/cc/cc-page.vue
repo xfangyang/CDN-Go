@@ -38,9 +38,11 @@ import {
   CC_FILTER_TYPES,
   changeField,
   changeOp,
+  cloneRow,
   defaultParams,
   emptyCondition,
   emptyRule,
+  filterProblem,
   groupProblem,
   matcherProblem,
   moveRule,
@@ -53,6 +55,8 @@ import {
 } from './cc-form';
 
 const props = defineProps<{ admin?: boolean; api: CcApi }>();
+
+const InputPassword = Input.Password;
 
 const tab = ref('groups');
 const error = ref('');
@@ -184,7 +188,7 @@ function newMatcher(): CcMatcherRow {
 }
 function editMatcher(row?: CcMatcherRow) {
   matcherError.value = '';
-  matcherForm.value = row ? structuredClone(row) : newMatcher();
+  matcherForm.value = row ? cloneRow(row) : newMatcher();
 }
 async function saveMatcher() {
   const form = matcherForm.value;
@@ -216,10 +220,12 @@ const filterSaving = ref(false);
 function newFilter(): CcFilterRow {
   return {
     enabled: true,
+    hasSecret: false,
     id: '',
     name: '',
     params: defaultParams('SLIDE'),
     remark: '',
+    secret: '',
     system: !!props.admin,
     type: 'SLIDE',
     usedByRules: '0',
@@ -227,7 +233,7 @@ function newFilter(): CcFilterRow {
 }
 function editFilter(row?: CcFilterRow) {
   filterError.value = '';
-  filterForm.value = row ? structuredClone(row) : newFilter();
+  filterForm.value = row ? cloneRow(row) : newFilter();
 }
 function pickType(type: string) {
   if (!filterForm.value) return;
@@ -237,8 +243,9 @@ function pickType(type: string) {
 async function saveFilter() {
   const form = filterForm.value;
   if (!form) return;
-  if (!form.name.trim()) {
-    filterError.value = $t('cc.problem.name');
+  const problem = filterProblem(form);
+  if (problem) {
+    filterError.value = $t(`cc.problem.${problem}`);
     return;
   }
   const data = { ...form, params: paramsForType(form.type, form.params) };
@@ -277,7 +284,7 @@ function newGroup(): CcGroupRow {
 }
 function editGroup(row?: CcGroupRow) {
   groupError.value = '';
-  groupForm.value = row ? structuredClone(row) : newGroup();
+  groupForm.value = row ? cloneRow(row) : newGroup();
 }
 const sysMark = (row: { system: boolean }) =>
   row.system && !props.admin ? ` ${$t('cc.systemMark')}` : '';
@@ -689,6 +696,21 @@ const groupColumns = [
             />
           </FormItem>
         </template>
+        <FormItem
+          v-if="filterForm.type === 'URL_AUTH'"
+          :extra="$t('cc.secretHelp')"
+          :label="$t('cc.secret')"
+        >
+          <InputPassword
+            v-model:value="filterForm.secret"
+            autocomplete="new-password"
+            data-testid="cc-filter-secret"
+            :maxlength="128"
+            :placeholder="
+              filterForm.hasSecret ? $t('cc.secretKeep') : $t('cc.secretNew')
+            "
+          />
+        </FormItem>
         <FormItem :label="$t('cc.remark')">
           <Input v-model:value="filterForm.remark" :maxlength="255" />
         </FormItem>

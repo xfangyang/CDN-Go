@@ -77,7 +77,7 @@ func (p *Pool) readIndex(kind string) []string {
 	if err != nil {
 		return nil
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	var ids []string
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {

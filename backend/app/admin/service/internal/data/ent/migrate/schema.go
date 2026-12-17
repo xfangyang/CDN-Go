@@ -521,6 +521,7 @@ var (
 		{Name: "name", Type: field.TypeString, Size: 64},
 		{Name: "type", Type: field.TypeEnum, Enums: []string{"RATE", "JS", "SHIELD5", "CLICK", "CLICK_SIMPLE", "SLIDE", "SLIDE_SIMPLE", "CAPTCHA", "ROTATE", "REDIRECT302", "URL_AUTH"}},
 		{Name: "params", Type: field.TypeJSON},
+		{Name: "secret_ciphertext", Type: field.TypeString, Nullable: true},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "remark", Type: field.TypeString, Size: 255, Default: ""},
 	}

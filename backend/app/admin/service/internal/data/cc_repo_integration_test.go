@@ -3,19 +3,29 @@
 package data
 
 import (
+	"bytes"
 	"testing"
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent/ccrulegroup"
+	"cdn-go/pkg/crypto"
 
 	"github.com/stretchr/testify/require"
 )
 
+// testKeyring is a fixed all-zero-ish key for tests only.
+func testKeyring(t *testing.T) *crypto.Keyring {
+	t.Helper()
+	keys, err := crypto.NewKeyring("m703-test-only", map[string][]byte{"m703-test-only": bytes.Repeat([]byte{0x37}, 32)})
+	require.NoError(t, err)
+	return keys
+}
+
 func ccTestRepo(t *testing.T) (*m506Fixture, *CcRepo) {
 	t.Helper()
 	f := newM506(t)
-	return f, NewCcRepo(NewSiteRepo(f.repo, NewPackageEntitlementsRepo(f.dns.repo.Nodes)))
+	return f, NewCcRepo(NewSiteRepo(f.repo, NewPackageEntitlementsRepo(f.dns.repo.Nodes)), testKeyring(t))
 }
 
 func ccMatcherInput(name string) *pb.CcMatcher {
@@ -270,4 +280,74 @@ func TestM701PostgresFilterTypeFixed(t *testing.T) {
 	flt.Params.WindowSeconds = 0
 	_, err = repo.UpdateFilter(f.ctx, m506Customer, &pb.UpdateCcFilterRequest{Id: flt.Id, Data: flt})
 	require.Equal(t, "CC_INVALID_FILTER", s2Reason(t, err))
+}
+
+func urlAuthInput(name, secret string) *pb.CcFilter {
+	return &pb.CcFilter{Name: name, Type: "URL_AUTH", Enabled: true, Secret: secret, Params: &pb.CcFilterParams{
+		WindowSeconds: 60, AllowedFailures: 3, Mode: "A", MaxSkewSeconds: 300}}
+}
+
+// M7-03 §9.12: the URL authentication secret is required, sealed at rest bound to its row, kept when
+// an edit leaves it empty, replaced when a new one is given, and never returned.
+func TestM703PostgresURLAuthSecret(t *testing.T) {
+	f, repo := ccTestRepo(t)
+	_, err := repo.CreateFilter(f.ctx, m506Customer, urlAuthInput("no-secret", ""))
+	require.Equal(t, "CC_SECRET_REQUIRED", s2Reason(t, err))
+	_, err = repo.CreateFilter(f.ctx, m506Customer, urlAuthInput("short", "abc"))
+	require.Equal(t, "CC_SECRET_INVALID", s2Reason(t, err))
+	_, err = repo.CreateFilter(f.ctx, m506Customer, urlAuthInput("space", "has a space"))
+	require.Equal(t, "CC_SECRET_INVALID", s2Reason(t, err))
+
+	slide := ccFilterInput("slide-with-secret")
+	slide.Secret = "test-only-secret"
+	_, err = repo.CreateFilter(f.ctx, m506Customer, slide)
+	require.Equal(t, "CC_SECRET_NOT_ALLOWED", s2Reason(t, err))
+
+	created, err := repo.CreateFilter(f.ctx, m506Customer, urlAuthInput("signed", "test-only-secret"))
+	require.NoError(t, err)
+	require.True(t, created.HasSecret)
+	require.Empty(t, created.Secret, "the secret is never returned")
+
+	client := repo.nodes().client
+	sealed := func() string {
+		row, e := client.CcFilter.Get(f.ctx, created.Id)
+		require.NoError(t, e)
+		require.NotNil(t, row.SecretCiphertext)
+		return *row.SecretCiphertext
+	}
+	first := sealed()
+	require.NotContains(t, first, "test-only-secret")
+	plain, err := repo.keys.Open(biz.CCFilterSecretAAD(created.Id), first)
+	require.NoError(t, err)
+	require.Equal(t, "test-only-secret", string(plain))
+	_, err = repo.keys.Open(biz.CCFilterSecretAAD(created.Id+1), first)
+	require.Error(t, err, "a ciphertext moved to another row must not open")
+
+	// Editing without a secret keeps the stored one; the params never contain it.
+	edit := created
+	edit.Remark = "edited"
+	updated, err := repo.UpdateFilter(f.ctx, m506Customer, &pb.UpdateCcFilterRequest{Id: created.Id, Data: edit})
+	require.NoError(t, err)
+	require.True(t, updated.HasSecret)
+	require.Equal(t, first, sealed())
+	listed, err := repo.ListFilters(f.ctx, m506Customer, &pb.ListCcFiltersRequest{})
+	require.NoError(t, err)
+	for _, item := range listed.Items {
+		require.Empty(t, item.Secret)
+	}
+
+	edit.Secret = "another-secret-value"
+	_, err = repo.UpdateFilter(f.ctx, m506Customer, &pb.UpdateCcFilterRequest{Id: created.Id, Data: edit})
+	require.NoError(t, err)
+	require.NotEqual(t, first, sealed())
+	plain, err = repo.keys.Open(biz.CCFilterSecretAAD(created.Id), sealed())
+	require.NoError(t, err)
+	require.Equal(t, "another-secret-value", string(plain))
+
+	// Key rotation covers the column.
+	covered := false
+	for _, scope := range masterSecretScopes {
+		covered = covered || (scope.table == "cdn_cc_filter" && scope.column == "secret_ciphertext")
+	}
+	require.True(t, covered, "cdn_cc_filter.secret_ciphertext must be in the key rotation inventory")
 }

@@ -64,6 +64,26 @@ func (_u *CcFilterUpdate) SetNillableParams(v *biz.CCFilterParams) *CcFilterUpda
 	return _u
 }
 
+// SetSecretCiphertext sets the "secret_ciphertext" field.
+func (_u *CcFilterUpdate) SetSecretCiphertext(v string) *CcFilterUpdate {
+	_u.mutation.SetSecretCiphertext(v)
+	return _u
+}
+
+// SetNillableSecretCiphertext sets the "secret_ciphertext" field if the given value is not nil.
+func (_u *CcFilterUpdate) SetNillableSecretCiphertext(v *string) *CcFilterUpdate {
+	if v != nil {
+		_u.SetSecretCiphertext(*v)
+	}
+	return _u
+}
+
+// ClearSecretCiphertext clears the value of the "secret_ciphertext" field.
+func (_u *CcFilterUpdate) ClearSecretCiphertext() *CcFilterUpdate {
+	_u.mutation.ClearSecretCiphertext()
+	return _u
+}
+
 // SetEnabled sets the "enabled" field.
 func (_u *CcFilterUpdate) SetEnabled(v bool) *CcFilterUpdate {
 	_u.mutation.SetEnabled(v)
@@ -178,6 +198,12 @@ func (_u *CcFilterUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Params(); ok {
 		_spec.SetField(ccfilter.FieldParams, field.TypeJSON, value)
 	}
+	if value, ok := _u.mutation.SecretCiphertext(); ok {
+		_spec.SetField(ccfilter.FieldSecretCiphertext, field.TypeString, value)
+	}
+	if _u.mutation.SecretCiphertextCleared() {
+		_spec.ClearField(ccfilter.FieldSecretCiphertext, field.TypeString)
+	}
 	if value, ok := _u.mutation.Enabled(); ok {
 		_spec.SetField(ccfilter.FieldEnabled, field.TypeBool, value)
 	}
@@ -237,6 +263,26 @@ func (_u *CcFilterUpdateOne) SetNillableParams(v *biz.CCFilterParams) *CcFilterU
 	if v != nil {
 		_u.SetParams(*v)
 	}
+	return _u
+}
+
+// SetSecretCiphertext sets the "secret_ciphertext" field.
+func (_u *CcFilterUpdateOne) SetSecretCiphertext(v string) *CcFilterUpdateOne {
+	_u.mutation.SetSecretCiphertext(v)
+	return _u
+}
+
+// SetNillableSecretCiphertext sets the "secret_ciphertext" field if the given value is not nil.
+func (_u *CcFilterUpdateOne) SetNillableSecretCiphertext(v *string) *CcFilterUpdateOne {
+	if v != nil {
+		_u.SetSecretCiphertext(*v)
+	}
+	return _u
+}
+
+// ClearSecretCiphertext clears the value of the "secret_ciphertext" field.
+func (_u *CcFilterUpdateOne) ClearSecretCiphertext() *CcFilterUpdateOne {
+	_u.mutation.ClearSecretCiphertext()
 	return _u
 }
 
@@ -383,6 +429,12 @@ func (_u *CcFilterUpdateOne) sqlSave(ctx context.Context) (_node *CcFilter, err 
 	}
 	if value, ok := _u.mutation.Params(); ok {
 		_spec.SetField(ccfilter.FieldParams, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.SecretCiphertext(); ok {
+		_spec.SetField(ccfilter.FieldSecretCiphertext, field.TypeString, value)
+	}
+	if _u.mutation.SecretCiphertextCleared() {
+		_spec.ClearField(ccfilter.FieldSecretCiphertext, field.TypeString)
 	}
 	if value, ok := _u.mutation.Enabled(); ok {
 		_spec.SetField(ccfilter.FieldEnabled, field.TypeBool, value)

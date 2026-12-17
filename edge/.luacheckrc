@@ -28,3 +28,4 @@ end
 files["lua/cdn/cc/*.lua"] = { globals = { "ngx" }, max_line_length = 170 }
 files["test/unit/cc_*.lua"] = { std = "luajit+busted", max_line_length = 170, globals = { "ngx" } }
 files["test/unit/sha256_pure.lua"] = { max_line_length = 170 }
+files["test/unit/md5_pure.lua"] = { max_line_length = 170 }

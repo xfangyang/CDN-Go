@@ -27,6 +27,8 @@ const (
 	FieldType = "type"
 	// FieldParams holds the string denoting the params field in the database.
 	FieldParams = "params"
+	// FieldSecretCiphertext holds the string denoting the secret_ciphertext field in the database.
+	FieldSecretCiphertext = "secret_ciphertext"
 	// FieldEnabled holds the string denoting the enabled field in the database.
 	FieldEnabled = "enabled"
 	// FieldRemark holds the string denoting the remark field in the database.
@@ -44,6 +46,7 @@ var Columns = []string{
 	FieldName,
 	FieldType,
 	FieldParams,
+	FieldSecretCiphertext,
 	FieldEnabled,
 	FieldRemark,
 }
@@ -144,6 +147,11 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByType orders the results by the type field.
 func ByType(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldType, opts...).ToFunc()
+}
+
+// BySecretCiphertext orders the results by the secret_ciphertext field.
+func BySecretCiphertext(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSecretCiphertext, opts...).ToFunc()
 }
 
 // ByEnabled orders the results by the enabled field.

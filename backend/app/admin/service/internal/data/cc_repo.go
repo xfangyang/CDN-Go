@@ -16,6 +16,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/site"
 	"cdn-go/pkg/ccseed"
+	"cdn-go/pkg/crypto"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/resourcelimit"
 
@@ -28,9 +29,15 @@ import (
 // and every customer may reference while it is enabled; a customer owns and
 // changes only their own. The admin portal lists system objects, or one user's
 // when asked. ownerScope 0 is the admin portal. / R-CC-01, R-CC-05
-type CcRepo struct{ sites *SiteRepo }
+type CcRepo struct {
+	sites *SiteRepo
+	keys  *crypto.Keyring
+}
 
-func NewCcRepo(sites *SiteRepo) *CcRepo { return &CcRepo{sites: sites} }
+// NewCcRepo needs the keyring to seal URL authentication secrets. / M7-03
+func NewCcRepo(sites *SiteRepo, keys *crypto.Keyring) *CcRepo {
+	return &CcRepo{sites: sites, keys: keys}
+}
 
 func (r *CcRepo) nodes() *NodeRepo { return r.sites.nodes() }
 
@@ -374,7 +381,8 @@ func ccParamsRaw(p *pb.CcFilterParams) json.RawMessage {
 
 func ccFilterDTO(row *ent.CcFilter, used uint64) *pb.CcFilter {
 	return &pb.CcFilter{
-		Id: row.ID, UserId: row.UserID, Name: row.Name, Type: row.Type.String(), Params: ccParamsToPB(row.Params),
+		HasSecret: row.SecretCiphertext != nil && *row.SecretCiphertext != "",
+		Id:        row.ID, UserId: row.UserID, Name: row.Name, Type: row.Type.String(), Params: ccParamsToPB(row.Params),
 		Enabled: row.Enabled, Remark: row.Remark, System: row.UserID == nil, UsedByRules: used,
 		CreatedAt: timestamppb.New(row.CreatedAt), UpdatedAt: timestamppb.New(row.UpdatedAt),
 	}
@@ -397,7 +405,23 @@ func (r *CcRepo) filterInput(d *pb.CcFilter) (string, biz.CCFilterParams, error)
 	if err = json.Unmarshal(checked, &params); err != nil {
 		return "", zero, err
 	}
+	switch secret := d.GetSecret(); {
+	case d.GetType() != biz.CCFilterURLAuth && secret != "":
+		return "", zero, biz.CCError("SECRET_NOT_ALLOWED")
+	case secret != "":
+		if err = biz.ValidCCSecret(secret); err != nil {
+			return "", zero, err
+		}
+	}
 	return name, params, nil
+}
+
+// sealSecret seals a URL authentication secret for one filter row.
+func (r *CcRepo) sealSecret(id uint64, secret string) (string, error) {
+	if r.keys == nil {
+		return "", errors.New("CC_SECRET_KEYS_UNAVAILABLE")
+	}
+	return r.keys.Seal(biz.CCFilterSecretAAD(id), []byte(secret))
 }
 
 func (r *CcRepo) ListFilters(ctx context.Context, ownerScope uint32, req *pb.ListCcFiltersRequest) (*pb.ListCcFiltersResponse, error) {
@@ -429,6 +453,9 @@ func (r *CcRepo) CreateFilter(ctx context.Context, ownerScope uint32, d *pb.CcFi
 	if err != nil {
 		return nil, err
 	}
+	if d.GetType() == biz.CCFilterURLAuth && d.GetSecret() == "" {
+		return nil, biz.CCError("SECRET_REQUIRED")
+	}
 	owner, err := ccOwnerFor(ownerScope, d.UserId)
 	if err != nil {
 		return nil, err
@@ -456,6 +483,16 @@ func (r *CcRepo) CreateFilter(ctx context.Context, ownerScope uint32, d *pb.CcFi
 		if err != nil {
 			return ccConstraint(err)
 		}
+		if d.GetSecret() != "" {
+			// The AAD names the row, so the secret is sealed once the row has its id.
+			sealed, err := r.sealSecret(row.ID, d.GetSecret())
+			if err != nil {
+				return err
+			}
+			if row, err = row.Update().SetSecretCiphertext(sealed).Save(ctx); err != nil {
+				return err
+			}
+		}
 		out = ccFilterDTO(row, 0)
 		return nil
 	})
@@ -482,7 +519,15 @@ func (r *CcRepo) UpdateFilter(ctx context.Context, ownerScope uint32, req *pb.Up
 		if row.Type.String() != req.GetData().GetType() {
 			return biz.CCError("FILTER_TYPE_FIXED")
 		}
-		row, err = row.Update().SetName(name).SetParams(params).SetEnabled(req.GetData().GetEnabled()).SetRemark(req.GetData().GetRemark()).Save(ctx)
+		update := row.Update().SetName(name).SetParams(params).SetEnabled(req.GetData().GetEnabled()).SetRemark(req.GetData().GetRemark())
+		if secret := req.GetData().GetSecret(); secret != "" {
+			sealed, err := r.sealSecret(row.ID, secret)
+			if err != nil {
+				return err
+			}
+			update.SetSecretCiphertext(sealed)
+		}
+		row, err = update.Save(ctx)
 		if err != nil {
 			return ccConstraint(err)
 		}

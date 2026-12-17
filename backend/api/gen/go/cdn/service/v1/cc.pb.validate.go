@@ -532,6 +532,10 @@ func (m *CcFilter) validate(all bool) error {
 
 	// no validation rules for UsedByRules
 
+	// no validation rules for Secret
+
+	// no validation rules for HasSecret
+
 	if all {
 		switch v := interface{}(m.GetCreatedAt()).(type) {
 		case interface{ ValidateAll() error }:

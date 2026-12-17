@@ -38,9 +38,11 @@ local function install(vars, opts)
             get_headers = function() return opts.headers or {} end,
             read_body = function() end,
             get_post_args = function() return opts.form or {} end,
+            get_uri_args = function() return opts.args or {} end,
         },
         re = { find = function(subject, pattern) return subject:find(pattern) end },
         crc32_short = function(text) return #text end,
+        md5 = require('test.unit.md5_pure'),
         print = function(text) out.printed = out.printed .. text end,
         exit = function(code) out.exit = code; return code end,
         redirect = function(location, code) out.redirected = { location = location, code = code }; return code end,
@@ -145,6 +147,28 @@ describe('CC access', function()
         assert.are.equal(503, out.exit)
         assert.matches('shield', out.printed)
         assert.matches('kind=CAPTCHA', warned)
+    end)
+    local function signed_cc()
+        local value = js_cc()
+        value.group.rules[1].matcher.conditions[1].values = { '/video/' }
+        value.group.rules[1].filter1 = { id = 'f9', type = 'URL_AUTH', params = { window_seconds = 60, allowed_failures = 1, mode = 'A',
+            secret = 'test-only-secret', sign_param = 'sign', time_param = 't', max_skew_seconds = 300 } }
+        return value
+    end
+    it('M7-03 refuses an unsigned URL with a 403 and marks the signature parameters for log redaction', function()
+        install(vars({ uri = '/video/movie.mp4' }), { now = 1800000000 })
+        assert.is_true(access.run(site({ cc = signed_cc() }), { ip = '203.0.113.9' }))
+        assert.are.equal('403', out.page)
+        assert.are.equal('CC', ngx.ctx.cdn_blocked_by)
+        assert.same({ 'sign', 't' }, ngx.ctx.cdn_redact_params)
+    end)
+    it('M7-03 lets a correctly signed URL through', function()
+        install(vars({ uri = '/video/movie.mp4' }), { now = 1800000000,
+            args = { sign = 'b9fefdea780d2a0f825e1c0b95d785d8', t = '1800000000' } })
+        -- md5('test-only-secret' .. '/video/movie.mp4' .. '1800000000')
+        local result = access.run(site({ cc = signed_cc() }), { ip = '203.0.113.9' })
+        assert.is_false(result)
+        assert.is_nil(out.page)
     end)
     it('a wrong answer still redirects back, without a cookie, to a safe target', function()
         local dict = install(vars())

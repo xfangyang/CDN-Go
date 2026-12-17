@@ -31,6 +31,8 @@ type CcFilter struct {
 	Type ccfilter.Type `json:"type,omitempty"`
 	// Params holds the value of the "params" field.
 	Params biz.CCFilterParams `json:"params,omitempty"`
+	// SecretCiphertext holds the value of the "secret_ciphertext" field.
+	SecretCiphertext *string `json:"-"`
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
 	// Remark holds the value of the "remark" field.
@@ -49,7 +51,7 @@ func (*CcFilter) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case ccfilter.FieldID, ccfilter.FieldUserID:
 			values[i] = new(sql.NullInt64)
-		case ccfilter.FieldName, ccfilter.FieldType, ccfilter.FieldRemark:
+		case ccfilter.FieldName, ccfilter.FieldType, ccfilter.FieldSecretCiphertext, ccfilter.FieldRemark:
 			values[i] = new(sql.NullString)
 		case ccfilter.FieldCreatedAt, ccfilter.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -112,6 +114,13 @@ func (_m *CcFilter) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Params); err != nil {
 					return fmt.Errorf("unmarshal field params: %w", err)
 				}
+			}
+		case ccfilter.FieldSecretCiphertext:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field secret_ciphertext", values[i])
+			} else if value.Valid {
+				_m.SecretCiphertext = new(string)
+				*_m.SecretCiphertext = value.String
 			}
 		case ccfilter.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -180,6 +189,8 @@ func (_m *CcFilter) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("params=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Params))
+	builder.WriteString(", ")
+	builder.WriteString("secret_ciphertext=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Enabled))
