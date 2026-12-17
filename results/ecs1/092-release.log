@@ -4,3 +4,6 @@ catalog.json
 release-public.pem
 {"releases":[{"version":"0.8.0","components":{"agent":"cdn-agent-linux-amd64","openresty":"cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz","filebeat":"filebeat-9.5.4-linux-x86_64.tar.gz"}}]}
 
+0.8.1
+release 0.8.1 added
+RELEASE_DONE
