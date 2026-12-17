@@ -45,7 +45,10 @@ http {
     lua_shared_dict cdn_health 1m;
     # M7-02: CC counters (sliding windows and failed attempts); entries expire by themselves.
     lua_shared_dict cdn_cc 20m;
-    {{if .L2Enabled}}lua_shared_dict cdn_l2 1m;
+    {{if .TLSGuard}}# M7-04: new TLS handshakes per client and second, counted before a certificate is chosen.
+    lua_shared_dict cdn_tls 10m;
+    ssl_client_hello_by_lua_block { require('cdn.tls_guard').hello() }
+    {{end}}{{if .L2Enabled}}lua_shared_dict cdn_l2 1m;
     {{end}}# M6-06: the Agent writes HTTP-01 responses here (ACME_HTTP_TOKEN). S8: under the cache directory, because workers cannot enter the root-only Edge prefix.
     map $host $cdn_acme_dir { default '{{.Settings.Values.cache_dir}}/acme'; }
     # M7-02: image challenges prepared by the Agent (CAPTCHA, ROTATE, SLIDE, CLICK) are read from here.
@@ -63,6 +66,7 @@ http {
         header_filter_by_lua_block { }
         log_by_lua_block { }
         location = /metering { content_by_lua_block { require('cdn.metering_rpc').http() } }
+        location = /firewall { content_by_lua_block { require('cdn.firewall_rpc').http() } }
         location / { return 404; }
     }
     include '{{.Directory}}/conf/default-http.conf';

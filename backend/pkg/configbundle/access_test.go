@@ -60,6 +60,7 @@ func TestRCC03CCPolicyContract(t *testing.T) {
 		"block mode":         func(c *CCPolicy) { c.BlockMode = "SPLASH" },
 		"ban seconds":        func(c *CCPolicy) { c.BanSeconds = 2_592_001 },
 		"negative ban":       func(c *CCPolicy) { c.BanSeconds = -1 },
+		"crawler action":     func(c *CCPolicy) { c.Crawler = "LOG" },
 		"bare label domain":  func(c *CCPolicy) { c.CookieDomain = "com" },
 		"upper case domain":  func(c *CCPolicy) { c.CookieDomain = "Example.com" },
 		"duplicate rule":     func(c *CCPolicy) { c.Group.Rules = append(c.Group.Rules, c.Group.Rules[0]) },

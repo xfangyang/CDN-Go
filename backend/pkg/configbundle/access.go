@@ -94,8 +94,11 @@ type CCPolicy struct {
 	CookieDomain     string `json:"cookie_domain,omitempty"`
 	BlockMode        string `json:"block_mode,omitempty"`
 	// BanSeconds is how long a banned client stays banned; zero means the global value. / R-CC-02
-	BanSeconds int     `json:"ban_seconds,omitempty"`
-	Group      CCGroup `json:"group"`
+	BanSeconds int `json:"ban_seconds,omitempty"`
+	// Crawler is how search engine crawlers are treated once the node has verified them
+	// (R-CC-08): "" leaves them to the rules, ALLOW lets verified ones through, BLOCK refuses them.
+	Crawler string  `json:"crawler,omitempty"`
+	Group   CCGroup `json:"group"`
 }
 
 var (
@@ -190,6 +193,7 @@ func (c CCPolicy) Validate() error {
 	if len(c.Key) < MinCCKeyBytes || len(c.Key) > 256 || c.Digest == "" || len(c.Digest) > 128 ||
 		c.WhitelistSeconds < MinCookieSeconds || c.WhitelistSeconds > MaxCookieSeconds ||
 		(c.BlockMode != "" && c.BlockMode != "PAGE" && c.BlockMode != "DROP") || c.BanSeconds < 0 || c.BanSeconds > 2_592_000 ||
+		(c.Crawler != "" && c.Crawler != "ALLOW" && c.Crawler != "BLOCK") ||
 		(c.CookieDomain != "" && (len(c.CookieDomain) > 253 || !cookieDomain.MatchString(c.CookieDomain))) ||
 		len(c.Group.Rules) > MaxCCRules {
 		return ErrInvalid

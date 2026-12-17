@@ -49,12 +49,71 @@ function M.unban(dict, site_id, ip)
     dict:delete(ban_key(site_id, ip))
 end
 
+-- 自动切换 IPSET: when more than `auto_ipset_threshold` clients are banned within a minute, new
+-- bans are also handed to the kernel for AUTO_IPSET_SECONDS.
+M.AUTO_IPSET_SECONDS = 300
+M.MAX_EVENTS = 2000
+local AUTO_KEY = 'ipset:auto'
+
+-- ipset_active tells whether bans are currently also carried out in the kernel.
+function M.ipset_active(dict, fw)
+    if not fw then return false end
+    if fw.block_mode == 'IPSET' then return true end
+    return dict ~= nil and dict:get(AUTO_KEY) ~= nil
+end
+
 -- effective_block_mode is how the refused request itself is answered: the site's own choice, else
 -- the global default; IPSET drops later packets in the kernel and the request gets the page.
 function M.effective_block_mode(fw, cc)
     if cc and cc.block_mode then return cc.block_mode end
     if fw and fw.block_mode == 'DROP' then return 'DROP' end
     return 'PAGE'
+end
+
+-- network is the address a ban covers, written for the kernel: the IPv4 address, or the /64 of an IPv6 one.
+function M.network(ip)
+    local bytes = require('cdn.cc.matcher').parse_ip(ip)
+    if not bytes or #bytes == 4 then return ip end
+    local groups = {}
+    for i = 1, 8, 2 do groups[#groups + 1] = string.format('%x', bytes:byte(i) * 256 + bytes:byte(i + 1)) end
+    return table.concat(groups, ':') .. '::/64'
+end
+
+local function enqueue(dict, event)
+    local length = dict:rpush('ban_events', event)
+    if length and length > M.MAX_EVENTS then dict:lpop('ban_events') end
+end
+
+-- punish bans a client and, when the kernel set is in use, queues the ban for the Agent. The
+-- number of bans per minute drives the automatic switch to IPSET.
+function M.punish(dict, fw, site_id, ip, seconds, rule_id, now)
+    M.ban(dict, site_id, ip, seconds, rule_id)
+    if not fw then return end
+    local threshold = fw.auto_ipset_threshold or 0
+    if threshold > 0 then
+        local key = 'banrate:' .. tostring(math.floor(now / 60))
+        local count = dict:incr(key, 1, 0, 120)
+        if count and count > threshold and not dict:get(AUTO_KEY) then
+            dict:set(AUTO_KEY, '1', M.AUTO_IPSET_SECONDS)
+        end
+    end
+    if M.ipset_active(dict, fw) then
+        enqueue(dict, table.concat({ M.network(ip), seconds, tostring(site_id), tostring(rule_id or '-'), now }, '|'))
+    end
+end
+
+-- drain returns up to `limit` queued bans, oldest first: {scope, seconds, site, rule, at}.
+function M.drain(dict, limit)
+    local out = {}
+    for _ = 1, limit do
+        local item = dict:lpop('ban_events')
+        if not item then break end
+        local network, seconds, site, rule, at = item:match('^([^|]+)|(%d+)|([^|]*)|([^|]*)|(%d+)$')
+        if network then
+            out[#out + 1] = { network = network, seconds = tonumber(seconds), site = site, rule = rule, at = tonumber(at) }
+        end
+    end
+    return out
 end
 
 return M

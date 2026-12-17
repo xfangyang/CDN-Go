@@ -6,6 +6,7 @@ import (
 	"cdn-go/agent/internal/ownership"
 	"cdn-go/agent/internal/state"
 	"cdn-go/pkg/configbundle"
+	"cdn-go/pkg/firewallsetting"
 	"cdn-go/pkg/nginxsetting"
 	"encoding/json"
 	"errors"
@@ -42,6 +43,8 @@ type templateData struct {
 	LogFormats                                                                                          []logFormat
 	StreamLog                                                                                           string
 	L2Enabled                                                                                           bool
+	// TLSGuard turns on the handshake limit (防 TLS 握手攻击) of the firewall settings. / M7-04
+	TLSGuard bool
 }
 
 var accountName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.-]*\$?$`)
@@ -72,6 +75,7 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 	}
 	data := templateData{Directory: dir, EdgeRoot: r.EdgeRoot, RuntimeHome: r.RuntimeHome, Version: strconv.FormatUint(m.Version, 10), SHA256: m.SHA256, HTTPListen: httpListen, HTTPSListen: httpsListen, Settings: s}
 	data.L2Enabled = b.SchemaVersion == configbundle.L2SchemaVersion
+	data.TLSGuard = tlsGuard(b)
 	data.HTTPVariables, data.StreamVariables, data.LogFormats, data.StreamLog = logging()
 	if os.Geteuid() == 0 {
 		u, e := user.Lookup("nobody")
@@ -267,4 +271,12 @@ func EnsureCacheDirectory(path string) error {
 		}
 	}
 	return nil
+}
+
+// tlsGuard says whether the firewall settings ask for a handshake limit; only then does the
+// ClientHello phase get installed, so a node without the setting renders exactly as before.
+func tlsGuard(b configbundle.Bundle) bool {
+	var cc firewallsetting.CC
+	raw, ok := b.Firewall["cc"]
+	return ok && json.Unmarshal(raw, &cc) == nil && cc.Enabled && cc.TLSHandshakeLimit > 0
 }

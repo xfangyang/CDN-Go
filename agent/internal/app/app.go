@@ -6,6 +6,8 @@ import (
 	"cdn-go/agent/internal/ccpool"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/config"
+	"cdn-go/agent/internal/crawlerverify"
+	"cdn-go/agent/internal/ipsetban"
 	"cdn-go/agent/internal/metering"
 	"cdn-go/agent/internal/metrics"
 	"cdn-go/agent/internal/registration"
@@ -91,8 +93,14 @@ func hasHTTP3(versionOutput []byte) bool {
 	return bytes.Contains(versionOutput, []byte("--with-http_v3_module"))
 }
 
+// kernelBans is whether this host can drop banned clients in the kernel (root, ipset, iptables). / M7-04
+var kernelBans = ipsetban.Available(os.Geteuid(), exec.LookPath)
+
 // siteCapabilities lists what this Agent renders; HTTP/3 only with a QUIC build.
 func siteCapabilities(http3 bool, base ...string) []string {
+	if kernelBans {
+		base = append(base, ipsetban.Capability)
+	}
 	out := append(base, configbundle.L2Capability, configbundle.PackageConnectionLimitCapability,
 		configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability,
 		configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.OriginTuningCapability,
@@ -196,23 +204,39 @@ func (a *App) Run(ctx context.Context) (err error) {
 	}
 	runtimeMeter := &metering.LocalSource{Directory: filepath.Join(a.Config.EdgeRoot, "run")}
 	meter := &metering.Worker{Source: runtimeMeter, Spool: spooled, Reporter: c, Now: time.Now, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}
-	done := make(chan error, 5)
+	done := make(chan error, 7)
 	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion, http3, runtimeMeter) }()
 	go func() { done <- a.poll(groupCtx, c, store, engine) }()
 	go func() { done <- meter.Run(groupCtx) }()
 	go func() { done <- a.esCredentials(groupCtx, c, store, engine.LogDirectory) }()
 	// M7-02: image challenges for CC rules, prepared under the cache directory.
 	go func() { done <- (&ccpool.Pool{}).Run(groupCtx, engine.CacheDirectory, 0, a.report) }()
+	// M7-04: search engine crawlers named in the User-Agent are checked by DNS (R-CC-08).
+	go func() {
+		done <- (&crawlerverify.Worker{Node: crawlerverify.ControlNode{Control: &ipsetban.Control{Directory: filepath.Join(a.Config.EdgeRoot, "run")}},
+			Resolver: net.DefaultResolver, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}).Run(groupCtx)
+	}()
+	// M7-04: kernel bans and the global blacklist, only on a host that can do it.
+	if kernelBans {
+		worker := &ipsetban.Worker{Events: &ipsetban.Control{Directory: filepath.Join(a.Config.EdgeRoot, "run")},
+			Sets:     &ipsetban.Manager{Runner: ipsetban.ExecRunner{}, IPv6: ipsetban.HasIPv6Tables(exec.LookPath)},
+			Firewall: engine.Firewall, Report: a.report}
+		go func() { done <- worker.Run(groupCtx) }()
+	} else {
+		go func() { <-groupCtx.Done(); done <- nil }()
+	}
 	err = <-done
 	cancel()
 	other := <-done
 	third := <-done
 	fourth := <-done
 	fifth := <-done
+	sixth := <-done
+	seventh := <-done
 	if ctx.Err() != nil {
 		return nil
 	}
-	return errors.Join(err, other, third, fourth, fifth)
+	return errors.Join(err, other, third, fourth, fifth, sixth, seventh)
 }
 func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string, http3 bool, runtimeMeter *metering.LocalSource) error {
 	sample := a.Sample

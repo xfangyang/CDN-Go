@@ -10,6 +10,7 @@ local pages = require('cdn.cc.pages')
 local handlers = require('cdn.cc.handlers')
 local url_auth = require('cdn.cc.url_auth')
 local firewall = require('cdn.cc.firewall')
+local crawler = require('cdn.cc.crawler')
 local policy = require('cdn.policy')
 -- Preloaded with the rest: workers cannot read the runtime tree later; absent under busted.
 local random_loaded, resty_random = pcall(require, 'resty.random')
@@ -128,7 +129,21 @@ end
 -- remember records a ban, so the client's next requests are refused without running the rules. / R-CC-02
 local function remember(site, request, fw, rule)
     local seconds = firewall.ban_seconds(fw, site.cc)
-    firewall.ban(ngx.shared.cdn_cc, site.id, request.ip, seconds, rule and rule.id)
+    firewall.punish(ngx.shared.cdn_cc, fw, site.id, request.ip, seconds, rule and rule.id, math.floor(ngx.now()))
+end
+
+-- crawler_action is what a verified search engine crawler gets; one that is not verified (yet)
+-- is a normal client, and the Agent is asked to check it. / R-CC-08
+local function crawler_action(cc, facts)
+    local name = crawler.claimed(facts.ua)
+    if not name then return nil end
+    local dict = ngx.shared.cdn_cc
+    local status = crawler.status(dict, name, facts.ip)
+    if status == 'unknown' then
+        crawler.request(dict, name, facts.ip)
+        return nil
+    end
+    return status == 'verified' and cc.crawler or nil
 end
 
 -- run returns true when the request was answered here.
@@ -153,6 +168,12 @@ function M.run(site, request)
         return true
     end
     local env, facts = M.env(), M.facts(site, request)
+    local verdict = cc.crawler and crawler_action(cc, facts)
+    if verdict == 'ALLOW' then return false end
+    if verdict == 'BLOCK' then
+        block(site, nil, fw)
+        return true
+    end
     local signed = url_auth.names(cc)
     if #signed > 0 then
         -- The signature parameters are read for URL_AUTH and kept out of the logs, matched or not. / §9.12

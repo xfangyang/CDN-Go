@@ -25,6 +25,12 @@ local function fake_dict()
         set = function(_, key, value) data[key] = value; return true end,
         delete = function(_, key) data[key] = nil end,
         incr = function(_, key, by, init) data[key] = (data[key] or init) + by; return data[key] end,
+        rpush = function(_, key, value)
+            data[key] = data[key] or {}
+            table.insert(data[key], value)
+            return #data[key]
+        end,
+        lpop = function(_, key) return data[key] and table.remove(data[key], 1) end,
     }
 end
 
@@ -333,6 +339,109 @@ describe('M7-04 firewall settings in the access phase', function()
         assert.is_false(access.run(s, { ip = '198.51.100.1' }))
         require('cdn.cc.firewall').unban(dict, '7', '203.0.113.9')
         assert.is_nil(dict:get('ban:7:203.0.113.9'))
+    end)
+
+    local function banning_site()
+        local cc = js_cc()
+        cc.group.rules[1].filter1 = { id = 'f1', type = 'RATE', params = { window_seconds = 60, total_threshold = 1 } }
+        return site({ cc = cc })
+    end
+
+    it('R-CC-02 with IPSET the ban is queued for the Agent, otherwise nothing is queued', function()
+        local firewall_module = require('cdn.cc.firewall')
+        firewall({ block_mode = 'IPSET', ban_seconds = 600 })
+        local dict = install(vars({ uri = '/p' }))
+        local s = banning_site()
+        access.run(s, { ip = '203.0.113.9' })
+        assert.is_true(access.run(s, { ip = '203.0.113.9' }))
+        local queued = firewall_module.drain(dict, 10)
+        assert.are.equal(1, #queued)
+        assert.are.equal('203.0.113.9', queued[1].network)
+        assert.are.equal(600, queued[1].seconds)
+        assert.are.same({}, firewall_module.drain(dict, 10))
+        firewall({ block_mode = 'PAGE' })
+        dict = install(vars({ uri = '/p' }))
+        access.run(s, { ip = '203.0.113.10' })
+        access.run(s, { ip = '203.0.113.10' })
+        assert.are.same({}, firewall_module.drain(dict, 10))
+    end)
+
+    it('R-CC-02 too many bans in a minute switch to IPSET by themselves, and back after a while', function()
+        local firewall_module = require('cdn.cc.firewall')
+        firewall({ block_mode = 'PAGE', auto_ipset_threshold = 2 })
+        local dict = install(vars({ uri = '/p' }), { now = 6000 })
+        local fw = policy.value.firewall.cc
+        for i = 1, 3 do firewall_module.punish(dict, fw, '7', '203.0.113.' .. i, 60, 'r', 6000) end
+        assert.is_true(firewall_module.ipset_active(dict, fw))
+        -- The first two were before the switch; the third was queued.
+        assert.are.equal(1, #firewall_module.drain(dict, 10))
+        dict.set(dict, 'ipset:auto', nil)
+        assert.is_false(firewall_module.ipset_active(dict, fw))
+    end)
+
+    it('R-CC-02 an IPv6 ban is queued as the /64 the client rotates inside', function()
+        local firewall_module = require('cdn.cc.firewall')
+        assert.are.equal('2001:db8:1:2::/64', firewall_module.network('2001:db8:1:2:aaaa:bbbb:cccc:dddd'))
+        assert.are.equal('203.0.113.9', firewall_module.network('203.0.113.9'))
+    end)
+
+    it('the queue keeps only the newest bans', function()
+        local firewall_module = require('cdn.cc.firewall')
+        local dict = fake_dict()
+        for i = 1, firewall_module.MAX_EVENTS + 5 do
+            firewall_module.punish(dict, { block_mode = 'IPSET' }, '7', '10.0.' .. math.floor(i / 250) .. '.' .. (i % 250), 60, 'r', 100)
+        end
+        assert.are.equal(firewall_module.MAX_EVENTS, #firewall_module.drain(dict, 5000))
+    end)
+
+    describe('R-CC-08 search engine crawlers', function()
+        local crawler = require('cdn.cc.crawler')
+        local bot = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+        local function crawler_site(action)
+            local cc = js_cc()
+            cc.crawler = action
+            return site({ cc = cc })
+        end
+
+        it('treats a claimed crawler as a normal client and asks the Agent to check it', function()
+            local dict = install(vars({ http_user_agent = bot }))
+            assert.is_true(access.run(crawler_site('ALLOW'), { ip = '66.249.66.1' }), 'the JS challenge is shown')
+            assert.are.same({ { engine = 'google', ip = '66.249.66.1' } }, crawler.drain(dict, 10))
+            install(vars({ http_user_agent = bot }), { dict = dict })
+            access.run(crawler_site('ALLOW'), { ip = '66.249.66.1' })
+            assert.are.same({}, crawler.drain(dict, 10), 'the same address is not asked again for a while')
+        end)
+
+        it('lets a verified crawler through and refuses it when the site says BLOCK', function()
+            local dict = install(vars({ http_user_agent = bot }))
+            crawler.record(dict, 'google', '66.249.66.1', true)
+            assert.is_false(access.run(crawler_site('ALLOW'), { ip = '66.249.66.1' }))
+            install(vars({ http_user_agent = bot }), { dict = dict })
+            assert.is_true(access.run(crawler_site('BLOCK'), { ip = '66.249.66.1' }))
+            assert.are.equal('ban', out.page)
+        end)
+
+        it('does not trust a forged User-Agent once the address failed the check', function()
+            local dict = install(vars({ http_user_agent = bot }))
+            crawler.record(dict, 'google', '203.0.113.9', false)
+            assert.is_true(access.run(crawler_site('ALLOW'), { ip = '203.0.113.9' }), 'treated as a normal client')
+            assert.is_truthy(out.printed:find('name="token"', 1, true), 'the challenge page is shown')
+        end)
+
+        it('a site that leaves crawlers alone never asks', function()
+            local dict = install(vars({ http_user_agent = bot }))
+            access.run(site({ cc = js_cc() }), { ip = '66.249.66.1' })
+            assert.are.same({}, crawler.drain(dict, 10))
+        end)
+
+        it('knows the engines by their User-Agent', function()
+            assert.are.equal('bing', crawler.claimed('Mozilla/5.0 (compatible; bingbot/2.0)'))
+            assert.are.equal('baidu', crawler.claimed('Mozilla/5.0 (compatible; Baiduspider/2.0)'))
+            assert.are.equal('shenma', crawler.claimed('YisouSpider'))
+            assert.are.equal('qihoo360', crawler.claimed('Mozilla/5.0 360Spider'))
+            assert.is_nil(crawler.claimed('Mozilla/5.0 Firefox/120'))
+            assert.is_nil(crawler.claimed(nil))
+        end)
     end)
 
     it('without a firewall section the rules behave as before', function()

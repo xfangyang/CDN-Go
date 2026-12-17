@@ -10,6 +10,7 @@ import (
 	"cdn-go/agent/internal/state"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/pkg/configbundle"
+	"cdn-go/pkg/firewallsetting"
 	"cdn-go/pkg/nginxsetting"
 	"context"
 	"crypto/ed25519"
@@ -74,6 +75,7 @@ type Engine struct {
 	runtimeRevision atomic.Uint64
 	logDir          atomic.Value
 	cacheDir        atomic.Value
+	firewall        atomic.Pointer[firewallsetting.CC]
 }
 
 func New(cfg config.Config, store *state.Store, identity *state.Identity, source Source) (*Engine, error) {
@@ -115,6 +117,24 @@ func (e *Engine) storeCacheDir(values map[string]any) {
 	if dir, ok := values["cache_dir"].(string); ok {
 		e.cacheDir.Store(dir)
 	}
+}
+
+// storeFirewall keeps the applied 防火墙配置 for the kernel-ban worker; none when the master sent none. / M7-04
+func (e *Engine) storeFirewall(b configbundle.Bundle) {
+	var cc firewallsetting.CC
+	if raw, ok := b.Firewall["cc"]; ok && json.Unmarshal(raw, &cc) == nil {
+		e.firewall.Store(&cc)
+		return
+	}
+	e.firewall.Store(nil)
+}
+
+// Firewall returns the applied firewall settings, false when none were configured.
+func (e *Engine) Firewall() (firewallsetting.CC, bool) {
+	if cc := e.firewall.Load(); cc != nil {
+		return *cc, true
+	}
+	return firewallsetting.CC{}, false
 }
 
 // CacheDirectory is the applied proxy_cache_path, used by purge tasks.
@@ -385,6 +405,7 @@ func (e *Engine) Recover(ctx context.Context) error {
 		}
 		e.logDir.Store(settings.LogDir)
 		e.storeCacheDir(settings.Values)
+		e.storeFirewall(b)
 	}
 	e.current.Store(&appliedIdentity{version: applied.Version, sha256: applied.SHA256})
 	if err = e.Store.SetApplied(e.journal.Current); err != nil {
@@ -627,6 +648,7 @@ func (e *Engine) Apply(ctx context.Context, v uint64) error {
 	}
 	e.logDir.Store(s.LogDir)
 	e.storeCacheDir(s.Values)
+	e.storeFirewall(b)
 	e.current.Store(&appliedIdentity{version: v, sha256: m.SHA256})
 	if err = e.Store.SetApplied(v); err != nil {
 		return err

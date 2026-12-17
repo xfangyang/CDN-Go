@@ -96,6 +96,7 @@ function M.cc(cc)
         and cc.digest ~= '' and integer(cc.whitelist_seconds, 600, 604800), 'CC_INVALID')
     assert(cc.block_mode == nil or cc.block_mode == 'PAGE' or cc.block_mode == 'DROP', 'CC_BLOCK_MODE_INVALID')
     assert(cc.ban_seconds == nil or integer(cc.ban_seconds, 1, 2592000), 'CC_BAN_SECONDS_INVALID')
+    assert(cc.crawler == nil or cc.crawler == 'ALLOW' or cc.crawler == 'BLOCK', 'CC_CRAWLER_INVALID')
     assert(cc.cookie_domain == nil or type(cc.cookie_domain) == 'string', 'CC_DOMAIN_INVALID')
     assert(type(cc.group) == 'table' and type(cc.group.rules) == 'table' and #cc.group.rules <= 10000, 'CC_GROUP_INVALID')
     for _, rule in ipairs(cc.group.rules) do
