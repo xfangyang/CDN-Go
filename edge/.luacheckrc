@@ -26,5 +26,5 @@ for _, module in ipairs({ "acme", "cache", "l2", "l2_schema", "proxy", "site_rul
 end
 -- M7-02: CC challenge pages and tables carry long literal lines.
 files["lua/cdn/cc/*.lua"] = { globals = { "ngx" }, max_line_length = 170 }
-files["test/unit/cc_*.lua"] = { std = "luajit+busted", max_line_length = 170 }
+files["test/unit/cc_*.lua"] = { std = "luajit+busted", max_line_length = 170, globals = { "ngx" } }
 files["test/unit/sha256_pure.lua"] = { max_line_length = 170 }

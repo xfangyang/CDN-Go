@@ -94,7 +94,7 @@ func siteCapabilities(http3 bool, base ...string) []string {
 	out := append(base, configbundle.L2Capability, configbundle.PackageConnectionLimitCapability,
 		configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability,
 		configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.OriginTuningCapability,
-		configbundle.SiteTLSCapability, configbundle.StreamCapability)
+		configbundle.SiteTLSCapability, configbundle.StreamCapability, configbundle.SiteAccessControlCapability)
 	if http3 {
 		out = append(out, configbundle.HTTP3Capability)
 	}

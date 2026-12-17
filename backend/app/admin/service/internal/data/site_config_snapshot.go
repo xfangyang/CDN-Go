@@ -166,6 +166,11 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 			return nil, err
 		}
 		policy, ok := siteBundlePolicy(row, hosts, settings)
+		if ok && row.ACLID != nil {
+			if policy.ACL, err = siteACLPolicy(ctx, c, *row.ACLID); err != nil {
+				return nil, err
+			}
+		}
 		if ok && policy.CertificateID != "" {
 			id := row.CertificateID
 			if _, seen := certs[id]; !seen && s.Certificates != nil {

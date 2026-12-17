@@ -43,6 +43,8 @@ http {
     lua_shared_dict cdn_metering {{.Settings.MeteringBytes}};
     lua_shared_dict cdn_conn {{.Settings.ConnectionBytes}};
     lua_shared_dict cdn_health 1m;
+    # M7-02: CC counters (sliding windows and failed attempts); entries expire by themselves.
+    lua_shared_dict cdn_cc 20m;
     {{if .L2Enabled}}lua_shared_dict cdn_l2 1m;
     {{end}}# M6-06: the Agent writes HTTP-01 responses here (ACME_HTTP_TOKEN). S8: under the cache directory, because workers cannot enter the root-only Edge prefix.
     map $host $cdn_acme_dir { default '{{.Settings.Values.cache_dir}}/acme'; }

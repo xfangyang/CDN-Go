@@ -57,6 +57,9 @@ type HTTPSitePolicy struct {
 	HTTPS *HTTPSOptions `json:"https,omitempty"`
 	// Advanced needs SiteAdvancedCapability; nil keeps S6 bytes. / M6-03 R2, §9.9 高级设置
 	Advanced *AdvancedOptions `json:"advanced,omitempty"`
+	// ACL and CC need SiteAccessControlCapability; nil keeps older bytes. / M7-02, §9.12, §9.13
+	ACL *ACLPolicy `json:"acl,omitempty"`
+	CC  *CCPolicy  `json:"cc,omitempty"`
 }
 
 // HTTPSOptions is the HTTPS tab subset rendered by Nginx.
@@ -292,7 +295,8 @@ func ParseV2Site(raw []byte) (HTTPSitePolicy, error) {
 		return HTTPSitePolicy{}, ErrInvalid
 	}
 	if (len(out.HTTPSPorts) > 0) != (out.CertificateID != "") || out.validateHTTPS() != nil ||
-		(out.Advanced != nil && out.Advanced.Validate() != nil) {
+		(out.Advanced != nil && out.Advanced.Validate() != nil) ||
+		(out.ACL != nil && out.ACL.Validate() != nil) || (out.CC != nil && out.CC.Validate() != nil) {
 		return HTTPSitePolicy{}, ErrInvalid
 	}
 	return out, nil
@@ -466,6 +470,7 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	out := []string{L2Capability}
 	limit, pool, https, advanced, transfer, health, http3, tuning, tls := false, false, false, false, false, false, false, false, false
+	access := false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
@@ -489,6 +494,8 @@ func RequiredCapabilities(b Bundle) []string {
 				UploadLimitMB int              `json:"upload_limit_mb"`
 				CORS          *json.RawMessage `json:"cors"`
 			} `json:"advanced"`
+			ACL *json.RawMessage `json:"acl"`
+			CC  *json.RawMessage `json:"cc"`
 		}
 		// Encode validates the complete site before publication. Here only the
 		// feature fields are needed for the capability check.
@@ -504,6 +511,7 @@ func RequiredCapabilities(b Bundle) []string {
 			tls = tls || (site.HTTPS != nil && (HTTPSOptions{SSLProtocols: site.HTTPS.SSLProtocols,
 				SSLCiphers: site.HTTPS.SSLCiphers, OCSPStapling: site.HTTPS.OCSPStapling}).UsesTLS())
 			advanced = advanced || site.Advanced != nil
+			access = access || site.ACL != nil || site.CC != nil
 			transfer = transfer || (site.Advanced != nil && (site.Advanced.Gzip != nil || site.Advanced.UploadLimitMB != 0 || site.Advanced.CORS != nil))
 		}
 	}
@@ -533,6 +541,9 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if transfer {
 		out = append(out, SiteTransferCapability)
+	}
+	if access {
+		out = append(out, SiteAccessControlCapability)
 	}
 	if len(b.Streams) > 0 {
 		out = append(out, StreamCapability)

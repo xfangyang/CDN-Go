@@ -344,14 +344,33 @@ func (r *AclRepo) Update(ctx context.Context, ownerScope uint32, req *pb.UpdateA
 		if err != nil {
 			return err
 		}
-		used, err := tx.Site.Query().Where(site.ACLIDEQ(row.ID), site.DeletedAtIsNil()).Count(ctx)
+		users, err := tx.Site.Query().Where(site.ACLIDEQ(row.ID), site.DeletedAtIsNil()).All(ctx)
 		if err != nil {
 			return err
 		}
-		out = aclDTO(row, rules[row.ID], uint64(used))
+		if err = r.publishUsers(ctx, tx, users); err != nil {
+			return err
+		}
+		out = aclDTO(row, rules[row.ID], uint64(len(users)))
 		return nil
 	})
 	return out, err
+}
+
+// publishUsers records a configuration change for every site using the ACL, so an
+// edit reaches the nodes the way a site edit does. / R-SITE-08, R-ACL-01
+func (r *AclRepo) publishUsers(ctx context.Context, tx *ent.Tx, users []*ent.Site) error {
+	now := r.nodes().Now()
+	for _, row := range users {
+		pkg, err := tx.UserPackage.Get(ctx, row.UserPackageID)
+		if err != nil {
+			return err
+		}
+		if err = r.sites.recordSiteConfig(ctx, tx, pkg, row.ID, "ACL_UPDATED", now); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Delete removes an ACL no live site uses. A removed site keeps no claim on it.

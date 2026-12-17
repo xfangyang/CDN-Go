@@ -8,6 +8,7 @@ import (
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/pkg/configbundle"
 
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
@@ -184,4 +185,52 @@ func TestM706PostgresCaps(t *testing.T) {
 	}
 	_, err = repo.Create(f.ctx, m506Customer, aclTestInput("one-too-many"))
 	require.Equal(t, "ACL_QUOTA_EXCEEDED", s2Reason(t, err))
+}
+
+// R-ACL-01: a site's ACL reaches the node in saved order; editing the ACL republishes the sites using it.
+func TestRACL01PostgresACLReachesNodesAndEditsRepublish(t *testing.T) {
+	f, repo, sites := aclTestRepos(t)
+	configs := &NodeConfigRepo{Store: f.dns.repo.Nodes, System: f.dns.repo.System,
+		Sources: []ConfigSnapshotSource{ScopedSnapshot{}, L2SnapshotSource{}, SiteSnapshotSource{Packages: f.repo}}}
+	pkg := f.open(t, m506Customer, 72*time.Hour)
+	f.publish(t, pkg)
+	snapshot := func() configbundle.HTTPSitePolicy {
+		t.Helper()
+		row, err := nodeRow(f.ctx, f.c, f.nodes[0].ID)
+		require.NoError(t, err)
+		b, _, err := configs.snapshotInputs(f.ctx, f.c, row, configbundle.Keys{})
+		require.NoError(t, err)
+		require.Len(t, b.Sites, 1)
+		policy, err := configbundle.ParseV2Site(b.Sites[0])
+		require.NoError(t, err)
+		return policy
+	}
+	acl, err := repo.Create(f.ctx, m506Customer, aclTestInput("lab",
+		&pb.AclRule{Action: "ALLOW", Conditions: []*pb.CcCondition{{Field: "ip", Op: "in_cidr", Values: []string{"10.0.0.0/8"}}}},
+		&pb.AclRule{Action: "DENY", Conditions: []*pb.CcCondition{{Field: "uri_path", Op: "prefix", Values: []string{"/admin"}}}}))
+	require.NoError(t, err)
+	in := s2Site(pkg, "acl.example.test")
+	in.AclId = trans.Ptr(acl.Id)
+	site, err := sites.Create(f.ctx, m506Customer, in)
+	require.NoError(t, err)
+
+	got := snapshot()
+	require.NotNil(t, got.ACL)
+	require.Equal(t, "ALLOW", got.ACL.DefaultAction)
+	require.Equal(t, []string{"ALLOW", "DENY"}, []string{got.ACL.Rules[0].Action, got.ACL.Rules[1].Action})
+
+	before := f.c.ChangeOutbox.Query().CountX(f.ctx)
+	acl.Rules = acl.Rules[1:]
+	updated, err := repo.Update(f.ctx, m506Customer, &pb.UpdateAclRequest{Id: acl.Id, Data: acl})
+	require.NoError(t, err)
+	require.EqualValues(t, 1, updated.UsedBySites)
+	require.Greater(t, f.c.ChangeOutbox.Query().CountX(f.ctx), before, "editing the ACL must republish the site")
+	require.Len(t, snapshot().ACL.Rules, 1)
+
+	// Switching the ACL off removes it from the node's policy.
+	updated.Enabled = false
+	_, err = repo.Update(f.ctx, m506Customer, &pb.UpdateAclRequest{Id: acl.Id, Data: updated})
+	require.NoError(t, err)
+	require.Nil(t, snapshot().ACL)
+	require.NotZero(t, site.Id)
 }

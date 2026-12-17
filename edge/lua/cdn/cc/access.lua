@@ -1,0 +1,148 @@
+-- M7-02: the access-phase glue for a site's ACL and CC rules. It only translates between
+-- Nginx and the pure modules (matcher, engine, challenge); every decision is made there.
+-- Runs on the client-facing node, after redirects and hotlink checks and before the
+-- request is routed to the origin. / R-ACL-01, R-CC-01, R-CC-02, R-CC-03
+local matcher = require('cdn.cc.matcher')
+local engine = require('cdn.cc.engine')
+local challenge = require('cdn.cc.challenge')
+local cookie = require('cdn.cc.cookie')
+local pages = require('cdn.cc.pages')
+local handlers = require('cdn.cc.handlers')
+-- Preloaded with the rest: workers cannot read the runtime tree later; absent under busted.
+local random_loaded, resty_random = pcall(require, 'resty.random')
+if not random_loaded then resty_random = nil end
+local M = {}
+
+-- var reads an Nginx variable, nil when it is not defined in this configuration.
+local function var(name)
+    local value = ngx.var[name]
+    if value == nil or value == '' then return nil end
+    return value
+end
+
+-- facts gathers what conditions and challenges need from the request. Geographic and
+-- TLS facts are filled in by the node when it has them (R-CC-06); a missing fact never
+-- matches a positive condition.
+function M.facts(site, request)
+    local geo = ngx.ctx.cdn_geo or {}
+    return {
+        site_id = site.id, site_hosts = site.hosts, ip = request.ip, host = ngx.var.host, uri = ngx.var.request_uri,
+        uri_path = ngx.var.uri, method = ngx.req.get_method(), ua = var('http_user_agent'), referer = var('http_referer'),
+        country = geo.country, asn = geo.asn, province = geo.province, city = geo.city, isp = geo.isp,
+        http_version = var('server_protocol'), accept_language = var('http_accept_language'),
+        tls_fingerprint = var('cdn_tls_fingerprint'), headers = ngx.req.get_headers(),
+        cookie_header = var('http_cookie'), secure = ngx.var.scheme == 'https',
+        back = ngx.var.request_uri,
+    }
+end
+
+function M.env()
+    return {
+        now = ngx.now(), dict = ngx.shared.cdn_cc,
+        regex = function(subject, pattern) return ngx.re.find(subject, pattern, 'jo') ~= nil end,
+        crc32 = ngx.crc32_short,
+        random = function(n)
+            local bytes = resty_random.bytes(n, true)
+            assert(bytes, 'CC_RANDOM_UNAVAILABLE')
+            return bytes
+        end,
+        handlers = handlers,
+    }
+end
+
+local function answer(status, headers, body)
+    ngx.ctx.cdn_billable = false
+    ngx.status = status
+    for name, value in pairs(headers or {}) do ngx.header[name] = value end
+    if body then ngx.print(body) end
+    return ngx.exit(status)
+end
+
+local function redirect(location, set_cookie)
+    ngx.ctx.cdn_billable = false
+    if set_cookie then ngx.header['Set-Cookie'] = set_cookie end
+    ngx.header['Cache-Control'] = 'no-store, private'
+    return ngx.redirect(location, 302)
+end
+
+-- submit handles the challenge form. A right answer sets the verification cookie; either
+-- way the client goes back to the page it asked for, where the next request is judged
+-- afresh (a wrong answer has then used up one allowed failure).
+local function submit(site, request)
+    local cc = site.cc
+    if ngx.req.get_method() ~= 'POST' then return answer(405, { Allow = 'POST' }) end
+    local length = tonumber(ngx.var.content_length)
+    if not length or length > 4096 then return answer(413) end
+    ngx.req.read_body()
+    local form = ngx.req.get_post_args(8) or {}
+    local facts = M.facts(site, request)
+    local back = challenge.back_target(form.back)
+    local header = engine.verify(M.env(), cc, facts, form.token, form.answer)
+    return redirect(back, header)
+end
+
+-- block ends a request the CC rules decided to refuse. R-CC-02
+local function block(site, rule)
+    ngx.ctx.cdn_blocked_by = 'CC'
+    ngx.ctx.cdn_cc_rule = rule and rule.id
+    if site.cc.block_mode == 'DROP' then
+        ngx.ctx.cdn_billable, ngx.ctx.cdn_blocked = false, true
+        return ngx.exit(444)
+    end
+    return require('cdn.error_page').respond('ban')
+end
+
+-- show answers a request with the page of the challenge the engine chose.
+local function show(site, facts, pending, env)
+    local kind = pending.type
+    if kind == 'REDIRECT302' then
+        return redirect(facts.uri, challenge.pending_header(env, site.cc, facts))
+    end
+    local status, headers, body = challenge.render(env, site.cc, facts, kind)
+    if not status then
+        status, headers = 503, { ['Content-Type'] = 'text/html; charset=utf-8' }
+        body = pages.blocked(pages.language(facts.accept_language))
+    end
+    ngx.ctx.cdn_blocked_by = 'CC'
+    return answer(status, headers, body)
+end
+
+-- acl applies the site's ACL. A denied request gets the 403 page. / R-ACL-01
+function M.acl(site, request)
+    local acl = site.acl
+    if not acl then return false end
+    local action = matcher.decide(acl.rules, acl.default_action, M.facts(site, request), M.env().regex)
+    if action ~= 'DENY' then return false end
+    ngx.ctx.cdn_blocked_by = 'ACL'
+    require('cdn.error_page').respond('403')
+    return true
+end
+
+-- run returns true when the request was answered here.
+function M.run(site, request)
+    if M.acl(site, request) then return true end
+    local cc = site.cc
+    if not cc then return false end
+    if ngx.var.uri == challenge.ENDPOINT then
+        submit(site, request)
+        return true
+    end
+    local env, facts = M.env(), M.facts(site, request)
+    local decision = engine.evaluate(env, cc, facts)
+    if #decision.logs > 0 then ngx.ctx.cdn_cc_logs = decision.logs end
+    if decision.kind == 'block' then
+        block(site, decision.rule)
+        return true
+    elseif decision.kind == 'challenge' then
+        show(site, facts, decision.challenge, env)
+        return true
+    end
+    if decision.grant then
+        local value, seconds = cookie.issue(cc, site.id, request.ip, env.now)
+        ngx.header['Set-Cookie'] = cookie.header(value, seconds,
+            { domain = cc.cookie_domain, hosts = site.hosts, secure = facts.secure })
+    end
+    return false
+end
+
+return M

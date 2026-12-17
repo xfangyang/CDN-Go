@@ -17,6 +17,8 @@ function M.load(path, version, digest, page)
     -- S8: these are required lazily from site locations; a worker cannot read the root-only runtime.
     require('cdn.acme')
     require('cdn.site_rules')
+    -- M7-02: ACL and CC run in the access phase of every site location.
+    require('cdn.cc.access')
 end
 function M.worker()
     require('cdn.metering').start()

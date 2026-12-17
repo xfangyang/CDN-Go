@@ -43,8 +43,11 @@ function M.validate(value)
         if value.schema_version == 2 then
             allowed.origin, allowed.cache, allowed.l2_config_id, allowed.certificate_id = true, true, true, true
             allowed.package_connection_limit, allowed.https, allowed.advanced = true, true, true
+            -- M7-02: the site's ACL and CC settings, validated by cdn.cc.schema.
+            allowed.acl, allowed.cc = true, true
         end
         keys(site, allowed)
+        require('cdn.cc.schema').site(site)
         assert(id(site.id) and id(site.user_id) and id(site.user_package_id)
             and not ids[site.id], 'POLICY_ID_INVALID')
         ids[site.id] = true

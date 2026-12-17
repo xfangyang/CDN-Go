@@ -1,0 +1,220 @@
+-- M7-02 / R-ACL-01 / R-CC-02 / R-CC-03: the Nginx glue with a fake ngx.
+-- Nginx supplies resty.random; the stub gives distinct bytes per call.
+local calls = 0
+package.preload['resty.random'] = function()
+    return { bytes = function(n)
+        calls = calls + 1
+        return string.rep(string.char(calls % 256), n)
+    end }
+end
+local crypto = require('cdn.cc.crypto')
+crypto.sha256 = require('test.unit.sha256_pure')
+local access = require('cdn.cc.access')
+local challenge = require('cdn.cc.challenge')
+local cookie = require('cdn.cc.cookie')
+local schema = require('cdn.cc.schema')
+
+local previous
+local out
+
+local function fake_dict()
+    local data = {}
+    return {
+        get = function(_, key) return data[key] end,
+        incr = function(_, key, by, init) data[key] = (data[key] or init) + by; return data[key] end,
+    }
+end
+
+local function install(vars, opts)
+    opts = opts or {}
+    out = { header = {}, printed = '', redirected = nil, exit = nil }
+    local dict = opts.dict or fake_dict()
+    _G.ngx = {
+        var = vars, ctx = {}, header = out.header, shared = { cdn_cc = dict },
+        now = function() return opts.now or 1000 end,
+        status = 0,
+        req = {
+            get_method = function() return opts.method or 'GET' end,
+            get_headers = function() return opts.headers or {} end,
+            read_body = function() end,
+            get_post_args = function() return opts.form or {} end,
+        },
+        re = { find = function(subject, pattern) return subject:find(pattern) end },
+        crc32_short = function(text) return #text end,
+        print = function(text) out.printed = out.printed .. text end,
+        exit = function(code) out.exit = code; return code end,
+        redirect = function(location, code) out.redirected = { location = location, code = code }; return code end,
+    }
+    package.loaded['cdn.error_page'] = {
+        respond = function(name) out.page = name; out.exit = 403; return 403 end,
+    }
+    return dict
+end
+
+local function site(extra)
+    local value = { id = '7', hosts = { 'www.example.com' } }
+    for k, v in pairs(extra or {}) do value[k] = v end
+    return value
+end
+
+local function vars(overrides)
+    local value = { host = 'www.example.com', request_uri = '/p?a=1', uri = '/p', scheme = 'http', content_length = '20' }
+    for k, v in pairs(overrides or {}) do value[k] = v end
+    return value
+end
+
+local function js_cc()
+    return {
+        key = 'test-only-key-0123456789abcdef-xyz', digest = 'd1', whitelist_seconds = 3600,
+        group = { rules = { {
+            id = 'r1', enabled = true, action = 'BLOCK', match_mode = 'STOP',
+            matcher = { conditions = { { field = 'uri_path', op = 'prefix', values = { '/' } } } },
+            filter1 = { id = 'f1', type = 'JS', params = { window_seconds = 60, allowed_failures = 1 } },
+        } } },
+    }
+end
+
+describe('ACL access', function()
+    before_each(function() previous = _G.ngx end)
+    after_each(function() _G.ngx = previous; package.loaded['cdn.error_page'] = nil end)
+    local acl = { default_action = 'ALLOW', rules = {
+        { action = 'DENY', conditions = { { field = 'ip', op = 'in_cidr', values = { '203.0.113.0/24' } } } },
+        { action = 'ALLOW', conditions = { { field = 'uri_path', op = 'prefix', values = { '/' } } } },
+    } }
+    it('R-ACL-01 a denied client gets the 403 page and is marked as blocked by ACL', function()
+        install(vars())
+        assert.is_true(access.run(site({ acl = acl }), { ip = '203.0.113.9' }))
+        assert.are.equal('403', out.page)
+        assert.are.equal('ACL', ngx.ctx.cdn_blocked_by)
+    end)
+    it('R-ACL-01 other clients continue to the origin', function()
+        install(vars())
+        assert.is_false(access.run(site({ acl = acl }), { ip = '198.51.100.1' }))
+        assert.is_nil(out.page)
+    end)
+    it('a site with neither ACL nor CC is left alone', function()
+        install(vars())
+        assert.is_false(access.run(site(), { ip = '203.0.113.9' }))
+    end)
+    it('a default DENY refuses what no rule allows', function()
+        install(vars())
+        local closed = { default_action = 'DENY', rules = { acl.rules[1] } }
+        assert.is_true(access.run(site({ acl = closed }), { ip = '198.51.100.1' }))
+    end)
+end)
+
+describe('CC access', function()
+    before_each(function() previous = _G.ngx end)
+    after_each(function() _G.ngx = previous; package.loaded['cdn.error_page'] = nil end)
+
+    it('R-CC-01 shows the challenge page with no caching and counts the attempt', function()
+        install(vars({ http_accept_language = 'zh-CN' }))
+        assert.is_true(access.run(site({ cc = js_cc() }), { ip = '203.0.113.9' }))
+        assert.are.equal(503, out.exit)
+        assert.are.equal('no-store, private', out.header['Cache-Control'])
+        assert.is_truthy(out.printed:find('name="token"', 1, true))
+        assert.is_truthy(out.printed:find('lang="zh"', 1, true))
+        assert.is_false(ngx.ctx.cdn_billable)
+    end)
+    it('R-CC-03 the verify endpoint sets the cookie and sends the client back; the cookie then passes', function()
+        local dict = install(vars())
+        local cc = js_cc()
+        access.run(site({ cc = cc }), { ip = '203.0.113.9' })
+        local token = out.printed:match('name="token" value="([^"]+)"')
+        local a, b, c = out.printed:match('var a=(%d+),b=(%d+),c=(%d+);')
+        install(vars({ uri = challenge.ENDPOINT, request_uri = challenge.ENDPOINT }), {
+            method = 'POST', dict = dict, now = 1002,
+            form = { token = token, answer = tostring(tonumber(a) * tonumber(b) + tonumber(c)), back = '/p?a=1' },
+        })
+        assert.is_true(access.run(site({ cc = cc }), { ip = '203.0.113.9' }))
+        assert.are.equal('/p?a=1', out.redirected.location)
+        local header = out.header['Set-Cookie']
+        assert.is_truthy(header:find('HttpOnly', 1, true))
+        local value = header:match(cookie.NAME .. '=([^;]+)')
+        install(vars({ http_cookie = cookie.NAME .. '=' .. value }), { dict = dict, now = 1003 })
+        assert.is_false(access.run(site({ cc = cc }), { ip = '203.0.113.9' }))
+    end)
+    it('a wrong answer still redirects back, without a cookie, to a safe target', function()
+        local dict = install(vars())
+        local cc = js_cc()
+        install(vars({ uri = challenge.ENDPOINT }), {
+            method = 'POST', dict = dict, form = { token = 'bad', answer = 'x', back = '//evil.example/x' },
+        })
+        assert.is_true(access.run(site({ cc = cc }), { ip = '203.0.113.9' }))
+        assert.are.equal('/', out.redirected.location)
+        assert.is_nil(out.header['Set-Cookie'])
+    end)
+    it('the verify endpoint accepts only POST and small bodies', function()
+        local cc = js_cc()
+        install(vars({ uri = challenge.ENDPOINT }), { method = 'GET' })
+        access.run(site({ cc = cc }), { ip = '203.0.113.9' })
+        assert.are.equal(405, out.exit)
+        install(vars({ uri = challenge.ENDPOINT, content_length = '99999' }), { method = 'POST' })
+        access.run(site({ cc = cc }), { ip = '203.0.113.9' })
+        assert.are.equal(413, out.exit)
+    end)
+    it('R-CC-02 a block answers with the ban page, or drops the connection in DROP mode', function()
+        local cc = js_cc()
+        local dict = fake_dict()
+        for i = 1, 4 do
+            install(vars(), { dict = dict, now = 1000 + i })
+            access.run(site({ cc = cc }), { ip = '203.0.113.9' })
+        end
+        assert.are.equal('ban', out.page)
+        assert.are.equal('CC', ngx.ctx.cdn_blocked_by)
+        assert.are.equal('r1', ngx.ctx.cdn_cc_rule)
+        cc.block_mode = 'DROP'
+        install(vars(), { dict = dict, now = 1006 })
+        access.run(site({ cc = cc }), { ip = '203.0.113.9' })
+        assert.are.equal(444, out.exit)
+    end)
+    it('R-CC-04 the cookie carries the shared domain when it is valid for the site', function()
+        local dict = install(vars())
+        local cc = js_cc()
+        cc.cookie_domain = 'example.com'
+        access.run(site({ cc = cc }), { ip = '203.0.113.9' })
+        local token = out.printed:match('name="token" value="([^"]+)"')
+        local a, b, c = out.printed:match('var a=(%d+),b=(%d+),c=(%d+);')
+        install(vars({ uri = challenge.ENDPOINT }), { method = 'POST', dict = dict, now = 1002,
+            form = { token = token, answer = tostring(tonumber(a) * tonumber(b) + tonumber(c)), back = '/' } })
+        access.run(site({ cc = cc }), { ip = '203.0.113.9' })
+        assert.is_truthy(out.header['Set-Cookie']:find('Domain=example.com', 1, true))
+    end)
+    it('the 302 challenge redirects to the same URL with a pending cookie, then grants the cookie', function()
+        local cc = js_cc()
+        cc.group.rules[1].filter1 = { id = 'f2', type = 'REDIRECT302', params = { window_seconds = 60, allowed_failures = 2 } }
+        local dict = install(vars())
+        assert.is_true(access.run(site({ cc = cc }), { ip = '203.0.113.9' }))
+        assert.are.equal('/p?a=1', out.redirected.location)
+        local pending = out.header['Set-Cookie']:match(challenge.PENDING_NAME .. '=([^;]+)')
+        assert.is_truthy(pending)
+        install(vars({ http_cookie = challenge.PENDING_NAME .. '=' .. pending }), { dict = dict, now = 1001 })
+        assert.is_false(access.run(site({ cc = cc }), { ip = '203.0.113.9' }))
+        assert.is_truthy(out.header['Set-Cookie']:find(cookie.NAME .. '=', 1, true))
+    end)
+end)
+
+describe('policy schema for ACL and CC', function()
+    it('accepts a well-formed section and refuses malformed ones', function()
+        schema.site({ acl = { default_action = 'ALLOW', rules = { { action = 'DENY',
+            conditions = { { field = 'ip', op = 'eq', values = { '1.2.3.4' } } } } } }, cc = js_cc() })
+        local function bad(mutate)
+            local cc = js_cc()
+            mutate(cc)
+            assert.has_error(function() schema.site({ cc = cc }) end)
+        end
+        bad(function(cc) cc.key = 'short' end)
+        bad(function(cc) cc.whitelist_seconds = 100 end)
+        bad(function(cc) cc.block_mode = 'SPLASH' end)
+        bad(function(cc) cc.group.rules[1].action = 'ALLOW' end)
+        bad(function(cc) cc.group.rules[1].filter1.type = 'NOPE' end)
+        bad(function(cc) cc.group.rules[1].filter1.params.window_seconds = 0 end)
+        bad(function(cc) cc.group.rules[1].filter2 = cc.group.rules[1].filter1 end)
+        bad(function(cc) cc.group.rules[1].matcher.conditions = {} end)
+        assert.has_error(function() schema.site({ acl = { default_action = 'ALLOW', rules = {} } }) end)
+        assert.has_error(function()
+            schema.site({ acl = { default_action = 'ALLOW', rules = { { action = 'DENY',
+                conditions = { { field = 'status_404_count', op = 'gt', values = { '3' } } } } } } })
+        end)
+    end)
+end)

@@ -6,9 +6,14 @@ local M = {}
 
 local bit = require('bit')
 
+-- Loaded here, at preload time: workers cannot read the runtime tree later. Under busted
+-- the library is absent and the spec installs its own M.sha256.
+local sha_loaded, resty_sha256 = pcall(require, 'resty.sha256')
+if not sha_loaded then resty_sha256 = nil end
+
 -- sha256(binary) -> 32 raw bytes.
 function M.sha256(data)
-    local sha = require('resty.sha256'):new()
+    local sha = resty_sha256:new()
     sha:update(data)
     return sha:final()
 end

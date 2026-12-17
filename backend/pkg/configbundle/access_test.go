@@ -1,0 +1,134 @@
+package configbundle
+
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func okCondition() Condition {
+	return Condition{Field: "ip", Op: "in_cidr", Values: []string{"203.0.113.0/24"}}
+}
+
+func okCC() CCPolicy {
+	return CCPolicy{
+		Key: strings.Repeat("k", 32), Digest: "d1", WhitelistSeconds: 3600, CookieDomain: "example.com", BlockMode: "PAGE",
+		Group: CCGroup{Rules: []CCRule{{
+			ID: "1", Enabled: true, Action: "BLOCK", MatchMode: "STOP",
+			Matcher: CCMatcher{Conditions: []Condition{{Field: "uri_path", Op: "prefix", Values: []string{"/"}}}},
+			Filter1: CCFilter{ID: "10", Type: "RATE", Params: CCFilterParams{WindowSeconds: 10, TotalThreshold: 200}},
+			Filter2: &CCFilter{ID: "11", Type: "SLIDE", Params: CCFilterParams{WindowSeconds: 60, AllowedFailures: 3}},
+		}}},
+	}
+}
+
+// R-ACL-01 / R-ACL-02: the node contract for an ACL.
+func TestRACL02ACLPolicyContract(t *testing.T) {
+	good := ACLPolicy{DefaultAction: "ALLOW", Rules: []ACLRule{{Action: "DENY", Conditions: []Condition{okCondition()}}}}
+	if err := good.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	bad := map[string]ACLPolicy{
+		"empty rules":    {DefaultAction: "ALLOW"},
+		"default action": {DefaultAction: "MAYBE", Rules: good.Rules},
+		"rule action":    {DefaultAction: "ALLOW", Rules: []ACLRule{{Action: "BLOCK", Conditions: []Condition{okCondition()}}}},
+		"no conditions":  {DefaultAction: "ALLOW", Rules: []ACLRule{{Action: "DENY"}}},
+		"unknown field":  {DefaultAction: "ALLOW", Rules: []ACLRule{{Action: "DENY", Conditions: []Condition{{Field: "x", Op: "eq", Values: []string{"1"}}}}}},
+		"count in ACL":   {DefaultAction: "ALLOW", Rules: []ACLRule{{Action: "DENY", Conditions: []Condition{{Field: "status_404_count", Op: "gt", Values: []string{"3"}}}}}},
+		"bad regex":      {DefaultAction: "ALLOW", Rules: []ACLRule{{Action: "DENY", Conditions: []Condition{{Field: "ua", Op: "regex", Values: []string{"("}}}}}},
+		"missing values": {DefaultAction: "ALLOW", Rules: []ACLRule{{Action: "DENY", Conditions: []Condition{{Field: "ip", Op: "eq"}}}}},
+	}
+	for name, policy := range bad {
+		if policy.Validate() == nil {
+			t.Errorf("%s must be refused", name)
+		}
+	}
+}
+
+// R-CC-03 / R-CC-04: the node contract for CC settings.
+func TestRCC03CCPolicyContract(t *testing.T) {
+	good := okCC()
+	if err := good.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	mutations := map[string]func(*CCPolicy){
+		"short key":          func(c *CCPolicy) { c.Key = "short" },
+		"no digest":          func(c *CCPolicy) { c.Digest = "" },
+		"whitelist too low":  func(c *CCPolicy) { c.WhitelistSeconds = 599 },
+		"whitelist too high": func(c *CCPolicy) { c.WhitelistSeconds = 604801 },
+		"block mode":         func(c *CCPolicy) { c.BlockMode = "SPLASH" },
+		"bare label domain":  func(c *CCPolicy) { c.CookieDomain = "com" },
+		"upper case domain":  func(c *CCPolicy) { c.CookieDomain = "Example.com" },
+		"duplicate rule":     func(c *CCPolicy) { c.Group.Rules = append(c.Group.Rules, c.Group.Rules[0]) },
+		"rule action":        func(c *CCPolicy) { c.Group.Rules[0].Action = "ALLOW" },
+		"match mode":         func(c *CCPolicy) { c.Group.Rules[0].MatchMode = "STOPP" },
+		"filter type":        func(c *CCPolicy) { c.Group.Rules[0].Filter1.Type = "NOPE" },
+		"window zero":        func(c *CCPolicy) { c.Group.Rules[0].Filter1.Params.WindowSeconds = 0 },
+		"same filters":       func(c *CCPolicy) { c.Group.Rules[0].Filter2.ID = c.Group.Rules[0].Filter1.ID },
+		"no matcher":         func(c *CCPolicy) { c.Group.Rules[0].Matcher.Conditions = nil },
+	}
+	for name, mutate := range mutations {
+		policy := okCC()
+		mutate(&policy)
+		if policy.Validate() == nil {
+			t.Errorf("%s must be refused", name)
+		}
+	}
+	// CC rules may use the count fields that ACL refuses.
+	counted := okCC()
+	counted.Group.Rules[0].Matcher.Conditions = []Condition{{Field: "status_404_count", Op: "gt", Values: []string{"5"}}}
+	if err := counted.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// R-CC-07: a bundle with ACL or CC needs a node that can run them.
+func TestRCC07AccessControlNeedsCapability(t *testing.T) {
+	for name, field := range map[string]string{"acl": `"acl":{"default_action":"ALLOW","rules":[]}`, "cc": `"cc":{}`} {
+		site := `{"origin":{"servers":[]},` + field + `}`
+		b := Bundle{SchemaVersion: L2SchemaVersion, Sites: []json.RawMessage{json.RawMessage(site)}}
+		found := false
+		for _, c := range RequiredCapabilities(b) {
+			found = found || c == SiteAccessControlCapability
+		}
+		if !found {
+			t.Errorf("%s must require %s", name, SiteAccessControlCapability)
+		}
+	}
+	plain := Bundle{SchemaVersion: L2SchemaVersion, Sites: []json.RawMessage{json.RawMessage(`{"origin":{"servers":[]}}`)}}
+	for _, c := range RequiredCapabilities(plain) {
+		if c == SiteAccessControlCapability {
+			t.Error("a site without ACL or CC must not require it")
+		}
+	}
+}
+
+// M7-02: a full site policy with ACL and CC parses, requires the capability and
+// refuses a malformed section.
+func TestM702SitePolicyCarriesAccessControl(t *testing.T) {
+	site := l2TestSite()
+	acl := ACLPolicy{DefaultAction: "ALLOW", Rules: []ACLRule{{Action: "DENY", Conditions: []Condition{okCondition()}}}}
+	cc := okCC()
+	site.ACL, site.CC = &acl, &cc
+	raw, _ := json.Marshal(site)
+	if _, err := ParseV2Site(raw); err != nil {
+		t.Fatal("site with ACL and CC rejected", err)
+	}
+	b := l2TestBundle()
+	b.Sites = []json.RawMessage{raw}
+	if !slices.Contains(RequiredCapabilities(b), SiteAccessControlCapability) {
+		t.Fatal("must require the capability")
+	}
+	acl.Rules = nil
+	raw, _ = json.Marshal(site)
+	if _, err := ParseV2Site(raw); err == nil {
+		t.Fatal("a site with an empty ACL must be refused")
+	}
+	acl.Rules = []ACLRule{{Action: "DENY", Conditions: []Condition{okCondition()}}}
+	cc.Key = "short"
+	raw, _ = json.Marshal(site)
+	if _, err := ParseV2Site(raw); err == nil {
+		t.Fatal("a site with a weak CC key must be refused")
+	}
+}

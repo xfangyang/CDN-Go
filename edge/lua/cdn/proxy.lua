@@ -53,6 +53,8 @@ function M.access(site)
     ngx.req.clear_header('Via')
     -- M6-03: redirects, hotlink and origin request headers act once, on the client-facing node.
     if node.type == 'L1' and rules.access(site, request) then return end
+    -- M7-02: ACL, then CC; both answer on the client-facing node only.
+    if node.type == 'L1' and require('cdn.cc.access').run(site, request) then return end
     if rules.websocket(site.advanced, ngx.var.http_upgrade) then
         ngx.var.cdn_ws_upgrade, ngx.var.cdn_ws_connection = 'websocket', 'upgrade'
     end
