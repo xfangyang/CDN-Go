@@ -1,0 +1,6 @@
+da4fa2ad S8: 测试环境发布脚本 s8release（追加已签名节点版本到目录）
+0.8.0
+catalog.json
+release-public.pem
+{"releases":[{"version":"0.8.0","components":{"agent":"cdn-agent-linux-amd64","openresty":"cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz","filebeat":"filebeat-9.5.4-linux-x86_64.tar.gz"}}]}
+
