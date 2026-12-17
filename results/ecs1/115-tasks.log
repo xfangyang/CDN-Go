@@ -1,0 +1,21 @@
+ES_PROJECT|同步节点统计到 ES|node|17513|1610|2026-12-17 16:03:33.57499+00
+CERT_ISSUE|证书签发|certificate|6|1|2026-12-16 15:44:00.323509+00
+DNS_RECORD|DNS 记录发布|dns_record|6|1|2026-12-16 13:51:23.528379+00
+NODE_LIFECYCLE|节点生命周期|node|5|1|2026-12-16 09:15:16.010731+00
+id|7046
+created_at|2026-12-17 11:51:56.800413+00
+updated_at|2026-12-17 16:03:33.57499+00
+idempotency_key|telemetry:86a0d9c0ec681072f7220b9a007c1f51c4570bf6f762d7113cf7956325eea1f3:1
+name|同步节点统计到 ES
+type|ES_PROJECT
+resource_type|node
+resource_id|1
+depends_on|null
+priority|0
+started_at|2026-12-17 12:47:00.261559+00
+cancel_requested_at|
+failure_alert|f
+failures|9
+outbox_id|7046
+license_wait_started_at|
+license_wait_nanoseconds|0
