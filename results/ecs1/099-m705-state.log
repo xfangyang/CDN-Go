@@ -1,0 +1,12 @@
+0.8.2
+release 0.8.2 added
+active
+active
+Dec 17 14:10:47 iZt4nii02z9tkgqhtnibclZ cdn-master[363754]: 2026/12/17 14:10:47 http: TLS handshake error from 16.176.125.169:7195: tls: unsupported SSLv2 handshake received
+Dec 17 14:10:47 iZt4nii02z9tkgqhtnibclZ cdn-master[363754]: 2026/12/17 14:10:47 http: TLS handshake error from 16.176.125.169:29747: tls: client offered only unsupported versions: [302]
+Dec 17 14:10:47 iZt4nii02z9tkgqhtnibclZ cdn-master[363754]: 2026/12/17 14:10:47 http: TLS handshake error from 16.176.125.169:44191: tls: client offered only unsupported versions: [301]
+Dec 17 15:05:33 iZt4nii02z9tkgqhtnibclZ cdn-master[363754]: 2026/12/17 15:05:33 http: TLS handshake error from 24.199.98.33:55380: client sent an HTTP request to an HTTPS server
+Dec 17 15:07:41 iZt4nii02z9tkgqhtnibclZ cdn-master[363754]: 2026/12/17 15:07:41 http: TLS handshake error from 20.102.46.145:34824: EOF
+Dec 17 15:17:18 iZt4nii02z9tkgqhtnibclZ cdn-master[363754]: time=2026-12-17T15:17:18.605+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchk26v76jv0kr7uphog service.version=1.0.0 t
+Dec 17 15:17:18 iZt4nii02z9tkgqhtnibclZ cdn-master[363754]: time=2026-12-17T15:17:18.753+08:00 level=INFO msg="subscriber [1] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchk26v76jv0kr7uphog
+Dec 17 15:17:19 iZt4nii02z9tkgqhtnibclZ cdn-master[363754]: time=2026-12-17T15:17:19.118+08:00 level=INFO msg="subscriber [1] connected" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dchk26v76jv0kr7uphog
