@@ -1,0 +1,6 @@
+release 0.8.2 added
+master rebuilt and restarted (TEST ONLY)
+M705_DONE
+-rwx------ 1 root root 267374754 Dec 17 15:58 /opt/cdn-go-s8/bin/cdn-master
+857 /usr/local/share/aliyun-assist/aliyun-service.symlink
+3580 /opt/cdn-go-s8/bin/cdn-license api --conf /opt/cdn-go-s8/license-configs
