@@ -1,0 +1,8 @@
+activating
+active
+ERROR:  relation "cdn_cc_rule_group" does not exist
+LINE 1: select count(*) from cdn_cc_rule_group
+Dec 17 15:59:28 iZt4nii02z9tkgqhtnibclZ cdn-master[510489]: Error: database has pending migrations; run migrate before starting the service (4 pending)
+Dec 17 15:59:28 iZt4nii02z9tkgqhtnibclZ cdn-master[510489]: database has pending migrations; run migrate before starting the service (4 pending)
+Dec 17 15:59:34 iZt4nii02z9tkgqhtnibclZ cdn-master[510507]: Error: database has pending migrations; run migrate before starting the service (4 pending)
+Dec 17 15:59:34 iZt4nii02z9tkgqhtnibclZ cdn-master[510507]: database has pending migrations; run migrate before starting the service (4 pending)
