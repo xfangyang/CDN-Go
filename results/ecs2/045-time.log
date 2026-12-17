@@ -1,0 +1,19 @@
+bundle 10 nginx -t: .044424847 s
+bundle 11 nginx -t: .045729768 s
+2
+ 00:08:27 up 3 days, 10:01,  0 user,  load average: 0.04, 0.04, 0.01
+42:    lua_shared_dict cdn_policy 16777216;
+43:    lua_shared_dict cdn_metering 33554432;
+44:    lua_shared_dict cdn_conn 4194304;
+45:    lua_shared_dict cdn_health 1m;
+47:    lua_shared_dict cdn_cc 20m;
+48:    lua_shared_dict cdn_l2 1m;
+53:    init_by_lua_block {
+56:    init_worker_by_lua_block { require('cdn.init').worker() }
+79:    lua_shared_dict cdn_stream_policy 16777216;
+80:    lua_shared_dict cdn_stream_metering 33554432;
+81:    lua_shared_dict cdn_stream_conn 4194304;
+84:    init_by_lua_block {
+87:    init_worker_by_lua_block { require('cdn.init').worker() }
+112K	/opt/cdn-go/agent/bundles/11/runtime/lua
+16K	/opt/cdn-go/agent/bundles/11/runtime/policy
