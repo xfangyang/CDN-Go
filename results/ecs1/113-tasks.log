@@ -1,0 +1,10 @@
+public|cdn_cache_task|table|cdn
+public|cdn_cache_task_node|table|cdn
+public|cdn_dns_record_task|table|cdn
+public|cdn_node_task|table|cdn
+public|cdn_notification_task|table|cdn
+public|cdn_system_task|table|cdn
+ERROR:  column "kind" does not exist
+LINE 1: select kind,status,count(*),max(updated_at) from cdn_system_...
+               ^
+HINT:  Perhaps you meant to reference the column "cdn_system_task.id".
