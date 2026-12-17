@@ -37,3 +37,24 @@ func TestRCERT03RenderACMEChallenge(t *testing.T) {
 		t.Fatal("nginx.conf lacks the ACME directory")
 	}
 }
+
+// M7-02: the CC counters live in a shared dictionary and the image challenges the Agent
+// prepares are read from the cache directory, like the ACME tokens.
+func TestM702RenderCCDictionaryAndPoolDirectory(t *testing.T) {
+	b := m406Bundle(t)
+	work := t.TempDir()
+	r := Renderer{EdgeRoot: filepath.Join(work, "edge"), RuntimeHome: filepath.Join(work, "runtime")}
+	dir := filepath.Join(work, "out")
+	if _, err := r.Render(dir, b, configbundle.Metadata{NodeID: 7, Version: 1, Schema: 2, SHA256: strings.Repeat("a", 64)}); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "conf/nginx.conf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"lua_shared_dict cdn_cc 20m;", "map $host $cdn_cc_dir { default '/var/cache/cdn-go/cc'; }"} {
+		if !strings.Contains(string(raw), want) {
+			t.Fatalf("nginx.conf lacks %q", want)
+		}
+	}
+}

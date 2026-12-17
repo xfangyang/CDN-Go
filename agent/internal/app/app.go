@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"cdn-go/agent/internal/apply"
+	"cdn-go/agent/internal/ccpool"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/config"
 	"cdn-go/agent/internal/metering"
@@ -194,20 +195,23 @@ func (a *App) Run(ctx context.Context) (err error) {
 	}
 	runtimeMeter := &metering.LocalSource{Directory: filepath.Join(a.Config.EdgeRoot, "run")}
 	meter := &metering.Worker{Source: runtimeMeter, Spool: spooled, Reporter: c, Now: time.Now, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}
-	done := make(chan error, 4)
+	done := make(chan error, 5)
 	go func() { done <- a.heartbeats(groupCtx, c, engine, edgeVersion, http3, runtimeMeter) }()
 	go func() { done <- a.poll(groupCtx, c, store, engine) }()
 	go func() { done <- meter.Run(groupCtx) }()
 	go func() { done <- a.esCredentials(groupCtx, c, store, engine.LogDirectory) }()
+	// M7-02: image challenges for CC rules, prepared under the cache directory.
+	go func() { done <- (&ccpool.Pool{}).Run(groupCtx, engine.CacheDirectory, 0, a.report) }()
 	err = <-done
 	cancel()
 	other := <-done
 	third := <-done
 	fourth := <-done
+	fifth := <-done
 	if ctx.Err() != nil {
 		return nil
 	}
-	return errors.Join(err, other, third, fourth)
+	return errors.Join(err, other, third, fourth, fifth)
 }
 func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string, http3 bool, runtimeMeter *metering.LocalSource) error {
 	sample := a.Sample

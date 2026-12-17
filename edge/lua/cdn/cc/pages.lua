@@ -8,13 +8,16 @@ local TEXT = {
         title = '正在验证您的访问', checking = '正在验证浏览器，请稍候…', wait = '请等待 %d 秒，页面会自动继续',
         click = '点击验证', button = '我不是机器人', slide = '请把滑块拖到最右边', fail = '验证未通过，请重试。',
         noscript = '需要启用 JavaScript 才能继续访问。', ok = '验证通过', footer = '此验证用于防护恶意请求',
-        captcha = '请输入图片中的字符', rotate = '请旋转图片，使其方向正确', submit = '提交', click_order = '请依次点击：',
+        captcha = '请输入图片中的字符',
+        slide_puzzle = '拖动滑块，把拼图块移到缺口处', rotate = '请旋转图片，使其方向正确', submit = '提交', click_order = '请依次点击：',
     },
     en = {
         title = 'Verifying your visit', checking = 'Checking your browser, please wait…', wait = 'Please wait %d seconds, the page continues automatically',
         click = 'Click to verify', button = 'I am not a robot', slide = 'Drag the slider all the way to the right', fail = 'Verification failed, please try again.',
         noscript = 'JavaScript is required to continue.', ok = 'Verified', footer = 'This check protects the site from abusive requests',
-        captcha = 'Enter the characters in the image', rotate = 'Rotate the image until it is upright', submit = 'Submit', click_order = 'Click in order: ',
+        captcha = 'Enter the characters in the image',
+        slide_puzzle = 'Drag the slider to move the piece into the gap',
+        rotate = 'Rotate the image until it is upright', submit = 'Submit', click_order = 'Click in order: ',
     },
 }
 
@@ -88,6 +91,77 @@ function M.slide_simple(lang, token, back, endpoint, spec)
         .. "document.onmousemove=function(e){if(d)m(e.clientX)};"
         .. "k.ontouchmove=function(e){m(e.touches[0].clientX)};", spec.answer)
     return M.shell(lang, token, back, endpoint, '<h3>' .. M.escape(t.slide) .. '</h3><div class="s" id="s"><i id="k"></i></div>', script)
+end
+
+-- Pages of the image challenges. item comes from the Agent's pool (agent/internal/ccpool);
+-- its pictures are data: URIs, so the page needs no second request. Numbers are formatted
+-- with %d so nothing from the item reaches the script as text.
+local function int(value) return math.floor(tonumber(value) or 0) end
+
+local PAGES = {}
+
+function PAGES.CAPTCHA(lang, token, back, endpoint, item)
+    local t = M.text(lang)
+    local script = "var t=document.getElementById('t'),b=document.getElementById('b');"
+        .. "b.onclick=function(){document.getElementById('a').value=t.value;document.getElementById('f').submit()};"
+        .. "t.onkeydown=function(e){if(e.key==='Enter'){b.onclick()}};t.focus();"
+    return M.shell(lang, token, back, endpoint, '<h3>' .. M.escape(t.captcha) .. '</h3><img alt="" style="max-width:100%" src="'
+        .. M.escape(item.image) .. '"><p><input id="t" autocomplete="off" maxlength="8" style="font-size:18px;padding:6px;width:8em;text-align:center">'
+        .. '</p><button id="b" type="button">' .. M.escape(t.submit) .. '</button>', script)
+end
+
+function PAGES.ROTATE(lang, token, back, endpoint, item)
+    local t = M.text(lang)
+    local script = "var i=document.getElementById('i'),r=document.getElementById('r');"
+        .. "r.oninput=function(){i.style.transform='rotate('+r.value+'deg)'};"
+        .. "document.getElementById('b').onclick=function(){document.getElementById('a').value=r.value;document.getElementById('f').submit()};"
+    return M.shell(lang, token, back, endpoint, '<h3>' .. M.escape(t.rotate) .. '</h3><img id="i" alt="" style="max-width:100%" src="'
+        .. M.escape(item.image) .. '"><p><input id="r" type="range" min="0" max="359" value="0" style="width:100%"></p>'
+        .. '<button id="b" type="button">' .. M.escape(t.submit) .. '</button>', script)
+end
+
+function PAGES.SLIDE(lang, token, back, endpoint, item)
+    local t = M.text(lang)
+    local width, height, top = int(item.width), int(item.height), int(item.piece_y)
+    local script = string.format("var W=%d,w=document.getElementById('w'),k=document.getElementById('k'),s=document.getElementById('s'),"
+        .. "p=document.getElementById('p'),d=false;"
+        .. "function move(x){var sr=s.getBoundingClientRect(),max=sr.width-40,pos=Math.max(0,Math.min(x-sr.left-20,max)),"
+        .. "wr=w.getBoundingClientRect(),pw=wr.width*60/W;k.style.left=pos+'px';"
+        .. "p.style.left=(max>0?pos/max*(wr.width-pw):0)+'px'}"
+        .. "function done(){if(!d)return;d=false;var wr=w.getBoundingClientRect();"
+        .. "document.getElementById('a').value=String(Math.round(parseFloat(p.style.left||'0')*W/wr.width));"
+        .. "document.getElementById('f').submit()}"
+        .. "k.onmousedown=function(e){d=true;e.preventDefault()};document.onmousemove=function(e){if(d)move(e.clientX)};"
+        .. "document.onmouseup=done;k.ontouchstart=function(){d=true};"
+        .. "k.ontouchmove=function(e){if(d){move(e.touches[0].clientX);e.preventDefault()}};k.ontouchend=done;", width)
+    local body = string.format('<h3>%s</h3><div style="width:%dpx;max-width:100%%;margin:0 auto"><div id="w" style="position:relative">'
+        .. '<img alt="" style="width:100%%;display:block" src="%s"><img id="p" alt="" style="position:absolute;left:0;top:%.3f%%;width:%.3f%%" src="%s">'
+        .. '</div><div class="s" id="s"><i id="k"></i></div></div>', M.escape(t.slide_puzzle), width, M.escape(item.image),
+        height > 0 and top / height * 100 or 0, width > 0 and 60 / width * 100 or 0, M.escape(item.piece or ''))
+    return M.shell(lang, token, back, endpoint, body, script)
+end
+
+function PAGES.CLICK(lang, token, back, endpoint, item)
+    local t = M.text(lang)
+    local targets = {}
+    for _, value in ipairs(item.targets or {}) do targets[#targets + 1] = M.escape(value) end
+    local script = string.format("var W=%d,H=%d,i=document.getElementById('i'),w=document.getElementById('w'),c=[];"
+        .. "i.onclick=function(e){var r=i.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;"
+        .. "c.push(Math.floor(x/40)+7*Math.floor(y/40));var m=document.createElement('b');m.textContent=String(c.length);"
+        .. "m.style.cssText='position:absolute;color:#fff;background:#1677ff;border-radius:50%%;width:20px;height:20px;line-height:20px;"
+        .. "font-size:12px;margin:-10px 0 0 -10px;left:'+(e.clientX-r.left)+'px;top:'+(e.clientY-r.top)+'px';w.appendChild(m);"
+        .. "if(c.length===3){document.getElementById('a').value=c.join(',');document.getElementById('f').submit()}};",
+        int(item.width), int(item.height))
+    return M.shell(lang, token, back, endpoint, '<h3>' .. M.escape(t.click_order) .. '<b>' .. table.concat(targets, ' ')
+        .. '</b></h3><div id="w" style="position:relative;display:inline-block;max-width:100%"><img id="i" alt="" '
+        .. 'style="max-width:100%;display:block;cursor:crosshair" src="' .. M.escape(item.image) .. '"></div>', script)
+end
+
+-- image builds the page of an image challenge, or nil for an unknown type.
+function M.image(challenge_type, lang, token, back, endpoint, item)
+    local build = PAGES[challenge_type]
+    if not build then return nil end
+    return build(lang, token, back, endpoint, item)
 end
 
 -- blocked is the page of a block action that returns a page. / R-CC-02

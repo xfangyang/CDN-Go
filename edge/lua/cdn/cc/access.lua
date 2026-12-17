@@ -46,7 +46,7 @@ function M.env()
             assert(bytes, 'CC_RANDOM_UNAVAILABLE')
             return bytes
         end,
-        handlers = handlers,
+        handlers = handlers, pool_dir = ngx.var.cdn_cc_dir,
     }
 end
 
@@ -98,7 +98,11 @@ local function show(site, facts, pending, env)
     if kind == 'REDIRECT302' then
         return redirect(facts.uri, challenge.pending_header(env, site.cc, facts))
     end
-    local status, headers, body = challenge.render(env, site.cc, facts, kind)
+    local status, headers, body, wanted = challenge.render(env, site.cc, facts, kind)
+    if wanted and ngx.log then
+        -- The Agent has not prepared pictures for this type yet; the visitor got a weaker challenge.
+        ngx.log(ngx.WARN, 'cc challenge pool missing, kind=', wanted, ' site=', tostring(site.id))
+    end
     if not status then
         status, headers = 503, { ['Content-Type'] = 'text/html; charset=utf-8' }
         body = pages.blocked(pages.language(facts.accept_language))

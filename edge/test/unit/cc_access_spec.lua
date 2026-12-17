@@ -134,6 +134,18 @@ describe('CC access', function()
         install(vars({ http_cookie = cookie.NAME .. '=' .. value }), { dict = dict, now = 1003 })
         assert.is_false(access.run(site({ cc = cc }), { ip = '203.0.113.9' }))
     end)
+    it('an image challenge without a prepared pool degrades to a simple one and logs it', function()
+        install(vars())
+        local warned
+        ngx.log = function(_, ...) warned = table.concat({ ... }) end
+        ngx.WARN = 'warn'
+        local cc = js_cc()
+        cc.group.rules[1].filter1.type = 'CAPTCHA'
+        assert.is_true(access.run(site({ cc = cc }), { ip = '203.0.113.9' }))
+        assert.are.equal(503, out.exit)
+        assert.matches('shield', out.printed)
+        assert.matches('kind=CAPTCHA', warned)
+    end)
     it('a wrong answer still redirects back, without a cookie, to a safe target', function()
         local dict = install(vars())
         local cc = js_cc()

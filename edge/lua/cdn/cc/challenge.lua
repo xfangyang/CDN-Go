@@ -6,6 +6,8 @@
 local crypto = require('cdn.cc.crypto')
 local cookie = require('cdn.cc.cookie')
 local pages = require('cdn.cc.pages')
+local image = require('cdn.cc.image_challenge')
+local bit = require('bit')
 local M = {}
 
 M.ENDPOINT = '/__cdn_cc/verify'
@@ -75,8 +77,57 @@ local function simple_spec(env, challenge_type)
     return { answer = challenge_type:lower() .. word(1) .. word(2) .. word(3) }, nil
 end
 
--- render builds the response of a simple challenge: status, headers and body.
+-- Answers that need a tolerance (a position, an angle) cannot be compared as hashes, so
+-- the token carries them sealed: XOR with a stream only the key holder can derive from the
+-- token's own nonce. The page never sees the answer, and a token cannot be edited.
+local function stream(cc, nonce) return crypto.hmac_sha256(cc.key, 'seal|' .. nonce) end
+
+local function seal(cc, nonce, plain)
+    local key, out = stream(cc, nonce), {}
+    assert(#plain <= #key, 'CC_ANSWER_TOO_LONG')
+    for i = 1, #plain do out[i] = string.char(bit.bxor(plain:byte(i), key:byte(i))) end
+    return crypto.b64url(table.concat(out))
+end
+
+local function unseal(cc, nonce, sealed)
+    local raw = crypto.unb64url(sealed)
+    local key = stream(cc, nonce)
+    if not raw or #raw > #key or #raw == 0 then return nil end
+    local out = {}
+    for i = 1, #raw do out[i] = string.char(bit.bxor(raw:byte(i), key:byte(i))) end
+    return table.concat(out)
+end
+
+-- When the node has no prepared pictures, a weaker challenge is better than locking every
+-- visitor out; the caller logs it so the operator sees the pool is missing.
+local DEGRADE = { CAPTCHA = 'SHIELD5', ROTATE = 'SHIELD5', SLIDE = 'SLIDE_SIMPLE', CLICK = 'CLICK_SIMPLE' }
+M.DEGRADE = DEGRADE
+
+local HEADERS = {
+    ['Content-Type'] = 'text/html; charset=utf-8',
+    ['Cache-Control'] = 'no-store, private',
+    ['X-Robots-Tag'] = 'noindex',
+}
+
+local function render_image(env, cc, req, challenge_type)
+    local item = image.pick(env, challenge_type)
+    if not item then
+        local status, headers, body = M.render(env, cc, req, DEGRADE[challenge_type])
+        return status, headers, body, challenge_type
+    end
+    local nonce = hex_nonce(env.random)
+    local token = sign(cc, { 't1', tostring(req.site_id), cookie.scope(req.ip), challenge_type, tostring(math.floor(env.now * 1000)),
+        nonce, seal(cc, nonce, item.answer) })
+    local lang = pages.language(req.accept_language)
+    return 503, HEADERS, pages.image(challenge_type, lang, token, req.back or '/', M.ENDPOINT, item)
+end
+
+-- render builds the response of a challenge: status, headers and body. A third result
+-- names the type that was wanted when a weaker one was shown instead.
 function M.render(env, cc, req, challenge_type)
+    if image.KINDS[challenge_type] then
+        return render_image(env, cc, req, challenge_type)
+    end
     local def = SIMPLE[challenge_type]
     if not def then return nil, 'UNSUPPORTED' end
     local spec, expected = simple_spec(env, challenge_type)
@@ -85,11 +136,7 @@ function M.render(env, cc, req, challenge_type)
     local lang = pages.language(req.accept_language)
     local body = pages[def.page](lang, token, req.back or '/', M.ENDPOINT, spec)
     -- 503 keeps the page out of caches and tells crawlers the content is not there yet.
-    return 503, {
-        ['Content-Type'] = 'text/html; charset=utf-8',
-        ['Cache-Control'] = 'no-store, private',
-        ['X-Robots-Tag'] = 'noindex',
-    }, body
+    return 503, HEADERS, body
 end
 
 -- The 302 challenge: the first request is redirected to the same URL with a short-lived
@@ -131,6 +178,12 @@ function M.verify(env, cc, req, token, answer)
     if age < 0 or age > M.TOKEN_SECONDS then return false, 'TOKEN_EXPIRED' end
     local def = SIMPLE[fields.type]
     if def and age < def.min_delay then return false, 'TOO_FAST' end
+    if image.KINDS[fields.type] then
+        if age < image.MIN_DELAY[fields.type] then return false, 'TOO_FAST' end
+        local expected = unseal(cc, fields.nonce, fields.answer)
+        if not expected or not image.matches(fields.type, expected, answer) then return false, 'ANSWER_WRONG' end
+        return true, fields.type
+    end
     local expected = fields.answer
     if type(answer) ~= 'string' or #answer > 256
         or not crypto.equal(answer_hash(cc, fields.nonce, answer), expected) then
