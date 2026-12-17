@@ -1,0 +1,3 @@
+ERROR:  column "domain" does not exist
+LINE 1: select id,domain,cc_group_id,cc_switch_group_id,(cc_key_ciph...
+                  ^
