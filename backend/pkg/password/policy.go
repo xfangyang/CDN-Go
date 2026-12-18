@@ -65,3 +65,8 @@ func ValidateComplexity(plain string, minLen int) error {
 	}
 	return nil
 }
+
+// Rule 返回给操作者看的口令规则说明（中文）；长度取平台当前配置。/ Rule is the operator-facing rule text.
+func Rule(minLen int) string {
+	return "密码不符合要求：至少 " + strconv.Itoa(minLen) + " 位，且须包含小写字母、大写字母、数字、符号中的至少 3 类"
+}

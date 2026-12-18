@@ -57,7 +57,7 @@ it('m5-09 lists package usage for the exact own-package read grant', () => {
     permission: 'cdn:my-user-package:view',
   };
   expect(userMenus([usage], 'user')).toEqual([
-    { ...usage, title: 'packageUsage.usageTitle' },
+    { ...usage, group: 'package', title: 'packageUsage.usageTitle' },
   ]);
   expect(
     userMenus([{ ...usage, permission: 'cdn:user-package:view' }], 'user'),
@@ -108,4 +108,13 @@ it('m7-09 lists the WAF rule library page for its own view grant', () => {
   expect(userPageMeta('my-waf')).toMatchObject({
     permission: 'cdn:my-waf:view',
   });
+});
+
+// Section C: the user menu is grouped; each page sits in exactly one known group.
+it('groups every user page into a known menu group', async () => {
+  const { userMenuGroups, userPageCatalog } = await import('./catalog');
+  for (const page of userPageCatalog)
+    expect(userMenuGroups as readonly string[]).toContain(page.group);
+  for (const group of userMenuGroups)
+    expect(userPageCatalog.some((page) => page.group === group)).toBe(true);
 });

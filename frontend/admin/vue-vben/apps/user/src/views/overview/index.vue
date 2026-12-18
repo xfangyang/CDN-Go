@@ -3,7 +3,12 @@ import { Page } from '@vben/common-ui';
 
 import { useUserOverview } from '#/api';
 import { $t } from '#/locales';
+import { useUserAuth } from '#/stores/auth';
 
+import OverviewBalance from './overview-balance.vue';
+import OverviewPackages from './overview-packages.vue';
+
+const auth = useUserAuth();
 const { data, isPending, isFetching, isError, refetch } = useUserOverview();
 </script>
 <template>
@@ -97,21 +102,11 @@ const { data, isPending, isFetching, isError, refetch } = useUserOverview();
           </RouterLink>
         </a-card>
         <a-row :gutter="[16, 16]">
-          <a-col
-            v-for="section in [
-              'balance',
-              'packages',
-              'network',
-              'trends',
-              'top',
-            ]"
-            :key="section"
-            :xs="24"
-            :md="12"
-          >
-            <a-card :title="$t(`overview.${section}`)">
-              <a-empty :description="$t('overview.notConnected')" />
-            </a-card>
+          <a-col v-if="auth.menuKeys.includes('recharge')" :xs="24" :md="12">
+            <OverviewBalance />
+          </a-col>
+          <a-col v-if="auth.menuKeys.includes('my-packages')" :xs="24" :md="12">
+            <OverviewPackages />
           </a-col>
         </a-row>
       </template>

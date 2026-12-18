@@ -1,4 +1,5 @@
 {
+  "menu": {"customers": "Customers", "packages": "Packages & Billing", "sites": "Sites & Certificates", "security": "Security", "dns": "Lines & DNS", "nodes": "Nodes & Monitoring", "ops": "System & Operations"},
   "title": "Customers and system",
   "customers": "Customers",
   "groups": "User groups",
@@ -30,6 +31,7 @@
   "saved": "Saved",
   "retry": "Retry",
   "failed": "Operation failed. Try again.",
+  "passwordRule": "At least 8 characters (per system settings), including at least 3 of: lowercase, uppercase, digit, symbol",
   "password": "Initial password",
   "confirmChange": "Confirm account security changes",
   "revokeWarning": "This invalidates the customer's current sessions. Changing email also immediately removes the old address's login and recovery access; the new address requires verification.",

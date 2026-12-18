@@ -2,6 +2,7 @@ package password
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -68,4 +69,15 @@ func countClasses(s string) int {
 		}
 	}
 	return n
+}
+
+// Section C: the rejection message states the rule in Chinese (the transport replaces
+// messages without Chinese by a generic "invalid request").
+func TestRuleTextIsChineseAndNamesTheLength(t *testing.T) {
+	text := Rule(10)
+	for _, want := range []string{"至少 10 位", "至少 3 类", "小写字母", "大写字母", "数字", "符号"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("%q missing from %q", want, text)
+		}
+	}
 }

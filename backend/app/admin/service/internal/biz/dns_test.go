@@ -43,7 +43,7 @@ func TestM402CredentialAndDomainPolicy(t *testing.T) {
 	name, e := DNSName(" ExAmPlE.Co.UK. ")
 	require.NoError(t, e)
 	require.Equal(t, "example.co.uk", name)
-	for _, reason := range []string{"NOT_FOUND", "IN_USE", "CONFLICT_REVISION", "TARGET_CHANGED", "FOREIGN_RECORD", "UNCERTAIN_EFFECT", "PROVIDER_UNAVAILABLE", "INVALID_RECORD"} {
+	for _, reason := range []string{"NOT_FOUND", "IN_USE", "CONFLICT_REVISION", "TARGET_CHANGED", "FOREIGN_RECORD", "UNCERTAIN_EFFECT", "PROVIDER_UNAVAILABLE", "PROVIDER_REJECTED", "PROVIDER_RATE_LIMITED", "PROVIDER_LINES_EMPTY", "INVALID_RECORD"} {
 		require.NotEmpty(t, DNSError(reason).Error())
 	}
 }

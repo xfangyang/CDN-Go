@@ -1,12 +1,8 @@
 {
   "title": "服务概览",
   "greeting": "你好，{name}",
-  "notConnected": "尚未接入",
   "balance": "账户余额",
   "packages": "套餐流量使用",
-  "network": "网络概览",
-  "trends": "趋势图",
-  "top": "TOP10 网站",
   "unread": "未读消息",
   "forbidden": "无权访问此页面",
   "navigationError": "菜单加载失败，请重试。",
@@ -30,5 +26,9 @@
   "expiresAt": "商业到期时间",
   "details": "查看详情",
   "services": "CDN 服务资源",
-  "elasticsearch": "日志与统计服务"
+  "elasticsearch": "日志与统计服务",
+  "cardError": "读取失败，请刷新重试",
+  "recharge": "去充值",
+  "noPackages": "还没有套餐",
+  "buyPackage": "购买套餐"
 }

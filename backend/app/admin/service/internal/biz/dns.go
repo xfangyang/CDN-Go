@@ -21,8 +21,15 @@ func DNSError(reason string) error {
 		return kerrors.NotFound("DNS_"+reason, "DNS 资源不存在")
 	case "IN_USE", "CONFLICT_REVISION", "TARGET_CHANGED", "FOREIGN_RECORD", "UNCERTAIN_EFFECT":
 		return kerrors.Conflict("DNS_"+reason, "DNS 资源仍被引用、已变更或外部效果待核实")
+	// 服务商侧问题用 4xx：5xx 会被传输层统一改写成“服务内部错误”，操作者无从下手。
 	case "PROVIDER_UNAVAILABLE":
-		return kerrors.ServiceUnavailable("DNS_"+reason, "DNS 服务商校验失败，请核对权限和任务状态")
+		return kerrors.New(424, "DNS_"+reason, "无法连接或无法理解 DNS 服务商的响应：请稍后重试；持续失败请检查服务器出网和服务商状态")
+	case "PROVIDER_REJECTED":
+		return kerrors.New(422, "DNS_"+reason, "DNS 服务商拒绝了请求：请检查 DNS 账号的密钥是否有效、是否有该域名的解析管理权限，以及域名是否托管在该账号下")
+	case "PROVIDER_RATE_LIMITED":
+		return kerrors.New(429, "DNS_"+reason, "DNS 服务商限流：请稍后再试")
+	case "PROVIDER_LINES_EMPTY":
+		return kerrors.New(422, "DNS_"+reason, "DNS 服务商没有返回可用线路：请确认域名已在该服务商处托管且套餐支持分线路解析，必要时到“DNS 账号”重新校验")
 	default:
 		return kerrors.BadRequest("DNS_"+reason, "DNS 参数无效")
 	}

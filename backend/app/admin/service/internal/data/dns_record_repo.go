@@ -56,6 +56,9 @@ func (r *DNSRepo) EnqueueTx(ctx context.Context, tx *ent.Tx, d biz.DNSDesired) (
 	if e != nil {
 		return nil, dnsProviderFailure(e)
 	}
+	if len(lines) == 0 {
+		return nil, biz.DNSError("PROVIDER_LINES_EMPTY")
+	}
 	if !slices.ContainsFunc(lines, func(l dnsprovider.Line) bool { return l.Code == d.Record.Line }) || d.Record.Weight != nil && !p.Capabilities().Weights {
 		return nil, biz.DNSError("UNSUPPORTED_LINE_OR_WEIGHT")
 	}

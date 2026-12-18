@@ -206,6 +206,11 @@ async function copy(value: string) {
       </template>
     </a-alert>
     <a-alert
+      type="info"
+      :message="$t('nodes.installPrerequisites')"
+      data-testid="install-prerequisites"
+    />
+    <a-alert
       v-if="phase === 'loading'"
       type="info"
       :message="$t('nodes.installLoading')"

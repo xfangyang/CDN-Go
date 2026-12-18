@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { fetchUserNavigation, useLicenseMode, userApi } from '#/api';
 import { $t, toggleLocale } from '#/locales';
-import { userPageCatalog } from '#/router/catalog';
+import { userMenuGroups, userPageCatalog } from '#/router/catalog';
 import { useUserAuth } from '#/stores/auth';
 
 const auth = useUserAuth();
@@ -13,6 +13,15 @@ const router = useRouter();
 const route = useRoute();
 const menus = computed(() =>
   userPageCatalog.filter((item) => auth.menuKeys.includes(item.key)),
+);
+// 只显示有可见页面的分组；分组内保持目录里的顺序。
+const groupedMenus = computed(() =>
+  userMenuGroups
+    .map((group) => ({
+      group,
+      items: menus.value.filter((item) => item.group === group),
+    }))
+    .filter((entry) => entry.items.length > 0),
 );
 async function retryNavigation() {
   try {
@@ -46,21 +55,6 @@ async function logout() {
     >
       <strong>{{ $t('portal.brand') }} </strong>
       <a-space wrap>
-        <a-space
-          v-if="auth.token && auth.navigationReady"
-          wrap
-          data-testid="user-navigation"
-        >
-          <RouterLink
-            v-for="item in menus"
-            :key="item.key"
-            :to="item.path"
-            :data-testid="`nav-${item.key === 'overview' ? 'home' : item.key}`"
-            :aria-current="route.path === item.path ? 'page' : undefined"
-          >
-            {{ $t(item.title) }}
-          </RouterLink>
-        </a-space>
         <RouterLink
           v-if="!auth.token"
           to="/auth/login"
@@ -81,39 +75,74 @@ async function logout() {
         </a-button>
       </a-space>
     </a-layout-header>
-    <a-layout-content>
-      <a-alert
-        v-if="auth.token && license.isError.value"
-        type="warning"
-        :message="$t('license.statusUnavailable')"
-      />
-      <a-alert
-        v-else-if="
-          auth.token && license.data.value && !license.data.value.writable
-        "
-        type="error"
-        :message="$t('license.readOnly')"
-        data-testid="user-license-banner"
-      />
-      <a-alert
-        v-else-if="
-          auth.token &&
-          license.data.value?.mode === 'LICENSE_RUN_MODE_FULL_WARNING'
-        "
-        type="warning"
-        :message="$t('license.warning')"
-        data-testid="user-license-banner"
-      />
-      <a-card
-        v-if="route.meta.requiresAuth && auth.navigationError"
-        data-testid="user-navigation-error"
+    <a-layout class="md:flex-row">
+      <aside
+        v-if="auth.token && auth.navigationReady"
+        class="bg-background w-full shrink-0 md:w-52"
       >
-        <a-alert type="error" :message="$t('overview.navigationError')" />
-        <a-button data-testid="user-navigation-retry" @click="retryNavigation">
-          {{ $t('portal.retry') }}
-        </a-button>
-      </a-card>
-      <RouterView v-else />
-    </a-layout-content>
+        <nav
+          class="flex flex-col gap-4 px-4 py-3"
+          data-testid="user-navigation"
+        >
+          <section v-for="entry in groupedMenus" :key="entry.group">
+            <div
+              v-if="entry.group !== 'home'"
+              class="text-muted-foreground mb-1 text-xs"
+            >
+              {{ $t(`portal.groups.${entry.group}`) }}
+            </div>
+            <div class="flex flex-col gap-1">
+              <RouterLink
+                v-for="item in entry.items"
+                :key="item.key"
+                :to="item.path"
+                :data-testid="`nav-${item.key === 'overview' ? 'home' : item.key}`"
+                :aria-current="route.path === item.path ? 'page' : undefined"
+                :class="route.path === item.path ? 'font-semibold' : ''"
+              >
+                {{ $t(item.title) }}
+              </RouterLink>
+            </div>
+          </section>
+        </nav>
+      </aside>
+      <a-layout-content>
+        <a-alert
+          v-if="auth.token && license.isError.value"
+          type="warning"
+          :message="$t('license.statusUnavailable')"
+        />
+        <a-alert
+          v-else-if="
+            auth.token && license.data.value && !license.data.value.writable
+          "
+          type="error"
+          :message="$t('license.readOnly')"
+          data-testid="user-license-banner"
+        />
+        <a-alert
+          v-else-if="
+            auth.token &&
+            license.data.value?.mode === 'LICENSE_RUN_MODE_FULL_WARNING'
+          "
+          type="warning"
+          :message="$t('license.warning')"
+          data-testid="user-license-banner"
+        />
+        <a-card
+          v-if="route.meta.requiresAuth && auth.navigationError"
+          data-testid="user-navigation-error"
+        >
+          <a-alert type="error" :message="$t('overview.navigationError')" />
+          <a-button
+            data-testid="user-navigation-retry"
+            @click="retryNavigation"
+          >
+            {{ $t('portal.retry') }}
+          </a-button>
+        </a-card>
+        <RouterView v-else />
+      </a-layout-content>
+    </a-layout>
   </a-layout>
 </template>

@@ -406,6 +406,10 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		reason = "SMTP_DELIVERY_FAILED"
 	}
 	attempt := row.Attempts
+	delay := biz.MailRetryDelay(attempt)
+	if errors.Is(runErr, biz.ErrESUnconfigured) {
+		reason, delay = esUnconfiguredRetry()
+	}
 	if row.Type == biz.PackageSwitchJob {
 		reason = "PACKAGE_SWITCH_FAILED"
 		attempt = meta.Failures + 1
@@ -413,7 +417,7 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 			return err
 		}
 	}
-	u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(biz.MailRetryDelay(attempt))).AddRevision(1)
+	u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(delay)).AddRevision(1)
 	if row.FirstFailedAt == nil {
 		if err = tx.SystemTask.UpdateOneID(meta.ID).SetLicenseWaitNanoseconds(0).ClearLicenseWaitStartedAt().Exec(ctx); err != nil {
 			return err
@@ -599,4 +603,9 @@ func (r *SystemRepo) listSystemTasks(ctx context.Context, req *paging.PagingRequ
 		items = append(items, item)
 	}
 	return &pb.ListSystemTasksResponse{Items: items, Total: ret.Total}, nil
+}
+
+// esUnconfiguredRetry: nothing to fix by retrying soon, so wait until an operator configures Elasticsearch.
+func esUnconfiguredRetry() (string, time.Duration) {
+	return "ES_UNCONFIGURED", biz.ESUnconfiguredRetryDelay
 }

@@ -10,5 +10,14 @@
   "error": "Content could not be loaded. Please retry.",
   "retry": "Retry",
   "refresh": "Refresh",
-  "notFound": "Page not found"
+  "notFound": "Page not found",
+  "groups": {
+    "home": "Overview",
+    "site": "Sites & Certificates",
+    "protect": "Security",
+    "package": "Packages & Traffic",
+    "finance": "Billing",
+    "notice": "Notices & Messages",
+    "account": "Account"
+  }
 }

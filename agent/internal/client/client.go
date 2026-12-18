@@ -24,6 +24,13 @@ type Failure struct {
 	Code   string
 }
 
+// ESUnconfigured reports the master answering that no Elasticsearch is configured:
+// an expected deployment state for the node, not a fault. / 主控未配置 ES
+func ESUnconfigured(err error) bool {
+	var f *Failure
+	return errors.As(err, &f) && f.Status == http.StatusServiceUnavailable && f.Code == "AGENT_ES_UNCONFIGURED"
+}
+
 func (f *Failure) Error() string { return fmt.Sprintf("AGENT_HTTP_%d_%s", f.Status, f.Code) }
 
 type Client struct {
@@ -118,7 +125,7 @@ func HTTPFailure(status int, raw []byte) error {
 	}
 	code := "REJECTED"
 	if json.Unmarshal(raw, &value) == nil && slices.Contains([]string{
-		"AGENT_INVALID_REQUEST", "AGENT_AUTHENTICATION_FAILED", "AGENT_CREDENTIAL_REVOKED", "AGENT_TOKEN_INVALID", "AGENT_NODE_LIMIT", "AGENT_NOT_FOUND", "AGENT_REGISTRATION_CONFLICT", "AGENT_LEASE_LOST", "AGENT_RESULT_CONFLICT", "AGENT_UNAVAILABLE", "AGENT_HTTPS_REQUIRED", "LICENSE_READ_ONLY",
+		"AGENT_INVALID_REQUEST", "AGENT_AUTHENTICATION_FAILED", "AGENT_CREDENTIAL_REVOKED", "AGENT_TOKEN_INVALID", "AGENT_NODE_LIMIT", "AGENT_NOT_FOUND", "AGENT_REGISTRATION_CONFLICT", "AGENT_LEASE_LOST", "AGENT_RESULT_CONFLICT", "AGENT_UNAVAILABLE", "AGENT_ES_UNCONFIGURED", "AGENT_ES_KEY_NOT_READY", "AGENT_HTTPS_REQUIRED", "LICENSE_READ_ONLY",
 	}, value.Reason) {
 		code = value.Reason
 	}

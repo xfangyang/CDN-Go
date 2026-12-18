@@ -112,5 +112,5 @@
     "CONTACT_UNVERIFIED": "Contact not verified",
     "CHANNEL_UNAVAILABLE": "Channel unavailable"
   },
-  "acmeHint": "Used for Let’s Encrypt and ZeroSSL issuance. CA accounts are registered on first use; ZeroSSL also needs EAB credentials from its dashboard."
+  "acmeHint": "Use a real, reachable mailbox for the ACME account email: the CA sends expiry and account warnings there, and reserved domains such as example.com are rejected. Used for Let’s Encrypt and ZeroSSL issuance. CA accounts are registered on first use; ZeroSSL also needs EAB credentials from its dashboard."
 }

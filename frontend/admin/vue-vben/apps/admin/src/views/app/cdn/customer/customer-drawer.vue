@@ -55,6 +55,7 @@ const [Form, form] = useVbenForm({
       fieldName: 'password',
       component: 'InputPassword',
       label: $t('cdn.password'),
+      help: $t('cdn.passwordRule'),
       rules: 'required',
       componentProps: {
         'data-testid': 'customer-password',

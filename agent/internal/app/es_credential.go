@@ -32,7 +32,7 @@ func (a *App) esCredentials(ctx context.Context, c *client.Client, store *state.
 			value.ApiKey = ""
 		}
 		cancel()
-		if e != nil && ctx.Err() == nil {
+		if e != nil && ctx.Err() == nil && !client.ESUnconfigured(e) {
 			a.report(e)
 		}
 		select {

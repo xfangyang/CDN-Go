@@ -512,9 +512,10 @@ func (r *UserCredentialRepo) prepareCredential(ctx context.Context, credentialTy
 	case usercredential.CredentialTypePasswordHash:
 		// 等保口令策略：哈希前对明文做复杂度校验（覆盖创建/修改/重置全部路径）。
 		// 长度阈值自 sys_config 平台参数读取（参数管理页可调）。
-		if err := passwordPolicy.ValidateComplexity(plainCredential,
-			r.configRepo.GetConfigInt(ctx, passwordPolicy.ConfigKeyMinLen, passwordPolicy.DefaultMinLen)); err != nil {
-			return "", authenticationV1.ErrorBadRequest("%s", err.Error())
+		minLen := r.configRepo.GetConfigInt(ctx, passwordPolicy.ConfigKeyMinLen, passwordPolicy.DefaultMinLen)
+		if err := passwordPolicy.ValidateComplexity(plainCredential, minLen); err != nil {
+			// 中文规则说明：传输层会把不含中文的消息替换成笼统的“请求参数无效”。
+			return "", authenticationV1.ErrorBadRequest("%s", passwordPolicy.Rule(minLen))
 		}
 		var err error
 		// 加密明文密码

@@ -1,12 +1,8 @@
 {
   "title": "Service overview",
   "greeting": "Hello, {name}",
-  "notConnected": "Not connected yet",
   "balance": "Account balance",
   "packages": "Package traffic usage",
-  "network": "Network overview",
-  "trends": "Trends",
-  "top": "TOP10 websites",
   "unread": "Unread messages",
   "forbidden": "Access denied",
   "navigationError": "Navigation could not be loaded. Please retry.",
@@ -30,5 +26,9 @@
   "expiresAt": "Commercial expiry",
   "details": "View details",
   "services": "CDN resources",
-  "elasticsearch": "Logs and statistics"
+  "elasticsearch": "Logs and statistics",
+  "cardError": "Could not load this card. Refresh to retry.",
+  "recharge": "Top up",
+  "noPackages": "No packages yet",
+  "buyPackage": "Buy a package"
 }

@@ -39,3 +39,14 @@ func TestM307ESCredentialHMACUsesOnlyOwnNode(t *testing.T) {
 		t.Fatal("credential handoff failed")
 	}
 }
+
+// Section C: "ES not configured" is an expected state and is told apart from real faults.
+func TestSectionCESUnconfiguredIsRecognised(t *testing.T) {
+	err := HTTPFailure(503, []byte(`{"code":503,"reason":"AGENT_ES_UNCONFIGURED","message":"Agent request rejected"}`))
+	if !ESUnconfigured(err) {
+		t.Fatal("503 AGENT_ES_UNCONFIGURED not recognised")
+	}
+	if ESUnconfigured(HTTPFailure(503, []byte(`{"reason":"AGENT_UNAVAILABLE"}`))) || ESUnconfigured(HTTPFailure(500, []byte(`{"reason":"AGENT_ES_UNCONFIGURED"}`))) || ESUnconfigured(nil) {
+		t.Fatal("other failures treated as unconfigured")
+	}
+}

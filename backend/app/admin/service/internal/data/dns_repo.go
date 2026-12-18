@@ -57,7 +57,28 @@ func dnsCredentialAAD(id uint64) string {
 // so logging it is safe and makes provider failures diagnosable on a real node.
 func dnsProviderFailure(err error) error {
 	klog.Warnf("dns provider failure: %v", err)
-	return errors.Join(biz.DNSError("PROVIDER_UNAVAILABLE"), &biz.TaskExecutionError{Cause: err})
+	return errors.Join(biz.DNSError(dnsFailureReason(err)), &biz.TaskExecutionError{Cause: err})
+}
+
+// dnsFailureReason tells the operator what kind of provider failure this is. / 区分拒绝、限流、线路为空与连接故障
+func dnsFailureReason(err error) string {
+	var native *dnsprovider.Error
+	if !errors.As(err, &native) {
+		return "PROVIDER_UNAVAILABLE"
+	}
+	switch native.Kind {
+	case dnsprovider.RateLimited:
+		return "PROVIDER_RATE_LIMITED"
+	case dnsprovider.Precondition:
+		if native.Code == "LINES_UNVERIFIED" {
+			return "PROVIDER_LINES_EMPTY"
+		}
+		return "PROVIDER_REJECTED"
+	case dnsprovider.Unauthorized, dnsprovider.Remote, dnsprovider.Invalid, dnsprovider.Conflict, dnsprovider.Unsupported, dnsprovider.NotFound:
+		return "PROVIDER_REJECTED"
+	default:
+		return "PROVIDER_UNAVAILABLE"
+	}
 }
 func dnsAccountRow(ctx context.Context, c *ent.Client, id uint64) (*ent.DNSAccount, error) {
 	if !biz.ValidNodeID(id) {

@@ -10,5 +10,14 @@
   "error": "内容加载失败，请重试。",
   "retry": "重试",
   "refresh": "刷新",
-  "notFound": "页面不存在"
+  "notFound": "页面不存在",
+  "groups": {
+    "home": "概览",
+    "site": "网站与证书",
+    "protect": "安全防护",
+    "package": "套餐与流量",
+    "finance": "财务",
+    "notice": "公告与消息",
+    "account": "账户设置"
+  }
 }

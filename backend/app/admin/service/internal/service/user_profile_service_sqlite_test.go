@@ -406,7 +406,7 @@ func TestUserProfileServiceSqlite_ChangePassword_RejectsWeakNewPassword(t *testi
 		NewPassword: profileEncCredential(t, "Ab@1"),
 	})
 	require.Error(t, err, "过短新口令应被拒绝")
-	require.Contains(t, err.Error(), "password too short")
+	require.Contains(t, err.Error(), "密码不符合要求：至少 8 位")
 
 	// 弱口令（仅小写+数字两类）。
 	_, err = env.svc.ChangePassword(opCtx, &identityV1.ChangePasswordRequest{
@@ -414,7 +414,7 @@ func TestUserProfileServiceSqlite_ChangePassword_RejectsWeakNewPassword(t *testi
 		NewPassword: profileEncCredential(t, "abcdefgh1"),
 	})
 	require.Error(t, err, "弱新口令应被拒绝")
-	require.Contains(t, err.Error(), "does not meet complexity requirements")
+	require.Contains(t, err.Error(), "至少 3 类")
 
 	// 凭证未被改写。
 	pc := data.NewPasswordCrypto()

@@ -53,6 +53,7 @@
   "installCommunicationMissing": "尚未配置有效的节点通讯 HTTPS 公开地址，请由运维设置 CDN_MASTER_COMMUNICATION_PUBLIC_URL。",
   "installSigningMissing": "节点配置签名材料尚未配置，暂不提供完整安装命令。",
   "installTrustInvalid": "节点通讯 TLS、CA 或发行公钥未通过校验，请由运维修复可信材料。",
+  "installPrerequisites": "安装程序不会自动安装系统软件。目标服务器需已具备：systemd、openssl、logrotate、ipset、iptables、ip6tables，glibc ≥ 2.28、Python ≥ 3.9、内存 ≥ 1 GB，且 80/443 端口未被占用。缺少时安装会在检查阶段停止并提示缺哪一项。Debian/Ubuntu 可先执行：apt-get install -y openssl logrotate ipset iptables；RHEL 系可执行：dnf install -y openssl logrotate ipset iptables。",
   "installNoReleases": "没有可安装的已签名发行版本。",
   "installExpired": "令牌已到期，原令牌与安装命令已清除。请关闭后重新签发安装意图。",
   "installTrustInstructions": "先从独立可信渠道将通讯 CA 与发行公钥放到 /root/cdn-bootstrap/communication-ca.pem 和 release-public.pem。两个文件权限均设为 0600。以 root 执行完整命令，按提示输入节点主 IPv4 与上方令牌。命令会先核对可信材料与脚本摘要，令牌静默读入环境，不写入命令历史；新节点注册后仍需管理员初始化。",

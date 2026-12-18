@@ -53,6 +53,7 @@
   "installCommunicationMissing": "Operations must configure a valid public node HTTPS endpoint in CDN_MASTER_COMMUNICATION_PUBLIC_URL.",
   "installSigningMissing": "Node configuration signing material is missing. The complete installation command is unavailable.",
   "installTrustInvalid": "Node TLS, CA or release-key verification failed. Operations must repair the trusted materials.",
+  "installPrerequisites": "The installer does not install system software. The server must already have systemd, openssl, logrotate, ipset, iptables and ip6tables, glibc 2.28+, Python 3.9+, at least 1 GB RAM, and ports 80/443 free. A missing item stops the install at the preflight check and names it. On Debian/Ubuntu: apt-get install -y openssl logrotate ipset iptables; on RHEL-family: dnf install -y openssl logrotate ipset iptables.",
   "installNoReleases": "No signed installation releases are available.",
   "installExpired": "The token expired. Its value and the installation command have been cleared. Close and issue a new intent.",
   "installTrustInstructions": "Provision the communication CA and release public key through an independent trusted channel at /root/cdn-bootstrap/communication-ca.pem and release-public.pem. Set both files to mode 0600. Run the command as root and enter the explicit node IPv4 and the token above. Trust and script digests are checked first. The token is read silently into the environment, outside command history. An administrator must still initialize the registered node.",

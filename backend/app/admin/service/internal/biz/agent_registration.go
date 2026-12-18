@@ -22,7 +22,7 @@ func AgentError(reason string) error {
 		code = 404
 	case "REGISTRATION_CONFLICT", "LEASE_LOST", "RESULT_CONFLICT", "REPAIR_UPGRADE_PENDING", "REPAIR_BINDING_CONFLICT":
 		code = 409
-	case "UNAVAILABLE":
+	case "UNAVAILABLE", "ES_UNCONFIGURED", "ES_KEY_NOT_READY":
 		code = 503
 	}
 	return kerrors.New(code, "AGENT_"+reason, "Agent request rejected")

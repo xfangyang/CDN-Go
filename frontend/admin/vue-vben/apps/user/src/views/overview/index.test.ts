@@ -137,6 +137,9 @@ describe('m2-07 R-STAT-01 real portal states and safe text', () => {
       page.get('[data-testid="overview-announcement-preview"]').text(),
     ).toContain('<script>test-only-announcement</script>');
     expect(page.find('script').exists()).toBe(false);
-    expect(page.text()).toContain('overview.notConnected');
+    // Section C: no placeholder cards for data the portal does not have.
+    expect(page.text()).not.toContain('overview.notConnected');
+    expect(page.find('[data-testid="overview-balance"]').exists()).toBe(false);
+    expect(page.find('[data-testid="overview-packages"]').exists()).toBe(false);
   });
 });

@@ -255,7 +255,11 @@ func (r *NodeESKeyRepo) authorizeRevocation(ctx context.Context, c *ent.Client, 
 
 // Credential is read-only and cannot mint a key, including under readonly license.
 func (r *NodeESKeyRepo) Credential(ctx context.Context, nodeID uint64) (*agentpb.ESCredentialResponse, error) {
-	if r.Store == nil || r.ES == nil || r.Secrets == nil || !biz.ValidNodeID(nodeID) {
+	if r.ES == nil {
+		// No Elasticsearch in this deployment: a stable, explicit state instead of an internal error.
+		return nil, biz.AgentError("ES_UNCONFIGURED")
+	}
+	if r.Store == nil || r.Secrets == nil || !biz.ValidNodeID(nodeID) {
 		return nil, fmt.Errorf("ES_NODE_KEY_UNAVAILABLE")
 	}
 	ctx = appViewer.NewSystemViewerContext(ctx)
@@ -265,6 +269,9 @@ func (r *NodeESKeyRepo) Credential(ctx context.Context, nodeID uint64) (*agentpb
 	}
 	row, e := r.Store.client.NodeESKey.Query().Where(nodeeskey.NodeIDEQ(nodeID), nodeeskey.StatusEQ(nodeeskey.StatusACTIVE)).Only(ctx)
 	if e != nil {
+		if ent.IsNotFound(e) {
+			return nil, biz.AgentError("ES_KEY_NOT_READY")
+		}
 		return nil, fmt.Errorf("ES_NODE_KEY_NOT_READY")
 	}
 	key, e := r.openKey(row)

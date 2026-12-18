@@ -102,7 +102,7 @@ func (r *NodeMetricRepo) HeartbeatTx(ctx context.Context, tx *ent.Tx, nodeID uin
 // TSDS routes retries to the same timestamp/dimension identity across rollover.
 func (r *NodeMetricRepo) Execute(ctx context.Context, job *biz.TaskJob) error {
 	if r == nil || r.Writer == nil {
-		return fmt.Errorf("ES_UNCONFIGURED")
+		return biz.ErrESUnconfigured
 	}
 	raw, e := r.System.LoadTaskPayload(ctx, job)
 	if e != nil {

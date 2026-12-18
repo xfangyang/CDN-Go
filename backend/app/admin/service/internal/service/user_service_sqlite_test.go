@@ -510,7 +510,7 @@ func TestUserServiceSqlite_CreatePlatform(t *testing.T) {
 	})
 	require.Error(t, err)
 	require.True(t, adminV1.IsBadRequest(err), "弱密码应被复杂度策略拒绝")
-	require.Contains(t, err.Error(), "password too short", "复杂度拒绝的具体原因应透传（长度不足）")
+	require.Contains(t, err.Error(), "密码不符合要求：至少 8 位", "复杂度拒绝应给出中文规则说明（Section C）")
 	require.Equal(t, 2, e.credentialCount(t), "弱密码不应落库")
 }
 
@@ -599,7 +599,7 @@ func TestUserServiceSqlite_UpdatePasswordReset(t *testing.T) {
 	})
 	require.Error(t, err)
 	require.True(t, adminV1.IsBadRequest(err), "弱密码重置应被复杂度策略拒绝")
-	require.Contains(t, err.Error(), "password too short", "复杂度拒绝的具体原因应透传（长度不足）")
+	require.Contains(t, err.Error(), "密码不符合要求：至少 8 位", "复杂度拒绝应给出中文规则说明（Section C）")
 
 	// 租户操作人重置跨租户用户：403。
 	// 角色校验会先于租户检查执行：租户操作人的请求须携带本租户（TENANT）角色

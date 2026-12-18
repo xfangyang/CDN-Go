@@ -112,5 +112,5 @@
     "CONTACT_UNVERIFIED": "联系人尚未验证",
     "CHANNEL_UNAVAILABLE": "渠道不可用"
   },
-  "acmeHint": "用于 Let’s Encrypt 与 ZeroSSL 证书申请。首次申请时自动注册 CA 账号；ZeroSSL 还需在其控制台生成 EAB 凭据后填写。"
+  "acmeHint": "用于 Let’s Encrypt 与 ZeroSSL 证书申请。首次申请时自动注册 CA 账号；ZeroSSL 还需在其控制台生成 EAB 凭据后填写。账号邮箱建议填写真实可收信的地址：CA 会用它发送证书即将到期和账号异常的通知，且不可使用 example.com 等保留域名。"
 }
