@@ -1,6 +1,6 @@
 -- M3-05: preload all modules before private generation paths become inaccessible to workers.
 local M = {}
-function M.load(path, version, digest, page)
+function M.load(path, version, digest, page, runtime_home)
     local policy = require('cdn.policy')
     policy.load(path, version, digest, page)
     require('cdn.package_monitor').configure(policy)
@@ -21,6 +21,9 @@ function M.load(path, version, digest, page)
     require('cdn.site_rules')
     -- M7-02: ACL and CC run in the access phase of every site location.
     require('cdn.cc.access')
+    -- M7-08: the WAF runs after CC; libinjection is loaded here, while the master can read the runtime.
+    local waf = require('cdn.waf.access')
+    if ngx.config.subsystem == 'http' then waf.prepare(policy.value, runtime_home) end
 end
 function M.worker()
     require('cdn.metering').start()

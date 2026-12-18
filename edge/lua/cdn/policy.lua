@@ -46,7 +46,7 @@ function M.validate(value)
             allowed.origin, allowed.cache, allowed.l2_config_id, allowed.certificate_id = true, true, true, true
             allowed.package_connection_limit, allowed.https, allowed.advanced = true, true, true
             -- M7-02: the site's ACL and CC settings, validated by cdn.cc.schema.
-            allowed.acl, allowed.cc = true, true
+            allowed.acl, allowed.cc, allowed.waf = true, true, true
         end
         keys(site, allowed)
         require('cdn.cc.schema').site(site)

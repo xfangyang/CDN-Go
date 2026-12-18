@@ -76,7 +76,9 @@ end
 -- firewall validates the policy's `firewall` section: the resolved global CC settings. / M7-04
 function M.firewall(section)
     assert(type(section) == 'table', 'FIREWALL_INVALID')
-    for name in pairs(section) do assert(name == 'cc', 'FIREWALL_FIELD_UNKNOWN') end
+    for name in pairs(section) do assert(name == 'cc' or name == 'waf', 'FIREWALL_FIELD_UNKNOWN') end
+    -- M7-08: the master switch and the per-request limits of the WAF.
+    if section.waf ~= nil then require('cdn.waf.engine').validate_global(section.waf) end
     local cc = section.cc
     if cc == nil then return end
     assert(type(cc) == 'table' and type(cc.enabled) == 'boolean' and integer(cc.ban_seconds, 1, 2592000)
@@ -138,6 +140,8 @@ end
 function M.site(site)
     if site.acl ~= nil then M.acl(site.acl) end
     if site.cc ~= nil then M.cc(site.cc) end
+    -- M7-08: the site's WAF switch and the mode of every built-in module.
+    if site.waf ~= nil then require('cdn.waf.engine').validate(site.waf) end
 end
 
 return M

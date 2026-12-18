@@ -29,3 +29,7 @@ files["lua/cdn/cc/*.lua"] = { globals = { "ngx" }, max_line_length = 170 }
 files["test/unit/cc_*.lua"] = { std = "luajit+busted", max_line_length = 170, globals = { "ngx" } }
 files["test/unit/sha256_pure.lua"] = { max_line_length = 170 }
 files["test/unit/md5_pure.lua"] = { max_line_length = 170 }
+-- M7-08: the WAF glue reads and writes the request through ngx; the module and test tables hold long literal lists.
+files["lua/cdn/waf/access.lua"] = { globals = { "ngx" } }
+files["lua/cdn/waf/modules/*.lua"] = { max_line_length = 170 }
+files["test/unit/waf_*.lua"] = { std = "luajit+busted", max_line_length = 200, globals = { "ngx" } }

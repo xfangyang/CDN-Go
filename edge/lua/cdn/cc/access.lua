@@ -201,8 +201,8 @@ local function effective(site, cc, env)
     return switch.view
 end
 
--- run returns true when the request was answered here.
-function M.run(site, request)
+-- run_cc returns true when the request was answered by the lists, the ACL or the CC rules.
+local function run_cc(site, request)
     local fw = firewall.config(policy.value)
     if fw and fw.enabled and firewall.blacklisted(fw, request.ip) then
         -- 全局黑名单: refused on every site of the node, before anything else.
@@ -272,6 +272,13 @@ function M.run(site, request)
             { domain = cc.cookie_domain, hosts = site.hosts, secure = facts.secure })
     end
     return false
+end
+
+-- run returns true when the request was answered here: first the lists, ACL and CC, then the WAF.
+-- (An address the CC settings let through is still inspected by the WAF.) / §10.6, R-WAF-01
+function M.run(site, request)
+    if run_cc(site, request) then return true end
+    return require('cdn.waf.access').run(site)
 end
 
 return M
