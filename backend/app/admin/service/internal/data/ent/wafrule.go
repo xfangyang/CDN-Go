@@ -3,9 +3,9 @@
 package ent
 
 import (
-	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/wafrule"
+	"cdn-go/pkg/wafcore"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -35,9 +35,9 @@ type WafRule struct {
 	// Action holds the value of the "action" field.
 	Action wafrule.Action `json:"action,omitempty"`
 	// ActionConfig holds the value of the "action_config" field.
-	ActionConfig biz.WAFActionConfig `json:"action_config,omitempty"`
+	ActionConfig wafcore.ActionConfig `json:"action_config,omitempty"`
 	// MatcherGroups holds the value of the "matcher_groups" field.
-	MatcherGroups []biz.WAFGroup `json:"matcher_groups,omitempty"`
+	MatcherGroups []wafcore.Group `json:"matcher_groups,omitempty"`
 	// Sort holds the value of the "sort" field.
 	Sort int `json:"sort,omitempty"`
 	// Source holds the value of the "source" field.

@@ -22,6 +22,13 @@ import {
   type SiteCCFormValues,
   siteCCToForm,
 } from './site-cc';
+import {
+  emptySiteWAFForm,
+  formToSiteWAF,
+  SiteWAFFormError,
+  type SiteWAFFormValues,
+  siteWAFToForm,
+} from './site-waf';
 
 export type HotlinkMode = '' | 'ALLOW' | 'DENY';
 
@@ -97,7 +104,8 @@ export type SiteFormValues = {
   userId: string;
   userPackageId: string;
   websocket: boolean;
-} & SiteCCFormValues;
+} & SiteCCFormValues &
+  SiteWAFFormValues;
 
 /** Thrown with an i18n key suffix and the offending line (1-based) or 0. */
 export class SiteFormError extends Error {
@@ -144,6 +152,7 @@ function bounded(
 
 export const emptySiteForm = (): SiteFormValues => ({
   ...emptySiteCCForm(),
+  ...emptySiteWAFForm(),
   cacheRules: '',
   certificateId: '',
   connectTimeout: '',
@@ -435,6 +444,7 @@ export function siteToForm(site: Site): SiteFormValues {
   return {
     ...emptySiteForm(),
     ...siteCCToForm(site.aclId, site.cc),
+    ...siteWAFToForm(site.waf),
     cacheRules: (site.cacheRules ?? [])
       .map((rule) => formatCacheRule(rule))
       .join('\n'),
@@ -517,6 +527,17 @@ function ccOf(values: SiteFormValues): Site['cc'] {
     return formToSiteCC(values);
   } catch (error) {
     if (error instanceof SiteCCFormError)
+      throw new SiteFormError(error.field, error.line);
+    throw error;
+  }
+}
+
+/** The WAF 防护 tab, with its mistakes reported like the other tabs'. */
+function wafOf(values: SiteFormValues): Site['waf'] {
+  try {
+    return formToSiteWAF(values);
+  } catch (error) {
+    if (error instanceof SiteWAFFormError)
       throw new SiteFormError(error.field, error.line);
     throw error;
   }
@@ -605,6 +626,7 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
     updatedAt: undefined,
     userId: values.userId.trim() || undefined,
     userPackageId: values.userPackageId.trim() || undefined,
+    waf: wafOf(values),
   };
 }
 
@@ -625,6 +647,7 @@ export function siteUpdatePaths(next: Site, previous: Site): string[] {
     'advanced',
     'aclId',
     'cc',
+    'waf',
     'groupId',
     'remark',
   ];
@@ -740,6 +763,7 @@ export function formToSiteTemplate(
     revision: undefined,
     userId: undefined,
     userPackageId: undefined,
+    waf: undefined,
   };
 }
 

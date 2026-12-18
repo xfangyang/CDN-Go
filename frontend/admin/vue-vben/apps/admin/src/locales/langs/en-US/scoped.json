@@ -23,5 +23,6 @@
   "inherit": "Inherit",
   "inheritConfirm": "Clear this override and inherit?",
   "preview": "Isolated preview",
-  "firewall": "Firewall settings"
+  "firewall": "Firewall settings",
+  "waf": "Global WAF settings"
 }

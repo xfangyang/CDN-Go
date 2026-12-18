@@ -89,9 +89,14 @@
 
 ## 4. 下发给节点的形式
 
-配置包里 `waf_libraries` 是以库编号（字符串）为键的对象：`{"<id>": {"name": "…", "rules": [规则, …]}}`，
-只含启用的规则，条件的 `value` 一律数组。网站引用库的顺序写在 `site.waf.libraries`（M7-10）；网站的放行规则
-在 `site.waf.allow`，写法同规则（动作固定为放行）。
+配置包里 `waf_libraries` 是数组：`[{"id": "<库编号>", "name": "…", "rules": [规则, …]}]`（没有网站使用 WAF 时为 `[]`，
+旧节点照常运行），只含启用的规则，条件的 `value` 一律数组。节点读入时在 `cdn.policy` 里把数组整理成以库编号为键的表
+（`rules.index_libraries`，已整理过的表原样通过）。网站引用库的顺序写在 `site.waf.libraries`（库编号字符串数组）；网站的放行规则
+在 `site.waf.allow`，写法同规则（动作固定为放行，最多 100 条）；`site.waf.modules` 只写不是“防护”的模块；
+`site.waf.auto_ban` 含 `enabled`、`window_seconds`、`threshold`、`ban_seconds`。
+只有主控确认网站套餐带 WAF 权限且开关打开时才下发 `site.waf`（R-WAF-02）。节点能力：`waf-v1`（读 `site.waf`、
+`waf_libraries`、`firewall.waf`）；网站的 SQL 注入或 XSS 模块未关闭时另需 `waf-libinjection-v1`，由 Agent 在运行包里找到
+`lib/libinjection.so.4` 时上报。`firewall.waf` 是 `{enabled, limits{10 项}}`，仅在运营者配置过时下发。
 
 执行顺序（R-WAF-01）：网站放行规则 → 规则库（按网站选择的顺序，库内按规则顺序）→ 内置模块。
 `pass` 命中即停止后面的一切 WAF 检测；`observe` 只写 WAF 日志，继续；`protect` 命中即按 `action_config` 应答并停止。

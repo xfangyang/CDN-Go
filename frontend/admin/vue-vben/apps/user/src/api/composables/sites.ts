@@ -10,6 +10,7 @@ import { computed } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 
 import { userApi } from '#/api/client';
+import { $t } from '#/locales';
 import { useUserAuth } from '#/stores/auth';
 import {
   PaginationQuery,
@@ -75,13 +76,15 @@ export function useMyCertificates(page: Ref<number>, pageSize: number) {
 
 /** Options for the site editor: every own certificate and package. */
 export async function fetchMySiteChoices() {
-  const [certificates, packages, groups, acls, ccGroups] = await Promise.all([
-    userApi.myCertificateService.List(listQuery(1, 100)),
-    userApi.myUserPackageService.List(listQuery(1, 100)),
-    userApi.mySiteService.ListGroups({}),
-    userApi.myAclService.List({}),
-    userApi.myCcService.ListRuleGroups({}),
-  ]);
+  const [certificates, packages, groups, acls, ccGroups, wafs] =
+    await Promise.all([
+      userApi.myCertificateService.List(listQuery(1, 100)),
+      userApi.myUserPackageService.List(listQuery(1, 100)),
+      userApi.mySiteService.ListGroups({}),
+      userApi.myAclService.List({}),
+      userApi.myCcService.ListRuleGroups({}),
+      userApi.myWafService.List({}),
+    ]);
   // Enabled own and system ACLs and rule groups; the server checks the choice again.
   const enabled = (
     rows: { enabled?: boolean; id?: string; name?: string }[] | undefined,
@@ -92,6 +95,14 @@ export async function fetchMySiteChoices() {
   return {
     acls: enabled(acls.items),
     ccGroups: enabled(ccGroups.items),
+    wafLibraries: (wafs.items ?? [])
+      .filter((row) => row.id)
+      .map((row) => ({
+        label: row.system
+          ? `${row.name} (${$t('site.systemObject')})`
+          : (row.name ?? row.id ?? ''),
+        value: row.id ?? '',
+      })),
     groups: (groups.items ?? []).map((row) => ({
       label: row.name ?? row.id ?? '',
       value: row.id ?? '',

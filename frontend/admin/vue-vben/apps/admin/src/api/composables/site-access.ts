@@ -10,14 +10,17 @@ export async function fetchSiteAccessChoices(
   systemLabel: string,
 ) {
   const owner = userId && /^[1-9]\d*$/.test(userId) ? userId : undefined;
-  const [systemAcls, ownAcls, systemGroups, ownGroups] = await Promise.all([
-    cdnApiClient.aclService.List({}),
-    owner ? cdnApiClient.aclService.List({ userId: owner }) : undefined,
-    cdnApiClient.ccService.ListRuleGroups({}),
-    owner
-      ? cdnApiClient.ccService.ListRuleGroups({ userId: owner })
-      : undefined,
-  ]);
+  const [systemAcls, ownAcls, systemGroups, ownGroups, systemWafs, ownWafs] =
+    await Promise.all([
+      cdnApiClient.aclService.List({}),
+      owner ? cdnApiClient.aclService.List({ userId: owner }) : undefined,
+      cdnApiClient.ccService.ListRuleGroups({}),
+      owner
+        ? cdnApiClient.ccService.ListRuleGroups({ userId: owner })
+        : undefined,
+      cdnApiClient.wafService.List({}),
+      owner ? cdnApiClient.wafService.List({ userId: owner }) : undefined,
+    ]);
   const pick = (
     rows: { enabled?: boolean; id?: string; name?: string }[] | undefined,
     system: boolean,
@@ -30,7 +33,24 @@ export async function fetchSiteAccessChoices(
           : (row.name ?? row.id ?? ''),
         value: row.id ?? '',
       }));
+  // Every library is usable; they carry no enabled switch.
+  const libraries = (
+    rows: { id?: string; name?: string }[] | undefined,
+    system: boolean,
+  ): SiteAccessChoice[] =>
+    (rows ?? [])
+      .filter((row) => row.id)
+      .map((row) => ({
+        label: system
+          ? `${row.name} (${systemLabel})`
+          : (row.name ?? row.id ?? ''),
+        value: row.id ?? '',
+      }));
   return {
+    wafLibraries: [
+      ...libraries(systemWafs.items, true),
+      ...libraries(ownWafs?.items, false),
+    ],
     acls: [...pick(systemAcls.items, true), ...pick(ownAcls?.items, false)],
     ccGroups: [
       ...pick(systemGroups.items, true),

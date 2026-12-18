@@ -35,6 +35,7 @@ const values = ref<SiteFormValues>(emptySiteForm());
 const certificates = ref<CdnCertificate[]>([]);
 const acls = ref<{ label: string; value: string }[]>([]);
 const ccGroups = ref<{ label: string; value: string }[]>([]);
+const wafLibraries = ref<{ label: string; value: string }[]>([]);
 const error = ref('');
 const certificateOptions = computed(() =>
   certificates.value.map((row) => ({
@@ -67,6 +68,7 @@ async function loadAccessChoices(userId: string) {
   const choices = await fetchSiteAccessChoices(userId, $t('site.systemObject'));
   acls.value = choices.acls;
   ccGroups.value = choices.ccGroups;
+  wafLibraries.value = choices.wafLibraries;
 }
 
 // Certificates, ACLs and rule groups follow the site owner, so the lists follow the owner field.
@@ -167,6 +169,7 @@ async function save() {
       admin
       :acls="acls"
       :cc-groups="ccGroups"
+      :waf-libraries="wafLibraries"
       :certificates="certificateOptions"
       :creating="!original"
     />

@@ -131,6 +131,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/sitedefault"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/sitewaflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/stream"
 	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
 	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
@@ -413,6 +414,8 @@ type Client struct {
 	SiteDomain *SiteDomainClient
 	// SiteGroup is the client for interacting with the SiteGroup builders.
 	SiteGroup *SiteGroupClient
+	// SiteWafLibrary is the client for interacting with the SiteWafLibrary builders.
+	SiteWafLibrary *SiteWafLibraryClient
 	// Stream is the client for interacting with the Stream builders.
 	Stream *StreamClient
 	// StreamDefault is the client for interacting with the StreamDefault builders.
@@ -600,6 +603,7 @@ func (c *Client) init() {
 	c.SiteDefault = NewSiteDefaultClient(c.config)
 	c.SiteDomain = NewSiteDomainClient(c.config)
 	c.SiteGroup = NewSiteGroupClient(c.config)
+	c.SiteWafLibrary = NewSiteWafLibraryClient(c.config)
 	c.Stream = NewStreamClient(c.config)
 	c.StreamDefault = NewStreamDefaultClient(c.config)
 	c.StreamGroup = NewStreamGroupClient(c.config)
@@ -840,6 +844,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SiteDefault:              NewSiteDefaultClient(cfg),
 		SiteDomain:               NewSiteDomainClient(cfg),
 		SiteGroup:                NewSiteGroupClient(cfg),
+		SiteWafLibrary:           NewSiteWafLibraryClient(cfg),
 		Stream:                   NewStreamClient(cfg),
 		StreamDefault:            NewStreamDefaultClient(cfg),
 		StreamGroup:              NewStreamGroupClient(cfg),
@@ -1007,6 +1012,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SiteDefault:              NewSiteDefaultClient(cfg),
 		SiteDomain:               NewSiteDomainClient(cfg),
 		SiteGroup:                NewSiteGroupClient(cfg),
+		SiteWafLibrary:           NewSiteWafLibraryClient(cfg),
 		Stream:                   NewStreamClient(cfg),
 		StreamDefault:            NewStreamDefaultClient(cfg),
 		StreamGroup:              NewStreamGroupClient(cfg),
@@ -1090,13 +1096,14 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.Site, c.SiteDefault, c.SiteDomain, c.SiteGroup, c.Stream,
-		c.StreamDefault, c.StreamGroup, c.StreamListen, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UnblockTask, c.UpgradeBatch,
-		c.UpgradePack, c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential,
-		c.UserDNSAPI, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
-		c.UserPackageTerm, c.UserPosition, c.UserRole, c.UserTrafficPack,
-		c.UserUpgradePack, c.WafLibrary, c.WafRule,
+		c.SecretRotation, c.Site, c.SiteDefault, c.SiteDomain, c.SiteGroup,
+		c.SiteWafLibrary, c.Stream, c.StreamDefault, c.StreamGroup, c.StreamListen,
+		c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant, c.TrafficPack,
+		c.UnblockTask, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
+		c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack, c.WafLibrary,
+		c.WafRule,
 	} {
 		n.Use(hooks...)
 	}
@@ -1132,13 +1139,14 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
 		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.Site, c.SiteDefault, c.SiteDomain, c.SiteGroup, c.Stream,
-		c.StreamDefault, c.StreamGroup, c.StreamListen, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UnblockTask, c.UpgradeBatch,
-		c.UpgradePack, c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential,
-		c.UserDNSAPI, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
-		c.UserPackageTerm, c.UserPosition, c.UserRole, c.UserTrafficPack,
-		c.UserUpgradePack, c.WafLibrary, c.WafRule,
+		c.SecretRotation, c.Site, c.SiteDefault, c.SiteDomain, c.SiteGroup,
+		c.SiteWafLibrary, c.Stream, c.StreamDefault, c.StreamGroup, c.StreamListen,
+		c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant, c.TrafficPack,
+		c.UnblockTask, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
+		c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI, c.UserGroup,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack, c.WafLibrary,
+		c.WafRule,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1387,6 +1395,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SiteDomain.mutate(ctx, m)
 	case *SiteGroupMutation:
 		return c.SiteGroup.mutate(ctx, m)
+	case *SiteWafLibraryMutation:
+		return c.SiteWafLibrary.mutate(ctx, m)
 	case *StreamMutation:
 		return c.Stream.mutate(ctx, m)
 	case *StreamDefaultMutation:
@@ -18266,6 +18276,171 @@ func (c *SiteGroupClient) mutate(ctx context.Context, m *SiteGroupMutation) (Val
 	}
 }
 
+// SiteWafLibraryClient is a client for the SiteWafLibrary schema.
+type SiteWafLibraryClient struct {
+	config
+}
+
+// NewSiteWafLibraryClient returns a client for the SiteWafLibrary from the given config.
+func NewSiteWafLibraryClient(c config) *SiteWafLibraryClient {
+	return &SiteWafLibraryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sitewaflibrary.Hooks(f(g(h())))`.
+func (c *SiteWafLibraryClient) Use(hooks ...Hook) {
+	c.hooks.SiteWafLibrary = append(c.hooks.SiteWafLibrary, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sitewaflibrary.Intercept(f(g(h())))`.
+func (c *SiteWafLibraryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SiteWafLibrary = append(c.inters.SiteWafLibrary, interceptors...)
+}
+
+// Create returns a builder for creating a SiteWafLibrary entity.
+func (c *SiteWafLibraryClient) Create() *SiteWafLibraryCreate {
+	mutation := newSiteWafLibraryMutation(c.config, OpCreate)
+	return &SiteWafLibraryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SiteWafLibrary entities.
+func (c *SiteWafLibraryClient) CreateBulk(builders ...*SiteWafLibraryCreate) *SiteWafLibraryCreateBulk {
+	return &SiteWafLibraryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SiteWafLibraryClient) MapCreateBulk(slice any, setFunc func(*SiteWafLibraryCreate, int)) *SiteWafLibraryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SiteWafLibraryCreateBulk{err: fmt.Errorf("calling to SiteWafLibraryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SiteWafLibraryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SiteWafLibraryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SiteWafLibrary.
+func (c *SiteWafLibraryClient) Update() *SiteWafLibraryUpdate {
+	mutation := newSiteWafLibraryMutation(c.config, OpUpdate)
+	return &SiteWafLibraryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SiteWafLibraryClient) UpdateOne(_m *SiteWafLibrary) *SiteWafLibraryUpdateOne {
+	mutation := newSiteWafLibraryMutation(c.config, OpUpdateOne, withSiteWafLibrary(_m))
+	return &SiteWafLibraryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SiteWafLibraryClient) UpdateOneID(id uint64) *SiteWafLibraryUpdateOne {
+	mutation := newSiteWafLibraryMutation(c.config, OpUpdateOne, withSiteWafLibraryID(id))
+	return &SiteWafLibraryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SiteWafLibrary.
+func (c *SiteWafLibraryClient) Delete() *SiteWafLibraryDelete {
+	mutation := newSiteWafLibraryMutation(c.config, OpDelete)
+	return &SiteWafLibraryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SiteWafLibraryClient) DeleteOne(_m *SiteWafLibrary) *SiteWafLibraryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SiteWafLibraryClient) DeleteOneID(id uint64) *SiteWafLibraryDeleteOne {
+	builder := c.Delete().Where(sitewaflibrary.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SiteWafLibraryDeleteOne{builder}
+}
+
+// Query returns a query builder for SiteWafLibrary.
+func (c *SiteWafLibraryClient) Query() *SiteWafLibraryQuery {
+	return &SiteWafLibraryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSiteWafLibrary},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SiteWafLibrary entity by its id.
+func (c *SiteWafLibraryClient) Get(ctx context.Context, id uint64) (*SiteWafLibrary, error) {
+	return c.Query().Where(sitewaflibrary.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SiteWafLibraryClient) GetX(ctx context.Context, id uint64) *SiteWafLibrary {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QuerySite queries the site edge of a SiteWafLibrary.
+func (c *SiteWafLibraryClient) QuerySite(_m *SiteWafLibrary) *SiteQuery {
+	query := (&SiteClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sitewaflibrary.Table, sitewaflibrary.FieldID, id),
+			sqlgraph.To(site.Table, site.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, sitewaflibrary.SiteTable, sitewaflibrary.SiteColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryLibrary queries the library edge of a SiteWafLibrary.
+func (c *SiteWafLibraryClient) QueryLibrary(_m *SiteWafLibrary) *WafLibraryQuery {
+	query := (&WafLibraryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sitewaflibrary.Table, sitewaflibrary.FieldID, id),
+			sqlgraph.To(waflibrary.Table, waflibrary.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, sitewaflibrary.LibraryTable, sitewaflibrary.LibraryColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SiteWafLibraryClient) Hooks() []Hook {
+	return c.hooks.SiteWafLibrary
+}
+
+// Interceptors returns the client interceptors.
+func (c *SiteWafLibraryClient) Interceptors() []Interceptor {
+	return c.inters.SiteWafLibrary
+}
+
+func (c *SiteWafLibraryClient) mutate(ctx context.Context, m *SiteWafLibraryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SiteWafLibraryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SiteWafLibraryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SiteWafLibraryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SiteWafLibraryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SiteWafLibrary mutation op: %q", m.Op())
+	}
+}
+
 // StreamClient is a client for the Stream schema.
 type StreamClient struct {
 	config
@@ -22327,12 +22502,12 @@ type (
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
 		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
 		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDefault,
-		SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup, StreamListen,
-		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UnblockTask,
-		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
-		UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
-		UserPackageTerm, UserPosition, UserRole, UserTrafficPack, UserUpgradePack,
-		WafLibrary, WafRule []ent.Hook
+		SiteDomain, SiteGroup, SiteWafLibrary, Stream, StreamDefault, StreamGroup,
+		StreamListen, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
+		UnblockTask, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
+		User, UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit,
+		UserPackage, UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
+		UserUpgradePack, WafLibrary, WafRule []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Acl, AclRule, ActiveBan, Announcement, Api,
@@ -22359,12 +22534,12 @@ type (
 		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
 		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
 		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDefault,
-		SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup, StreamListen,
-		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UnblockTask,
-		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
-		UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
-		UserPackageTerm, UserPosition, UserRole, UserTrafficPack, UserUpgradePack,
-		WafLibrary, WafRule []ent.Interceptor
+		SiteDomain, SiteGroup, SiteWafLibrary, Stream, StreamDefault, StreamGroup,
+		StreamListen, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
+		UnblockTask, UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute,
+		User, UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit,
+		UserPackage, UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
+		UserUpgradePack, WafLibrary, WafRule []ent.Interceptor
 	}
 )
 

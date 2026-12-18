@@ -1448,6 +1448,18 @@ func (f SiteGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SiteGroupMutation", m)
 }
 
+// The SiteWafLibraryFunc type is an adapter to allow the use of ordinary
+// function as SiteWafLibrary mutator.
+type SiteWafLibraryFunc func(context.Context, *ent.SiteWafLibraryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SiteWafLibraryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SiteWafLibraryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SiteWafLibraryMutation", m)
+}
+
 // The StreamFunc type is an adapter to allow the use of ordinary
 // function as Stream mutator.
 type StreamFunc func(context.Context, *ent.StreamMutation) (ent.Value, error)

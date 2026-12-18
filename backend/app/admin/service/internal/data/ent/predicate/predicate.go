@@ -366,6 +366,9 @@ type SiteDomain func(*sql.Selector)
 // SiteGroup is the predicate function for sitegroup builders.
 type SiteGroup func(*sql.Selector)
 
+// SiteWafLibrary is the predicate function for sitewaflibrary builders.
+type SiteWafLibrary func(*sql.Selector)
+
 // Stream is the predicate function for stream builders.
 type Stream func(*sql.Selector)
 

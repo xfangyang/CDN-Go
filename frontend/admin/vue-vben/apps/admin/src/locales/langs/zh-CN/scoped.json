@@ -23,5 +23,6 @@
   "inherit": "恢复继承",
   "inheritConfirm": "清除此项覆盖并恢复继承？",
   "preview": "隔离预览",
-  "firewall": "防火墙配置"
+  "firewall": "防火墙配置",
+  "waf": "WAF 全局配置"
 }

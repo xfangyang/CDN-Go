@@ -39,7 +39,12 @@ function M.validate(value)
     -- M7-04: present only when the operator configured the firewall.
     if value.firewall ~= nil then require('cdn.cc.schema').firewall(value.firewall) end
     -- M7-09: the rule libraries the sites refer to, by id.
-    if value.waf_libraries ~= nil then require('cdn.waf.rules').validate_libraries(value.waf_libraries) end
+    -- The bundle lists the libraries; the node keeps them by id. A list is turned into that table here, once,
+    -- before anything reads it (an already indexed table passes through unchanged).
+    if value.waf_libraries ~= nil then
+        value.waf_libraries = require('cdn.waf.rules').index_libraries(value.waf_libraries)
+        require('cdn.waf.rules').validate_libraries(value.waf_libraries)
+    end
     local ids, domains, listens, package_limits = {}, {}, {}, {}
     for _, site in ipairs(value.sites) do
         local allowed = { id = true, user_id = true, user_package_id = true, hosts = true,

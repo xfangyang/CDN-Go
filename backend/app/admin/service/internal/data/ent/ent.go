@@ -123,6 +123,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/sitedefault"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/sitewaflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/stream"
 	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
 	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
@@ -340,6 +341,7 @@ func checkColumn(t, c string) error {
 			sitedefault.Table:              sitedefault.ValidColumn,
 			sitedomain.Table:               sitedomain.ValidColumn,
 			sitegroup.Table:                sitegroup.ValidColumn,
+			sitewaflibrary.Table:           sitewaflibrary.ValidColumn,
 			stream.Table:                   stream.ValidColumn,
 			streamdefault.Table:            streamdefault.ValidColumn,
 			streamgroup.Table:              streamgroup.ValidColumn,

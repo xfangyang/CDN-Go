@@ -2991,6 +2991,30 @@ func (f SiteGroupMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutat
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.SiteGroupMutation", m)
 }
 
+// The SiteWafLibraryQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type SiteWafLibraryQueryRuleFunc func(context.Context, *ent.SiteWafLibraryQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f SiteWafLibraryQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.SiteWafLibraryQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.SiteWafLibraryQuery", q)
+}
+
+// The SiteWafLibraryMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type SiteWafLibraryMutationRuleFunc func(context.Context, *ent.SiteWafLibraryMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f SiteWafLibraryMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.SiteWafLibraryMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.SiteWafLibraryMutation", m)
+}
+
 // The StreamQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type StreamQueryRuleFunc func(context.Context, *ent.StreamQuery) error
@@ -3938,6 +3962,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.SiteGroupQuery:
 		return q.Filter(), nil
+	case *ent.SiteWafLibraryQuery:
+		return q.Filter(), nil
 	case *ent.StreamQuery:
 		return q.Filter(), nil
 	case *ent.StreamDefaultQuery:
@@ -4240,6 +4266,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.SiteDomainMutation:
 		return m.Filter(), nil
 	case *ent.SiteGroupMutation:
+		return m.Filter(), nil
+	case *ent.SiteWafLibraryMutation:
 		return m.Filter(), nil
 	case *ent.StreamMutation:
 		return m.Filter(), nil

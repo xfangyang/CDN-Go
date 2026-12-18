@@ -25638,6 +25638,10 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/SiteCC'
                     description: CC 防护 tab; absent or without a group means no CC for the site. / §9.12, M7-05
+                waf:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteWaf'
+                    description: WAF 防护 tab; absent means the WAF is off for the site. / §9.14, M7-10
                 createdAt:
                     type: string
                     format: date-time
@@ -26090,6 +26094,43 @@ components:
             description: |-
                 批量修改: one change applied to each listed site through the normal
                  update checks; every site reports its own result. / M6-05
+        SiteWaf:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                    description: Turning it on needs the package's WAF permission; a package that loses it turns this off. / R-WAF-02
+                modules:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: |-
+                        Module id (sqli, xss, file_upload, file_include, cmd_injection, java_code, java_deserialization,
+                         php_code, php_deserialization, ssti) to disabled, observe or protect; a module left out protects.
+                libraryIds:
+                    type: array
+                    items:
+                        type: string
+                allow:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/WafRule'
+                    description: Run before the libraries; every rule's action is pass. At most 100.
+                autoBanEnabled:
+                    type: boolean
+                    description: 'Automatic ban of an address that keeps hitting the WAF: window, threshold and ban time.'
+                autoBanWindowSeconds:
+                    type: integer
+                    format: uint32
+                autoBanThreshold:
+                    type: integer
+                    format: uint32
+                autoBanSeconds:
+                    type: integer
+                    format: uint32
+            description: |-
+                The website WAF tab: master switch, the mode of each built-in module, the rule libraries the
+                 site selects (run in the order given), its own allow rules and the automatic ban. / §9.14, M7-10
         SlowLogEntry:
             type: object
             properties:

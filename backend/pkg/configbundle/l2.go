@@ -60,6 +60,9 @@ type HTTPSitePolicy struct {
 	// ACL and CC need SiteAccessControlCapability; nil keeps older bytes. / M7-02, §9.12, §9.13
 	ACL *ACLPolicy `json:"acl,omitempty"`
 	CC  *CCPolicy  `json:"cc,omitempty"`
+	// WAF needs WAFCapability (and WAFLibinjectionCapability when it runs SQL injection or XSS
+	// detection); nil keeps older bytes. / M7-10, §9.14
+	WAF *WAFPolicy `json:"waf,omitempty"`
 }
 
 // HTTPSOptions is the HTTPS tab subset rendered by Nginx.
@@ -296,7 +299,8 @@ func ParseV2Site(raw []byte) (HTTPSitePolicy, error) {
 	}
 	if (len(out.HTTPSPorts) > 0) != (out.CertificateID != "") || out.validateHTTPS() != nil ||
 		(out.Advanced != nil && out.Advanced.Validate() != nil) ||
-		(out.ACL != nil && out.ACL.Validate() != nil) || (out.CC != nil && out.CC.Validate() != nil) {
+		(out.ACL != nil && out.ACL.Validate() != nil) || (out.CC != nil && out.CC.Validate() != nil) ||
+		(out.WAF != nil && out.WAF.Validate() != nil) {
 		return HTTPSitePolicy{}, ErrInvalid
 	}
 	return out, nil
@@ -381,11 +385,13 @@ func (b Bundle) validateL2() error {
 	}
 	seenSites, listens := map[string]bool{}, map[string]bool{}
 	packageLimits := make(map[string]uint32)
+	parsed := make([]HTTPSitePolicy, 0, len(b.Sites))
 	for _, raw := range b.Sites {
 		site, err := ParseV2Site(raw)
 		if err != nil || seenSites[site.ID] {
 			return ErrInvalid
 		}
+		parsed = append(parsed, site)
 		seenSites[site.ID] = true
 		if limit, exists := packageLimits[site.UserPackageID]; exists && limit != site.PackageConnectionLimit {
 			return ErrInvalid
@@ -425,6 +431,9 @@ func (b Bundle) validateL2() error {
 				}
 			}
 		}
+	}
+	if validateWAFLibraries(b.WAFLibraries, parsed) != nil {
+		return ErrInvalid
 	}
 	return b.validateStreams()
 }
@@ -470,7 +479,7 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	out := []string{L2Capability}
 	limit, pool, https, advanced, transfer, health, http3, tuning, tls := false, false, false, false, false, false, false, false, false
-	access := false
+	access, waf, detector := false, false, false
 	for _, raw := range b.Sites {
 		var site struct {
 			PackageConnectionLimit uint32 `json:"package_connection_limit"`
@@ -496,6 +505,7 @@ func RequiredCapabilities(b Bundle) []string {
 			} `json:"advanced"`
 			ACL *json.RawMessage `json:"acl"`
 			CC  *json.RawMessage `json:"cc"`
+			WAF *WAFPolicy       `json:"waf"`
 		}
 		// Encode validates the complete site before publication. Here only the
 		// feature fields are needed for the capability check.
@@ -512,6 +522,10 @@ func RequiredCapabilities(b Bundle) []string {
 				SSLCiphers: site.HTTPS.SSLCiphers, OCSPStapling: site.HTTPS.OCSPStapling}).UsesTLS())
 			advanced = advanced || site.Advanced != nil
 			access = access || site.ACL != nil || site.CC != nil
+			if site.WAF != nil {
+				waf = true
+				detector = detector || site.WAF.NeedsLibinjection()
+			}
 			transfer = transfer || (site.Advanced != nil && (site.Advanced.Gzip != nil || site.Advanced.UploadLimitMB != 0 || site.Advanced.CORS != nil))
 		}
 	}
@@ -544,6 +558,12 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if access {
 		out = append(out, SiteAccessControlCapability)
+	}
+	if _, ok := b.Firewall["waf"]; ok || waf {
+		out = append(out, WAFCapability)
+	}
+	if detector {
+		out = append(out, WAFLibinjectionCapability)
 	}
 	if len(b.Streams) > 0 {
 		out = append(out, StreamCapability)

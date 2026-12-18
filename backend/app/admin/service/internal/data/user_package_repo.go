@@ -417,7 +417,7 @@ func (r *UserPackageRepo) Sync(ctx context.Context, req *pb.SyncUserPackageReque
 		if err = protojson.Unmarshal(p.PlanSnapshotJSON, snapshot); err != nil {
 			return err
 		}
-		previousQuota := snapshot.TrafficQuotaBytes
+		previousQuota, hadWAF := snapshot.TrafficQuotaBytes, snapshot.GetWaf()
 		mergeNodeFields(snapshot, packageSnapshot(plan), fields)
 		raw, err := protojson.Marshal(snapshot)
 		if err != nil {
@@ -434,6 +434,12 @@ func (r *UserPackageRepo) Sync(ctx context.Context, req *pb.SyncUserPackageReque
 			}
 			p, err = r.refreshPackageUsageTx(ctx, tx, p, now)
 			if err != nil {
+				return err
+			}
+		}
+		// The package lost the WAF permission: its sites' WAF switches go off in the same step. / R-WAF-02
+		if hadWAF && !snapshot.GetWaf() {
+			if _, err = turnOffPackageSiteWAF(ctx, tx, p.ID, r.dns.Nodes.Now()); err != nil {
 				return err
 			}
 		}

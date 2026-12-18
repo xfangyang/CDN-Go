@@ -79,3 +79,31 @@ func (WafRule) Edges() []ent.Edge {
 func (WafRule) Indexes() []ent.Index {
 	return []ent.Index{index.Fields("library_id", "sort"), index.Fields("library_id", "external_id").Unique()}
 }
+
+// SiteWafLibrary is one rule library a site selects; sort is the order the node runs them in.
+// A library in use cannot be deleted (RESTRICT); a deleted site's rows go with the site's own
+// cleanup. / §9.14, R-WAF-01
+type SiteWafLibrary struct{ ent.Schema }
+
+func (SiteWafLibrary) Annotations() []schema.Annotation {
+	return []schema.Annotation{entsql.Annotation{Table: "cdn_site_waf_library"}}
+}
+func (SiteWafLibrary) Mixin() []ent.Mixin {
+	return []ent.Mixin{business.BusinessID{}, business.BusinessTime{}}
+}
+func (SiteWafLibrary) Fields() []ent.Field {
+	return []ent.Field{
+		field.Uint64("site_id").Positive(),
+		field.Uint64("library_id").Positive(),
+		field.Int("sort").Default(0),
+	}
+}
+func (SiteWafLibrary) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.To("site", Site.Type).Field("site_id").Required().Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("library", WafLibrary.Type).Field("library_id").Required().Unique().Annotations(entsql.OnDelete(entsql.Restrict)),
+	}
+}
+func (SiteWafLibrary) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("site_id", "library_id").Unique(), index.Fields("library_id")}
+}

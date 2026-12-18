@@ -2,6 +2,7 @@ syntax = "proto3";
 package cdn.service.v1;
 
 import "cdn/service/v1/cc.proto";
+import "cdn/service/v1/waf.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
@@ -175,6 +176,8 @@ message Site {
   optional uint64 acl_id = 20 [json_name = "aclId"];
   // CC 防护 tab; absent or without a group means no CC for the site. / §9.12, M7-05
   optional SiteCC cc = 21;
+  // WAF 防护 tab; absent means the WAF is off for the site. / §9.14, M7-10
+  optional SiteWaf waf = 22;
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
 }
@@ -202,6 +205,24 @@ message SiteCC {
   string block_mode = 11 [json_name = "blockMode"];
   // Domain shared by the site's names for the verification cookie; empty means the request host only. / R-CC-04
   string cookie_domain = 12 [json_name = "cookieDomain"];
+}
+
+// The website WAF tab: master switch, the mode of each built-in module, the rule libraries the
+// site selects (run in the order given), its own allow rules and the automatic ban. / §9.14, M7-10
+message SiteWaf {
+  // Turning it on needs the package's WAF permission; a package that loses it turns this off. / R-WAF-02
+  bool enabled = 1;
+  // Module id (sqli, xss, file_upload, file_include, cmd_injection, java_code, java_deserialization,
+  // php_code, php_deserialization, ssti) to disabled, observe or protect; a module left out protects.
+  map<string, string> modules = 2;
+  repeated uint64 library_ids = 3 [json_name = "libraryIds"];
+  // Run before the libraries; every rule's action is pass. At most 100.
+  repeated WafRule allow = 4;
+  // Automatic ban of an address that keeps hitting the WAF: window, threshold and ban time.
+  bool auto_ban_enabled = 5 [json_name = "autoBanEnabled"];
+  uint32 auto_ban_window_seconds = 6 [json_name = "autoBanWindowSeconds"];
+  uint32 auto_ban_threshold = 7 [json_name = "autoBanThreshold"];
+  uint32 auto_ban_seconds = 8 [json_name = "autoBanSeconds"];
 }
 
 message SiteCCException {

@@ -730,6 +730,39 @@ func (m *Site) validate(all bool) error {
 
 	}
 
+	if m.Waf != nil {
+
+		if all {
+			switch v := interface{}(m.GetWaf()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Waf",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Waf",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetWaf()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteValidationError{
+					field:  "Waf",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
 	if len(errors) > 0 {
 		return SiteMultiError(errors)
 	}
@@ -956,6 +989,150 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SiteCCValidationError{}
+
+// Validate checks the field values on SiteWaf with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteWaf) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteWaf with the rules defined in the
+// proto definition for this message. If any rules are violated, the result is
+// a list of violation errors wrapped in SiteWafMultiError, or nil if none found.
+func (m *SiteWaf) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteWaf) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Enabled
+
+	// no validation rules for Modules
+
+	for idx, item := range m.GetAllow() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteWafValidationError{
+						field:  fmt.Sprintf("Allow[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteWafValidationError{
+						field:  fmt.Sprintf("Allow[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteWafValidationError{
+					field:  fmt.Sprintf("Allow[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	// no validation rules for AutoBanEnabled
+
+	// no validation rules for AutoBanWindowSeconds
+
+	// no validation rules for AutoBanThreshold
+
+	// no validation rules for AutoBanSeconds
+
+	if len(errors) > 0 {
+		return SiteWafMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteWafMultiError is an error wrapping multiple validation errors returned
+// by SiteWaf.ValidateAll() if the designated constraints aren't met.
+type SiteWafMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteWafMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteWafMultiError) AllErrors() []error { return m }
+
+// SiteWafValidationError is the validation error returned by SiteWaf.Validate
+// if the designated constraints aren't met.
+type SiteWafValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteWafValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteWafValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteWafValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteWafValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteWafValidationError) ErrorName() string { return "SiteWafValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteWafValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteWaf.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteWafValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteWafValidationError{}
 
 // Validate checks the field values on SiteCCException with the rules defined
 // in the proto definition for this message. If any rules are violated, the

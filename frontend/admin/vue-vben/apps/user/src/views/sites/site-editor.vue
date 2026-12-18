@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // M6-slice S7: the site editor shared by both portals. Keep this file the
 // same in apps/admin and apps/user; text parsing lives in @cdn/api site-form.
-import type { SiteFormValues } from '@cdn/api';
+import type { SiteFormValues, WafModuleMode } from '@cdn/api';
 
+import { allWafModules, wafModuleIds, wafModuleModes } from '@cdn/api';
 import {
+  Button,
   Form,
   FormItem,
   Input,
@@ -29,6 +31,8 @@ defineProps<{
   packages?: { label: string; value: string }[];
   /** 默认设置: edit a template without identity, origin servers or certificate. */
   template?: boolean;
+  /** WAF 防护: the rule libraries the site's owner may select. */
+  wafLibraries?: { label: string; value: string }[];
 }>();
 const model = defineModel<SiteFormValues>({ required: true });
 
@@ -65,6 +69,13 @@ const blockModes = [
   ['PAGE', 'ccBlockModePage'],
   ['DROP', 'ccBlockModeDrop'],
 ].map(([value, key]) => ({ label: $t(`site.${key}`), value }));
+const wafModes = wafModuleModes.map((value) => ({
+  label: $t(`site.wafMode.${value}`),
+  value,
+}));
+function setAllWafModules(mode: WafModuleMode) {
+  model.value.wafModules = allWafModules(mode);
+}
 const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
   label: $t(`site.hotlink${value || 'Off'}`),
   value,
@@ -405,6 +416,94 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             />
           </FormItem>
         </template>
+      </TabPane>
+      <TabPane v-if="!template" key="waf" :tab="$t('site.tabWaf')">
+        <FormItem
+          :label="$t('site.wafEnabled')"
+          :extra="$t('site.wafEnabledHelp')"
+        >
+          <Switch
+            v-model:checked="model.wafEnabled"
+            data-testid="site-waf-enabled"
+          />
+        </FormItem>
+        <FormItem
+          :label="$t('site.wafAutoBan')"
+          :extra="$t('site.wafAutoBanHelp')"
+        >
+          <Switch
+            v-model:checked="model.wafAutoBanEnabled"
+            data-testid="site-waf-auto-ban"
+          />
+        </FormItem>
+        <template v-if="model.wafAutoBanEnabled">
+          <FormItem :label="$t('site.wafAutoBanWindow')">
+            <Input
+              v-model:value="model.wafAutoBanWindow"
+              data-testid="site-waf-auto-ban-window"
+            />
+          </FormItem>
+          <FormItem :label="$t('site.wafAutoBanThreshold')">
+            <Input
+              v-model:value="model.wafAutoBanThreshold"
+              data-testid="site-waf-auto-ban-threshold"
+            />
+          </FormItem>
+          <FormItem :label="$t('site.wafAutoBanSeconds')">
+            <Input
+              v-model:value="model.wafAutoBanSeconds"
+              data-testid="site-waf-auto-ban-seconds"
+            />
+          </FormItem>
+        </template>
+        <FormItem
+          :label="$t('site.wafModules')"
+          :extra="$t('site.wafModulesHelp')"
+        >
+          <div class="mb-2 flex flex-wrap items-center gap-2">
+            <span>{{ $t('site.wafBatch') }}</span>
+            <Button
+              v-for="mode in wafModuleModes"
+              :key="mode"
+              size="small"
+              :data-testid="`site-waf-batch-${mode}`"
+              @click="setAllWafModules(mode)"
+            >
+              {{ $t(`site.wafMode.${mode}`) }}
+            </Button>
+          </div>
+          <div
+            v-for="id in wafModuleIds"
+            :key="id"
+            class="mb-1 flex items-center gap-2"
+          >
+            <span class="w-64">{{ $t(`site.wafModule.${id}`) }}</span>
+            <Select
+              v-model:value="model.wafModules[id]"
+              :options="wafModes"
+              class="w-32"
+              :data-testid="`site-waf-module-${id}`"
+            />
+          </div>
+        </FormItem>
+        <FormItem
+          :label="$t('site.wafLibraries')"
+          :extra="$t('site.wafLibrariesHelp')"
+        >
+          <Select
+            v-model:value="model.wafLibraryIds"
+            :options="wafLibraries ?? []"
+            mode="multiple"
+            data-testid="site-waf-libraries"
+          />
+        </FormItem>
+        <FormItem :label="$t('site.wafAllow')" :extra="$t('site.wafAllowHelp')">
+          <Textarea
+            v-model:value="model.wafAllow"
+            :auto-size="{ minRows: 3, maxRows: 12 }"
+            data-testid="site-waf-allow"
+          />
+        </FormItem>
       </TabPane>
       <TabPane key="advanced" :tab="$t('site.tabAdvanced')">
         <FormItem

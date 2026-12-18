@@ -254,6 +254,8 @@ type Tx struct {
 	SiteDomain *SiteDomainClient
 	// SiteGroup is the client for interacting with the SiteGroup builders.
 	SiteGroup *SiteGroupClient
+	// SiteWafLibrary is the client for interacting with the SiteWafLibrary builders.
+	SiteWafLibrary *SiteWafLibraryClient
 	// Stream is the client for interacting with the Stream builders.
 	Stream *StreamClient
 	// StreamDefault is the client for interacting with the StreamDefault builders.
@@ -561,6 +563,7 @@ func (tx *Tx) init() {
 	tx.SiteDefault = NewSiteDefaultClient(tx.config)
 	tx.SiteDomain = NewSiteDomainClient(tx.config)
 	tx.SiteGroup = NewSiteGroupClient(tx.config)
+	tx.SiteWafLibrary = NewSiteWafLibraryClient(tx.config)
 	tx.Stream = NewStreamClient(tx.config)
 	tx.StreamDefault = NewStreamDefaultClient(tx.config)
 	tx.StreamGroup = NewStreamGroupClient(tx.config)

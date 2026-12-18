@@ -126,6 +126,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/sitedefault"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/sitewaflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/stream"
 	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
 	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
@@ -154,6 +155,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/wafrule"
+	"cdn-go/pkg/wafcore"
 	"context"
 	"encoding/json"
 	"time"
@@ -5381,6 +5383,39 @@ func init() {
 	sitegroupDescID := sitegroupMixinFields0[0].Descriptor()
 	// sitegroup.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	sitegroup.IDValidator = sitegroupDescID.Validators[0].(func(uint64) error)
+	sitewaflibraryMixin := schema.SiteWafLibrary{}.Mixin()
+	sitewaflibraryMixinFields0 := sitewaflibraryMixin[0].Fields()
+	_ = sitewaflibraryMixinFields0
+	sitewaflibraryMixinFields1 := sitewaflibraryMixin[1].Fields()
+	_ = sitewaflibraryMixinFields1
+	sitewaflibraryFields := schema.SiteWafLibrary{}.Fields()
+	_ = sitewaflibraryFields
+	// sitewaflibraryDescCreatedAt is the schema descriptor for created_at field.
+	sitewaflibraryDescCreatedAt := sitewaflibraryMixinFields1[0].Descriptor()
+	// sitewaflibrary.DefaultCreatedAt holds the default value on creation for the created_at field.
+	sitewaflibrary.DefaultCreatedAt = sitewaflibraryDescCreatedAt.Default.(func() time.Time)
+	// sitewaflibraryDescUpdatedAt is the schema descriptor for updated_at field.
+	sitewaflibraryDescUpdatedAt := sitewaflibraryMixinFields1[1].Descriptor()
+	// sitewaflibrary.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	sitewaflibrary.DefaultUpdatedAt = sitewaflibraryDescUpdatedAt.Default.(func() time.Time)
+	// sitewaflibrary.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	sitewaflibrary.UpdateDefaultUpdatedAt = sitewaflibraryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// sitewaflibraryDescSiteID is the schema descriptor for site_id field.
+	sitewaflibraryDescSiteID := sitewaflibraryFields[0].Descriptor()
+	// sitewaflibrary.SiteIDValidator is a validator for the "site_id" field. It is called by the builders before save.
+	sitewaflibrary.SiteIDValidator = sitewaflibraryDescSiteID.Validators[0].(func(uint64) error)
+	// sitewaflibraryDescLibraryID is the schema descriptor for library_id field.
+	sitewaflibraryDescLibraryID := sitewaflibraryFields[1].Descriptor()
+	// sitewaflibrary.LibraryIDValidator is a validator for the "library_id" field. It is called by the builders before save.
+	sitewaflibrary.LibraryIDValidator = sitewaflibraryDescLibraryID.Validators[0].(func(uint64) error)
+	// sitewaflibraryDescSort is the schema descriptor for sort field.
+	sitewaflibraryDescSort := sitewaflibraryFields[2].Descriptor()
+	// sitewaflibrary.DefaultSort holds the default value on creation for the sort field.
+	sitewaflibrary.DefaultSort = sitewaflibraryDescSort.Default.(int)
+	// sitewaflibraryDescID is the schema descriptor for id field.
+	sitewaflibraryDescID := sitewaflibraryMixinFields0[0].Descriptor()
+	// sitewaflibrary.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	sitewaflibrary.IDValidator = sitewaflibraryDescID.Validators[0].(func(uint64) error)
 	streamMixin := schema.Stream{}.Mixin()
 	streamMixinFields0 := streamMixin[0].Fields()
 	_ = streamMixinFields0
@@ -6817,11 +6852,11 @@ func init() {
 	// wafruleDescActionConfig is the schema descriptor for action_config field.
 	wafruleDescActionConfig := wafruleFields[5].Descriptor()
 	// wafrule.DefaultActionConfig holds the default value on creation for the action_config field.
-	wafrule.DefaultActionConfig = wafruleDescActionConfig.Default.(biz.WAFActionConfig)
+	wafrule.DefaultActionConfig = wafruleDescActionConfig.Default.(wafcore.ActionConfig)
 	// wafruleDescMatcherGroups is the schema descriptor for matcher_groups field.
 	wafruleDescMatcherGroups := wafruleFields[6].Descriptor()
 	// wafrule.DefaultMatcherGroups holds the default value on creation for the matcher_groups field.
-	wafrule.DefaultMatcherGroups = wafruleDescMatcherGroups.Default.([]biz.WAFGroup)
+	wafrule.DefaultMatcherGroups = wafruleDescMatcherGroups.Default.([]wafcore.Group)
 	// wafruleDescSort is the schema descriptor for sort field.
 	wafruleDescSort := wafruleFields[7].Descriptor()
 	// wafrule.DefaultSort holds the default value on creation for the sort field.

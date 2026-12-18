@@ -3,7 +3,7 @@
 package wafrule
 
 import (
-	"cdn-go/app/admin/service/internal/biz"
+	"cdn-go/pkg/wafcore"
 	"fmt"
 	"time"
 
@@ -93,9 +93,9 @@ var (
 	// DefaultEnabled holds the default value on creation for the "enabled" field.
 	DefaultEnabled bool
 	// DefaultActionConfig holds the default value on creation for the "action_config" field.
-	DefaultActionConfig biz.WAFActionConfig
+	DefaultActionConfig wafcore.ActionConfig
 	// DefaultMatcherGroups holds the default value on creation for the "matcher_groups" field.
-	DefaultMatcherGroups []biz.WAFGroup
+	DefaultMatcherGroups []wafcore.Group
 	// DefaultSort holds the default value on creation for the "sort" field.
 	DefaultSort int
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.

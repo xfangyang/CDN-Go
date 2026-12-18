@@ -50,6 +50,8 @@ type SiteSettings struct {
 	Log *configbundle.LogOptions `json:"log,omitempty"`
 	// CC 防护 tab, without the group references (columns of the site). / M7-05
 	CC *SiteCCSettings `json:"cc,omitempty"`
+	// WAF 防护 tab, without the selected libraries (rows of cdn_site_waf_library). / M7-10
+	WAF *SiteWAFSettings `json:"waf,omitempty"`
 }
 
 func originAddressKind(address string) (ip bool, ok bool) {

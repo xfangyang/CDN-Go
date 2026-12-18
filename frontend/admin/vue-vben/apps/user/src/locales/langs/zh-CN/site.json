@@ -246,5 +246,37 @@
   "ccBlockModeDrop": "丢弃连接",
   "ccCookieDomain": "共享 Cookie 域名",
   "ccCookieDomainHelp": "网站有多个子域名时填共同的上级域名（如 example.com），验证一次各子域名通用；留空只对当前域名有效。",
+  "tabWaf": "WAF 防护",
+  "wafEnabled": "WAF 防护开关",
+  "wafEnabledHelp": "开启后按下面的设置检查每个请求。需要套餐带有 WAF 防护权限；套餐关闭该权限时，网站的开关会自动关闭，权限恢复后不会自动开启。",
+  "wafAutoBan": "自动封禁",
+  "wafAutoBanHelp": "同一 IP 在统计时间内被 WAF 拦截达到阈值后，在封禁时长内直接拒绝它的请求。",
+  "wafAutoBanWindow": "统计时间（秒）",
+  "wafAutoBanThreshold": "拦截次数阈值",
+  "wafAutoBanSeconds": "封禁时长（秒）",
+  "wafModules": "内置模块",
+  "wafModulesHelp": "防护：命中即拦截；观察：只记录不拦截；关闭：不检查。",
+  "wafBatch": "批量设置为",
+  "wafMode": {
+    "protect": "防护",
+    "observe": "观察",
+    "disabled": "关闭"
+  },
+  "wafModule": {
+    "sqli": "SQL 注入",
+    "xss": "XSS 跨站脚本",
+    "file_upload": "文件上传",
+    "file_include": "文件包含",
+    "cmd_injection": "命令注入",
+    "java_code": "Java 代码注入",
+    "java_deserialization": "Java 反序列化",
+    "php_code": "PHP 代码注入",
+    "php_deserialization": "PHP 反序列化",
+    "ssti": "模板注入"
+  },
+  "wafLibraries": "规则库",
+  "wafLibrariesHelp": "可多选，按选择的先后顺序依次匹配，在内置模块之前执行。",
+  "wafAllow": "放行规则",
+  "wafAllowHelp": "每行一条，命中的请求直接放行、不再做 WAF 检查，最多 100 条：字段 操作符 \"值\"，多个条件用 && 连接，多组之间用 || 连接。请求头、参数、Cookie 写成 header:名称、arg:名称、cookie:名称。例如 ip in_cidr 203.0.113.0/24 或 path prefix \"/api/\" && method eq POST。",
   "systemObject": "系统"
 }

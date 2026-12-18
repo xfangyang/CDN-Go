@@ -61,6 +61,19 @@ function M.validate_rules(rules)
     for _, rule in ipairs(rules) do M.validate_rule(rule) end
 end
 
+-- index_libraries turns the bundle's list of libraries, `[{id, name, rules}, …]`, into the table by id
+-- the node works with. A table that is already by id is returned as it is.
+function M.index_libraries(libraries)
+    assert(type(libraries) == 'table', 'WAF_LIBRARIES_INVALID')
+    if next(libraries) == nil or libraries[1] == nil then return libraries end
+    local out = {}
+    for _, library in ipairs(libraries) do
+        assert(type(library) == 'table' and type(library.id) == 'string' and out[library.id] == nil, 'WAF_LIBRARIES_INVALID')
+        out[library.id] = { name = library.name, rules = library.rules }
+    end
+    return out
+end
+
 -- validate_libraries checks the policy's `waf_libraries`: libraries by id.
 function M.validate_libraries(libraries)
     assert(type(libraries) == 'table', 'WAF_LIBRARIES_INVALID')

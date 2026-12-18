@@ -3,9 +3,9 @@
 package ent
 
 import (
-	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/wafrule"
+	"cdn-go/pkg/wafcore"
 	"context"
 	"errors"
 	"fmt"
@@ -91,13 +91,13 @@ func (_c *WafRuleCreate) SetAction(v wafrule.Action) *WafRuleCreate {
 }
 
 // SetActionConfig sets the "action_config" field.
-func (_c *WafRuleCreate) SetActionConfig(v biz.WAFActionConfig) *WafRuleCreate {
+func (_c *WafRuleCreate) SetActionConfig(v wafcore.ActionConfig) *WafRuleCreate {
 	_c.mutation.SetActionConfig(v)
 	return _c
 }
 
 // SetNillableActionConfig sets the "action_config" field if the given value is not nil.
-func (_c *WafRuleCreate) SetNillableActionConfig(v *biz.WAFActionConfig) *WafRuleCreate {
+func (_c *WafRuleCreate) SetNillableActionConfig(v *wafcore.ActionConfig) *WafRuleCreate {
 	if v != nil {
 		_c.SetActionConfig(*v)
 	}
@@ -105,7 +105,7 @@ func (_c *WafRuleCreate) SetNillableActionConfig(v *biz.WAFActionConfig) *WafRul
 }
 
 // SetMatcherGroups sets the "matcher_groups" field.
-func (_c *WafRuleCreate) SetMatcherGroups(v []biz.WAFGroup) *WafRuleCreate {
+func (_c *WafRuleCreate) SetMatcherGroups(v []wafcore.Group) *WafRuleCreate {
 	_c.mutation.SetMatcherGroups(v)
 	return _c
 }
@@ -497,7 +497,7 @@ func (u *WafRuleUpsert) UpdateAction() *WafRuleUpsert {
 }
 
 // SetActionConfig sets the "action_config" field.
-func (u *WafRuleUpsert) SetActionConfig(v biz.WAFActionConfig) *WafRuleUpsert {
+func (u *WafRuleUpsert) SetActionConfig(v wafcore.ActionConfig) *WafRuleUpsert {
 	u.Set(wafrule.FieldActionConfig, v)
 	return u
 }
@@ -509,7 +509,7 @@ func (u *WafRuleUpsert) UpdateActionConfig() *WafRuleUpsert {
 }
 
 // SetMatcherGroups sets the "matcher_groups" field.
-func (u *WafRuleUpsert) SetMatcherGroups(v []biz.WAFGroup) *WafRuleUpsert {
+func (u *WafRuleUpsert) SetMatcherGroups(v []wafcore.Group) *WafRuleUpsert {
 	u.Set(wafrule.FieldMatcherGroups, v)
 	return u
 }
@@ -686,7 +686,7 @@ func (u *WafRuleUpsertOne) UpdateAction() *WafRuleUpsertOne {
 }
 
 // SetActionConfig sets the "action_config" field.
-func (u *WafRuleUpsertOne) SetActionConfig(v biz.WAFActionConfig) *WafRuleUpsertOne {
+func (u *WafRuleUpsertOne) SetActionConfig(v wafcore.ActionConfig) *WafRuleUpsertOne {
 	return u.Update(func(s *WafRuleUpsert) {
 		s.SetActionConfig(v)
 	})
@@ -700,7 +700,7 @@ func (u *WafRuleUpsertOne) UpdateActionConfig() *WafRuleUpsertOne {
 }
 
 // SetMatcherGroups sets the "matcher_groups" field.
-func (u *WafRuleUpsertOne) SetMatcherGroups(v []biz.WAFGroup) *WafRuleUpsertOne {
+func (u *WafRuleUpsertOne) SetMatcherGroups(v []wafcore.Group) *WafRuleUpsertOne {
 	return u.Update(func(s *WafRuleUpsert) {
 		s.SetMatcherGroups(v)
 	})
@@ -1050,7 +1050,7 @@ func (u *WafRuleUpsertBulk) UpdateAction() *WafRuleUpsertBulk {
 }
 
 // SetActionConfig sets the "action_config" field.
-func (u *WafRuleUpsertBulk) SetActionConfig(v biz.WAFActionConfig) *WafRuleUpsertBulk {
+func (u *WafRuleUpsertBulk) SetActionConfig(v wafcore.ActionConfig) *WafRuleUpsertBulk {
 	return u.Update(func(s *WafRuleUpsert) {
 		s.SetActionConfig(v)
 	})
@@ -1064,7 +1064,7 @@ func (u *WafRuleUpsertBulk) UpdateActionConfig() *WafRuleUpsertBulk {
 }
 
 // SetMatcherGroups sets the "matcher_groups" field.
-func (u *WafRuleUpsertBulk) SetMatcherGroups(v []biz.WAFGroup) *WafRuleUpsertBulk {
+func (u *WafRuleUpsertBulk) SetMatcherGroups(v []wafcore.Group) *WafRuleUpsertBulk {
 	return u.Update(func(s *WafRuleUpsert) {
 		s.SetMatcherGroups(v)
 	})

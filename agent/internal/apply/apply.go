@@ -78,12 +78,21 @@ type Engine struct {
 	firewall        atomic.Pointer[firewallsetting.CC]
 }
 
+// RuntimeHome is the directory of the runtime package the OpenResty binary belongs to
+// (the binary is <home>/nginx/sbin/openresty, three levels down).
+func RuntimeHome(binary string) (string, error) {
+	resolved, err := filepath.EvalSymlinks(binary)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Dir(filepath.Dir(filepath.Dir(resolved))), nil
+}
+
 func New(cfg config.Config, store *state.Store, identity *state.Identity, source Source) (*Engine, error) {
-	resolved, err := filepath.EvalSymlinks(cfg.OpenRestyBinary)
+	home, err := RuntimeHome(cfg.OpenRestyBinary)
 	if err != nil {
 		return nil, err
 	}
-	home := filepath.Dir(filepath.Dir(filepath.Dir(resolved)))
 	e := &Engine{Store: store, Source: source, NodeID: identity.NodeID, Public: append(ed25519.PublicKey(nil), identity.ConfigSigningPublicKey...), EdgeRoot: cfg.EdgeDirectory(), Probe: probe.Check}
 	e.Renderer = render.Renderer{EdgeRoot: e.EdgeRoot, RuntimeHome: home}
 	e.Runtime = OpenResty{Binary: cfg.OpenRestyBinary, EdgeRoot: e.EdgeRoot, Managed: cfg.ManagedServices}

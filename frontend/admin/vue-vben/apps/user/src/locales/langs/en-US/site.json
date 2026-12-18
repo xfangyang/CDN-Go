@@ -246,5 +246,37 @@
   "ccBlockModeDrop": "Drop the connection",
   "ccCookieDomain": "Shared cookie domain",
   "ccCookieDomainHelp": "For a site with several subdomains, enter the parent domain (such as example.com) so one verification serves them all; empty keeps it to the current name.",
+  "tabWaf": "WAF",
+  "wafEnabled": "WAF protection",
+  "wafEnabledHelp": "Inspect every request with the settings below. Needs a package with the WAF permission; a package that loses it turns this off, and getting it back does not turn it on again.",
+  "wafAutoBan": "Automatic ban",
+  "wafAutoBanHelp": "An address blocked by the WAF this many times within the window is refused outright for the ban time.",
+  "wafAutoBanWindow": "Window (seconds)",
+  "wafAutoBanThreshold": "Blocked requests to trigger",
+  "wafAutoBanSeconds": "Ban time (seconds)",
+  "wafModules": "Built-in modules",
+  "wafModulesHelp": "Protect blocks a hit; observe only records it; disabled skips the check.",
+  "wafBatch": "Set all to",
+  "wafMode": {
+    "protect": "Protect",
+    "observe": "Observe",
+    "disabled": "Disabled"
+  },
+  "wafModule": {
+    "sqli": "SQL injection",
+    "xss": "Cross-site scripting",
+    "file_upload": "File upload",
+    "file_include": "File inclusion",
+    "cmd_injection": "Command injection",
+    "java_code": "Java code injection",
+    "java_deserialization": "Java deserialization",
+    "php_code": "PHP code injection",
+    "php_deserialization": "PHP deserialization",
+    "ssti": "Template injection"
+  },
+  "wafLibraries": "Rule libraries",
+  "wafLibrariesHelp": "Pick any number; they run in the order picked, before the built-in modules.",
+  "wafAllow": "Allow rules",
+  "wafAllowHelp": "One per line, at most 100; a matching request is let through without further WAF checks: field operator \"value\", join conditions with && and groups with ||. Write headers, arguments and cookies as header:name, arg:name, cookie:name. Example: ip in_cidr 203.0.113.0/24 or path prefix \"/api/\" && method eq POST.",
   "systemObject": "System"
 }

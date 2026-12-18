@@ -146,4 +146,28 @@ describe('M7-09 waf.rules validation', function()
         refused(function() rules.validate_site({ allow = { ok } }, {}) end)
         refused(function() rules.validate_site({ auto_ban = { enabled = true, window_seconds = 1, threshold = 1, ban_seconds = 60 } }, {}) end)
     end)
+    it('M7-10 turns the bundle list of libraries into a table by id', function()
+        local list = rules.index_libraries({ { id = '7', name = 'L', rules = { ok } }, { id = '9', name = 'M', rules = {} } })
+        assert.equal('L', list['7'].name)
+        assert.equal(1, #list['7'].rules)
+        assert.same({}, list['9'].rules)
+        assert.same({}, rules.index_libraries({}))
+        local indexed = { ['7'] = { name = 'L', rules = {} } }
+        assert.equal(indexed, rules.index_libraries(indexed))
+        assert.has_error(function() rules.index_libraries({ { id = '7', name = 'a', rules = {} }, { id = '7', name = 'b', rules = {} } }) end)
+        assert.has_error(function() rules.index_libraries({ { name = 'a', rules = {} } }) end)
+    end)
+
+    it('M7-10 policy validation indexes the libraries before anything reads them', function()
+        local policy = require('cdn.policy')
+        local value = { schema_version = 1, node = { id = '1' }, error_pages = {}, streams = {}, sites = {},
+            waf_libraries = { { id = '7', name = 'L', rules = { ok } } } }
+        assert.equal(value, policy.validate(value))
+        assert.equal('L', value.waf_libraries['7'].name)
+        assert.equal(value, policy.validate(value), 'a second validation of the indexed table passes')
+        assert.has_error(function()
+            policy.validate({ schema_version = 1, node = { id = '1' }, error_pages = {}, streams = {}, sites = {},
+                waf_libraries = { { id = 'x', name = 'L', rules = {} } } })
+        end)
+    end)
 end)

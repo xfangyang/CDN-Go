@@ -3,10 +3,10 @@
 package ent
 
 import (
-	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/wafrule"
+	"cdn-go/pkg/wafcore"
 	"context"
 	"errors"
 	"fmt"
@@ -109,13 +109,13 @@ func (_u *WafRuleUpdate) SetNillableAction(v *wafrule.Action) *WafRuleUpdate {
 }
 
 // SetActionConfig sets the "action_config" field.
-func (_u *WafRuleUpdate) SetActionConfig(v biz.WAFActionConfig) *WafRuleUpdate {
+func (_u *WafRuleUpdate) SetActionConfig(v wafcore.ActionConfig) *WafRuleUpdate {
 	_u.mutation.SetActionConfig(v)
 	return _u
 }
 
 // SetNillableActionConfig sets the "action_config" field if the given value is not nil.
-func (_u *WafRuleUpdate) SetNillableActionConfig(v *biz.WAFActionConfig) *WafRuleUpdate {
+func (_u *WafRuleUpdate) SetNillableActionConfig(v *wafcore.ActionConfig) *WafRuleUpdate {
 	if v != nil {
 		_u.SetActionConfig(*v)
 	}
@@ -123,13 +123,13 @@ func (_u *WafRuleUpdate) SetNillableActionConfig(v *biz.WAFActionConfig) *WafRul
 }
 
 // SetMatcherGroups sets the "matcher_groups" field.
-func (_u *WafRuleUpdate) SetMatcherGroups(v []biz.WAFGroup) *WafRuleUpdate {
+func (_u *WafRuleUpdate) SetMatcherGroups(v []wafcore.Group) *WafRuleUpdate {
 	_u.mutation.SetMatcherGroups(v)
 	return _u
 }
 
 // AppendMatcherGroups appends value to the "matcher_groups" field.
-func (_u *WafRuleUpdate) AppendMatcherGroups(v []biz.WAFGroup) *WafRuleUpdate {
+func (_u *WafRuleUpdate) AppendMatcherGroups(v []wafcore.Group) *WafRuleUpdate {
 	_u.mutation.AppendMatcherGroups(v)
 	return _u
 }
@@ -435,13 +435,13 @@ func (_u *WafRuleUpdateOne) SetNillableAction(v *wafrule.Action) *WafRuleUpdateO
 }
 
 // SetActionConfig sets the "action_config" field.
-func (_u *WafRuleUpdateOne) SetActionConfig(v biz.WAFActionConfig) *WafRuleUpdateOne {
+func (_u *WafRuleUpdateOne) SetActionConfig(v wafcore.ActionConfig) *WafRuleUpdateOne {
 	_u.mutation.SetActionConfig(v)
 	return _u
 }
 
 // SetNillableActionConfig sets the "action_config" field if the given value is not nil.
-func (_u *WafRuleUpdateOne) SetNillableActionConfig(v *biz.WAFActionConfig) *WafRuleUpdateOne {
+func (_u *WafRuleUpdateOne) SetNillableActionConfig(v *wafcore.ActionConfig) *WafRuleUpdateOne {
 	if v != nil {
 		_u.SetActionConfig(*v)
 	}
@@ -449,13 +449,13 @@ func (_u *WafRuleUpdateOne) SetNillableActionConfig(v *biz.WAFActionConfig) *Waf
 }
 
 // SetMatcherGroups sets the "matcher_groups" field.
-func (_u *WafRuleUpdateOne) SetMatcherGroups(v []biz.WAFGroup) *WafRuleUpdateOne {
+func (_u *WafRuleUpdateOne) SetMatcherGroups(v []wafcore.Group) *WafRuleUpdateOne {
 	_u.mutation.SetMatcherGroups(v)
 	return _u
 }
 
 // AppendMatcherGroups appends value to the "matcher_groups" field.
-func (_u *WafRuleUpdateOne) AppendMatcherGroups(v []biz.WAFGroup) *WafRuleUpdateOne {
+func (_u *WafRuleUpdateOne) AppendMatcherGroups(v []wafcore.Group) *WafRuleUpdateOne {
 	_u.mutation.AppendMatcherGroups(v)
 	return _u
 }

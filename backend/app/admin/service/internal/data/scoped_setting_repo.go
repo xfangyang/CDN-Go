@@ -269,7 +269,7 @@ func (ScopedSnapshot) Snapshot(ctx context.Context, c *ent.Client, b *configbund
 		return nil, e
 	}
 	required := []string{}
-	for _, category := range []string{"NGINX", "FIREWALL_CC", "ERROR_PAGE"} {
+	for _, category := range []string{"NGINX", "FIREWALL_CC", "FIREWALL_WAF", "ERROR_PAGE"} {
 		layers, _, _, e := scopedLayers(ctx, c, category, "NODE", id)
 		if e != nil {
 			return nil, e
@@ -304,11 +304,27 @@ func (ScopedSnapshot) Snapshot(ctx context.Context, c *ent.Client, b *configbund
 			if e != nil {
 				return nil, e
 			}
-			b.Firewall = map[string]json.RawMessage{"cc": raw}
+			b.Firewall["cc"] = raw
 			required = append(required, firewallsetting.Capability)
 			if cc.NeedsIPSet() {
 				required = append(required, firewallsetting.IPSetCapability)
 			}
+		} else if category == "FIREWALL_WAF" {
+			// Same rule as CC: only an operator's setting reaches the node, which needs the WAF
+			// capability to read it (added by the bundle). / §9.14, M7-10
+			if len(explicit) == 0 {
+				continue
+			}
+			waf, e := firewallsetting.ResolveWAF(explicit)
+			if e != nil {
+				return nil, e
+			}
+			raw, e := json.Marshal(waf)
+			if e != nil {
+				return nil, e
+			}
+			b.Firewall["waf"] = raw
+			required = append(required, configbundle.WAFCapability)
 		} else {
 			b.ErrorPages = map[string]string{}
 			for key, raw := range explicit {

@@ -11,6 +11,8 @@ import (
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
+	"cdn-go/app/admin/service/internal/data/ent/site"
+	"cdn-go/app/admin/service/internal/data/ent/sitewaflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/wafrule"
 	appViewer "cdn-go/pkg/entgo/viewer"
@@ -390,13 +392,47 @@ func (r *WafRepo) Update(ctx context.Context, ownerScope uint32, req *pb.UpdateW
 	return out, err
 }
 
-// publishUsers records a configuration change for every site selecting the library, so an edit
-// reaches the nodes the way a site edit does. Sites select libraries with M7-10 (网站 WAF 选项卡);
-// until then nothing selects a library and there is nothing to publish. / R-SITE-08
-func (r *WafRepo) publishUsers(_ context.Context, _ *ent.Tx, _ uint64) error { return nil }
+// publishUsers records a configuration change for every live site selecting the library, so an
+// edit reaches the nodes the way a site edit does. / R-SITE-08, R-WAF-01
+func (r *WafRepo) publishUsers(ctx context.Context, tx *ent.Tx, libraryID uint64) error {
+	ids, err := selectingSiteIDs(ctx, tx.Client(), libraryID)
+	if err != nil {
+		return err
+	}
+	sites, err := tx.Site.Query().Where(site.DeletedAtIsNil(), site.IDIn(ids...)).All(ctx)
+	if err != nil {
+		return err
+	}
+	now := r.node.Now()
+	for _, row := range sites {
+		pkg, err := tx.UserPackage.Get(ctx, row.UserPackageID)
+		if err != nil {
+			return err
+		}
+		if err = recordSiteConfigTx(ctx, tx, pkg, row.ID, "WAF_LIBRARY_UPDATED", now); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
-// usedBySites counts the live sites selecting a library; see publishUsers.
-func (r *WafRepo) usedBySites(_ context.Context, _ *ent.Client, _ uint64) (int, error) { return 0, nil }
+// selectingSiteIDs lists the sites that selected a library, removed sites included.
+func selectingSiteIDs(ctx context.Context, c *ent.Client, libraryID uint64) ([]uint64, error) {
+	rows, err := c.SiteWafLibrary.Query().Where(sitewaflibrary.LibraryIDEQ(libraryID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]uint64, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, row.SiteID)
+	}
+	return out, nil
+}
+
+// usedBySites counts the live sites selecting a library; a removed site keeps no claim on it.
+func (r *WafRepo) usedBySites(ctx context.Context, c *ent.Client, id uint64) (int, error) {
+	return c.SiteWafLibrary.Query().Where(sitewaflibrary.LibraryIDEQ(id), sitewaflibrary.HasSiteWith(site.DeletedAtIsNil())).Count(ctx)
+}
 
 func (r *WafRepo) Delete(ctx context.Context, ownerScope uint32, id uint64) error {
 	return r.node.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
@@ -411,6 +447,10 @@ func (r *WafRepo) Delete(ctx context.Context, ownerScope uint32, id uint64) erro
 			return biz.WAFError("NOT_FOUND")
 		}
 		if err = wafWritable(ownerScope, row); err != nil {
+			return err
+		}
+		// A removed site's selection would block the delete through the foreign key. / R-WAF-01
+		if _, err = tx.SiteWafLibrary.Delete().Where(sitewaflibrary.LibraryIDEQ(id), sitewaflibrary.HasSiteWith(site.DeletedAtNotNil())).Exec(ctx); err != nil {
 			return err
 		}
 		used, err := r.usedBySites(ctx, tx.Client(), id)
@@ -585,6 +625,9 @@ func (r *WafRepo) EnsureBuiltin(ctx context.Context) error {
 			return err
 		}
 		if err = row.Update().SetRevision(row.Revision + 1).Exec(ctx); err != nil {
+			return err
+		}
+		if err = r.publishUsers(ctx, tx, row.ID); err != nil {
 			return err
 		}
 	}

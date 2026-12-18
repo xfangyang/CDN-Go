@@ -20,6 +20,7 @@ async function mountEditor(values: SiteFormValues, extra = {}) {
       ccGroups: [{ label: 'strict', value: '5' }],
       certificates: [],
       creating: true,
+      wafLibraries: [{ label: 'known', value: '3' }],
       modelValue: values,
       ...extra,
     },
@@ -75,5 +76,63 @@ describe('m7-05 site editor access tabs', () => {
     const template = await mountEditor(emptySiteForm(), { template: true });
     expect(tab(template, 'site.tabCc')).toBeUndefined();
     template.unmount();
+  });
+});
+
+// M7-10 §9.14: the WAF tab of the site editor.
+describe('m7-10 site editor WAF tab', () => {
+  it('shows the switch, ten modules, batch buttons, libraries and allow rules', async () => {
+    const wrapper = await mountEditor(emptySiteForm());
+    await tab(wrapper, 'site.tabWaf')?.trigger('click');
+    await flushPromises();
+    for (const id of [
+      'site-waf-enabled',
+      'site-waf-auto-ban',
+      'site-waf-batch-protect',
+      'site-waf-batch-observe',
+      'site-waf-batch-disabled',
+      'site-waf-module-sqli',
+      'site-waf-module-ssti',
+      'site-waf-libraries',
+      'site-waf-allow',
+    ])
+      expect(document.body.querySelector(`[data-testid=${id}]`)).toBeTruthy();
+    expect(
+      document.body.querySelector('[data-testid=site-waf-auto-ban-window]'),
+    ).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('sets every module at once and has no WAF tab in a template', async () => {
+    const values = emptySiteForm();
+    const wrapper = await mountEditor(values);
+    await tab(wrapper, 'site.tabWaf')?.trigger('click');
+    await flushPromises();
+    (
+      document.body.querySelector(
+        '[data-testid=site-waf-batch-observe]',
+      ) as HTMLElement
+    ).click();
+    await flushPromises();
+    expect(Object.values(values.wafModules).every((m) => m === 'observe')).toBe(
+      true,
+    );
+    expect(Object.keys(values.wafModules)).toHaveLength(10);
+    wrapper.unmount();
+    const template = await mountEditor(emptySiteForm(), { template: true });
+    expect(tab(template, 'site.tabWaf')).toBeUndefined();
+    template.unmount();
+  });
+
+  it('shows the automatic ban fields once it is switched on', async () => {
+    const values = { ...emptySiteForm(), wafAutoBanEnabled: true };
+    const wrapper = await mountEditor(values);
+    await tab(wrapper, 'site.tabWaf')?.trigger('click');
+    await flushPromises();
+    for (const id of ['window', 'threshold', 'seconds'])
+      expect(
+        document.body.querySelector(`[data-testid=site-waf-auto-ban-${id}]`),
+      ).toBeTruthy();
+    wrapper.unmount();
   });
 });

@@ -29,6 +29,7 @@ const packages = ref<Option[]>([]);
 const groups = ref<Option[]>([]);
 const acls = ref<Option[]>([]);
 const ccGroups = ref<Option[]>([]);
+const wafLibraries = ref<Option[]>([]);
 const error = ref('');
 
 const [Drawer, drawer] = useVbenDrawer({
@@ -71,6 +72,7 @@ async function load(id?: string) {
     groups.value = choices.groups;
     acls.value = choices.acls;
     ccGroups.value = choices.ccGroups;
+    wafLibraries.value = choices.wafLibraries;
     values.value = site ? siteToForm(site) : emptySiteForm();
     if (!site && packages.value.length === 1)
       values.value.userPackageId = packages.value[0]!.value;
@@ -126,6 +128,7 @@ async function save() {
       v-model="values"
       :acls="acls"
       :cc-groups="ccGroups"
+      :waf-libraries="wafLibraries"
       :certificates="certificates"
       :creating="!original"
       :groups="groups"

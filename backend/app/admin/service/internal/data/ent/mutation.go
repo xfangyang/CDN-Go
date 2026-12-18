@@ -128,6 +128,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/sitedefault"
 	"cdn-go/app/admin/service/internal/data/ent/sitedomain"
 	"cdn-go/app/admin/service/internal/data/ent/sitegroup"
+	"cdn-go/app/admin/service/internal/data/ent/sitewaflibrary"
 	"cdn-go/app/admin/service/internal/data/ent/stream"
 	"cdn-go/app/admin/service/internal/data/ent/streamdefault"
 	"cdn-go/app/admin/service/internal/data/ent/streamgroup"
@@ -158,6 +159,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/wafrule"
 	"cdn-go/pkg/money"
 	"cdn-go/pkg/nodeartifacts"
+	"cdn-go/pkg/wafcore"
 	"context"
 	"encoding/json"
 	"errors"
@@ -298,6 +300,7 @@ const (
 	TypeSiteDefault              = "SiteDefault"
 	TypeSiteDomain               = "SiteDomain"
 	TypeSiteGroup                = "SiteGroup"
+	TypeSiteWafLibrary           = "SiteWafLibrary"
 	TypeStream                   = "Stream"
 	TypeStreamDefault            = "StreamDefault"
 	TypeStreamGroup              = "StreamGroup"
@@ -143203,6 +143206,690 @@ func (m *SiteGroupMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown SiteGroup edge %s", name)
 }
 
+// SiteWafLibraryMutation represents an operation that mutates the SiteWafLibrary nodes in the graph.
+type SiteWafLibraryMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	sort           *int
+	addsort        *int
+	clearedFields  map[string]struct{}
+	site           *uint64
+	clearedsite    bool
+	library        *uint64
+	clearedlibrary bool
+	done           bool
+	oldValue       func(context.Context) (*SiteWafLibrary, error)
+	predicates     []predicate.SiteWafLibrary
+}
+
+var _ ent.Mutation = (*SiteWafLibraryMutation)(nil)
+
+// sitewaflibraryOption allows management of the mutation configuration using functional options.
+type sitewaflibraryOption func(*SiteWafLibraryMutation)
+
+// newSiteWafLibraryMutation creates new mutation for the SiteWafLibrary entity.
+func newSiteWafLibraryMutation(c config, op Op, opts ...sitewaflibraryOption) *SiteWafLibraryMutation {
+	m := &SiteWafLibraryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSiteWafLibrary,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSiteWafLibraryID sets the ID field of the mutation.
+func withSiteWafLibraryID(id uint64) sitewaflibraryOption {
+	return func(m *SiteWafLibraryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SiteWafLibrary
+		)
+		m.oldValue = func(ctx context.Context) (*SiteWafLibrary, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SiteWafLibrary.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSiteWafLibrary sets the old SiteWafLibrary of the mutation.
+func withSiteWafLibrary(node *SiteWafLibrary) sitewaflibraryOption {
+	return func(m *SiteWafLibraryMutation) {
+		m.oldValue = func(context.Context) (*SiteWafLibrary, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SiteWafLibraryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SiteWafLibraryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SiteWafLibrary entities.
+func (m *SiteWafLibraryMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SiteWafLibraryMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SiteWafLibraryMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SiteWafLibrary.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SiteWafLibraryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SiteWafLibraryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SiteWafLibrary entity.
+// If the SiteWafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteWafLibraryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SiteWafLibraryMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SiteWafLibraryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SiteWafLibraryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SiteWafLibrary entity.
+// If the SiteWafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteWafLibraryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SiteWafLibraryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetSiteID sets the "site_id" field.
+func (m *SiteWafLibraryMutation) SetSiteID(u uint64) {
+	m.site = &u
+}
+
+// SiteID returns the value of the "site_id" field in the mutation.
+func (m *SiteWafLibraryMutation) SiteID() (r uint64, exists bool) {
+	v := m.site
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSiteID returns the old "site_id" field's value of the SiteWafLibrary entity.
+// If the SiteWafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteWafLibraryMutation) OldSiteID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSiteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSiteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSiteID: %w", err)
+	}
+	return oldValue.SiteID, nil
+}
+
+// ResetSiteID resets all changes to the "site_id" field.
+func (m *SiteWafLibraryMutation) ResetSiteID() {
+	m.site = nil
+}
+
+// SetLibraryID sets the "library_id" field.
+func (m *SiteWafLibraryMutation) SetLibraryID(u uint64) {
+	m.library = &u
+}
+
+// LibraryID returns the value of the "library_id" field in the mutation.
+func (m *SiteWafLibraryMutation) LibraryID() (r uint64, exists bool) {
+	v := m.library
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLibraryID returns the old "library_id" field's value of the SiteWafLibrary entity.
+// If the SiteWafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteWafLibraryMutation) OldLibraryID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLibraryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLibraryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLibraryID: %w", err)
+	}
+	return oldValue.LibraryID, nil
+}
+
+// ResetLibraryID resets all changes to the "library_id" field.
+func (m *SiteWafLibraryMutation) ResetLibraryID() {
+	m.library = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *SiteWafLibraryMutation) SetSort(i int) {
+	m.sort = &i
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *SiteWafLibraryMutation) Sort() (r int, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the SiteWafLibrary entity.
+// If the SiteWafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteWafLibraryMutation) OldSort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds i to the "sort" field.
+func (m *SiteWafLibraryMutation) AddSort(i int) {
+	if m.addsort != nil {
+		*m.addsort += i
+	} else {
+		m.addsort = &i
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *SiteWafLibraryMutation) AddedSort() (r int, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *SiteWafLibraryMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// ClearSite clears the "site" edge to the Site entity.
+func (m *SiteWafLibraryMutation) ClearSite() {
+	m.clearedsite = true
+	m.clearedFields[sitewaflibrary.FieldSiteID] = struct{}{}
+}
+
+// SiteCleared reports if the "site" edge to the Site entity was cleared.
+func (m *SiteWafLibraryMutation) SiteCleared() bool {
+	return m.clearedsite
+}
+
+// SiteIDs returns the "site" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SiteID instead. It exists only for internal usage by the builders.
+func (m *SiteWafLibraryMutation) SiteIDs() (ids []uint64) {
+	if id := m.site; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSite resets all changes to the "site" edge.
+func (m *SiteWafLibraryMutation) ResetSite() {
+	m.site = nil
+	m.clearedsite = false
+}
+
+// ClearLibrary clears the "library" edge to the WafLibrary entity.
+func (m *SiteWafLibraryMutation) ClearLibrary() {
+	m.clearedlibrary = true
+	m.clearedFields[sitewaflibrary.FieldLibraryID] = struct{}{}
+}
+
+// LibraryCleared reports if the "library" edge to the WafLibrary entity was cleared.
+func (m *SiteWafLibraryMutation) LibraryCleared() bool {
+	return m.clearedlibrary
+}
+
+// LibraryIDs returns the "library" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LibraryID instead. It exists only for internal usage by the builders.
+func (m *SiteWafLibraryMutation) LibraryIDs() (ids []uint64) {
+	if id := m.library; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLibrary resets all changes to the "library" edge.
+func (m *SiteWafLibraryMutation) ResetLibrary() {
+	m.library = nil
+	m.clearedlibrary = false
+}
+
+// Where appends a list predicates to the SiteWafLibraryMutation builder.
+func (m *SiteWafLibraryMutation) Where(ps ...predicate.SiteWafLibrary) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SiteWafLibraryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SiteWafLibraryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SiteWafLibrary, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SiteWafLibraryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SiteWafLibraryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SiteWafLibrary).
+func (m *SiteWafLibraryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SiteWafLibraryMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.created_at != nil {
+		fields = append(fields, sitewaflibrary.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, sitewaflibrary.FieldUpdatedAt)
+	}
+	if m.site != nil {
+		fields = append(fields, sitewaflibrary.FieldSiteID)
+	}
+	if m.library != nil {
+		fields = append(fields, sitewaflibrary.FieldLibraryID)
+	}
+	if m.sort != nil {
+		fields = append(fields, sitewaflibrary.FieldSort)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SiteWafLibraryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case sitewaflibrary.FieldCreatedAt:
+		return m.CreatedAt()
+	case sitewaflibrary.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case sitewaflibrary.FieldSiteID:
+		return m.SiteID()
+	case sitewaflibrary.FieldLibraryID:
+		return m.LibraryID()
+	case sitewaflibrary.FieldSort:
+		return m.Sort()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SiteWafLibraryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case sitewaflibrary.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case sitewaflibrary.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case sitewaflibrary.FieldSiteID:
+		return m.OldSiteID(ctx)
+	case sitewaflibrary.FieldLibraryID:
+		return m.OldLibraryID(ctx)
+	case sitewaflibrary.FieldSort:
+		return m.OldSort(ctx)
+	}
+	return nil, fmt.Errorf("unknown SiteWafLibrary field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SiteWafLibraryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case sitewaflibrary.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case sitewaflibrary.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case sitewaflibrary.FieldSiteID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSiteID(v)
+		return nil
+	case sitewaflibrary.FieldLibraryID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLibraryID(v)
+		return nil
+	case sitewaflibrary.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SiteWafLibrary field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SiteWafLibraryMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort != nil {
+		fields = append(fields, sitewaflibrary.FieldSort)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SiteWafLibraryMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case sitewaflibrary.FieldSort:
+		return m.AddedSort()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SiteWafLibraryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case sitewaflibrary.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SiteWafLibrary numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SiteWafLibraryMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SiteWafLibraryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SiteWafLibraryMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown SiteWafLibrary nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SiteWafLibraryMutation) ResetField(name string) error {
+	switch name {
+	case sitewaflibrary.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case sitewaflibrary.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case sitewaflibrary.FieldSiteID:
+		m.ResetSiteID()
+		return nil
+	case sitewaflibrary.FieldLibraryID:
+		m.ResetLibraryID()
+		return nil
+	case sitewaflibrary.FieldSort:
+		m.ResetSort()
+		return nil
+	}
+	return fmt.Errorf("unknown SiteWafLibrary field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SiteWafLibraryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.site != nil {
+		edges = append(edges, sitewaflibrary.EdgeSite)
+	}
+	if m.library != nil {
+		edges = append(edges, sitewaflibrary.EdgeLibrary)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SiteWafLibraryMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case sitewaflibrary.EdgeSite:
+		if id := m.site; id != nil {
+			return []ent.Value{*id}
+		}
+	case sitewaflibrary.EdgeLibrary:
+		if id := m.library; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SiteWafLibraryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SiteWafLibraryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SiteWafLibraryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedsite {
+		edges = append(edges, sitewaflibrary.EdgeSite)
+	}
+	if m.clearedlibrary {
+		edges = append(edges, sitewaflibrary.EdgeLibrary)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SiteWafLibraryMutation) EdgeCleared(name string) bool {
+	switch name {
+	case sitewaflibrary.EdgeSite:
+		return m.clearedsite
+	case sitewaflibrary.EdgeLibrary:
+		return m.clearedlibrary
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SiteWafLibraryMutation) ClearEdge(name string) error {
+	switch name {
+	case sitewaflibrary.EdgeSite:
+		m.ClearSite()
+		return nil
+	case sitewaflibrary.EdgeLibrary:
+		m.ClearLibrary()
+		return nil
+	}
+	return fmt.Errorf("unknown SiteWafLibrary unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SiteWafLibraryMutation) ResetEdge(name string) error {
+	switch name {
+	case sitewaflibrary.EdgeSite:
+		m.ResetSite()
+		return nil
+	case sitewaflibrary.EdgeLibrary:
+		m.ResetLibrary()
+		return nil
+	}
+	return fmt.Errorf("unknown SiteWafLibrary edge %s", name)
+}
+
 // StreamMutation represents an operation that mutates the Stream nodes in the graph.
 type StreamMutation struct {
 	config
@@ -176009,9 +176696,9 @@ type WafRuleMutation struct {
 	name                 *string
 	enabled              *bool
 	action               *wafrule.Action
-	action_config        *biz.WAFActionConfig
-	matcher_groups       *[]biz.WAFGroup
-	appendmatcher_groups []biz.WAFGroup
+	action_config        *wafcore.ActionConfig
+	matcher_groups       *[]wafcore.Group
+	appendmatcher_groups []wafcore.Group
 	sort                 *int
 	addsort              *int
 	source               *wafrule.Source
@@ -176380,12 +177067,12 @@ func (m *WafRuleMutation) ResetAction() {
 }
 
 // SetActionConfig sets the "action_config" field.
-func (m *WafRuleMutation) SetActionConfig(bac biz.WAFActionConfig) {
-	m.action_config = &bac
+func (m *WafRuleMutation) SetActionConfig(wc wafcore.ActionConfig) {
+	m.action_config = &wc
 }
 
 // ActionConfig returns the value of the "action_config" field in the mutation.
-func (m *WafRuleMutation) ActionConfig() (r biz.WAFActionConfig, exists bool) {
+func (m *WafRuleMutation) ActionConfig() (r wafcore.ActionConfig, exists bool) {
 	v := m.action_config
 	if v == nil {
 		return
@@ -176396,7 +177083,7 @@ func (m *WafRuleMutation) ActionConfig() (r biz.WAFActionConfig, exists bool) {
 // OldActionConfig returns the old "action_config" field's value of the WafRule entity.
 // If the WafRule object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WafRuleMutation) OldActionConfig(ctx context.Context) (v biz.WAFActionConfig, err error) {
+func (m *WafRuleMutation) OldActionConfig(ctx context.Context) (v wafcore.ActionConfig, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldActionConfig is only allowed on UpdateOne operations")
 	}
@@ -176416,13 +177103,13 @@ func (m *WafRuleMutation) ResetActionConfig() {
 }
 
 // SetMatcherGroups sets the "matcher_groups" field.
-func (m *WafRuleMutation) SetMatcherGroups(bg []biz.WAFGroup) {
-	m.matcher_groups = &bg
+func (m *WafRuleMutation) SetMatcherGroups(w []wafcore.Group) {
+	m.matcher_groups = &w
 	m.appendmatcher_groups = nil
 }
 
 // MatcherGroups returns the value of the "matcher_groups" field in the mutation.
-func (m *WafRuleMutation) MatcherGroups() (r []biz.WAFGroup, exists bool) {
+func (m *WafRuleMutation) MatcherGroups() (r []wafcore.Group, exists bool) {
 	v := m.matcher_groups
 	if v == nil {
 		return
@@ -176433,7 +177120,7 @@ func (m *WafRuleMutation) MatcherGroups() (r []biz.WAFGroup, exists bool) {
 // OldMatcherGroups returns the old "matcher_groups" field's value of the WafRule entity.
 // If the WafRule object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WafRuleMutation) OldMatcherGroups(ctx context.Context) (v []biz.WAFGroup, err error) {
+func (m *WafRuleMutation) OldMatcherGroups(ctx context.Context) (v []wafcore.Group, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMatcherGroups is only allowed on UpdateOne operations")
 	}
@@ -176447,13 +177134,13 @@ func (m *WafRuleMutation) OldMatcherGroups(ctx context.Context) (v []biz.WAFGrou
 	return oldValue.MatcherGroups, nil
 }
 
-// AppendMatcherGroups adds bg to the "matcher_groups" field.
-func (m *WafRuleMutation) AppendMatcherGroups(bg []biz.WAFGroup) {
-	m.appendmatcher_groups = append(m.appendmatcher_groups, bg...)
+// AppendMatcherGroups adds w to the "matcher_groups" field.
+func (m *WafRuleMutation) AppendMatcherGroups(w []wafcore.Group) {
+	m.appendmatcher_groups = append(m.appendmatcher_groups, w...)
 }
 
 // AppendedMatcherGroups returns the list of values that were appended to the "matcher_groups" field in this mutation.
-func (m *WafRuleMutation) AppendedMatcherGroups() ([]biz.WAFGroup, bool) {
+func (m *WafRuleMutation) AppendedMatcherGroups() ([]wafcore.Group, bool) {
 	if len(m.appendmatcher_groups) == 0 {
 		return nil, false
 	}
@@ -176773,14 +177460,14 @@ func (m *WafRuleMutation) SetField(name string, value ent.Value) error {
 		m.SetAction(v)
 		return nil
 	case wafrule.FieldActionConfig:
-		v, ok := value.(biz.WAFActionConfig)
+		v, ok := value.(wafcore.ActionConfig)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetActionConfig(v)
 		return nil
 	case wafrule.FieldMatcherGroups:
-		v, ok := value.([]biz.WAFGroup)
+		v, ok := value.([]wafcore.Group)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -8553,6 +8553,8 @@ export type cdnservicev1_Site = {
   updatedAt: undefined | wellKnownTimestamp;
   userId?: string;
   userPackageId?: string;
+  // WAF 防护 tab; absent means the WAF is off for the site. / §9.14, M7-10
+  waf?: cdnservicev1_SiteWaf;
 };
 
 export type cdnservicev1_SiteStatus =
@@ -8803,6 +8805,63 @@ export type cdnservicev1_SiteCCException = {
   action: string | undefined;
   conditions: cdnservicev1_CcCondition[] | undefined;
   name: string | undefined;
+};
+
+// The website WAF tab: master switch, the mode of each built-in module, the rule libraries the
+// site selects (run in the order given), its own allow rules and the automatic ban. / §9.14, M7-10
+export type cdnservicev1_SiteWaf = {
+  // Run before the libraries; every rule's action is pass. At most 100.
+  allow: cdnservicev1_WafRule[] | undefined;
+  // Automatic ban of an address that keeps hitting the WAF: window, threshold and ban time.
+  autoBanEnabled: boolean | undefined;
+  autoBanSeconds: number | undefined;
+  autoBanThreshold: number | undefined;
+  autoBanWindowSeconds: number | undefined;
+  // Turning it on needs the package's WAF permission; a package that loses it turns this off. / R-WAF-02
+  enabled: boolean | undefined;
+  libraryIds: string[] | undefined;
+  // Module id (sqli, xss, file_upload, file_include, cmd_injection, java_code, java_deserialization,
+  // php_code, php_deserialization, ssti) to disabled, observe or protect; a module left out protects.
+  modules: { [key: string]: string } | undefined;
+};
+
+export type cdnservicev1_WafRule = {
+  // pass, observe or protect.
+  action: string | undefined;
+  actionConfig: cdnservicev1_WafActionConfig | undefined;
+  enable: boolean | undefined;
+  // Empty on a manual rule that is new: the server numbers it m1, m2, …
+  id: string | undefined;
+  // "或".
+  matcherGroups: cdnservicev1_WafGroup[] | undefined;
+  name: string | undefined;
+  // MANUAL or SUBSCRIPTION.
+  source: string | undefined;
+};
+
+export type cdnservicev1_WafActionConfig = {
+  // Required for 301, 302 and 307.
+  location: string | undefined;
+  // 403, 404, 444, 301, 302 or 307 for protect; 0 means 403.
+  status: number | undefined;
+};
+
+export type cdnservicev1_WafGroup = {
+  // "且".
+  matcher: cdnservicev1_WafCondition[] | undefined;
+};
+
+export type cdnservicev1_WafCondition = {
+  // host, scheme, method, uri, path, header, arg, cookie, body, ip, country, province, city, isp, asn,
+  // tls_fingerprint, date, time, weekday.
+  field: string | undefined;
+  // Header, parameter or cookie name; empty for the other fields.
+  key: string | undefined;
+  op: string | undefined;
+  // lower, url_decode, length (last).
+  transform: string[] | undefined;
+  // One value, or a list for in and in_cidr; empty for exists and not_exists.
+  value: string[] | undefined;
 };
 
 export type cdnservicev1_GetSiteRequest = {
@@ -10728,45 +10787,6 @@ export type cdnservicev1_WafLibrary = {
   // Sites using it: the caller's own on the user portal, all on the admin portal.
   usedBySites: string | undefined;
   userId?: string;
-};
-
-export type cdnservicev1_WafRule = {
-  // pass, observe or protect.
-  action: string | undefined;
-  actionConfig: cdnservicev1_WafActionConfig | undefined;
-  enable: boolean | undefined;
-  // Empty on a manual rule that is new: the server numbers it m1, m2, …
-  id: string | undefined;
-  // "或".
-  matcherGroups: cdnservicev1_WafGroup[] | undefined;
-  name: string | undefined;
-  // MANUAL or SUBSCRIPTION.
-  source: string | undefined;
-};
-
-export type cdnservicev1_WafActionConfig = {
-  // Required for 301, 302 and 307.
-  location: string | undefined;
-  // 403, 404, 444, 301, 302 or 307 for protect; 0 means 403.
-  status: number | undefined;
-};
-
-export type cdnservicev1_WafGroup = {
-  // "且".
-  matcher: cdnservicev1_WafCondition[] | undefined;
-};
-
-export type cdnservicev1_WafCondition = {
-  // host, scheme, method, uri, path, header, arg, cookie, body, ip, country, province, city, isp, asn,
-  // tls_fingerprint, date, time, weekday.
-  field: string | undefined;
-  // Header, parameter or cookie name; empty for the other fields.
-  key: string | undefined;
-  op: string | undefined;
-  // lower, url_decode, length (last).
-  transform: string[] | undefined;
-  // One value, or a list for in and in_cidr; empty for exists and not_exists.
-  value: string[] | undefined;
 };
 
 export type cdnservicev1_GetWafLibraryRequest = {

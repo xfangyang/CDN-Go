@@ -179,7 +179,11 @@ func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.S
 	httpEnabled, httpsEnabled := row.HTTPEnabled, row.HTTPSEnabled
 	advanced := biz.SiteAdvancedDTO(advancedSettings(settings))
 	advanced.AccessLog = biz.SiteAccessLogDTO(settings.Log)
-	return &pb.Site{
+	wafIDs, err := siteWAFLibraryIDs(ctx, c, row.ID)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.Site{Waf: biz.SiteWAFDTO(siteWAFSettings(settings), wafIDs),
 		Id: row.ID, UserId: &userID, UserPackageId: &packageID, GroupId: row.GroupID, AclId: row.ACLID, Cc: biz.SiteCCDTO(siteCCSettings(settings), biz.SiteCCRefs{Group: ptrValue(row.CcGroupID), SwitchGroup: ptrValue(row.CcSwitchGroupID)}), Status: status,
 		DisableReasons: reasons, Domains: domains, HttpEnabled: &httpEnabled, HttpPorts: toUint32s(row.HTTPPorts),
 		HttpsEnabled: &httpsEnabled, HttpsPorts: toUint32s(row.HTTPSPorts), CertificateId: &certificate,
@@ -190,6 +194,11 @@ func (r *SiteRepo) dto(ctx context.Context, c *ent.Client, row *ent.Site) (*pb.S
 
 // recordSiteConfig publishes to every node the package is placed on. / R-SITE-08
 func (r *SiteRepo) recordSiteConfig(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage, siteID uint64, reason string, now time.Time) error {
+	return recordSiteConfigTx(ctx, tx, pkg, siteID, reason, now)
+}
+
+// recordSiteConfigTx is recordSiteConfig for callers that are not a SiteRepo (a rule library edit).
+func recordSiteConfigTx(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage, siteID uint64, reason string, now time.Time) error {
 	placement, err := readPackageConfigPlacement(ctx, tx.Client(), pkg, now)
 	if err != nil {
 		return err
@@ -301,6 +310,7 @@ func siteUsageRoots(ctx context.Context, c *ent.Client, owner, packageID, except
 		if settings, err := siteSettings(row); err == nil {
 			usage.WebSocket = usage.WebSocket || advancedSettings(settings).WebSocket
 			usage.HTTP3 = usage.HTTP3 || httpsSettings(settings).HTTP3
+			usage.WAF = usage.WAF || siteWAFSettings(settings).Enabled
 		}
 	}
 	usage.RootDomains = uint64(len(roots))
@@ -479,7 +489,15 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 	if ccRefs.Group != 0 {
 		storedCC = &ccSettings
 	}
-	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https, Advanced: &advanced, Log: accessLog, CC: storedCC})
+	wafSettings, wafIDs, err := biz.NormalizeSiteWAF(d.Waf)
+	if err != nil {
+		return nil, err
+	}
+	var storedWAF *biz.SiteWAFSettings
+	if !wafSettings.Zero() {
+		storedWAF = &wafSettings
+	}
+	settings, err := encodeSettings(biz.SiteSettings{Origin: origin, Cache: cache, HTTPS: &https, Advanced: &advanced, Log: accessLog, CC: storedCC, WAF: storedWAF})
 	if err != nil {
 		return nil, err
 	}
@@ -502,6 +520,9 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 			return err
 		}
 		if err = r.checkSiteCC(ctx, tx, ccRefs, pkg, uint64(owner)); err != nil {
+			return err
+		}
+		if err = checkSiteWAF(ctx, tx.Client(), pkg, wafSettings, wafIDs, uint64(owner)); err != nil {
 			return err
 		}
 		if err = r.checkQuota(ctx, tx, pkg, 0, siteDomainNames(domains), ports); err != nil {
@@ -529,6 +550,9 @@ func (r *SiteRepo) Create(ctx context.Context, ownerScope uint32, d *pb.Site) (*
 			if row, err = r.ensureCCKey(ctx, tx.Client(), row); err != nil {
 				return err
 			}
+		}
+		if err = writeSiteWAFLibraries(ctx, tx, row.ID, wafIDs); err != nil {
+			return err
 		}
 		if err = r.insertDomains(ctx, tx, row.ID, domains); err != nil {
 			return err
@@ -576,6 +600,8 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 			httpsIn = biz.SiteHTTPSDTO(*settings.HTTPS)
 		}
 		update := tx.Site.UpdateOneID(row.ID)
+		var wafIDs []uint64
+		wafChanged := false
 		oldPkg := pkg
 		for _, path := range req.GetUpdateMask().GetPaths() {
 			switch path {
@@ -669,6 +695,20 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 					}
 					update.SetCcKeyCiphertext(sealed)
 				}
+			case "waf":
+				waf, ids, err := biz.NormalizeSiteWAF(req.Data.GetWaf())
+				if err != nil {
+					return err
+				}
+				if err = checkSiteWAF(ctx, tx.Client(), pkg, waf, ids, row.UserID); err != nil {
+					return err
+				}
+				if waf.Zero() {
+					settings.WAF = nil
+				} else {
+					settings.WAF = &waf
+				}
+				wafIDs, wafChanged = ids, true
 			case "remark":
 				if len(req.Data.GetRemark()) > 255 {
 					return biz.SiteError("INVALID_REQUEST")
@@ -722,6 +762,9 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 			if err = r.checkSiteCC(ctx, tx, siteCCRefs(row), pkg, row.UserID); err != nil {
 				return err
 			}
+			if err = checkSiteWAF(ctx, tx.Client(), pkg, siteWAFSettings(settings), nil, row.UserID); err != nil {
+				return err
+			}
 		}
 		if moved || http3Added {
 			if err = checkSiteHTTP3(pkg, https); err != nil {
@@ -748,6 +791,11 @@ func (r *SiteRepo) Update(ctx context.Context, ownerScope uint32, req *pb.Update
 			SetHTTPSPorts(ports.HTTPSPorts).SetSettings(raw).SetRevision(row.Revision + 1).SetUpdatedAt(now).Save(ctx)
 		if err != nil {
 			return err
+		}
+		if wafChanged {
+			if err = writeSiteWAFLibraries(ctx, tx, row.ID, wafIDs); err != nil {
+				return err
+			}
 		}
 		if err = r.recordSiteConfig(ctx, tx, pkg, row.ID, "SITE_UPDATED", now); err != nil {
 			return err

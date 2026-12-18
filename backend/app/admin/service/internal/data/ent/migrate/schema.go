@@ -5287,6 +5287,47 @@ var (
 			},
 		},
 	}
+	// CdnSiteWafLibraryColumns holds the columns for the "cdn_site_waf_library" table.
+	CdnSiteWafLibraryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "sort", Type: field.TypeInt, Default: 0},
+		{Name: "site_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "library_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnSiteWafLibraryTable holds the schema information for the "cdn_site_waf_library" table.
+	CdnSiteWafLibraryTable = &schema.Table{
+		Name:       "cdn_site_waf_library",
+		Columns:    CdnSiteWafLibraryColumns,
+		PrimaryKey: []*schema.Column{CdnSiteWafLibraryColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_site_waf_library_cdn_site_site",
+				Columns:    []*schema.Column{CdnSiteWafLibraryColumns[4]},
+				RefColumns: []*schema.Column{CdnSiteColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "cdn_site_waf_library_cdn_waf_library_library",
+				Columns:    []*schema.Column{CdnSiteWafLibraryColumns[5]},
+				RefColumns: []*schema.Column{CdnWafLibraryColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "sitewaflibrary_site_id_library_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnSiteWafLibraryColumns[4], CdnSiteWafLibraryColumns[5]},
+			},
+			{
+				Name:    "sitewaflibrary_library_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnSiteWafLibraryColumns[5]},
+			},
+		},
+	}
 	// CdnStreamColumns holds the columns for the "cdn_stream" table.
 	CdnStreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -6766,6 +6807,7 @@ var (
 		CdnSiteDefaultTable,
 		CdnSiteDomainTable,
 		CdnSiteGroupTable,
+		CdnSiteWafLibraryTable,
 		CdnStreamTable,
 		CdnStreamDefaultTable,
 		CdnStreamGroupTable,
@@ -7465,6 +7507,11 @@ func init() {
 	}
 	CdnSiteGroupTable.Annotation = &entsql.Annotation{
 		Table: "cdn_site_group",
+	}
+	CdnSiteWafLibraryTable.ForeignKeys[0].RefTable = CdnSiteTable
+	CdnSiteWafLibraryTable.ForeignKeys[1].RefTable = CdnWafLibraryTable
+	CdnSiteWafLibraryTable.Annotation = &entsql.Annotation{
+		Table: "cdn_site_waf_library",
 	}
 	CdnStreamTable.ForeignKeys[0].RefTable = CdnUserPackageTable
 	CdnStreamTable.ForeignKeys[1].RefTable = CdnStreamGroupTable

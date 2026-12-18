@@ -19,6 +19,8 @@ func ScopedSchema(category string) (configvalue.Schema, error) {
 		return resourcelimit.Fields, nil
 	case "FIREWALL_CC":
 		return firewallsetting.Fields, nil
+	case "FIREWALL_WAF":
+		return firewallsetting.WAFFields, nil
 	case "ERROR_PAGE":
 		fields := configvalue.Schema{}
 		for _, name := range configbundle.PageNames {
@@ -68,6 +70,11 @@ func ResolveScoped(category string, layers ...map[string]json.RawMessage) (map[s
 	}
 	if category == "FIREWALL_CC" {
 		if _, e = firewallsetting.Resolve(layers...); e != nil {
+			return nil, nil, ConfigError("INVALID_VALUE")
+		}
+	}
+	if category == "FIREWALL_WAF" {
+		if _, e = firewallsetting.ResolveWAF(layers...); e != nil {
 			return nil, nil, ConfigError("INVALID_VALUE")
 		}
 	}

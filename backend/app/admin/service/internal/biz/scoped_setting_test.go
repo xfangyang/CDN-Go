@@ -49,3 +49,30 @@ func TestM309ScopedContracts(t *testing.T) {
 	require.Error(t, fields[0].Check([]byte{'"', 255, '"'}))
 	require.NoError(t, fields[0].Check(configvalue.Raw("")))
 }
+
+// M7-10 / §9.14 / R-CFG-01: 全局 WAF 配置 is a scoped category with the recommended defaults; a lower
+// layer overrides a field, and a value outside its range is refused.
+func TestM710ScopedWAFSetting(t *testing.T) {
+	effective, origins, err := ResolveScoped("FIREWALL_WAF", map[string]json.RawMessage{"limits": json.RawMessage(`{"json_depth":32}`)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var limits map[string]int
+	if err = json.Unmarshal(effective["limits"], &limits); err != nil {
+		t.Fatal(err)
+	}
+	if limits["json_depth"] != 32 || limits["scan_bytes"] != 16777216 || len(limits) != 10 || string(effective["enabled"]) != "true" {
+		t.Fatalf("effective %v", effective)
+	}
+	if origins["limits.json_depth"] != 0 || origins["limits.scan_bytes"] != -1 {
+		t.Fatalf("origins %v", origins)
+	}
+	if err = ValidateSettingScope("FIREWALL_WAF", "NODE", 5); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{`{"limits":{"json_depth":0}}`, `{"limits":{"nope":1}}`, `{"enabled":"yes"}`} {
+		if _, _, err = ResolveScoped("FIREWALL_WAF", map[string]json.RawMessage{"x": json.RawMessage(bad)}); err == nil {
+			t.Errorf("%s must be refused", bad)
+		}
+	}
+}

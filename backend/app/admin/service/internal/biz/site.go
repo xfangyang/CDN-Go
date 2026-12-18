@@ -64,6 +64,12 @@ func SiteError(reason string) error {
 		return kerrors.BadRequest("SITE_"+reason, "回源超时或回源 SSL 协议无效：连接超时不超过 75 秒，回源超时不超过 3600 秒，协议只能是 TLSv1、TLSv1.1、TLSv1.2、TLSv1.3")
 	case "INVALID_HEALTH_CHECK":
 		return kerrors.BadRequest("SITE_"+reason, "健康检查设置无效：路径须以 / 开头且不含空格，检查域名须为有效域名，有效状态码为 100 到 599，最多 16 个")
+	case SiteWAFNotAllowed:
+		return kerrors.Forbidden("SITE_"+reason, "当前网站使用的套餐没有 WAF 防护权限")
+	case "INVALID_WAF":
+		return kerrors.BadRequest("SITE_"+reason, "WAF 防护设置无效：内置模块只能是关闭、观察或防护，规则库不能重复且最多 20 个")
+	case "WAF_LIBRARY_UNAVAILABLE":
+		return kerrors.BadRequest("SITE_"+reason, "所选 WAF 规则库不存在或不能使用")
 	case "INVALID_ACCESS_LOG":
 		return kerrors.BadRequest("SITE_"+reason, "访问日志设置无效：请求体记录上限为 1 到 64 KB")
 	default:

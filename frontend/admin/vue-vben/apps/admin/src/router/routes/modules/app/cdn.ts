@@ -283,6 +283,16 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'config/waf',
+        name: 'CdnConfigWaf',
+        component: () => import('#/views/app/cdn/config/waf/index.vue'),
+        meta: {
+          title: $t('scoped.waf'),
+          icon: 'lucide:shield-check',
+          authority: ['cdn:config:view'],
+        },
+      },
+      {
         path: 'config/error-pages',
         name: 'CdnConfigErrorPages',
         component: () => import('#/views/app/cdn/config/error-pages/index.vue'),

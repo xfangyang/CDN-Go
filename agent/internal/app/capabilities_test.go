@@ -1,6 +1,8 @@
 package app
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -18,5 +20,39 @@ func TestM603HTTP3Capability(t *testing.T) {
 	caps := siteCapabilities(true, "config.apply.v1")
 	if !slices.Contains(caps, configbundle.HTTP3Capability) || caps[0] != "config.apply.v1" || !slices.Contains(caps, configbundle.OriginHealthCapability) {
 		t.Fatal("capabilities", caps)
+	}
+}
+
+// M7-10: every Agent runs the WAF; the SQL injection and XSS checks also need libinjection in the runtime.
+func TestM710WAFCapabilities(t *testing.T) {
+	libinjectionReady.Store(false)
+	caps := siteCapabilities(false, "config.apply.v1")
+	if !slices.Contains(caps, configbundle.WAFCapability) || slices.Contains(caps, configbundle.WAFLibinjectionCapability) {
+		t.Fatal("WAF without libinjection", caps)
+	}
+	libinjectionReady.Store(true)
+	defer libinjectionReady.Store(false)
+	if !slices.Contains(siteCapabilities(false), configbundle.WAFLibinjectionCapability) {
+		t.Fatal("libinjection is reported once the runtime has it")
+	}
+	home := t.TempDir()
+	binary := filepath.Join(home, "nginx", "sbin", "openresty")
+	if err := os.MkdirAll(filepath.Dir(binary), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(binary, []byte("x"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if hasLibinjection(binary) {
+		t.Fatal("no library yet")
+	}
+	if err := os.MkdirAll(filepath.Join(home, "lib"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(home, "lib", "libinjection.so.4"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if !hasLibinjection(binary) || hasLibinjection(filepath.Join(home, "missing")) {
+		t.Fatal("library detection")
 	}
 }

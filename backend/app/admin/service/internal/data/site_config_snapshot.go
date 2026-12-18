@@ -161,6 +161,7 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 	certs := map[uint64][]byte{}
 	usedCerts := []uint64{}
 	required := []string{}
+	libraryCache, usedLibraries := map[uint64]*configbundle.WAFLibrary{}, map[uint64]bool{}
 	for _, row := range rows {
 		hosts, err := siteDomains(ctx, c, row.ID)
 		if err != nil {
@@ -173,6 +174,11 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 		policy, ok := siteBundlePolicy(row, hosts, settings)
 		if ok && row.ACLID != nil {
 			if policy.ACL, err = siteACLPolicy(ctx, c, *row.ACLID); err != nil {
+				return nil, err
+			}
+		}
+		if ok {
+			if policy.WAF, err = siteWAFPolicy(ctx, c, row, settings, libraryCache); err != nil {
 				return nil, err
 			}
 		}
@@ -230,6 +236,12 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 		}
 		placed = append(placed, raw)
 		required = append(required, siteRequired...)
+		if policy.WAF != nil {
+			for _, id := range policy.WAF.Libraries {
+				n, _ := strconv.ParseUint(id, 10, 64)
+				usedLibraries[n] = true
+			}
+		}
 		if policy.CertificateID != "" && !slices.Contains(usedCerts, row.CertificateID) {
 			usedCerts = append(usedCerts, row.CertificateID)
 		}
@@ -245,6 +257,18 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 	}
 	for _, raw := range placed {
 		b.Sites = append(b.Sites, raw)
+	}
+	libraryIDs := make([]uint64, 0, len(usedLibraries))
+	for id := range usedLibraries {
+		libraryIDs = append(libraryIDs, id)
+	}
+	slices.Sort(libraryIDs)
+	for _, id := range libraryIDs {
+		raw, err := json.Marshal(libraryCache[id])
+		if err != nil {
+			return nil, err
+		}
+		b.WAFLibraries = append(b.WAFLibraries, raw)
 	}
 	slices.Sort(usedCerts)
 	for _, id := range usedCerts {

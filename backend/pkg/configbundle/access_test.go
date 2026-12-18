@@ -6,6 +6,9 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"cdn-go/pkg/firewallsetting"
+	"cdn-go/pkg/wafcore"
 )
 
 func okCondition() Condition {
@@ -213,4 +216,141 @@ func tooManyAddresses() []string {
 		out[i] = "10." + strconv.Itoa(i/250) + "." + strconv.Itoa(i%250) + ".1"
 	}
 	return out
+}
+
+func okWAFRule(id string) wafcore.Rule {
+	return wafcore.Rule{ID: id, Name: "r" + id, Action: "observe",
+		MatcherGroups: []wafcore.Group{{Matcher: []wafcore.Condition{{Field: "path", Op: "eq", Value: wafcore.Value{"/x"}}}}}}
+}
+
+// M7-10 / §9.14: a site's WAF section is checked with the shared contract; a bundle that carries a
+// WAF section, a library or `firewall.waf` needs the node capability, and SQL injection or XSS
+// detection also needs libinjection on the node.
+func TestM710SiteWAFPolicy(t *testing.T) {
+	good := WAFPolicy{Enabled: true, Modules: map[string]string{"sqli": "observe", "xss": "disabled"}, Libraries: []string{"7", "8"},
+		AutoBan: &wafcore.AutoBan{Enabled: true, WindowSeconds: 60, Threshold: 20, BanSeconds: 600}}
+	if err := good.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	for name, mutate := range map[string]func(*WAFPolicy){
+		"unknown module":    func(p *WAFPolicy) { p.Modules["nope"] = "protect" },
+		"unknown mode":      func(p *WAFPolicy) { p.Modules["sqli"] = "block" },
+		"duplicate library": func(p *WAFPolicy) { p.Libraries = []string{"7", "7"} },
+		"bad library id":    func(p *WAFPolicy) { p.Libraries = []string{"x"} },
+		"too many": func(p *WAFPolicy) {
+			p.Libraries = nil
+			for i := 1; i <= MaxWAFSiteLibraries+1; i++ {
+				p.Libraries = append(p.Libraries, strconv.Itoa(i))
+			}
+		},
+		"allow must pass": func(p *WAFPolicy) { p.Allow = []wafcore.Rule{okWAFRule("1")} },
+		"ban out of range": func(p *WAFPolicy) {
+			p.AutoBan = &wafcore.AutoBan{Enabled: true, WindowSeconds: 1, Threshold: 1, BanSeconds: 1}
+		},
+	} {
+		p := good
+		p.Modules = map[string]string{"sqli": "observe", "xss": "disabled"}
+		mutate(&p)
+		if p.Validate() == nil {
+			t.Errorf("%s must be refused", name)
+		}
+	}
+	allow := okWAFRule("1")
+	allow.Action = "pass"
+	withAllow := WAFPolicy{Enabled: true, Allow: []wafcore.Rule{allow}}
+	if err := withAllow.Validate(); err != nil {
+		t.Fatal("an allow rule is a pass rule:", err)
+	}
+	if !good.NeedsLibinjection() || (WAFPolicy{Enabled: true, Modules: map[string]string{"sqli": "disabled", "xss": "disabled"}}).NeedsLibinjection() ||
+		(WAFPolicy{Enabled: false}).NeedsLibinjection() {
+		t.Fatal("libinjection need")
+	}
+}
+
+func TestM710WAFBundleCapabilitiesAndLibraries(t *testing.T) {
+	site := l2TestSite()
+	waf := WAFPolicy{Enabled: true, Modules: map[string]string{"sqli": "disabled", "xss": "disabled"}, Libraries: []string{"7"}}
+	site.WAF = &waf
+	raw := marshalTest(t, site)
+	if _, err := ParseV2Site(raw); err != nil {
+		t.Fatal(err)
+	}
+	b := l2TestBundle()
+	b.Sites = []json.RawMessage{raw}
+	if err := b.Validate(); err == nil {
+		t.Fatal("a library the site selects must be in the bundle")
+	}
+	library := WAFLibrary{ID: "7", Name: "L", Rules: []wafcore.Rule{okWAFRule("1")}}
+	b.WAFLibraries = []json.RawMessage{marshalTest(t, library)}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	caps := RequiredCapabilities(b)
+	if !slices.Contains(caps, WAFCapability) || slices.Contains(caps, WAFLibinjectionCapability) {
+		t.Fatal("capabilities", caps)
+	}
+	waf.Modules = nil
+	b.Sites = []json.RawMessage{marshalTest(t, site)}
+	if caps = RequiredCapabilities(b); !slices.Contains(caps, WAFLibinjectionCapability) {
+		t.Fatal("sqli and xss need libinjection", caps)
+	}
+	// An unused library, a duplicate and a malformed one are refused.
+	b.WAFLibraries = append(b.WAFLibraries, marshalTest(t, library))
+	if b.Validate() == nil {
+		t.Fatal("duplicate library")
+	}
+	b.WAFLibraries = []json.RawMessage{marshalTest(t, library), json.RawMessage(`{"id":"8","name":"","rules":[]}`)}
+	if b.Validate() == nil {
+		t.Fatal("malformed library")
+	}
+	// A bundle without the WAF asks nothing of the node.
+	plain := l2TestBundle()
+	plain.Sites = []json.RawMessage{marshalTest(t, l2TestSite())}
+	if slices.Contains(RequiredCapabilities(plain), WAFCapability) {
+		t.Fatal("no WAF, no capability")
+	}
+	// firewall.waf alone needs it too.
+	plain.Firewall = map[string]json.RawMessage{"waf": marshalTest(t, mustWAFGlobal(t))}
+	if err := plain.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(RequiredCapabilities(plain), WAFCapability) {
+		t.Fatal("firewall.waf needs the capability")
+	}
+}
+
+func mustWAFGlobal(t *testing.T) firewallsetting.WAF {
+	t.Helper()
+	w, err := firewallsetting.ResolveWAF()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return w
+}
+
+// M7-10 / §9.14: the global WAF section is a resolved value with the default limits.
+func TestM710FirewallWAFSection(t *testing.T) {
+	w := mustWAFGlobal(t)
+	if !w.Enabled || w.Limits.ParamChecks != 1024 || w.Limits.RequestChecks != 4096 || w.Limits.Detections != 8192 || w.Limits.JSONFields != 512 ||
+		w.Limits.JSONTotal != 8192 || w.Limits.JSONDepth != 64 || w.Limits.JSONItemBytes != 262144 || w.Limits.JSONBodyBytes != 1048576 ||
+		w.Limits.FormFields != 128 || w.Limits.ScanBytes != 16777216 {
+		t.Fatalf("defaults %+v", w)
+	}
+	if err := ValidateFirewall(map[string]json.RawMessage{"waf": marshalTest(t, w)}); err != nil {
+		t.Fatal(err)
+	}
+	w.Limits.JSONDepth = 0
+	if ValidateFirewall(map[string]json.RawMessage{"waf": marshalTest(t, w)}) == nil {
+		t.Fatal("a zero limit switches the check off and is refused")
+	}
+	if ValidateFirewall(map[string]json.RawMessage{"waf": json.RawMessage(`{"enabled":true}`)}) == nil {
+		t.Fatal("limits are required")
+	}
+	off, err := firewallsetting.ResolveWAF(map[string]json.RawMessage{"enabled": json.RawMessage(`false`), "limits": json.RawMessage(`{"json_depth":10}`)})
+	if err != nil || off.Enabled || off.Limits.JSONDepth != 10 {
+		t.Fatal("override", off, err)
+	}
+	if _, err := firewallsetting.ResolveWAF(map[string]json.RawMessage{"limits": json.RawMessage(`{"json_depth":0}`)}); err == nil {
+		t.Fatal("zero refused")
+	}
 }

@@ -30,6 +30,7 @@ import (
 	"regexp"
 	"runtime"
 	"sort"
+	"sync/atomic"
 	"time"
 )
 
@@ -124,6 +125,20 @@ func (s banSink) Send(ctx context.Context, bans []ipsetban.Event) error {
 	return err
 }
 
+// libinjectionReady says whether the runtime package carries libinjection, which the WAF needs for
+// SQL injection and XSS detection; set once at start-up. / M7-10
+var libinjectionReady atomic.Bool
+
+// hasLibinjection looks for the shared library where the node's Lua loads it from.
+func hasLibinjection(binary string) bool {
+	home, err := apply.RuntimeHome(binary)
+	if err != nil {
+		return false
+	}
+	info, err := os.Stat(filepath.Join(home, "lib", "libinjection.so.4"))
+	return err == nil && info.Mode().IsRegular()
+}
+
 // siteCapabilities lists what this Agent renders; HTTP/3 only with a QUIC build.
 func siteCapabilities(http3 bool, base ...string) []string {
 	if kernelBans {
@@ -132,7 +147,11 @@ func siteCapabilities(http3 bool, base ...string) []string {
 	out := append(base, configbundle.L2Capability, configbundle.PackageConnectionLimitCapability,
 		configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability,
 		configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.OriginTuningCapability,
-		configbundle.SiteTLSCapability, configbundle.StreamCapability, configbundle.SiteAccessControlCapability, firewallsetting.Capability)
+		configbundle.SiteTLSCapability, configbundle.StreamCapability, configbundle.SiteAccessControlCapability, firewallsetting.Capability,
+		configbundle.WAFCapability)
+	if libinjectionReady.Load() {
+		out = append(out, configbundle.WAFLibinjectionCapability)
+	}
 	if http3 {
 		out = append(out, configbundle.HTTP3Capability)
 	}
@@ -142,6 +161,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	if err = a.Config.Validate(); err != nil {
 		return err
 	}
+	libinjectionReady.Store(hasLibinjection(a.Config.OpenRestyBinary))
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		return fmt.Errorf("AGENT_SUPPORTED_PLATFORM_REQUIRED")
 	}
