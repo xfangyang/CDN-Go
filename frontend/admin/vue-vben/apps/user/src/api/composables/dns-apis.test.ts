@@ -15,6 +15,14 @@ describe('user DNS API credentials', () => {
       'login_token',
       'contact_email',
     ]);
+    // M7-12: second-batch providers.
+    expect(userDNSCredentialKeys('dnsla')).toEqual(['api_id', 'api_secret']);
+    expect(userDNSCredentialKeys('dns51')).toEqual(['api_key', 'api_secret']);
+    expect(userDNSCredentialKeys('dnscom')).toEqual(['api_key', 'api_secret']);
+    expect(userDNSCredentialKeys('jdcloud')).toEqual([
+      'access_key_id',
+      'access_key_secret',
+    ]);
     expect(userDNSCredentialKeys('unknown')).toEqual([]);
   });
 

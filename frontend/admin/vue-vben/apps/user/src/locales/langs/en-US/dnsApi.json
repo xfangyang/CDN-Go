@@ -17,7 +17,11 @@
     "dnspod": "DNSPod (Tencent Cloud)",
     "dnspod_intl": "DNSPod International",
     "huaweicloud": "Huawei Cloud",
-    "cloudflare": "Cloudflare"
+    "cloudflare": "Cloudflare",
+    "dnsla": "DNSLA",
+    "dns51": "51DNS",
+    "dnscom": "DNS.COM",
+    "jdcloud": "JD Cloud"
   },
   "mode": {
     "api": "API key",
@@ -33,6 +37,9 @@
     "login_token": "Login token",
     "access_key": "Access key",
     "api_token": "API token",
+    "api_id": "API ID",
+    "api_key": "API key",
+    "api_secret": "API secret",
     "contact_email": "Contact email"
   }
 }

@@ -18,6 +18,10 @@ func TestM402CredentialAndDomainPolicy(t *testing.T) {
 		{"dnspod_intl", `{"credentials":{"login_token":"0,FAKE_M402_TOKEN"},"contact_email":"m402@example.invalid"}`},
 		{"huaweicloud", `{"credentials":{"access_key":"FAKE_M402_ID","secret_key":"FAKE_M402_SECRET"}}`},
 		{"cloudflare", `{"credentials":{"api_token":"FAKE_M402_SECRET"}}`},
+		{"dnsla", `{"credentials":{"api_id":"FAKE_M712_ID","api_secret":"FAKE_M402_SECRET"}}`},
+		{"dns51", `{"credentials":{"api_key":"FAKE_M712_KEY","api_secret":"FAKE_M402_SECRET"}}`},
+		{"dnscom", `{"credentials":{"api_key":"FAKE_M712_KEY","api_secret":"FAKE_M402_SECRET"}}`},
+		{"jdcloud", `{"credentials":{"access_key_id":"FAKE_M712_ID","access_key_secret":"FAKE_M402_SECRET"}}`},
 	} {
 		t.Run(test.provider+test.raw[:14], func(t *testing.T) {
 			v, e := ParseDNSCredentials(test.provider, test.raw)

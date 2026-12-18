@@ -90,6 +90,26 @@ func New(c Config) (Provider, error) {
 			return nil, failure(c.Provider, "New", Invalid, "CREDENTIALS")
 		}
 		d = &cloudflare{w: w, token: credentials["api_token"]}
+	case "dnsla":
+		if !has(c, "api_id", "api_secret") {
+			return nil, failure(c.Provider, "New", Invalid, "CREDENTIALS")
+		}
+		d = &dnsla{w: w, id: credentials["api_id"], secret: credentials["api_secret"]}
+	case "dns51":
+		if !has(c, "api_key", "api_secret") {
+			return nil, failure(c.Provider, "New", Invalid, "CREDENTIALS")
+		}
+		d = newDNS51(w, credentials["api_key"], credentials["api_secret"])
+	case "dnscom":
+		if !has(c, "api_key", "api_secret") {
+			return nil, failure(c.Provider, "New", Invalid, "CREDENTIALS")
+		}
+		d = newDNSCom(w, credentials["api_key"], credentials["api_secret"])
+	case "jdcloud":
+		if !has(c, "access_key_id", "access_key_secret") {
+			return nil, failure(c.Provider, "New", Invalid, "CREDENTIALS")
+		}
+		d = &jdcloud{w: w, key: credentials["access_key_id"], secret: credentials["access_key_secret"]}
 	default:
 		return nil, failure("", "New", Unsupported, "PROVIDER")
 	}

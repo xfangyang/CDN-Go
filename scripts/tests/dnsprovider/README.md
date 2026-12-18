@@ -1,6 +1,6 @@
 # DNS 服务商手工定向验证
 
-M4-01；五个入口分别为 `aliyun.sh`、`dnspod.sh`、`dnspod_intl.sh`、`huaweicloud.sh`、`cloudflare.sh`。共用 `backend/tools/dnsproviderprobe`，使用仓库固定 Go 1.26.4。默认 `check` 只执行凭据校验、FindZone、该 zone 允许线路和记录列表；不写 DNS。
+M4-01；五个入口分别为 `aliyun.sh`、`dnspod.sh`、`dnspod_intl.sh`、`huaweicloud.sh`、`cloudflare.sh`。M7-12 增加 `dnsla.sh`、`dns51.sh`、`jdcloud.sh`、`dnscom.sh`，用法相同（DNSDUN 未交付，见 U-106）。共用 `backend/tools/dnsproviderprobe`，使用仓库固定 Go 1.26.4。默认 `check` 只执行凭据校验、FindZone、该 zone 允许线路和记录列表；不写 DNS。
 
 真实验证须先有所有者明确提供的隔离测试 zone、精确记录名与创建/修改/删除范围。不能从节点安装/卸载授权推断 DNS 授权，不能拿生产既有记录测试。代码中所有 FAKE_M401 值都是假值，不构成可用凭据。
 
@@ -16,6 +16,10 @@ M4-01；五个入口分别为 `aliyun.sh`、`dnspod.sh`、`dnspod_intl.sh`、`hu
 | dnspod_intl | `login_token`，内容为国际 API 的 ID/token 组合 |
 | huaweicloud | `access_key`、`secret_key`；可选 `security_token` |
 | cloudflare | `api_token`，对应测试 zone 的只读/写入权限按实际模式准备 |
+| dnsla | `api_id`、`api_secret`（HTTP Basic） |
+| dns51 | `api_key`、`api_secret`（MD5 签名） |
+| dnscom | `api_key`、`api_secret`（MD5 签名） |
+| jdcloud | `access_key_id`、`access_key_secret`（JDCLOUD2-HMAC-SHA256；区域固定 cn-north-1） |
 
 DNSPod token 模式另需 `CDN_DNS_CONTACT_EMAIL`，用于其官方要求的程序 User-Agent；不使用账号密码登录。`CDN_DNS_DOMAIN` 为经托管的精确根域名，例如 `example.co.uk`，不得只写后两段。`CDN_DNS_RECORD_NAME` 在只读模式可选，提供时按完整名字精确过滤。
 

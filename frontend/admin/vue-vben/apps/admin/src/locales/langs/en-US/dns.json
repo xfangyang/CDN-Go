@@ -52,7 +52,11 @@
     "dnspod": "DNSPod China / Tencent",
     "dnspod_intl": "DNSPod International",
     "huaweicloud": "Huawei Cloud",
-    "cloudflare": "Cloudflare"
+    "cloudflare": "Cloudflare",
+    "dnsla": "DNSLA",
+    "dns51": "51DNS",
+    "dnscom": "DNS.COM",
+    "jdcloud": "JD Cloud"
   },
   "keys": {
     "access_key_id": "Access Key ID",
@@ -64,6 +68,9 @@
     "login_token": "Login Token (ID,Token)",
     "access_key": "Access Key",
     "api_token": "API Token",
+    "api_id": "API ID",
+    "api_key": "API Key",
+    "api_secret": "API Secret",
     "contact_email": "Application contact email"
   },
   "intentGeneration": "Creation intent generation",

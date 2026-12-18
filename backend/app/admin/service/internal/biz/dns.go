@@ -57,6 +57,10 @@ func ParseDNSCredentials(provider, raw string) (DNSCredentials, error) {
 		"dnspod_intl": {"login_token"},
 		"huaweicloud": {"access_key", "secret_key", "security_token"},
 		"cloudflare":  {"api_token"},
+		"dnsla":       {"api_id", "api_secret"},
+		"dns51":       {"api_key", "api_secret"},
+		"dnscom":      {"api_key", "api_secret"},
+		"jdcloud":     {"access_key_id", "access_key_secret"},
 	}
 	allowed, ok := keys[provider]
 	if !ok {

@@ -26,6 +26,10 @@ Capabilities 是 API/适配器一般能力；线路按实际 zone 查询，权�
 | dnspod_intl：国际 login_token；TLS 表单 API | 单值记录 ID | Domain.Info → Record.Line，保留服务商返回的层级 ID 并只暴露可映射的内部线路 | 本批国际 A/AAAA/CNAME API 不提供该权重参数，Capabilities 为 false；不套用 SRV 权重 | offset/length，读取 info.record_total |
 | huaweicloud：AK/SK，可选 security token；SDK-HMAC-SHA256 | 多值原生记录集 ID | 核验公网 zone 后查询系统标准线路及本 zone 的自定义/线路组；未识别的自定义名称不映射成内置线路 | 记录集级，API 范围 0～1000；系统显式设置遵循成员 1～100，读取保留原生值，省略保持原值 | limit/offset，读取 metadata.total_count |
 | cloudflare：API token | 单值记录 ID | 核验本 zone 后只返回 DEFAULT | 普通 A/AAAA/CNAME 无权重，明确拒绝；不引入 Load Balancer 资源 | page/per_page，读取 result_info.total_pages |
+| dnsla：API ID/Secret，HTTP Basic（M7-12） | 单值记录 ID（字符串） | `availableLine?domain=` 按域名查询；只取一级的电信/联通/移动/教育网/国内/海外，以及“国内”分支下的省份，运营商之下的同名省份不映射 | A/AAAA/CNAME 支持，范围 1–10 | pageIndex/pageSize，读取 total |
+| dns51：API Key/Secret，MD5 签名（M7-12） | 单值记录 ID | 无按域名查线路的接口：固定基础线路 ID（0 默认、电信、联通、移动、教育网、国内），套餐不含的线路由服务商拒绝（3025）；无海外/省份 | 支持（复用 `mx`），范围 1–55，TXT 无权重 | page/pageSize，读取 pageCount |
+| dnscom：API Key/Secret，MD5 签名（M7-12） | 单值记录 ID | `domain/getView` 按域名查询，按名称精确映射默认/电信/联通/移动/教育网/国内/境外，已禁用线路不返回 | 支持（复用 `mx`），范围 1–55 | page/paginate，读取 total |
+| jdcloud：AccessKey，JDCLOUD2-HMAC-SHA256（M7-12） | 单值记录 ID | `viewTree`（按域名套餐 packId）按名称精确映射顶层线路，已禁用线路不返回；省份不映射 | A/AAAA/CNAME 支持，库内范围 1–100（原生 A/AAAA 可到 0） | pageNumber/pageSize，读取 totalPage |
 
 写入 TTL 显式提供正整数，不替用户选择服务商默认；最终套餐下限由服务商验证并返回错误。Cloudflare 的 1 为原生 Auto 语义；新记录显式 DNS-only，更新不翻转既有代理状态。认证只使用 API 密钥/token，不使用账号密码。DNSPod 两种国内凭据模式互斥，token API 按官方要求显式提供 ContactEmail 构造 User-Agent。
 
@@ -37,6 +41,12 @@ Capabilities 是 API/适配器一般能力；线路按实际 zone 查询，权�
 
 [五家手工入口](../../scripts/tests/dnsprovider/README.md)默认只读。roundtrip 另需所有者获批的隔离 zone/精确名字及环境作用域，依次创建/回读/更新/回读/删除/回读，仅清理本次返回 ID 且完整测试值仍匹配的对象。本轮自动化成功用例是明确标注的官方响应样例改编/有状态负例回放；另有使用明显假凭据实际录制的六组只读鉴权失败响应和独立签名向量。它们不构成真实账号写入成功或 M4 总体验收证据。
 
+## 第二批（M7-12）
+
+DNSLA、51DNS、京东云、DNS.COM 已实现，fixed endpoint 分别为 `api.dns.la`、`www.51dns.com`、`domainservice.jdcloud-api.com`（区域固定 cn-north-1）、`openapi.dns.com`。四家都是单值记录，没有记录集。无单条查询接口的（DNSLA、京东云）用区域列表按原生 ID 精确读取；51DNS 修改与 DNSLA 修改/创建只返回 ID，随后读回完整对象，读回失败返回 `Uncertain` 与 `PartialRecordID`。DNS.COM 只有 0/1 两个状态码：读取失败后再列表确认才返回 NotFound。ACME TXT 由本库自己写入（见 M6-06），不经过 lego。**DNSDUN 因没有可读的公开文档暂缺，见 U-106。**
+
+测试用本地模拟服务与文档样例改编的响应、Python 标准库独立算出的签名向量；未做真实账号写入，手工入口见 `scripts/tests/dnsprovider/`。
+
 ## 官方依据
 
 以下于 2026-10-24 核对公开文档/官方协议字段；文档示例、接口字段和实际录制来源在 testdata 中分别标注，不复制服务商产品文案。
@@ -46,3 +56,4 @@ Capabilities 是 API/适配器一般能力；线路按实际 zone 查询，权�
 - DNSPod token API：[国内创建/修改/列表/详情](https://dnspod.github.io/dnspod-api-doc/records.html)、[国内线路](https://dnspod.github.io/dnspod-api-doc/domains.html)、[国际线路](https://docs.dnspod.com/api-legacy/domains.html#get-all-the-lines-allowed-for-a-domain-grade)、[国际记录列表](https://docs.dnspod.com/api/get-record-list/)、[国际记录详情](https://docs.dnspod.com/api/get-the-record-information/)、[User-Agent 与调用约束](https://docs.dnspod.com/api/api-development/)。
 - 华为云：[原生多值记录集](https://support.huaweicloud.com/api-dns/dns_api_64001.html)、[更新字段](https://support.huaweicloud.com/api-dns/UpdateRecordSets.html)、[整对象删除](https://support.huaweicloud.com/api-dns/dns_api_64005.html)、[系统线路](https://support.huaweicloud.com/api-dns/ListSystemLines.html)、[zone 线路](https://support.huaweicloud.com/api-dns/ListPublicZoneLines.html)、[线路 ID](https://support.huaweicloud.com/intl/zh-cn/api-dns/zh-cn_topic_0085546214.html)、[签名规范](https://support.huaweicloud.com/eu/devg-apisign/api-sign-algorithm-001.html)。
 - Cloudflare：[原生 DNS 记录 API](https://developers.cloudflare.com/api/resources/dns/subresources/records/)、[zone API](https://developers.cloudflare.com/api/resources/zones/)、[TTL 与代理状态](https://developers.cloudflare.com/dns/manage-dns-records/reference/dns-record-types/)。
+- M7-12：[DNSLA](https://www.dns.la/docs/ApiDoc)、[51DNS](https://www.51dns.com/document/api/index.html)、[DNS.COM](https://www.dns.com/zh/docs/12/15)、[京东云云解析 API](https://docs.jdcloud.com/cn/jd-cloud-dns/api/overview)（请求结构与签名按其公开 SDK 源码核对），2026-12-18 核对。

@@ -17,7 +17,11 @@
     "dnspod": "DNSPod（腾讯云）",
     "dnspod_intl": "DNSPod 国际版",
     "huaweicloud": "华为云",
-    "cloudflare": "Cloudflare"
+    "cloudflare": "Cloudflare",
+    "dnsla": "DNSLA",
+    "dns51": "51DNS（帝恩思）",
+    "dnscom": "DNS.COM",
+    "jdcloud": "京东云"
   },
   "mode": {
     "api": "API 密钥",
@@ -33,6 +37,9 @@
     "login_token": "Login Token",
     "access_key": "Access Key",
     "api_token": "API Token",
+    "api_id": "API ID",
+    "api_key": "API Key",
+    "api_secret": "API Secret",
     "contact_email": "联系邮箱"
   }
 }

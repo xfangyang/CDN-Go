@@ -26,6 +26,9 @@ describe('m4-02 R-DNS-01/05/06 write-only credentials and generation', () => {
       secret_key: 'FAKE_SKEY',
       login_token: 'FAKE_TOKEN',
       api_token: 'FAKE_API',
+      api_id: 'FAKE_API_ID',
+      api_key: 'FAKE_API_KEY',
+      api_secret: 'FAKE_API_SECRET',
       contact_email: 'fake@example.invalid',
     };
     for (const [provider, mode] of [
@@ -34,6 +37,10 @@ describe('m4-02 R-DNS-01/05/06 write-only credentials and generation', () => {
       ['dnspod', 'token'],
       ['dnspod_intl', 'token'],
       ['cloudflare', 'tc'],
+      ['dnsla', 'tc'],
+      ['dns51', 'tc'],
+      ['dnscom', 'tc'],
+      ['jdcloud', 'tc'],
     ] as const) {
       const body = JSON.parse(dnsCredentialsInput(provider, mode, fields));
       expect(Object.keys(body.credentials).sort()).toEqual(

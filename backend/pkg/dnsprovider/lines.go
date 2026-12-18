@@ -55,6 +55,23 @@ func mappedLine(provider, id, name string) string {
 		if id == "default" {
 			return "DEFAULT"
 		}
+	case "dns51":
+		// Fixed base-line IDs from the vendor's published table (M7-12).
+		return map[string]string{"0": "DEFAULT", "285344768": "CN_TELECOM", "285345792": "CN_UNICOM", "285346816": "CN_MOBILE", "285347840": "CN_EDU", "285343744": "CN"}[id]
+	case "dnsla":
+		if id == "default" {
+			return "DEFAULT"
+		}
+		// The adapter only passes level-1 operator/region nodes and provinces under the mainland branch.
+		if c := chineseLine(name); c != "" && c != "DEFAULT" {
+			return c
+		}
+		if p := provinces[name]; p != "" {
+			return "CN_" + p
+		}
+	case "jdcloud", "dnscom":
+		// Top-level labels only; province labels are ambiguous below an operator.
+		return chineseLine(name)
 	}
 	return ""
 }

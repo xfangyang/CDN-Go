@@ -25,6 +25,10 @@ export const dnsProviders = [
   'dnspod_intl',
   'huaweicloud',
   'cloudflare',
+  'dnsla',
+  'dns51',
+  'dnscom',
+  'jdcloud',
 ] as const;
 export const dnsCredentialFields = [
   'access_key_id',
@@ -36,6 +40,9 @@ export const dnsCredentialFields = [
   'login_token',
   'access_key',
   'api_token',
+  'api_id',
+  'api_key',
+  'api_secret',
   'contact_email',
 ] as const;
 export function dnsCredentialKeys(provider: string, mode: string) {
@@ -45,6 +52,13 @@ export function dnsCredentialKeys(provider: string, mode: string) {
     }
     case 'cloudflare': {
       return ['api_token'];
+    }
+    case 'dns51':
+    case 'dnscom': {
+      return ['api_key', 'api_secret'];
+    }
+    case 'dnsla': {
+      return ['api_id', 'api_secret'];
     }
     case 'dnspod': {
       return mode === 'token'
@@ -56,6 +70,9 @@ export function dnsCredentialKeys(provider: string, mode: string) {
     }
     case 'huaweicloud': {
       return ['access_key', 'secret_key', 'security_token'];
+    }
+    case 'jdcloud': {
+      return ['access_key_id', 'access_key_secret'];
     }
     default: {
       return [];

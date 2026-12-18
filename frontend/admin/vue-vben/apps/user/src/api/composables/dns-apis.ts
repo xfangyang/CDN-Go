@@ -22,6 +22,10 @@ export const userDNSProviders = [
   'dnspod_intl',
   'huaweicloud',
   'cloudflare',
+  'dnsla',
+  'dns51',
+  'dnscom',
+  'jdcloud',
 ] as const;
 
 const optionalKeys = new Set(['security_token', 'session_token']);
@@ -35,6 +39,13 @@ export function userDNSCredentialKeys(provider: string, mode = 'api') {
     case 'cloudflare': {
       return ['api_token'];
     }
+    case 'dns51':
+    case 'dnscom': {
+      return ['api_key', 'api_secret'];
+    }
+    case 'dnsla': {
+      return ['api_id', 'api_secret'];
+    }
     case 'dnspod': {
       return mode === 'token'
         ? ['login_token', 'contact_email']
@@ -45,6 +56,9 @@ export function userDNSCredentialKeys(provider: string, mode = 'api') {
     }
     case 'huaweicloud': {
       return ['access_key', 'secret_key', 'security_token'];
+    }
+    case 'jdcloud': {
+      return ['access_key_id', 'access_key_secret'];
     }
     default: {
       return [];
