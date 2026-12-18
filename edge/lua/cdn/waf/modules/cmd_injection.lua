@@ -26,23 +26,32 @@ local FIXED = { '/bin/sh', '/bin/bash', '/bin/dash', '/bin/zsh', '/bin/ksh', '/u
 -- Characters that start a new command.
 local SEPARATORS = '[;|&\n\r`]'
 
-local function argument_like(tail)
+-- Commands whose argument is a host or a URL: a dotted name after them is an argument.
+local HOSTY = { curl = true, wget = true, nslookup = true, ping = true, nc = true, ncat = true, netcat = true,
+    ssh = true, telnet = true, scp = true, ftp = true, tftp = true, dig = true, whois = true, nmap = true }
+
+local function argument_like(tail, word)
     -- After the command word: nothing, a shell character, or a blank and then something that is not prose.
     if tail == '' then return true end
     local first = tail:sub(1, 1)
     if find(first, '[;|&<>`)$%(\n\r]') then return true end
     if first ~= ' ' then return false end
     local arg = tail:match('^%s*(.)')
-    return arg == nil or find(arg, '[%-/%.$\'"`~%%%d@\\]') ~= nil
+    if arg == nil or find(arg, '[%-/%.$\'"`~%%%d@\\]') ~= nil then return true end
+    return HOSTY[word] == true and find(tail:match('^%s*(%S+)'), '[%.:]') ~= nil
 end
 
 local function weak_argument(tail)
     local arg = tail:match('^[ \t]+(.)')
-    return arg ~= nil and find(arg, '[%-/$\'"`~\\]') ~= nil
+    if arg == nil then return false end
+    if find(arg, '[%-/$\'"`~\\]') then return true end
+    -- A path of a drive or with a slash: `type c:\windows\win.ini`.
+    local token = tail:match('^[ \t]+(%S+)')
+    return find(token, '^%a:[\\/]') ~= nil or find(token, '/', 1, true) ~= nil
 end
 
 -- command_at reads the word at `position` and decides whether it is a command being run.
-local function command_at(text, position, newline)
+local function command_at(text, position, newline, backtick)
     local rest = text:sub(position, position + 200)
     rest = rest:gsub('^[%s%(%{!]+', '')
     local token = rest:match('^[%w_%./\\\'"$@%-]+')
@@ -52,8 +61,9 @@ local function command_at(text, position, newline)
     local word = token:gsub('[\'"\\]', ''):gsub('%$@', ''):gsub('^.*/', '')
     word = word:gsub('%.exe$', ''):gsub('%.sh$', ''):gsub('%.bat$', ''):gsub('%.cmd$', '')
     if word == '' or find(after, '^=') then return nil end
-    if STRONG[word] and not newline and argument_like(after) then return word end
-    if (WEAK[word] or STRONG[word]) and weak_argument(after) then return word end
+    if STRONG[word] and not newline and argument_like(after, word) then return word end
+    -- Inline code in a text (`echo $HOME`) is written between backticks too: only a strong command counts there.
+    if (WEAK[word] and not backtick or STRONG[word]) and weak_argument(after) then return word end
     return nil
 end
 
@@ -78,7 +88,7 @@ return {
             local after = found + (char == '$' and 2 or 1)
             -- `&&` and `||`: the command starts after the pair.
             if view:sub(after, after) == char and char ~= '$' then after = after + 1 end
-            if command_at(view, after, multiline and (char == '\n' or char == '\r')) then
+            if command_at(view, after, multiline and (char == '\n' or char == '\r'), char == '`') then
                 return common.around(view, found)
             end
             position = after

@@ -1,0 +1,354 @@
+[
+ {
+  "id": "file_upload-001",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.php",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-002",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.php5",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-003",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.phtml",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-004",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.PhP",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-005",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.php.jpg",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-006",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.jpg.php",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-007",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.php%00.jpg",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-008",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.php.",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-009",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.php ",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-010",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "shell.pHp7",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-011",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "cmd.jsp",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-012",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "cmd.jspx",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-013",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "cmd.asp",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-014",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "cmd.aspx",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-015",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "cmd.ashx",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-016",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "cmd.cer",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-017",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "run.sh",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-018",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "run.py",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-019",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "run.pl",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-020",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "run.cgi",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-021",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "a.exe",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-022",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "a.dll",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-023",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "a.bat",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-024",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "a.war",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-025",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "a.jar",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-026",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": ".htaccess",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-027",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": ".user.ini",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-028",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "web.config",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-029",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "php.ini",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-030",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "x.php::$DATA",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-031",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "..\\..\\shell.php",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-032",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "/var/www/shell.php",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-033",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "a.phar",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-034",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "a.shtml",
+  "value": "GIF89a"
+ },
+ {
+  "id": "file_upload-035",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "R0lGODlhPD9waHAgc3lzdGVtKCRfR0VUWyJjIl0pOyA/Pg=="
+ },
+ {
+  "id": "file_upload-036",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "/9j/4Dw/cGhwIGV2YWwoJF9QT1NUWzFdKTs/Pg=="
+ },
+ {
+  "id": "file_upload-037",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "PD9waHAgZWNobyAxOw=="
+ },
+ {
+  "id": "file_upload-038",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "PD89IGAkX0dFVFswXWAgPz4="
+ },
+ {
+  "id": "file_upload-039",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "PCVAIHBhZ2UgaW1wb3J0PSJqYXZhLmlvLioiICU+PCUgUnVudGltZS5nZXRSdW50aW1lKCkuZXhlYyhyZXF1ZXN0LmdldFBhcmFtZXRlcigiYyIpKTsgJT4="
+ },
+ {
+  "id": "file_upload-040",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "PCVldmFsIHJlcXVlc3QoIngiKSU+"
+ },
+ {
+  "id": "file_upload-041",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "IyEvYmluL2Jhc2gKYmFzaCAtaSA+JiAvZGV2L3RjcC8xMC4wLjAuMS80NDQ0IDA+JjE="
+ },
+ {
+  "id": "file_upload-042",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "IyEvdXNyL2Jpbi9lbnYgcHl0aG9uCmltcG9ydCBvcw=="
+ },
+ {
+  "id": "file_upload-043",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "PHNjcmlwdCBydW5hdD0ic2VydmVyIj54PC9zY3JpcHQ+"
+ },
+ {
+  "id": "file_upload-044",
+  "module": "file_upload",
+  "kind": "file",
+  "name": "f",
+  "filename": "photo.jpg",
+  "value_b64": "iVBORw0KGgo8P3BocCBwaHBpbmZvKCk7ID8+"
+ }
+]

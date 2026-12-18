@@ -1,0 +1,15 @@
+{
+  "detection_percent": {
+    "sqli": 97.5,
+    "xss": 97.7,
+    "file_upload": 100.0,
+    "file_include": 100.0,
+    "cmd_injection": 100.0,
+    "java_code": 100.0,
+    "java_deserialization": 100.0,
+    "php_code": 100.0,
+    "php_deserialization": 100.0,
+    "ssti": 100.0
+  },
+  "false_positive_percent": 0.62
+}

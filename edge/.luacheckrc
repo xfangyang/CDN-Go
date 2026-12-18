@@ -33,3 +33,6 @@ files["test/unit/md5_pure.lua"] = { max_line_length = 170 }
 files["lua/cdn/waf/access.lua"] = { globals = { "ngx" } }
 files["lua/cdn/waf/modules/*.lua"] = { max_line_length = 170 }
 files["test/unit/waf_*.lua"] = { std = "luajit+busted", max_line_length = 200, globals = { "ngx" } }
+-- M7-11: the evaluation script is a command line program.
+files["test/waf-corpus/eval.lua"] = { std = "luajit", globals = {}, read_globals = { "arg" }, max_line_length = 200 }
+files["test/unit/waf_corpus_spec.lua"] = { std = "luajit+busted", max_line_length = 200 }

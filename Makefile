@@ -1,4 +1,4 @@
-.PHONY: versions-check check check-full edge-build edge-check bench-check es-check build tools migrate-diff migrate-check test-integration
+.PHONY: versions-check check check-full edge-build edge-check waf-eval bench-check es-check build tools migrate-diff migrate-check test-integration
 
 tools:
 	./scripts/install-golangci-lint.sh
@@ -18,6 +18,10 @@ edge-build:
 
 edge-check:
 	./scripts/check-edge.sh
+
+# M7-11: detection and false-positive rates of the WAF on edge/test/waf-corpus.
+waf-eval:
+	./scripts/waf-eval.sh --check
 
 bench-check:
 	./edge/bench/check-syntax.sh

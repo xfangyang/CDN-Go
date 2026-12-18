@@ -301,22 +301,42 @@ end
 local TEXT_TYPES = { ['application/xml'] = true, ['application/javascript'] = true, ['application/graphql'] = true,
     ['application/soap+xml'] = true, ['application/x-javascript'] = true, ['application/ld+json'] = true }
 
+-- Bodies that carry bytes, not text: only their first bytes are read, for the modules that know
+-- serialization formats (Java and PHP).
+local BINARY_TYPES = { ['application/octet-stream'] = true, ['application/x-java-serialized-object'] = true,
+    ['application/x-java-object'] = true, ['application/x-serialized'] = true, ['application/x-php-serialized'] = true }
+local BINARY_HEAD = 8192
+
 local function body_class(content_type)
     local main = lower(content_type or ''):match('^%s*([^;%s]*)') or ''
     if main == '' then return 'text' end
+    if BINARY_TYPES[main] then return 'binary' end
+    if main == 'application/xml' or main == 'text/xml' or main == 'application/soap+xml' or sub(main, -4) == '+xml' then
+        return 'xml'
+    end
     if main == 'application/x-www-form-urlencoded' then return 'form' end
     if main == 'multipart/form-data' then return 'multipart' end
     if main == 'application/json' or main == 'text/json' or sub(main, -5) == '+json' then return 'json' end
-    if sub(main, 1, 5) == 'text/' or TEXT_TYPES[main] or sub(main, -4) == '+xml' then return 'text' end
+    if sub(main, 1, 5) == 'text/' or TEXT_TYPES[main] then return 'text' end
     return 'skip'
 end
 
 function State:body(request)
+    if not request.body then return end
     local class = body_class(request.content_type)
     if class == 'skip' then return end
     local length = request.content_length
     if length == 0 then return end
     local limits = self.limits
+    if class == 'binary' then
+        -- A binary body is read only when it is small enough to hold in memory; a large upload passes unread.
+        if length and length > limits.scan_bytes then return end
+        local head = request.body(limits.scan_bytes)
+        if head == nil or head == '' then return end
+        if not self.tracker:scan(math.min(#head, BINARY_HEAD)) then return self:over(self.tracker.exceeded) end
+        self:scan('binary_head', nil, sub(head, 1, BINARY_HEAD), 'body', true)
+        return
+    end
     local cap = class == 'json' and limits.json_body_bytes or limits.scan_bytes
     if length and length > cap then return self:over(class == 'json' and 'json_body_bytes' or 'scan_bytes') end
     local body, size = request.body(cap)
@@ -342,7 +362,7 @@ function State:body(request)
         if err and tostring(err):find('nested', 1, true) then return self:over('json_depth') end
         -- Not valid JSON (or a bare scalar): it is read as text, which is what an attacker hopes it is not.
     end
-    self:scan('body', nil, body, 'body', true)
+    self:scan(class == 'xml' and 'xml_body' or 'body', nil, body, 'body', true)
 end
 
 -- inspect applies the modules to a request. `request` fields:

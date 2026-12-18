@@ -1,0 +1,401 @@
+[
+ {
+  "id": "uploads-001",
+  "kind": "file",
+  "name": "upload",
+  "filename": "photo.jpg",
+  "value": "x"
+ },
+ {
+  "id": "uploads-002",
+  "kind": "file",
+  "name": "upload",
+  "filename": "IMG_2024_001.JPG",
+  "value": "x"
+ },
+ {
+  "id": "uploads-003",
+  "kind": "file",
+  "name": "upload",
+  "filename": "report.pdf",
+  "value": "x"
+ },
+ {
+  "id": "uploads-004",
+  "kind": "file",
+  "name": "upload",
+  "filename": "résumé.docx",
+  "value": "x"
+ },
+ {
+  "id": "uploads-005",
+  "kind": "file",
+  "name": "upload",
+  "filename": "budget 2024.xlsx",
+  "value": "x"
+ },
+ {
+  "id": "uploads-006",
+  "kind": "file",
+  "name": "upload",
+  "filename": "notes.txt",
+  "value": "x"
+ },
+ {
+  "id": "uploads-007",
+  "kind": "file",
+  "name": "upload",
+  "filename": "archive.tar.gz",
+  "value": "x"
+ },
+ {
+  "id": "uploads-008",
+  "kind": "file",
+  "name": "upload",
+  "filename": "backup-2024-12-18.zip",
+  "value": "x"
+ },
+ {
+  "id": "uploads-009",
+  "kind": "file",
+  "name": "upload",
+  "filename": "presentation.pptx",
+  "value": "x"
+ },
+ {
+  "id": "uploads-010",
+  "kind": "file",
+  "name": "upload",
+  "filename": "data.csv",
+  "value": "x"
+ },
+ {
+  "id": "uploads-011",
+  "kind": "file",
+  "name": "upload",
+  "filename": "song.mp3",
+  "value": "x"
+ },
+ {
+  "id": "uploads-012",
+  "kind": "file",
+  "name": "upload",
+  "filename": "video.mp4",
+  "value": "x"
+ },
+ {
+  "id": "uploads-013",
+  "kind": "file",
+  "name": "upload",
+  "filename": "logo.svg",
+  "value": "x"
+ },
+ {
+  "id": "uploads-014",
+  "kind": "file",
+  "name": "upload",
+  "filename": "icon.png",
+  "value": "x"
+ },
+ {
+  "id": "uploads-015",
+  "kind": "file",
+  "name": "upload",
+  "filename": "scan.tiff",
+  "value": "x"
+ },
+ {
+  "id": "uploads-016",
+  "kind": "file",
+  "name": "upload",
+  "filename": "my.photo.final.v2.jpeg",
+  "value": "x"
+ },
+ {
+  "id": "uploads-017",
+  "kind": "file",
+  "name": "upload",
+  "filename": "README",
+  "value": "x"
+ },
+ {
+  "id": "uploads-018",
+  "kind": "file",
+  "name": "upload",
+  "filename": "LICENSE",
+  "value": "x"
+ },
+ {
+  "id": "uploads-019",
+  "kind": "file",
+  "name": "upload",
+  "filename": "Makefile",
+  "value": "x"
+ },
+ {
+  "id": "uploads-020",
+  "kind": "file",
+  "name": "upload",
+  "filename": "script-notes.md",
+  "value": "x"
+ },
+ {
+  "id": "uploads-021",
+  "kind": "file",
+  "name": "upload",
+  "filename": "config.json",
+  "value": "x"
+ },
+ {
+  "id": "uploads-022",
+  "kind": "file",
+  "name": "upload",
+  "filename": "settings.yaml",
+  "value": "x"
+ },
+ {
+  "id": "uploads-023",
+  "kind": "file",
+  "name": "upload",
+  "filename": "a.config.json",
+  "value": "x"
+ },
+ {
+  "id": "uploads-024",
+  "kind": "file",
+  "name": "upload",
+  "filename": "phpbook.png",
+  "value": "x"
+ },
+ {
+  "id": "uploads-025",
+  "kind": "file",
+  "name": "upload",
+  "filename": "java-guide.pdf",
+  "value": "x"
+ },
+ {
+  "id": "uploads-026",
+  "kind": "file",
+  "name": "upload",
+  "filename": "asp-net-core.pdf",
+  "value": "x"
+ },
+ {
+  "id": "uploads-027",
+  "kind": "file",
+  "name": "upload",
+  "filename": "cgi-bin-history.txt",
+  "value": "x"
+ },
+ {
+  "id": "uploads-028",
+  "kind": "file",
+  "name": "upload",
+  "filename": "exe-summary.docx",
+  "value": "x"
+ },
+ {
+  "id": "uploads-029",
+  "kind": "file",
+  "name": "upload",
+  "filename": "日本語.png",
+  "value": "x"
+ },
+ {
+  "id": "uploads-030",
+  "kind": "file",
+  "name": "upload",
+  "filename": "файл.pdf",
+  "value": "x"
+ },
+ {
+  "id": "uploads-031",
+  "kind": "file",
+  "name": "upload",
+  "filename": "sh.png",
+  "value": "x"
+ },
+ {
+  "id": "uploads-032",
+  "kind": "file",
+  "name": "upload",
+  "filename": "bash-tips.txt",
+  "value": "x"
+ },
+ {
+  "id": "uploads-033",
+  "kind": "file",
+  "name": "upload",
+  "filename": "python-cheatsheet.pdf",
+  "value": "x"
+ },
+ {
+  "id": "uploads-034",
+  "kind": "file",
+  "name": "upload",
+  "filename": "install-guide.pdf",
+  "value": "x"
+ },
+ {
+  "id": "uploads-035",
+  "kind": "file",
+  "name": "upload",
+  "filename": "com.example.app.apk",
+  "value": "x"
+ },
+ {
+  "id": "uploads-036",
+  "kind": "file",
+  "name": "upload",
+  "filename": "font.woff2",
+  "value": "x"
+ },
+ {
+  "id": "uploads-037",
+  "kind": "file",
+  "name": "upload",
+  "filename": "sheet.ods",
+  "value": "x"
+ },
+ {
+  "id": "uploads-038",
+  "kind": "file",
+  "name": "upload",
+  "filename": "ebook.epub",
+  "value": "x"
+ },
+ {
+  "id": "uploads-039",
+  "kind": "file",
+  "name": "upload",
+  "filename": "slide.key",
+  "value": "x"
+ },
+ {
+  "id": "uploads-040",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD"
+ },
+ {
+  "id": "uploads-041",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "iVBORw0KGgoAAAANSUhEUgAAABA="
+ },
+ {
+  "id": "uploads-042",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "R0lGODlhAQABAIAAAP///wAAACE="
+ },
+ {
+  "id": "uploads-043",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+Pg=="
+ },
+ {
+  "id": "uploads-044",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "UEsDBBQABgAIAAAAIQA="
+ },
+ {
+  "id": "uploads-045",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "SGVsbG8sIHRoaXMgaXMgYSBwbGFpbiB0ZXh0IGZpbGUuClNlY29uZCBsaW5lLg=="
+ },
+ {
+  "id": "uploads-046",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "bmFtZSxhZ2UsY2l0eQpCb2IsMzAsQmVybGluCkFsaWNlLDI1LFBhcmlzCg=="
+ },
+ {
+  "id": "uploads-047",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "eyJhIjoxLCJiIjpbMSwyLDNdfQ=="
+ },
+ {
+  "id": "uploads-048",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "IyBUaXRsZQoKU29tZSAqbWFya2Rvd24qIHRleHQgd2l0aCBgY29kZWAu"
+ },
+ {
+  "id": "uploads-049",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "PCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PHRpdGxlPlBhZ2U8L3RpdGxlPjwvaGVhZD48Ym9keT48cD5IaTwvcD48L2JvZHk+PC9odG1sPg=="
+ },
+ {
+  "id": "uploads-050",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIi8+PC9zdmc+"
+ },
+ {
+  "id": "uploads-051",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "UklGRiQAAABXQVZFZm10IA=="
+ },
+ {
+  "id": "uploads-052",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "SUQzAwAAAAAP"
+ },
+ {
+  "id": "uploads-053",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "AAAAGGZ0eXBtcDQyAAAAAA=="
+ },
+ {
+  "id": "uploads-054",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "RUxGAgEBAA=="
+ },
+ {
+  "id": "uploads-055",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "TVqQAAMAAAA="
+ },
+ {
+  "id": "uploads-056",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "YmFzaCBpcyBhIHNoZWxsLiBVc2UgIiMhL2Jpbi9iYXNoIiBhdCB0aGUgdG9wIG9mIHNjcmlwdHMu"
+ },
+ {
+  "id": "uploads-057",
+  "kind": "file",
+  "name": "upload",
+  "filename": "upload.bin",
+  "value_b64": "VXNlIDw/eG1sIHZlcnNpb249IjEuMCI/PiBhdCB0aGUgdG9wIG9mIFhNTCBmaWxlcy4="
+ }
+]

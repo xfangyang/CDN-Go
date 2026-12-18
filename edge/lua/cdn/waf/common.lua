@@ -9,7 +9,8 @@ local M = {}
 --   path        the request path             arg, arg_name       query string name and value
 --   cookie      a cookie value               form, form_name     form field (urlencoded or multipart)
 --   header      a request header value       json_value, json_key  members of a JSON body
---   body        a body that is none of the above (text, XML)
+--   body        a body that is none of the above (text)   xml_body  an XML or SOAP body (markup is its nature,
+--               so the XSS module leaves it alone)   binary_head  the first bytes of a binary body
 --   filename    the name of an uploaded file file_head           the first bytes of an uploaded file
 function M.kinds(...)
     local set = {}
@@ -21,7 +22,7 @@ end
 
 M.VALUES = { 'arg', 'form', 'json_value', 'cookie' }
 M.NAMES = { 'arg_name', 'form_name', 'json_key' }
-M.WIDE = { 'arg', 'form', 'json_value', 'cookie', 'header', 'body', 'path' }
+M.WIDE = { 'arg', 'form', 'json_value', 'cookie', 'header', 'body', 'xml_body', 'path' }
 
 local find, sub, byte, char = string.find, string.sub, string.byte, string.char
 

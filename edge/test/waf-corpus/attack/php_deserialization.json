@@ -1,0 +1,103 @@
+[
+ {
+  "id": "php_deserialization-001",
+  "module": "php_deserialization",
+  "kind": "cookie",
+  "name": "data",
+  "value": "O:32:\"Monolog\\Handler\\SyslogUdpHandler\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-002",
+  "module": "php_deserialization",
+  "kind": "cookie",
+  "name": "data",
+  "value": "O:29:\"Monolog\\Handler\\BufferHandler\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-003",
+  "module": "php_deserialization",
+  "kind": "cookie",
+  "name": "data",
+  "value": "O:24:\"GuzzleHttp\\Psr7\\FnStream\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-004",
+  "module": "php_deserialization",
+  "kind": "cookie",
+  "name": "data",
+  "value": "O:40:\"Illuminate\\Broadcasting\\PendingBroadcast\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-005",
+  "module": "php_deserialization",
+  "kind": "cookie",
+  "name": "data",
+  "value": "O:33:\"Symfony\\Component\\Process\\Process\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-006",
+  "module": "php_deserialization",
+  "kind": "cookie",
+  "name": "data",
+  "value": "O:15:\"Faker\\Generator\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-007",
+  "module": "php_deserialization",
+  "kind": "arg",
+  "name": "obj",
+  "encoded": false,
+  "value": "TzozNzoiRG9jdHJpbmVcQ29tbW9uXENhY2hlXEZpbGVzeXN0ZW1DYWNoZSI6MTp7czoxOiJhIjtzOjE6ImIiO30="
+ },
+ {
+  "id": "php_deserialization-008",
+  "module": "php_deserialization",
+  "kind": "arg",
+  "name": "obj",
+  "encoded": false,
+  "value": "TzoyNToiWmVuZFxIdHRwXFJlc3BvbnNlXFN0cmVhbSI6MTp7czoxOiJhIjtzOjE6ImIiO30="
+ },
+ {
+  "id": "php_deserialization-009",
+  "module": "php_deserialization",
+  "kind": "arg",
+  "name": "obj",
+  "encoded": false,
+  "value": "TzoyNzoidGhpbmtccHJvY2Vzc1xwaXBlc1xXaW5kb3dzIjoxOntzOjE6ImEiO3M6MToiYiI7fQ=="
+ },
+ {
+  "id": "php_deserialization-010",
+  "module": "php_deserialization",
+  "kind": "arg",
+  "name": "obj",
+  "encoded": false,
+  "value": "TzoxMDoiU29hcENsaWVudCI6MTp7czoxOiJhIjtzOjE6ImIiO30="
+ },
+ {
+  "id": "php_deserialization-011",
+  "module": "php_deserialization",
+  "kind": "form",
+  "name": "payload",
+  "value": "O:13:\"SplFileObject\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-012",
+  "module": "php_deserialization",
+  "kind": "form",
+  "name": "payload",
+  "value": "O:45:\"Magento\\Framework\\Simplexml\\Config\\Cache\\File\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-013",
+  "module": "php_deserialization",
+  "kind": "form",
+  "name": "payload",
+  "value": "O:39:\"PHPUnit\\Framework\\MockObject\\Invocation\":1:{s:1:\"a\";s:1:\"b\";}"
+ },
+ {
+  "id": "php_deserialization-014",
+  "module": "php_deserialization",
+  "kind": "body",
+  "value": "a:2:{i:0;O:32:\"Monolog\\Handler\\SyslogUdpHandler\":1:{s:1:\"a\";s:1:\"b\";}i:1;i:2;}"
+ }
+]

@@ -1,0 +1,884 @@
+[
+ {
+  "id": "search-001",
+  "kind": "arg",
+  "name": "q",
+  "value": "red running shoes"
+ },
+ {
+  "id": "search-002",
+  "kind": "arg",
+  "name": "q",
+  "value": "iphone 15 pro case"
+ },
+ {
+  "id": "search-003",
+  "kind": "arg",
+  "name": "q",
+  "value": "how to bake sourdough bread"
+ },
+ {
+  "id": "search-004",
+  "kind": "arg",
+  "name": "q",
+  "value": "best pizza near me"
+ },
+ {
+  "id": "search-005",
+  "kind": "arg",
+  "name": "q",
+  "value": "weather in Chicago"
+ },
+ {
+  "id": "search-006",
+  "kind": "arg",
+  "name": "q",
+  "value": "select a seat"
+ },
+ {
+  "id": "search-007",
+  "kind": "arg",
+  "name": "q",
+  "value": "union station parking"
+ },
+ {
+  "id": "search-008",
+  "kind": "arg",
+  "name": "q",
+  "value": "drop shipping suppliers"
+ },
+ {
+  "id": "search-009",
+  "kind": "arg",
+  "name": "q",
+  "value": "o'brien pub dublin"
+ },
+ {
+  "id": "search-010",
+  "kind": "arg",
+  "name": "q",
+  "value": "L'Oréal shampoo"
+ },
+ {
+  "id": "search-011",
+  "kind": "arg",
+  "name": "q",
+  "value": "rock & roll history"
+ },
+ {
+  "id": "search-012",
+  "kind": "arg",
+  "name": "q",
+  "value": "salt and pepper"
+ },
+ {
+  "id": "search-013",
+  "kind": "arg",
+  "name": "q",
+  "value": "1+1=2 explained"
+ },
+ {
+  "id": "search-014",
+  "kind": "arg",
+  "name": "q",
+  "value": "what is 5 > 3"
+ },
+ {
+  "id": "search-015",
+  "kind": "arg",
+  "name": "q",
+  "value": "a or b"
+ },
+ {
+  "id": "search-016",
+  "kind": "arg",
+  "name": "q",
+  "value": "this OR that"
+ },
+ {
+  "id": "search-017",
+  "kind": "arg",
+  "name": "q",
+  "value": "cats; dogs"
+ },
+ {
+  "id": "search-018",
+  "kind": "arg",
+  "name": "q",
+  "value": "I'd like a refund"
+ },
+ {
+  "id": "search-019",
+  "kind": "arg",
+  "name": "q",
+  "value": "don't stop believing lyrics"
+ },
+ {
+  "id": "search-020",
+  "kind": "arg",
+  "name": "q",
+  "value": "it's a wonderful life"
+ },
+ {
+  "id": "search-021",
+  "kind": "arg",
+  "name": "q",
+  "value": "john's bakery"
+ },
+ {
+  "id": "search-022",
+  "kind": "arg",
+  "name": "q",
+  "value": "McDonald's menu"
+ },
+ {
+  "id": "search-023",
+  "kind": "arg",
+  "name": "q",
+  "value": "mother-in-law gifts"
+ },
+ {
+  "id": "search-024",
+  "kind": "arg",
+  "name": "q",
+  "value": "C++ tutorial"
+ },
+ {
+  "id": "search-025",
+  "kind": "arg",
+  "name": "q",
+  "value": "c# vs java"
+ },
+ {
+  "id": "search-026",
+  "kind": "arg",
+  "name": "q",
+  "value": "node.js install"
+ },
+ {
+  "id": "search-027",
+  "kind": "arg",
+  "name": "q",
+  "value": "python 3.12 release notes"
+ },
+ {
+  "id": "search-028",
+  "kind": "arg",
+  "name": "q",
+  "value": "SELECT statement tutorial for beginners"
+ },
+ {
+  "id": "search-029",
+  "kind": "arg",
+  "name": "q",
+  "value": "SQL join explained"
+ },
+ {
+  "id": "search-030",
+  "kind": "arg",
+  "name": "q",
+  "value": "DROP database safe backup"
+ },
+ {
+  "id": "search-031",
+  "kind": "arg",
+  "name": "q",
+  "value": "UNION of sets math"
+ },
+ {
+  "id": "search-032",
+  "kind": "arg",
+  "name": "q",
+  "value": "insert coin to play"
+ },
+ {
+  "id": "search-033",
+  "kind": "arg",
+  "name": "q",
+  "value": "update windows 11"
+ },
+ {
+  "id": "search-034",
+  "kind": "arg",
+  "name": "q",
+  "value": "delete browser history"
+ },
+ {
+  "id": "search-035",
+  "kind": "arg",
+  "name": "q",
+  "value": "create table with legs"
+ },
+ {
+  "id": "search-036",
+  "kind": "arg",
+  "name": "q",
+  "value": "order by price low to high"
+ },
+ {
+  "id": "search-037",
+  "kind": "arg",
+  "name": "q",
+  "value": "group by category"
+ },
+ {
+  "id": "search-038",
+  "kind": "arg",
+  "name": "q",
+  "value": "having fun in tokyo"
+ },
+ {
+  "id": "search-039",
+  "kind": "arg",
+  "name": "q",
+  "value": "where to buy tickets"
+ },
+ {
+  "id": "search-040",
+  "kind": "arg",
+  "name": "q",
+  "value": "from zero to hero"
+ },
+ {
+  "id": "search-041",
+  "kind": "arg",
+  "name": "q",
+  "value": "like a boss"
+ },
+ {
+  "id": "search-042",
+  "kind": "arg",
+  "name": "q",
+  "value": "exec summary template"
+ },
+ {
+  "id": "search-043",
+  "kind": "arg",
+  "name": "q",
+  "value": "script writing tips"
+ },
+ {
+  "id": "search-044",
+  "kind": "arg",
+  "name": "q",
+  "value": "alert system for home"
+ },
+ {
+  "id": "search-045",
+  "kind": "arg",
+  "name": "q",
+  "value": "javascript for kids"
+ },
+ {
+  "id": "search-046",
+  "kind": "arg",
+  "name": "q",
+  "value": "onclick vs addEventListener"
+ },
+ {
+  "id": "search-047",
+  "kind": "arg",
+  "name": "q",
+  "value": "html tags list"
+ },
+ {
+  "id": "search-048",
+  "kind": "arg",
+  "name": "q",
+  "value": "img alt text best practices"
+ },
+ {
+  "id": "search-049",
+  "kind": "arg",
+  "name": "q",
+  "value": "cmd line cheat sheet"
+ },
+ {
+  "id": "search-050",
+  "kind": "arg",
+  "name": "q",
+  "value": "bash scripting basics"
+ },
+ {
+  "id": "search-051",
+  "kind": "arg",
+  "name": "q",
+  "value": "linux cat command examples"
+ },
+ {
+  "id": "search-052",
+  "kind": "arg",
+  "name": "q",
+  "value": "ls vs dir"
+ },
+ {
+  "id": "search-053",
+  "kind": "arg",
+  "name": "q",
+  "value": "ping pong table"
+ },
+ {
+  "id": "search-054",
+  "kind": "arg",
+  "name": "q",
+  "value": "who is the president"
+ },
+ {
+  "id": "search-055",
+  "kind": "arg",
+  "name": "q",
+  "value": "id card holder"
+ },
+ {
+  "id": "search-056",
+  "kind": "arg",
+  "name": "q",
+  "value": "echo dot setup"
+ },
+ {
+  "id": "search-057",
+  "kind": "arg",
+  "name": "q",
+  "value": "sleep better tonight"
+ },
+ {
+  "id": "search-058",
+  "kind": "arg",
+  "name": "q",
+  "value": "curl vs wget"
+ },
+ {
+  "id": "search-059",
+  "kind": "arg",
+  "name": "q",
+  "value": "sudo make me a sandwich"
+ },
+ {
+  "id": "search-060",
+  "kind": "arg",
+  "name": "q",
+  "value": "/etc/hosts file explained"
+ },
+ {
+  "id": "search-061",
+  "kind": "arg",
+  "name": "q",
+  "value": "C:\\Program Files folder"
+ },
+ {
+  "id": "search-062",
+  "kind": "arg",
+  "name": "q",
+  "value": "../images folder structure"
+ },
+ {
+  "id": "search-063",
+  "kind": "arg",
+  "name": "q",
+  "value": "~/.bashrc"
+ },
+ {
+  "id": "search-064",
+  "kind": "arg",
+  "name": "q",
+  "value": "$100 gift card"
+ },
+ {
+  "id": "search-065",
+  "kind": "arg",
+  "name": "q",
+  "value": "50% off"
+ },
+ {
+  "id": "search-066",
+  "kind": "arg",
+  "name": "q",
+  "value": "100% cotton"
+ },
+ {
+  "id": "search-067",
+  "kind": "arg",
+  "name": "q",
+  "value": "a&b"
+ },
+ {
+  "id": "search-068",
+  "kind": "arg",
+  "name": "q",
+  "value": "Tom & Jerry"
+ },
+ {
+  "id": "search-069",
+  "kind": "arg",
+  "name": "q",
+  "value": "AT&T plans"
+ },
+ {
+  "id": "search-070",
+  "kind": "arg",
+  "name": "q",
+  "value": "Q&A session"
+ },
+ {
+  "id": "search-071",
+  "kind": "arg",
+  "name": "q",
+  "value": "R&D budget"
+ },
+ {
+  "id": "search-072",
+  "kind": "arg",
+  "name": "q",
+  "value": "H&M sale"
+ },
+ {
+  "id": "search-073",
+  "kind": "arg",
+  "name": "q",
+  "value": "A/B testing"
+ },
+ {
+  "id": "search-074",
+  "kind": "arg",
+  "name": "q",
+  "value": "TCP/IP model"
+ },
+ {
+  "id": "search-075",
+  "kind": "arg",
+  "name": "q",
+  "value": "24/7 support"
+ },
+ {
+  "id": "search-076",
+  "kind": "arg",
+  "name": "q",
+  "value": "and/or"
+ },
+ {
+  "id": "search-077",
+  "kind": "arg",
+  "name": "q",
+  "value": "N/A"
+ },
+ {
+  "id": "search-078",
+  "kind": "arg",
+  "name": "q",
+  "value": "e.g. this"
+ },
+ {
+  "id": "search-079",
+  "kind": "arg",
+  "name": "q",
+  "value": "i.e. that"
+ },
+ {
+  "id": "search-080",
+  "kind": "arg",
+  "name": "q",
+  "value": "(optional)"
+ },
+ {
+  "id": "search-081",
+  "kind": "arg",
+  "name": "q",
+  "value": "[draft] notes"
+ },
+ {
+  "id": "search-082",
+  "kind": "arg",
+  "name": "q",
+  "value": "{curly} braces"
+ },
+ {
+  "id": "search-083",
+  "kind": "arg",
+  "name": "q",
+  "value": "<3 love"
+ },
+ {
+  "id": "search-084",
+  "kind": "arg",
+  "name": "q",
+  "value": "->"
+ },
+ {
+  "id": "search-085",
+  "kind": "arg",
+  "name": "q",
+  "value": "=>"
+ },
+ {
+  "id": "search-086",
+  "kind": "arg",
+  "name": "q",
+  "value": "=="
+ },
+ {
+  "id": "search-087",
+  "kind": "arg",
+  "name": "q",
+  "value": "!="
+ },
+ {
+  "id": "search-088",
+  "kind": "arg",
+  "name": "q",
+  "value": "<="
+ },
+ {
+  "id": "search-089",
+  "kind": "arg",
+  "name": "q",
+  "value": ">= 18 years"
+ },
+ {
+  "id": "search-090",
+  "kind": "arg",
+  "name": "q",
+  "value": "price < 100"
+ },
+ {
+  "id": "search-091",
+  "kind": "arg",
+  "name": "q",
+  "value": "a<b and c>d"
+ },
+ {
+  "id": "search-092",
+  "kind": "arg",
+  "name": "q",
+  "value": "x > y"
+ },
+ {
+  "id": "search-093",
+  "kind": "arg",
+  "name": "q",
+  "value": "email me at bob@example.com"
+ },
+ {
+  "id": "search-094",
+  "kind": "arg",
+  "name": "q",
+  "value": "visit https://example.com/a?b=1&c=2"
+ },
+ {
+  "id": "search-095",
+  "kind": "arg",
+  "name": "q",
+  "value": "tel: +1 (555) 010-0100"
+ },
+ {
+  "id": "search-096",
+  "kind": "arg",
+  "name": "q",
+  "value": "2024-12-18"
+ },
+ {
+  "id": "search-097",
+  "kind": "arg",
+  "name": "q",
+  "value": "12:30 PM"
+ },
+ {
+  "id": "search-098",
+  "kind": "arg",
+  "name": "q",
+  "value": "#hashtag"
+ },
+ {
+  "id": "search-099",
+  "kind": "arg",
+  "name": "q",
+  "value": "@username"
+ },
+ {
+  "id": "search-100",
+  "kind": "arg",
+  "name": "q",
+  "value": "50 shades of grey"
+ },
+ {
+  "id": "search-101",
+  "kind": "arg",
+  "name": "q",
+  "value": "catch-22"
+ },
+ {
+  "id": "search-102",
+  "kind": "arg",
+  "name": "q",
+  "value": "the lord of the rings: the two towers"
+ },
+ {
+  "id": "search-103",
+  "kind": "arg",
+  "name": "q",
+  "value": "spider-man: no way home"
+ },
+ {
+  "id": "search-104",
+  "kind": "arg",
+  "name": "q",
+  "value": "what's up?"
+ },
+ {
+  "id": "search-105",
+  "kind": "arg",
+  "name": "q",
+  "value": "wow!!!"
+ },
+ {
+  "id": "search-106",
+  "kind": "arg",
+  "name": "q",
+  "value": "hello... world"
+ },
+ {
+  "id": "search-107",
+  "kind": "arg",
+  "name": "q",
+  "value": "\"quoted phrase\""
+ },
+ {
+  "id": "search-108",
+  "kind": "arg",
+  "name": "q",
+  "value": "'single quoted'"
+ },
+ {
+  "id": "search-109",
+  "kind": "arg",
+  "name": "q",
+  "value": "smart “quotes” here"
+ },
+ {
+  "id": "search-110",
+  "kind": "arg",
+  "name": "q",
+  "value": "日本語の検索"
+ },
+ {
+  "id": "search-111",
+  "kind": "arg",
+  "name": "q",
+  "value": "中文搜索 手机壳"
+ },
+ {
+  "id": "search-112",
+  "kind": "arg",
+  "name": "q",
+  "value": "Привет мир"
+ },
+ {
+  "id": "search-113",
+  "kind": "arg",
+  "name": "q",
+  "value": "مرحبا بالعالم"
+ },
+ {
+  "id": "search-114",
+  "kind": "arg",
+  "name": "q",
+  "value": "café au lait"
+ },
+ {
+  "id": "search-115",
+  "kind": "arg",
+  "name": "q",
+  "value": "naïve approach"
+ },
+ {
+  "id": "search-116",
+  "kind": "arg",
+  "name": "q",
+  "value": "日本 東京 ホテル"
+ },
+ {
+  "id": "search-117",
+  "kind": "arg",
+  "name": "q",
+  "value": "한국어 검색"
+ },
+ {
+  "id": "search-118",
+  "kind": "arg",
+  "name": "q",
+  "value": "emoji 😀 search"
+ },
+ {
+  "id": "search-119",
+  "kind": "arg",
+  "name": "q",
+  "value": "a very long search phrase word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+ },
+ {
+  "id": "search-120",
+  "kind": "arg",
+  "name": "q",
+  "value": "or"
+ },
+ {
+  "id": "search-121",
+  "kind": "arg",
+  "name": "q",
+  "value": "and"
+ },
+ {
+  "id": "search-122",
+  "kind": "arg",
+  "name": "q",
+  "value": "select"
+ },
+ {
+  "id": "search-123",
+  "kind": "arg",
+  "name": "q",
+  "value": "union"
+ },
+ {
+  "id": "search-124",
+  "kind": "arg",
+  "name": "q",
+  "value": "from"
+ },
+ {
+  "id": "search-125",
+  "kind": "arg",
+  "name": "q",
+  "value": "where"
+ },
+ {
+  "id": "search-126",
+  "kind": "arg",
+  "name": "q",
+  "value": "1"
+ },
+ {
+  "id": "search-127",
+  "kind": "arg",
+  "name": "q",
+  "value": "0"
+ },
+ {
+  "id": "search-128",
+  "kind": "arg",
+  "name": "q",
+  "value": "-1"
+ },
+ {
+  "id": "search-129",
+  "kind": "arg",
+  "name": "q",
+  "value": "1.5"
+ },
+ {
+  "id": "search-130",
+  "kind": "arg",
+  "name": "q",
+  "value": "1e10"
+ },
+ {
+  "id": "search-131",
+  "kind": "arg",
+  "name": "q",
+  "value": "true"
+ },
+ {
+  "id": "search-132",
+  "kind": "arg",
+  "name": "q",
+  "value": "null"
+ },
+ {
+  "id": "search-133",
+  "kind": "arg",
+  "name": "q",
+  "value": "undefined"
+ },
+ {
+  "id": "search-134",
+  "kind": "arg",
+  "name": "q",
+  "value": "NaN"
+ },
+ {
+  "id": "search-135",
+  "kind": "arg",
+  "name": "q",
+  "value": "test' test"
+ },
+ {
+  "id": "search-136",
+  "kind": "arg",
+  "name": "q",
+  "value": "he said \"hi\""
+ },
+ {
+  "id": "search-137",
+  "kind": "arg",
+  "name": "q",
+  "value": "back\\slash"
+ },
+ {
+  "id": "search-138",
+  "kind": "arg",
+  "name": "q",
+  "value": "semi;colon"
+ },
+ {
+  "id": "search-139",
+  "kind": "arg",
+  "name": "q",
+  "value": "pipe|char"
+ },
+ {
+  "id": "search-140",
+  "kind": "arg",
+  "name": "q",
+  "value": "amp&amp;ersand"
+ },
+ {
+  "id": "search-141",
+  "kind": "arg",
+  "name": "q",
+  "value": "percent%sign"
+ },
+ {
+  "id": "search-142",
+  "kind": "arg",
+  "name": "q",
+  "value": "100%"
+ },
+ {
+  "id": "search-143",
+  "kind": "arg",
+  "name": "q",
+  "value": "%"
+ },
+ {
+  "id": "search-144",
+  "kind": "arg",
+  "name": "q",
+  "value": "%%"
+ },
+ {
+  "id": "search-145",
+  "kind": "arg",
+  "name": "q",
+  "value": "a%20b"
+ },
+ {
+  "id": "search-146",
+  "kind": "arg",
+  "name": "q",
+  "value": "hello+world"
+ },
+ {
+  "id": "search-147",
+  "kind": "arg",
+  "name": "q",
+  "value": "tab\there"
+ }
+]

@@ -33,7 +33,8 @@ return {
     steps = { 'url', 'html', 'escapes', 'nul', 'lower' },
     kinds = common.kinds(common.VALUES, { 'path' }),
     check = function(view, item)
-        local text = view:gsub('\\', '/')
+        -- Overlong UTF-8 (`%c0%af`) is how old servers were made to read `/` and `.`.
+        local text = view:gsub('\192\175', '/'):gsub('\192\174', '.'):gsub('\224\128\175', '/'):gsub('\\', '/')
         -- `....//`, `.../` and `..;/` are what a filter that removes `../` once leaves behind.
         local flat = text:gsub('%.%.;/', '../'):gsub('%.%.%.+/+', '../'):gsub('%.%./+', '../')
         local up = count(flat, '../')
@@ -47,7 +48,10 @@ return {
         local needle, at = common.first(text, SENSITIVE)
         if needle then return common.around(text, at) end
         local scheme = text:match('^%s*([%a][%w%.%+%-]*):')
-        if scheme and WRAPPERS[scheme] and (scheme == 'data' or find(text, '^%s*[%a][%w%.%+%-]*://')) then
+        -- `data:` is a file only when it carries text or code; an image in a data URI is an image.
+        local data_text = scheme == 'data' and (find(text, '^%s*data://') or find(text, '^%s*data:text/')
+            or find(text, '^%s*data:application/'))
+        if scheme and WRAPPERS[scheme] and (data_text or (scheme ~= 'data' and find(text, '^%s*[%a][%w%.%+%-]*://'))) then
             return common.around(text, 1)
         end
         local remote = find(text, '^%s*https?://') or find(text, '^%s*ftp://')

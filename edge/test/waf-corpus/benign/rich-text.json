@@ -1,0 +1,308 @@
+[
+ {
+  "id": "rich-text-001",
+  "kind": "form",
+  "name": "content",
+  "value": "<p>Hello <b>world</b></p>"
+ },
+ {
+  "id": "rich-text-002",
+  "kind": "form",
+  "name": "content",
+  "value": "<p>This is <i>italic</i> and <u>underlined</u> text.</p>"
+ },
+ {
+  "id": "rich-text-003",
+  "kind": "form",
+  "name": "content",
+  "value": "<ul><li>One</li><li>Two</li></ul>"
+ },
+ {
+  "id": "rich-text-004",
+  "kind": "form",
+  "name": "content",
+  "value": "<ol><li>First</li><li>Second</li></ol>"
+ },
+ {
+  "id": "rich-text-005",
+  "kind": "form",
+  "name": "content",
+  "value": "<h1>Title</h1><h2>Subtitle</h2>"
+ },
+ {
+  "id": "rich-text-006",
+  "kind": "form",
+  "name": "content",
+  "value": "<p><a href=\"https://example.com/page\">a link</a></p>"
+ },
+ {
+  "id": "rich-text-007",
+  "kind": "form",
+  "name": "content",
+  "value": "<p><a href=\"/relative/path?x=1&amp;y=2\" title=\"Go\">relative</a></p>"
+ },
+ {
+  "id": "rich-text-008",
+  "kind": "form",
+  "name": "content",
+  "value": "<img src=\"https://example.com/a.png\" alt=\"A picture\">"
+ },
+ {
+  "id": "rich-text-009",
+  "kind": "form",
+  "name": "content",
+  "value": "<img src=\"/img/logo.svg\" width=\"100\" height=\"50\">"
+ },
+ {
+  "id": "rich-text-010",
+  "kind": "form",
+  "name": "content",
+  "value": "<blockquote>Quoted text</blockquote>"
+ },
+ {
+  "id": "rich-text-011",
+  "kind": "form",
+  "name": "content",
+  "value": "<pre><code>int main() { return 0; }</code></pre>"
+ },
+ {
+  "id": "rich-text-012",
+  "kind": "form",
+  "name": "content",
+  "value": "<table><tr><th>Name</th><th>Qty</th></tr><tr><td>Pen</td><td>3</td></tr></table>"
+ },
+ {
+  "id": "rich-text-013",
+  "kind": "form",
+  "name": "content",
+  "value": "<div class=\"note\"><span>Note:</span> be careful.</div>"
+ },
+ {
+  "id": "rich-text-014",
+  "kind": "form",
+  "name": "content",
+  "value": "<p style=\"color:red;font-size:14px\">Red text</p>"
+ },
+ {
+  "id": "rich-text-015",
+  "kind": "form",
+  "name": "content",
+  "value": "<br>"
+ },
+ {
+  "id": "rich-text-016",
+  "kind": "form",
+  "name": "content",
+  "value": "<hr>"
+ },
+ {
+  "id": "rich-text-017",
+  "kind": "form",
+  "name": "content",
+  "value": "<p>Line<br>break</p>"
+ },
+ {
+  "id": "rich-text-018",
+  "kind": "form",
+  "name": "content",
+  "value": "<strong>bold</strong> <em>emphasis</em>"
+ },
+ {
+  "id": "rich-text-019",
+  "kind": "form",
+  "name": "content",
+  "value": "<p>Price: &lt;$50 &amp; free shipping</p>"
+ },
+ {
+  "id": "rich-text-020",
+  "kind": "form",
+  "name": "content",
+  "value": "<h3 id=\"intro\">Intro</h3>"
+ },
+ {
+  "id": "rich-text-021",
+  "kind": "form",
+  "name": "content",
+  "value": "<span class=\"badge badge-info\">new</span>"
+ },
+ {
+  "id": "rich-text-022",
+  "kind": "form",
+  "name": "content",
+  "value": "<a href=\"mailto:info@example.com\">mail us</a>"
+ },
+ {
+  "id": "rich-text-023",
+  "kind": "form",
+  "name": "content",
+  "value": "<a href=\"tel:+15550100\">call</a>"
+ },
+ {
+  "id": "rich-text-024",
+  "kind": "form",
+  "name": "content",
+  "value": "<video controls src=\"/v/a.mp4\"></video>"
+ },
+ {
+  "id": "rich-text-025",
+  "kind": "form",
+  "name": "content",
+  "value": "<iframe src=\"https://www.youtube.com/embed/abc\" width=\"560\"></iframe>"
+ },
+ {
+  "id": "rich-text-026",
+  "kind": "form",
+  "name": "content",
+  "value": "<p>Café ☕ — 日本語</p>"
+ },
+ {
+  "id": "rich-text-027",
+  "kind": "form",
+  "name": "content",
+  "value": "<div><p>Nested <b>bold <i>and italic</i></b></p></div>"
+ },
+ {
+  "id": "rich-text-028",
+  "kind": "form",
+  "name": "content",
+  "value": "<button type=\"submit\" class=\"btn\">Send</button>"
+ },
+ {
+  "id": "rich-text-029",
+  "kind": "form",
+  "name": "content",
+  "value": "<input type=\"text\" name=\"q\" placeholder=\"Search\">"
+ },
+ {
+  "id": "rich-text-030",
+  "kind": "form",
+  "name": "content",
+  "value": "<form action=\"/search\" method=\"get\"><input name=\"q\"></form>"
+ },
+ {
+  "id": "rich-text-031",
+  "kind": "form",
+  "name": "content",
+  "value": "<!-- a comment -->"
+ },
+ {
+  "id": "rich-text-032",
+  "kind": "form",
+  "name": "content",
+  "value": "<p>1 &lt; 2 &gt; 0</p>"
+ },
+ {
+  "id": "rich-text-033",
+  "kind": "form",
+  "name": "content",
+  "value": "<font color=\"blue\">old style</font>"
+ },
+ {
+  "id": "rich-text-034",
+  "kind": "form",
+  "name": "content",
+  "value": "<center>centered</center>"
+ },
+ {
+  "id": "rich-text-035",
+  "kind": "form",
+  "name": "content",
+  "value": "<label for=\"a\">Label</label>"
+ },
+ {
+  "id": "rich-text-036",
+  "kind": "form",
+  "name": "content",
+  "value": "<select><option>One</option></select>"
+ },
+ {
+  "id": "rich-text-037",
+  "kind": "form",
+  "name": "content",
+  "value": "<abbr title=\"World Health Organization\">WHO</abbr>"
+ },
+ {
+  "id": "rich-text-038",
+  "kind": "form",
+  "name": "content",
+  "value": "<small>fine print</small>"
+ },
+ {
+  "id": "rich-text-039",
+  "kind": "form",
+  "name": "content",
+  "value": "<sup>2</sup> and <sub>i</sub>"
+ },
+ {
+  "id": "rich-text-040",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<p>Hello <b>world</b></p>"
+ },
+ {
+  "id": "rich-text-041",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<p>This is <i>italic</i> and <u>underlined</u> text.</p>"
+ },
+ {
+  "id": "rich-text-042",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<ul><li>One</li><li>Two</li></ul>"
+ },
+ {
+  "id": "rich-text-043",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<ol><li>First</li><li>Second</li></ol>"
+ },
+ {
+  "id": "rich-text-044",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<h1>Title</h1><h2>Subtitle</h2>"
+ },
+ {
+  "id": "rich-text-045",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<p><a href=\"https://example.com/page\">a link</a></p>"
+ },
+ {
+  "id": "rich-text-046",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<p><a href=\"/relative/path?x=1&amp;y=2\" title=\"Go\">relative</a></p>"
+ },
+ {
+  "id": "rich-text-047",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<img src=\"https://example.com/a.png\" alt=\"A picture\">"
+ },
+ {
+  "id": "rich-text-048",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<img src=\"/img/logo.svg\" width=\"100\" height=\"50\">"
+ },
+ {
+  "id": "rich-text-049",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<blockquote>Quoted text</blockquote>"
+ },
+ {
+  "id": "rich-text-050",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<pre><code>int main() { return 0; }</code></pre>"
+ },
+ {
+  "id": "rich-text-051",
+  "kind": "body",
+  "content_type": "text/html",
+  "value": "<table><tr><th>Name</th><th>Qty</th></tr><tr><td>Pen</td><td>3</td></tr></table>"
+ }
+]

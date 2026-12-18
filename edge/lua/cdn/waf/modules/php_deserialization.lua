@@ -34,7 +34,7 @@ return {
     attack = 'php_deserialization',
     -- Case matters only for the class list, which is compared lowercase; NUL bytes are part of the format.
     steps = { 'url', 'html', 'escapes' },
-    kinds = common.kinds(common.WIDE),
+    kinds = common.kinds(common.WIDE, { 'binary_head' }),
     check = function(view)
         if #view < 12 then return nil end
         local text = view

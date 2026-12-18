@@ -163,10 +163,29 @@ describe('M7-08 engine inspection', function()
         assert.are.equal('body', result.events[1].location)
     end)
 
+    it('reads the head of a binary body for the serialization modules and lets a large upload pass unread', function()
+        local stream = '\172\237\0\5sr\0:org.apache.commons.collections.functors.InvokerTransformer'
+        local result = run({ method = 'POST', content_type = 'application/x-java-serialized-object', body_text = stream })
+        assert.are.equal('java_deserialization', result.events[1].module)
+        assert.are.equal('pass', run({ method = 'POST', content_type = 'application/octet-stream', body_text = "x' or '1'='1" }).action)
+        local big = run({ method = 'POST', content_type = 'application/octet-stream', content_length = 99999999 })
+        assert.are.equal('pass', big.action)
+    end)
+
+    it('inspects a request that has no body reader', function()
+        local value = request({ query = 'a=1' })
+        value.body = nil
+        local result = engine.inspect(engine.settings({ enabled = true }), engine.limits(nil), value, deps)
+        assert.are.equal('pass', result.action)
+    end)
+
     it('reads a text body whole and skips binary content types', function()
         local text = run({ method = 'POST', content_type = 'text/plain', body_text = '<script>alert(1)' })
         assert.are.equal('body', text.events[1].location)
-        assert.are.equal('block', run({ method = 'POST', content_type = 'application/xml', body_text = '<a><script>x</a>' }).action)
+        -- Markup is what XML is made of: the XSS module leaves it alone, the other modules do not.
+        assert.are.equal('pass', run({ method = 'POST', content_type = 'application/xml', body_text = '<a><script>x</a>' }).action)
+        assert.are.equal('pass', run({ method = 'POST', content_type = 'application/soap+xml', body_text = '<a><script>x</a>' }).action)
+        assert.are.equal('sqli', run({ method = 'POST', content_type = 'text/xml', body_text = "<a>1' or '1'='1</a>" }).events[1].module)
         assert.are.equal('pass', run({ method = 'POST', content_type = 'image/png', body_text = '<script>' }).action)
         assert.are.equal('pass', run({ method = 'POST', content_type = 'application/octet-stream', body_text = '<script>' }).action)
     end)

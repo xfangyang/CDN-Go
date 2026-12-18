@@ -7,7 +7,7 @@ return {
     attack = 'sql_injection',
     needs_detector = true,
     steps = { 'url', 'html', 'escapes', 'nul' },
-    kinds = common.kinds(common.VALUES, common.NAMES, { 'header', 'body' }),
+    kinds = common.kinds(common.VALUES, common.NAMES, { 'header', 'body', 'xml_body' }),
     check = function(view, _, ctx)
         local hit, err = ctx.detector.sqli(view)
         if hit == nil then return nil, err end

@@ -15,7 +15,7 @@ local GADGETS = { 'org.apache.commons.collections', 'invokertransformer', 'chain
     'org.mozilla.javascript', 'org.apache.wicket', 'lazymap', 'tiedmapentry', 'org.hibernate.engine.spi',
     'com.sun.rowset', 'java.beans.xmldecoder', 'org.apache.myfaces', 'com.sun.syndication.feed.impl' }
 -- Classes Fastjson and Jackson are made to instantiate by a `@type` member.
-local TYPES = { 'com.sun.rowset.jdbcrowsetimpl', 'java.lang.class', 'java.lang.autocloseable', 'com.sun.org.apache.bcel',
+local TYPES = { 'com.mchange.v2.c3p0', 'com.sun.rowset.jdbcrowsetimpl', 'java.lang.class', 'java.lang.autocloseable', 'com.sun.org.apache.bcel',
     'org.apache.ibatis.datasource', 'com.mysql.jdbc', 'org.apache.tomcat.dbcp', 'org.apache.commons.dbcp',
     'com.zaxxer.hikari', 'javax.naming', 'ch.qos.logback', 'org.apache.xbean.propertyeditor.jndiconverter',
     'org.apache.shiro.jndi', 'java.lang.runtime', 'java.lang.processbuilder', 'templatesimpl',
@@ -27,10 +27,15 @@ return {
     attack = 'java_deserialization',
     -- No lowercasing and no NUL removal: the header holds NUL bytes and base64 is case sensitive.
     steps = { 'url', 'html', 'escapes' },
-    kinds = common.kinds(common.WIDE),
-    check = function(view)
+    kinds = common.kinds(common.WIDE, { 'binary_head' }),
+    check = function(view, item)
         if #view < 8 then return nil end
         local lower = view:lower()
+        -- A JSON member `"@type": "<class>"` is parsed apart from its value: the value is the class.
+        if item.name == '@type' or item.name == '@class' then
+            local class = common.first(lower, TYPES)
+            if class then return common.around(view, 1) end
+        end
         -- XMLDecoder: `<java ...><object class="java.lang.ProcessBuilder">`.
         if find(lower, '<java', 1, true) and find(lower, '<object', 1, true) then
             local class, at = common.first(lower, { 'java.lang.processbuilder', 'java.lang.runtime',

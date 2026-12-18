@@ -1,0 +1,386 @@
+[
+ {
+  "id": "headers-cookies-001",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+ },
+ {
+  "id": "headers-cookies-002",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15"
+ },
+ {
+  "id": "headers-cookies-003",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1"
+ },
+ {
+  "id": "headers-cookies-004",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+ },
+ {
+  "id": "headers-cookies-005",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (X11; Linux x86_64; rv:121.0) Gecko/20100101 Firefox/121.0"
+ },
+ {
+  "id": "headers-cookies-006",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+ },
+ {
+  "id": "headers-cookies-007",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+ },
+ {
+  "id": "headers-cookies-008",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)"
+ },
+ {
+  "id": "headers-cookies-009",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "curl/8.4.0"
+ },
+ {
+  "id": "headers-cookies-010",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Wget/1.21.4"
+ },
+ {
+  "id": "headers-cookies-011",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "python-requests/2.31.0"
+ },
+ {
+  "id": "headers-cookies-012",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Go-http-client/2.0"
+ },
+ {
+  "id": "headers-cookies-013",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "okhttp/4.12.0"
+ },
+ {
+  "id": "headers-cookies-014",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "PostmanRuntime/7.35.0"
+ },
+ {
+  "id": "headers-cookies-015",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Java/17.0.9"
+ },
+ {
+  "id": "headers-cookies-016",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "axios/1.6.2"
+ },
+ {
+  "id": "headers-cookies-017",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Dalvik/2.1.0 (Linux; U; Android 13; SM-S918B Build/TP1A.220624.014)"
+ },
+ {
+  "id": "headers-cookies-018",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+ },
+ {
+  "id": "headers-cookies-019",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; rv:11.0) like Gecko"
+ },
+ {
+  "id": "headers-cookies-020",
+  "kind": "header",
+  "name": "user-agent",
+  "value": "Opera/9.80 (Windows NT 6.1; U; en) Presto/2.12.388 Version/12.16"
+ },
+ {
+  "id": "headers-cookies-021",
+  "kind": "header",
+  "name": "accept",
+  "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+ },
+ {
+  "id": "headers-cookies-022",
+  "kind": "header",
+  "name": "accept",
+  "value": "application/json, text/plain, */*"
+ },
+ {
+  "id": "headers-cookies-023",
+  "kind": "header",
+  "name": "accept",
+  "value": "en-US,en;q=0.9,zh-CN;q=0.8"
+ },
+ {
+  "id": "headers-cookies-024",
+  "kind": "header",
+  "name": "accept",
+  "value": "gzip, deflate, br"
+ },
+ {
+  "id": "headers-cookies-025",
+  "kind": "header",
+  "name": "referer",
+  "value": "https://www.google.com/search?q=select+a+seat&oq=select+a+seat"
+ },
+ {
+  "id": "headers-cookies-026",
+  "kind": "header",
+  "name": "referer",
+  "value": "https://example.com/products?category=shoes&sort=price&order=asc"
+ },
+ {
+  "id": "headers-cookies-027",
+  "kind": "header",
+  "name": "referer",
+  "value": "https://example.com/a/b/c.html#section-2"
+ },
+ {
+  "id": "headers-cookies-028",
+  "kind": "header",
+  "name": "referer",
+  "value": "https://www.bing.com/search?q=o%27brien+pub"
+ },
+ {
+  "id": "headers-cookies-029",
+  "kind": "header",
+  "name": "referer",
+  "value": "http://localhost:3000/"
+ },
+ {
+  "id": "headers-cookies-030",
+  "kind": "header",
+  "name": "referer",
+  "value": "https://example.com/search?q=1%27+is+my+birthday"
+ },
+ {
+  "id": "headers-cookies-031",
+  "kind": "header",
+  "name": "x-forwarded-for",
+  "value": "203.0.113.9"
+ },
+ {
+  "id": "headers-cookies-032",
+  "kind": "header",
+  "name": "x-forwarded-for",
+  "value": "203.0.113.9, 198.51.100.7, 10.0.0.1"
+ },
+ {
+  "id": "headers-cookies-033",
+  "kind": "header",
+  "name": "x-forwarded-for",
+  "value": "2001:db8::1"
+ },
+ {
+  "id": "headers-cookies-034",
+  "kind": "header",
+  "name": "x-forwarded-for",
+  "value": "::ffff:192.0.2.1"
+ },
+ {
+  "id": "headers-cookies-035",
+  "kind": "header",
+  "name": "content-type",
+  "value": "application/json"
+ },
+ {
+  "id": "headers-cookies-036",
+  "kind": "header",
+  "name": "content-type",
+  "value": "application/json; charset=utf-8"
+ },
+ {
+  "id": "headers-cookies-037",
+  "kind": "header",
+  "name": "content-type",
+  "value": "application/x-www-form-urlencoded"
+ },
+ {
+  "id": "headers-cookies-038",
+  "kind": "header",
+  "name": "content-type",
+  "value": "multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW"
+ },
+ {
+  "id": "headers-cookies-039",
+  "kind": "header",
+  "name": "content-type",
+  "value": "text/plain;charset=UTF-8"
+ },
+ {
+  "id": "headers-cookies-040",
+  "kind": "header",
+  "name": "origin",
+  "value": "https://example.com"
+ },
+ {
+  "id": "headers-cookies-041",
+  "kind": "header",
+  "name": "origin",
+  "value": "null"
+ },
+ {
+  "id": "headers-cookies-042",
+  "kind": "header",
+  "name": "origin",
+  "value": "http://localhost:8080"
+ },
+ {
+  "id": "headers-cookies-043",
+  "kind": "header",
+  "name": "x-requested-with",
+  "value": "XMLHttpRequest"
+ },
+ {
+  "id": "headers-cookies-044",
+  "kind": "header",
+  "name": "x-csrf-token",
+  "value": "k3J9x8Qz0mWv1Lp7Rn5TyUa2Hc4Bd6Ge"
+ },
+ {
+  "id": "headers-cookies-045",
+  "kind": "header",
+  "name": "x-request-id",
+  "value": "7b0d9f3e-4d6a-4f6b-8f5e-2f1c8e9a1b2c"
+ },
+ {
+  "id": "headers-cookies-046",
+  "kind": "header",
+  "name": "x-api-key",
+  "value": "live_abcDEF123456"
+ },
+ {
+  "id": "headers-cookies-047",
+  "kind": "header",
+  "name": "accept-language",
+  "value": "zh-CN,zh;q=0.9,en;q=0.8"
+ },
+ {
+  "id": "headers-cookies-048",
+  "kind": "header",
+  "name": "cache-control",
+  "value": "no-cache, no-store, must-revalidate"
+ },
+ {
+  "id": "headers-cookies-049",
+  "kind": "cookie",
+  "name": "sid",
+  "value": "a3f9c2d41b7e4c0d9a8e5f6b7c8d9e0f"
+ },
+ {
+  "id": "headers-cookies-050",
+  "kind": "cookie",
+  "name": "session",
+  "value": "s%3Aabc123.XyZ%2Bq%2FW9"
+ },
+ {
+  "id": "headers-cookies-051",
+  "kind": "cookie",
+  "name": "token",
+  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+ },
+ {
+  "id": "headers-cookies-052",
+  "kind": "cookie",
+  "name": "theme",
+  "value": "dark"
+ },
+ {
+  "id": "headers-cookies-053",
+  "kind": "cookie",
+  "name": "lang",
+  "value": "zh-CN"
+ },
+ {
+  "id": "headers-cookies-054",
+  "kind": "cookie",
+  "name": "cart",
+  "value": "{\"items\":[{\"sku\":\"A-1\",\"qty\":2}],\"total\":19.99}"
+ },
+ {
+  "id": "headers-cookies-055",
+  "kind": "cookie",
+  "name": "_ga",
+  "value": "GA1.2.123456789.1700000000"
+ },
+ {
+  "id": "headers-cookies-056",
+  "kind": "cookie",
+  "name": "csrf",
+  "value": "Zm9vYmFyYmF6"
+ },
+ {
+  "id": "headers-cookies-057",
+  "kind": "cookie",
+  "name": "prefs",
+  "value": "a=1&b=2&c=3"
+ },
+ {
+  "id": "headers-cookies-058",
+  "kind": "cookie",
+  "name": "redirect",
+  "value": "/dashboard?tab=2"
+ },
+ {
+  "id": "headers-cookies-059",
+  "kind": "cookie",
+  "name": "consent",
+  "value": "analytics:true|ads:false"
+ },
+ {
+  "id": "headers-cookies-060",
+  "kind": "cookie",
+  "name": "uid",
+  "value": "12345"
+ },
+ {
+  "id": "headers-cookies-061",
+  "kind": "cookie",
+  "name": "remember",
+  "value": "1"
+ },
+ {
+  "id": "headers-cookies-062",
+  "kind": "cookie",
+  "name": "b64",
+  "value": "SGVsbG8sIHdvcmxkISBUaGlzIGlzIGEgdGVzdC4="
+ },
+ {
+  "id": "headers-cookies-063",
+  "kind": "cookie",
+  "name": "city",
+  "value": "São Paulo"
+ },
+ {
+  "id": "headers-cookies-064",
+  "kind": "cookie",
+  "name": "q",
+  "value": "o'brien"
+ }
+]

@@ -1,0 +1,303 @@
+[
+ {
+  "id": "pages-args-001",
+  "kind": "path",
+  "value": "/"
+ },
+ {
+  "id": "pages-args-002",
+  "kind": "path",
+  "value": "/index.html"
+ },
+ {
+  "id": "pages-args-003",
+  "kind": "path",
+  "value": "/products"
+ },
+ {
+  "id": "pages-args-004",
+  "kind": "path",
+  "value": "/products/12345"
+ },
+ {
+  "id": "pages-args-005",
+  "kind": "path",
+  "value": "/products/shoes/red-running-shoes"
+ },
+ {
+  "id": "pages-args-006",
+  "kind": "path",
+  "value": "/search"
+ },
+ {
+  "id": "pages-args-007",
+  "kind": "path",
+  "value": "/blog/2024/12/how-to-bake"
+ },
+ {
+  "id": "pages-args-008",
+  "kind": "path",
+  "value": "/api/v1/users/42"
+ },
+ {
+  "id": "pages-args-009",
+  "kind": "path",
+  "value": "/api/v1/orders?status=open"
+ },
+ {
+  "id": "pages-args-010",
+  "kind": "path",
+  "value": "/static/css/app.8f3a.css"
+ },
+ {
+  "id": "pages-args-011",
+  "kind": "path",
+  "value": "/static/js/vendor.chunk.js"
+ },
+ {
+  "id": "pages-args-012",
+  "kind": "path",
+  "value": "/images/a/b/c.png"
+ },
+ {
+  "id": "pages-args-013",
+  "kind": "path",
+  "value": "/download/report-2024.pdf"
+ },
+ {
+  "id": "pages-args-014",
+  "kind": "path",
+  "value": "/user/profile/edit"
+ },
+ {
+  "id": "pages-args-015",
+  "kind": "path",
+  "value": "/cart/checkout"
+ },
+ {
+  "id": "pages-args-016",
+  "kind": "path",
+  "value": "/category/men's-shoes"
+ },
+ {
+  "id": "pages-args-017",
+  "kind": "path",
+  "value": "/tag/c++"
+ },
+ {
+  "id": "pages-args-018",
+  "kind": "path",
+  "value": "/wiki/SQL_injection"
+ },
+ {
+  "id": "pages-args-019",
+  "kind": "path",
+  "value": "/docs/select-statement"
+ },
+ {
+  "id": "pages-args-020",
+  "kind": "path",
+  "value": "/a-very/deep/path/with/many/segments/that/goes/on/and/on/and/on"
+ },
+ {
+  "id": "pages-args-021",
+  "kind": "path",
+  "value": "/%E4%B8%AD%E6%96%87/%E9%A1%B5%E9%9D%A2"
+ },
+ {
+  "id": "pages-args-022",
+  "kind": "path",
+  "value": "/files/my%20file.txt"
+ },
+ {
+  "id": "pages-args-023",
+  "kind": "path",
+  "value": "/path;jsessionid=ABC123"
+ },
+ {
+  "id": "pages-args-024",
+  "kind": "arg",
+  "name": "redirect",
+  "value": "/dashboard"
+ },
+ {
+  "id": "pages-args-025",
+  "kind": "arg",
+  "name": "return",
+  "value": "https://example.com/home"
+ },
+ {
+  "id": "pages-args-026",
+  "kind": "arg",
+  "name": "page",
+  "value": "2"
+ },
+ {
+  "id": "pages-args-027",
+  "kind": "arg",
+  "name": "page",
+  "value": "about"
+ },
+ {
+  "id": "pages-args-028",
+  "kind": "arg",
+  "name": "file",
+  "value": "report.pdf"
+ },
+ {
+  "id": "pages-args-029",
+  "kind": "arg",
+  "name": "template",
+  "value": "default"
+ },
+ {
+  "id": "pages-args-030",
+  "kind": "arg",
+  "name": "lang",
+  "value": "en"
+ },
+ {
+  "id": "pages-args-031",
+  "kind": "arg",
+  "name": "sort",
+  "value": "price_desc"
+ },
+ {
+  "id": "pages-args-032",
+  "kind": "arg",
+  "name": "order",
+  "value": "asc"
+ },
+ {
+  "id": "pages-args-033",
+  "kind": "arg",
+  "name": "limit",
+  "value": "50"
+ },
+ {
+  "id": "pages-args-034",
+  "kind": "arg",
+  "name": "offset",
+  "value": "100"
+ },
+ {
+  "id": "pages-args-035",
+  "kind": "arg",
+  "name": "callback",
+  "value": "jQuery123456_7890"
+ },
+ {
+  "id": "pages-args-036",
+  "kind": "arg",
+  "name": "format",
+  "value": "json"
+ },
+ {
+  "id": "pages-args-037",
+  "kind": "arg",
+  "name": "fields",
+  "value": "id,name,email"
+ },
+ {
+  "id": "pages-args-038",
+  "kind": "arg",
+  "name": "filter",
+  "value": "status:open"
+ },
+ {
+  "id": "pages-args-039",
+  "kind": "arg",
+  "name": "ids",
+  "value": "1,2,3,4,5"
+ },
+ {
+  "id": "pages-args-040",
+  "kind": "arg",
+  "name": "from",
+  "value": "2024-01-01"
+ },
+ {
+  "id": "pages-args-041",
+  "kind": "arg",
+  "name": "to",
+  "value": "2024-12-31"
+ },
+ {
+  "id": "pages-args-042",
+  "kind": "arg",
+  "name": "token",
+  "value": "eyJhbGciOiJIUzI1NiJ9.e30.abc"
+ },
+ {
+  "id": "pages-args-043",
+  "kind": "arg",
+  "name": "state",
+  "value": "xyz-123"
+ },
+ {
+  "id": "pages-args-044",
+  "kind": "arg",
+  "name": "code",
+  "value": "4/0AX4XfWh"
+ },
+ {
+  "id": "pages-args-045",
+  "kind": "arg",
+  "name": "utm_source",
+  "value": "newsletter"
+ },
+ {
+  "id": "pages-args-046",
+  "kind": "arg",
+  "name": "ref",
+  "value": "https://www.google.com/"
+ },
+ {
+  "id": "pages-args-047",
+  "kind": "arg",
+  "name": "url",
+  "value": "https://example.com/image.png"
+ },
+ {
+  "id": "pages-args-048",
+  "kind": "arg",
+  "name": "next",
+  "value": "/account"
+ },
+ {
+  "id": "pages-args-049",
+  "kind": "arg",
+  "name": "q",
+  "value": ""
+ },
+ {
+  "id": "pages-args-050",
+  "kind": "body",
+  "content_type": "application/xml",
+  "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><order><id>1</id><item sku=\"A-1\" qty=\"2\"/></order>"
+ },
+ {
+  "id": "pages-args-051",
+  "kind": "body",
+  "content_type": "application/xml",
+  "value": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><GetPrice><Item>Apples</Item></GetPrice></soap:Body></soap:Envelope>"
+ },
+ {
+  "id": "pages-args-052",
+  "kind": "body",
+  "content_type": "text/plain",
+  "value": "Just some plain text sent as a body.\nWith two lines."
+ },
+ {
+  "id": "pages-args-053",
+  "kind": "body",
+  "content_type": "application/graphql",
+  "value": "query { products(first: 10) { edges { node { id name } } } }"
+ },
+ {
+  "id": "pages-args-054",
+  "kind": "body",
+  "content_type": "text/csv",
+  "value": "id,name\n1,Alice\n2,Bob\n"
+ }
+]

@@ -52,7 +52,7 @@ return {
                 local finish = find(view, close, start + #open, true)
                 local inner = view:sub(start + #open, (finish or (start + #open + 400)) - 1)
                 if #inner > 2048 then inner = inner:sub(1, 2048) end
-                if probe(inner) or common.first(inner, TOKENS) then return common.around(view, start, 96) end
+                if probe(inner) or common.first(inner, TOKENS) or (open == '<%' and find(inner, '`', 1, true)) then return common.around(view, start, 96) end
                 from = start + #open
             end
         end

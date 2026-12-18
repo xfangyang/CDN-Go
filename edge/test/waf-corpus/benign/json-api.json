@@ -1,0 +1,192 @@
+[
+ {
+  "id": "json-api-001",
+  "kind": "json",
+  "value": "{\"username\":\"alice\",\"password\":\"s3cret!\"}"
+ },
+ {
+  "id": "json-api-002",
+  "kind": "json",
+  "value": "{\"id\":42,\"name\":\"Widget\",\"price\":19.99,\"tags\":[\"a\",\"b\"],\"stock\":{\"warehouse\":5,\"store\":2}}"
+ },
+ {
+  "id": "json-api-003",
+  "kind": "json",
+  "value": "{\"query\":\"select a seat\",\"page\":2,\"size\":20}"
+ },
+ {
+  "id": "json-api-004",
+  "kind": "json",
+  "value": "{\"items\":[{\"sku\":\"A-1\",\"qty\":2},{\"sku\":\"B-2\",\"qty\":1}],\"coupon\":null}"
+ },
+ {
+  "id": "json-api-005",
+  "kind": "json",
+  "value": "{\"user\":{\"first\":\"Miguel\",\"last\":\"O'Connor\",\"email\":\"m@example.com\"}}"
+ },
+ {
+  "id": "json-api-006",
+  "kind": "json",
+  "value": "{\"note\":\"Call me at 5 | bring ID; thanks!\"}"
+ },
+ {
+  "id": "json-api-007",
+  "kind": "json",
+  "value": "{\"filter\":{\"status\":[\"open\",\"closed\"],\"from\":\"2024-01-01\",\"to\":\"2024-12-31\"},\"sort\":\"-created\"}"
+ },
+ {
+  "id": "json-api-008",
+  "kind": "json",
+  "value": "{\"text\":\"I think a < b and b > c\"}"
+ },
+ {
+  "id": "json-api-009",
+  "kind": "json",
+  "value": "{\"html\":\"<p>Hello <b>world</b></p>\"}"
+ },
+ {
+  "id": "json-api-010",
+  "kind": "json",
+  "value": "{\"url\":\"https://example.com/a?b=1&c=2\",\"title\":\"Example\"}"
+ },
+ {
+  "id": "json-api-011",
+  "kind": "json",
+  "value": "{\"sql_help\":\"Use SELECT to read rows and INSERT to add them\"}"
+ },
+ {
+  "id": "json-api-012",
+  "kind": "json",
+  "value": "{\"path\":\"/home/alice/docs/report.pdf\"}"
+ },
+ {
+  "id": "json-api-013",
+  "kind": "json",
+  "value": "{\"windows_path\":\"C:\\\\Users\\\\alice\\\\Documents\"}"
+ },
+ {
+  "id": "json-api-014",
+  "kind": "json",
+  "value": "{\"regex\":\"^[a-z0-9._%+-]+@[a-z0-9.-]+\\\\.[a-z]{2,}$\"}"
+ },
+ {
+  "id": "json-api-015",
+  "kind": "json",
+  "value": "{\"price\":\"$100\",\"discount\":\"50%\"}"
+ },
+ {
+  "id": "json-api-016",
+  "kind": "json",
+  "value": "{\"message\":\"What's your name? It's Bob.\"}"
+ },
+ {
+  "id": "json-api-017",
+  "kind": "json",
+  "value": "{\"code\":\"print('hello')\"}"
+ },
+ {
+  "id": "json-api-018",
+  "kind": "json",
+  "value": "{\"bio\":\"Software engineer; coffee lover | cat person\"}"
+ },
+ {
+  "id": "json-api-019",
+  "kind": "json",
+  "value": "{\"lat\":52.52,\"lng\":13.405,\"zoom\":12}"
+ },
+ {
+  "id": "json-api-020",
+  "kind": "json",
+  "value": "{\"tokens\":[\"eyJhbGciOiJIUzI1NiJ9\",\"abc\"],\"expires_in\":3600}"
+ },
+ {
+  "id": "json-api-021",
+  "kind": "json",
+  "value": "{\"emoji\":\"😀\",\"cjk\":\"日本語\",\"rtl\":\"مرحبا\"}"
+ },
+ {
+  "id": "json-api-022",
+  "kind": "json",
+  "value": "{\"nested\":{\"a\":{\"b\":{\"c\":{\"d\":[1,2,3]}}}}}"
+ },
+ {
+  "id": "json-api-023",
+  "kind": "json",
+  "value": "{\"empty\":{},\"list\":[],\"nothing\":null,\"flag\":false}"
+ },
+ {
+  "id": "json-api-024",
+  "kind": "json",
+  "value": "{\"jsonrpc\":\"2.0\",\"method\":\"user.get\",\"params\":{\"id\":1},\"id\":7}"
+ },
+ {
+  "id": "json-api-025",
+  "kind": "json",
+  "value": "{\"query\":\"{ user(id: 1) { name email } }\"}"
+ },
+ {
+  "id": "json-api-026",
+  "kind": "json",
+  "value": "{\"event\":\"click\",\"target\":\"#buy-now\",\"ts\":1734500000}"
+ },
+ {
+  "id": "json-api-027",
+  "kind": "json",
+  "value": "{\"template\":\"Hello, {name}!\"}"
+ },
+ {
+  "id": "json-api-028",
+  "kind": "json",
+  "value": "{\"label\":\"Total: ${amount}\"}"
+ },
+ {
+  "id": "json-api-029",
+  "kind": "json",
+  "value": "{\"markdown\":\"# Title\\n\\n- item **bold**\\n- `code`\"}"
+ },
+ {
+  "id": "json-api-030",
+  "kind": "json",
+  "value": "{\"expr\":\"a*b+c\"}"
+ },
+ {
+  "id": "json-api-031",
+  "kind": "json",
+  "value": "{\"cmd_name\":\"list\",\"args\":[\"-l\",\"--all\"]}"
+ },
+ {
+  "id": "json-api-032",
+  "kind": "json",
+  "value": "{\"filename\":\"report-2024.pdf\",\"size\":10240,\"type\":\"application/pdf\"}"
+ },
+ {
+  "id": "json-api-033",
+  "kind": "json",
+  "value": "{\"address\":{\"line1\":\"12 Main St.\",\"line2\":\"Apt #4\",\"city\":\"Springfield\"}}"
+ },
+ {
+  "id": "json-api-034",
+  "kind": "json",
+  "value": "{\"text\":\"Hello\\nWorld\\tTab\"}"
+ },
+ {
+  "id": "json-api-035",
+  "kind": "json",
+  "value": "{\"comment\":\"Great! 5/5 would recommend :)\"}"
+ },
+ {
+  "id": "json-api-036",
+  "kind": "json",
+  "value": "{\"n\":1e10,\"m\":-3.5e-2,\"big\":12345678901234567890}"
+ },
+ {
+  "id": "json-api-037",
+  "kind": "json",
+  "value": "{\"data\":\"SGVsbG8gd29ybGQ=\"}"
+ },
+ {
+  "id": "json-api-038",
+  "kind": "json",
+  "value": "{\"image\":\"data:image/png;base64,iVBORw0KGgo=\"}"
+ }
+]
