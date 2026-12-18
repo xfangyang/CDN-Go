@@ -43,7 +43,7 @@ Capabilities 是 API/适配器一般能力；线路按实际 zone 查询，权�
 
 ## 第二批（M7-12）
 
-DNSLA、51DNS、京东云、DNS.COM 已实现，fixed endpoint 分别为 `api.dns.la`、`www.51dns.com`、`domainservice.jdcloud-api.com`（区域固定 cn-north-1）、`openapi.dns.com`。四家都是单值记录，没有记录集。无单条查询接口的（DNSLA、京东云）用区域列表按原生 ID 精确读取；51DNS 修改与 DNSLA 修改/创建只返回 ID，随后读回完整对象，读回失败返回 `Uncertain` 与 `PartialRecordID`。DNS.COM 只有 0/1 两个状态码：读取失败后再列表确认才返回 NotFound。ACME TXT 由本库自己写入（见 M6-06），不经过 lego。**DNSDUN 因没有可读的公开文档暂缺，见 U-106。**
+DNSLA、51DNS、京东云、DNS.COM 已实现，fixed endpoint 分别为 `api.dns.la`、`www.51dns.com`、`domainservice.jdcloud-api.com`（区域固定 cn-north-1）、`openapi.dns.com`。四家都是单值记录，没有记录集。无单条查询接口的（DNSLA、京东云）用区域列表按原生 ID 精确读取；51DNS 修改与 DNSLA 修改/创建只返回 ID，随后读回完整对象，读回失败返回 `Uncertain` 与 `PartialRecordID`。DNS.COM 只有 0/1 两个状态码：读取失败后再列表确认才返回 NotFound。ACME TXT 由本库自己写入（见 M6-06），不经过 lego。**DNSDUN 因没有可读的公开文档，经所有者确认排除，不接入（U-106）。**
 
 测试用本地模拟服务与文档样例改编的响应、Python 标准库独立算出的签名向量；未做真实账号写入，手工入口见 `scripts/tests/dnsprovider/`。
 

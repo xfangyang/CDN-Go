@@ -1532,7 +1532,7 @@ type Provider interface {
 | 批次 | 服务商（代码） |
 | --- | --- |
 | 第一批（M4） | 阿里云 `aliyun`、DNSPod 国内版与腾讯云 `dnspod`、DNSPod 国际版 `dnspod_intl`、华为云 `huaweicloud`、Cloudflare `cloudflare` |
-| 第二批（M7） | DNSLA `dnsla`、帝恩思 51DNS `dns51`、京东云 `jdcloud`、DNS.COM `dnscom`、DNSDUN `dnsdun` |
+| 第二批（M7） | DNSLA `dnsla`、帝恩思 51DNS `dns51`、京东云 `jdcloud`、DNS.COM `dnscom`（DNSDUN 已由所有者 2026-12-18 排除，不接入，见 U-106） |
 | 第三批（M8） | ClouDNS `cloudns`、GoDaddy `godaddy`、Name.com `namecom`、Namecheap `namecheap`、NameSilo `namesilo` |
 
 每家服务商是否支持分线路解析、支持哪些线路、是否支持权重，实现时必须按其官方 API 文档核实，写进该实现的 `Capabilities()` 和 `Lines()`，并在 `CDN-Go/docs/specs/dns-providers.md` 维护能力表。不支持分线路的服务商只能使用 `DEFAULT` 线路（R-LINE-04）。
@@ -1964,7 +1964,7 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 - [x] M7-09 WAF 规则库、规则编辑器、订阅、预置规则库、放行规则、自动封禁（R-WAF-03）。
 - [x] M7-10 网站 WAF 选项卡、套餐权限联动（R-WAF-02）、WAF 全局配置与覆盖。
 - [x] M7-11 WAF 样本集与 `make waf-eval`（第 10.8 节）。
-- [ ] M7-12 第二批 DNS 服务商。（DNSLA、51DNS、京东云、DNS.COM 已完成；DNSDUN 没有可读文档，等所有者决定，见 U-106）
+- [x] M7-12 第二批 DNS 服务商。（DNSLA、51DNS、京东云、DNS.COM；DNSDUN 经所有者 2026-12-18 确认排除）
 
 验收：每种挑战在真实浏览器中可以完成；超过阈值后被拉黑并能解封；URL 鉴权按 CDNFly 文档的示例代码生成的地址可以通过；WAF 样本评估达到第 10.8 节的目标；第 17.3 节性能门禁通过。
 
