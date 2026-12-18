@@ -1,0 +1,1121 @@
+{
+ "note": "Shared by Go (biz.MatchWAFRule) and Lua (cdn.waf.rules). Regex patterns stay in the subset common to RE2, PCRE and Lua patterns: ^ anchors and literals. R-WAF-01, R-WAF-03",
+ "now_epoch": 1797417045,
+ "request": {
+  "host": "Example.com",
+  "scheme": "https",
+  "method": "post",
+  "uri": "/Admin/x?a=1&b=%41",
+  "path": "/Admin/x",
+  "ip": "203.0.113.9",
+  "country": "cn",
+  "province": "Zhejiang",
+  "city": "Hangzhou",
+  "isp": "TestNet",
+  "asn": "64500",
+  "tls_fingerprint": "abc123",
+  "headers": {
+   "user-agent": [
+    "Mozilla/5.0 Test"
+   ],
+   "x-token": [
+    "abc",
+    "def"
+   ],
+   "x-empty": [
+    ""
+   ]
+  },
+  "args": {
+   "id": [
+    "1",
+    "7"
+   ],
+   "q": [
+    "a%20b+c"
+   ],
+   "empty": [
+    ""
+   ]
+  },
+  "cookies": {
+   "sid": [
+    "s123"
+   ]
+  },
+  "body": "user=admin&pass=1"
+ },
+ "cases": [
+  {
+   "name": "host lowercased eq",
+   "groups": [
+    [
+     {
+      "field": "host",
+      "op": "eq",
+      "value": [
+       "example.com"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "host eq other",
+   "groups": [
+    [
+     {
+      "field": "host",
+      "op": "eq",
+      "value": [
+       "other.com"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "scheme https",
+   "groups": [
+    [
+     {
+      "field": "scheme",
+      "op": "eq",
+      "value": [
+       "https"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "method upper",
+   "groups": [
+    [
+     {
+      "field": "method",
+      "op": "eq",
+      "value": [
+       "POST"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "uri keeps case",
+   "groups": [
+    [
+     {
+      "field": "uri",
+      "op": "contains",
+      "value": [
+       "/Admin/x?a=1"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "uri case differs",
+   "groups": [
+    [
+     {
+      "field": "uri",
+      "op": "contains",
+      "value": [
+       "/admin"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "path prefix",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "prefix",
+      "value": [
+       "/Admin"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "path suffix",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "suffix",
+      "value": [
+       "/x"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "path not_contains hit",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "not_contains",
+      "value": [
+       "evil"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "path not_contains miss",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "not_contains",
+      "value": [
+       "Admin"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "path regex",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "regex",
+      "value": [
+       "^/Admin"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "path regex miss",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "regex",
+      "value": [
+       "^/admin"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "path not_regex",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "not_regex",
+      "value": [
+       "^/Zzz"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "path ne",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "ne",
+      "value": [
+       "/other"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "path in list",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "in",
+      "value": [
+       "/a",
+       "/Admin/x"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "path in list miss",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "in",
+      "value": [
+       "/a",
+       "/b"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "header any value",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "eq",
+      "key": "X-Token",
+      "value": [
+       "def"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "header ne none of",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "ne",
+      "key": "x-token",
+      "value": [
+       "abc"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "header ne other",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "ne",
+      "key": "x-token",
+      "value": [
+       "zzz"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "header exists",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "exists",
+      "key": "x-token"
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "header empty is absent",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "exists",
+      "key": "x-empty"
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "header not_exists",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "not_exists",
+      "key": "x-empty"
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "header absent ne",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "ne",
+      "key": "x-none",
+      "value": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "header absent eq",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "eq",
+      "key": "x-none",
+      "value": [
+       "a"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "header contains ua",
+   "groups": [
+    [
+     {
+      "field": "header",
+      "op": "contains",
+      "key": "User-Agent",
+      "value": [
+       "Mozilla"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "arg repeated any",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "eq",
+      "key": "id",
+      "value": [
+       "7"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "arg repeated ne",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "ne",
+      "key": "id",
+      "value": [
+       "7"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "arg gt numeric",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "gt",
+      "key": "id",
+      "value": [
+       "5"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "arg lt numeric",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "lt",
+      "key": "id",
+      "value": [
+       "1"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "arg url_decode",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "eq",
+      "key": "q",
+      "value": [
+       "a b c"
+      ],
+      "transform": [
+       "url_decode"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "arg url_decode lower",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "eq",
+      "key": "q",
+      "value": [
+       "a b c"
+      ],
+      "transform": [
+       "url_decode",
+       "lower"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "arg without transform",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "eq",
+      "key": "q",
+      "value": [
+       "a b c"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "arg length",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "gt",
+      "key": "q",
+      "value": [
+       "3"
+      ],
+      "transform": [
+       "length"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "arg length eq",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "eq",
+      "key": "q",
+      "value": [
+       "7"
+      ],
+      "transform": [
+       "length"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "arg length lt",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "lt",
+      "key": "q",
+      "value": [
+       "7"
+      ],
+      "transform": [
+       "length"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "arg exists empty value",
+   "groups": [
+    [
+     {
+      "field": "arg",
+      "op": "exists",
+      "key": "empty"
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "cookie eq",
+   "groups": [
+    [
+     {
+      "field": "cookie",
+      "op": "eq",
+      "key": "sid",
+      "value": [
+       "s123"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "cookie case sensitive name",
+   "groups": [
+    [
+     {
+      "field": "cookie",
+      "op": "exists",
+      "key": "SID"
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "body contains",
+   "groups": [
+    [
+     {
+      "field": "body",
+      "op": "contains",
+      "value": [
+       "pass=1"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "body lower contains",
+   "groups": [
+    [
+     {
+      "field": "body",
+      "op": "contains",
+      "value": [
+       "user=admin"
+      ],
+      "transform": [
+       "lower"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "body length gt",
+   "groups": [
+    [
+     {
+      "field": "body",
+      "op": "gt",
+      "value": [
+       "10"
+      ],
+      "transform": [
+       "length"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "ip eq",
+   "groups": [
+    [
+     {
+      "field": "ip",
+      "op": "eq",
+      "value": [
+       "203.0.113.9"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "ip in list",
+   "groups": [
+    [
+     {
+      "field": "ip",
+      "op": "in",
+      "value": [
+       "198.51.100.1",
+       "203.0.113.9"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "ip in_cidr",
+   "groups": [
+    [
+     {
+      "field": "ip",
+      "op": "in_cidr",
+      "value": [
+       "203.0.113.0/24"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "ip in_cidr miss",
+   "groups": [
+    [
+     {
+      "field": "ip",
+      "op": "in_cidr",
+      "value": [
+       "10.0.0.0/8",
+       "192.168.0.0/16"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "ip in_cidr bare address",
+   "groups": [
+    [
+     {
+      "field": "ip",
+      "op": "in_cidr",
+      "value": [
+       "203.0.113.9"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "ip ne",
+   "groups": [
+    [
+     {
+      "field": "ip",
+      "op": "ne",
+      "value": [
+       "203.0.113.9"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "country upper",
+   "groups": [
+    [
+     {
+      "field": "country",
+      "op": "eq",
+      "value": [
+       "CN"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "province eq",
+   "groups": [
+    [
+     {
+      "field": "province",
+      "op": "eq",
+      "value": [
+       "Zhejiang"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "city eq",
+   "groups": [
+    [
+     {
+      "field": "city",
+      "op": "eq",
+      "value": [
+       "Hangzhou"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "isp eq",
+   "groups": [
+    [
+     {
+      "field": "isp",
+      "op": "eq",
+      "value": [
+       "TestNet"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "asn eq",
+   "groups": [
+    [
+     {
+      "field": "asn",
+      "op": "eq",
+      "value": [
+       "64500"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "asn gt",
+   "groups": [
+    [
+     {
+      "field": "asn",
+      "op": "gt",
+      "value": [
+       "64000"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "tls fingerprint eq",
+   "groups": [
+    [
+     {
+      "field": "tls_fingerprint",
+      "op": "eq",
+      "value": [
+       "abc123"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "date eq",
+   "groups": [
+    [
+     {
+      "field": "date",
+      "op": "eq",
+      "value": [
+       "2026-12-16"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "date gt",
+   "groups": [
+    [
+     {
+      "field": "date",
+      "op": "gt",
+      "value": [
+       "2026-01-01"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "date lt",
+   "groups": [
+    [
+     {
+      "field": "date",
+      "op": "lt",
+      "value": [
+       "2026-12-16"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "time gt",
+   "groups": [
+    [
+     {
+      "field": "time",
+      "op": "gt",
+      "value": [
+       "10:00:00"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "time lt",
+   "groups": [
+    [
+     {
+      "field": "time",
+      "op": "lt",
+      "value": [
+       "10:30:45"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "weekday wednesday",
+   "groups": [
+    [
+     {
+      "field": "weekday",
+      "op": "eq",
+      "value": [
+       "3"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "weekday in",
+   "groups": [
+    [
+     {
+      "field": "weekday",
+      "op": "in",
+      "value": [
+       "6",
+       "7"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "and within a group",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "prefix",
+      "value": [
+       "/Admin"
+      ]
+     },
+     {
+      "field": "method",
+      "op": "eq",
+      "value": [
+       "POST"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "and fails when one fails",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "prefix",
+      "value": [
+       "/Admin"
+      ]
+     },
+     {
+      "field": "method",
+      "op": "eq",
+      "value": [
+       "GET"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "or between groups",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "prefix",
+      "value": [
+       "/zzz"
+      ]
+     }
+    ],
+    [
+     {
+      "field": "method",
+      "op": "eq",
+      "value": [
+       "POST"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  },
+  {
+   "name": "or all groups fail",
+   "groups": [
+    [
+     {
+      "field": "path",
+      "op": "prefix",
+      "value": [
+       "/zzz"
+      ]
+     }
+    ],
+    [
+     {
+      "field": "method",
+      "op": "eq",
+      "value": [
+       "GET"
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "missing optional field never matches positive",
+   "groups": [
+    [
+     {
+      "field": "province",
+      "op": "eq",
+      "value": [
+       ""
+      ]
+     }
+    ]
+   ],
+   "want": false
+  },
+  {
+   "name": "negated on absent field",
+   "groups": [
+    [
+     {
+      "field": "tls_fingerprint",
+      "op": "not_contains",
+      "value": [
+       "x"
+      ]
+     }
+    ]
+   ],
+   "want": true
+  }
+ ]
+}

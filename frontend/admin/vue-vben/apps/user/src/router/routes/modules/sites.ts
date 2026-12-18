@@ -23,6 +23,12 @@ export default [
     component: () => import('#/views/cc/index.vue'),
   },
   {
+    path: 'waf',
+    name: 'UserWaf',
+    meta: userPageMeta('my-waf'),
+    component: () => import('#/views/waf/index.vue'),
+  },
+  {
     path: 'acl',
     name: 'UserAcl',
     meta: userPageMeta('my-acl'),

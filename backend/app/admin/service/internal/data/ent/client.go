@@ -157,6 +157,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
+	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
+	"cdn-go/app/admin/service/internal/data/ent/wafrule"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -463,6 +465,10 @@ type Client struct {
 	UserTrafficPack *UserTrafficPackClient
 	// UserUpgradePack is the client for interacting with the UserUpgradePack builders.
 	UserUpgradePack *UserUpgradePackClient
+	// WafLibrary is the client for interacting with the WafLibrary builders.
+	WafLibrary *WafLibraryClient
+	// WafRule is the client for interacting with the WafRule builders.
+	WafRule *WafRuleClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -620,6 +626,8 @@ func (c *Client) init() {
 	c.UserRole = NewUserRoleClient(c.config)
 	c.UserTrafficPack = NewUserTrafficPackClient(c.config)
 	c.UserUpgradePack = NewUserUpgradePackClient(c.config)
+	c.WafLibrary = NewWafLibraryClient(c.config)
+	c.WafRule = NewWafRuleClient(c.config)
 }
 
 type (
@@ -858,6 +866,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UserRole:                 NewUserRoleClient(cfg),
 		UserTrafficPack:          NewUserTrafficPackClient(cfg),
 		UserUpgradePack:          NewUserUpgradePackClient(cfg),
+		WafLibrary:               NewWafLibraryClient(cfg),
+		WafRule:                  NewWafRuleClient(cfg),
 	}, nil
 }
 
@@ -1023,6 +1033,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UserRole:                 NewUserRoleClient(cfg),
 		UserTrafficPack:          NewUserTrafficPackClient(cfg),
 		UserUpgradePack:          NewUserUpgradePackClient(cfg),
+		WafLibrary:               NewWafLibraryClient(cfg),
+		WafRule:                  NewWafRuleClient(cfg),
 	}, nil
 }
 
@@ -1084,7 +1096,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.UpgradePack, c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential,
 		c.UserDNSAPI, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
 		c.UserPackageTerm, c.UserPosition, c.UserRole, c.UserTrafficPack,
-		c.UserUpgradePack,
+		c.UserUpgradePack, c.WafLibrary, c.WafRule,
 	} {
 		n.Use(hooks...)
 	}
@@ -1126,7 +1138,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.UpgradePack, c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential,
 		c.UserDNSAPI, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
 		c.UserPackageTerm, c.UserPosition, c.UserRole, c.UserTrafficPack,
-		c.UserUpgradePack,
+		c.UserUpgradePack, c.WafLibrary, c.WafRule,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1427,6 +1439,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserTrafficPack.mutate(ctx, m)
 	case *UserUpgradePackMutation:
 		return c.UserUpgradePack.mutate(ctx, m)
+	case *WafLibraryMutation:
+		return c.WafLibrary.mutate(ctx, m)
+	case *WafRuleMutation:
+		return c.WafRule.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -21986,6 +22002,304 @@ func (c *UserUpgradePackClient) mutate(ctx context.Context, m *UserUpgradePackMu
 	}
 }
 
+// WafLibraryClient is a client for the WafLibrary schema.
+type WafLibraryClient struct {
+	config
+}
+
+// NewWafLibraryClient returns a client for the WafLibrary from the given config.
+func NewWafLibraryClient(c config) *WafLibraryClient {
+	return &WafLibraryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `waflibrary.Hooks(f(g(h())))`.
+func (c *WafLibraryClient) Use(hooks ...Hook) {
+	c.hooks.WafLibrary = append(c.hooks.WafLibrary, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `waflibrary.Intercept(f(g(h())))`.
+func (c *WafLibraryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WafLibrary = append(c.inters.WafLibrary, interceptors...)
+}
+
+// Create returns a builder for creating a WafLibrary entity.
+func (c *WafLibraryClient) Create() *WafLibraryCreate {
+	mutation := newWafLibraryMutation(c.config, OpCreate)
+	return &WafLibraryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WafLibrary entities.
+func (c *WafLibraryClient) CreateBulk(builders ...*WafLibraryCreate) *WafLibraryCreateBulk {
+	return &WafLibraryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WafLibraryClient) MapCreateBulk(slice any, setFunc func(*WafLibraryCreate, int)) *WafLibraryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WafLibraryCreateBulk{err: fmt.Errorf("calling to WafLibraryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WafLibraryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WafLibraryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WafLibrary.
+func (c *WafLibraryClient) Update() *WafLibraryUpdate {
+	mutation := newWafLibraryMutation(c.config, OpUpdate)
+	return &WafLibraryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WafLibraryClient) UpdateOne(_m *WafLibrary) *WafLibraryUpdateOne {
+	mutation := newWafLibraryMutation(c.config, OpUpdateOne, withWafLibrary(_m))
+	return &WafLibraryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WafLibraryClient) UpdateOneID(id uint64) *WafLibraryUpdateOne {
+	mutation := newWafLibraryMutation(c.config, OpUpdateOne, withWafLibraryID(id))
+	return &WafLibraryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WafLibrary.
+func (c *WafLibraryClient) Delete() *WafLibraryDelete {
+	mutation := newWafLibraryMutation(c.config, OpDelete)
+	return &WafLibraryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WafLibraryClient) DeleteOne(_m *WafLibrary) *WafLibraryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WafLibraryClient) DeleteOneID(id uint64) *WafLibraryDeleteOne {
+	builder := c.Delete().Where(waflibrary.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WafLibraryDeleteOne{builder}
+}
+
+// Query returns a query builder for WafLibrary.
+func (c *WafLibraryClient) Query() *WafLibraryQuery {
+	return &WafLibraryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWafLibrary},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WafLibrary entity by its id.
+func (c *WafLibraryClient) Get(ctx context.Context, id uint64) (*WafLibrary, error) {
+	return c.Query().Where(waflibrary.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WafLibraryClient) GetX(ctx context.Context, id uint64) *WafLibrary {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryRules queries the rules edge of a WafLibrary.
+func (c *WafLibraryClient) QueryRules(_m *WafLibrary) *WafRuleQuery {
+	query := (&WafRuleClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(waflibrary.Table, waflibrary.FieldID, id),
+			sqlgraph.To(wafrule.Table, wafrule.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, waflibrary.RulesTable, waflibrary.RulesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WafLibraryClient) Hooks() []Hook {
+	return c.hooks.WafLibrary
+}
+
+// Interceptors returns the client interceptors.
+func (c *WafLibraryClient) Interceptors() []Interceptor {
+	return c.inters.WafLibrary
+}
+
+func (c *WafLibraryClient) mutate(ctx context.Context, m *WafLibraryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WafLibraryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WafLibraryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WafLibraryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WafLibraryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WafLibrary mutation op: %q", m.Op())
+	}
+}
+
+// WafRuleClient is a client for the WafRule schema.
+type WafRuleClient struct {
+	config
+}
+
+// NewWafRuleClient returns a client for the WafRule from the given config.
+func NewWafRuleClient(c config) *WafRuleClient {
+	return &WafRuleClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `wafrule.Hooks(f(g(h())))`.
+func (c *WafRuleClient) Use(hooks ...Hook) {
+	c.hooks.WafRule = append(c.hooks.WafRule, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `wafrule.Intercept(f(g(h())))`.
+func (c *WafRuleClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WafRule = append(c.inters.WafRule, interceptors...)
+}
+
+// Create returns a builder for creating a WafRule entity.
+func (c *WafRuleClient) Create() *WafRuleCreate {
+	mutation := newWafRuleMutation(c.config, OpCreate)
+	return &WafRuleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WafRule entities.
+func (c *WafRuleClient) CreateBulk(builders ...*WafRuleCreate) *WafRuleCreateBulk {
+	return &WafRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WafRuleClient) MapCreateBulk(slice any, setFunc func(*WafRuleCreate, int)) *WafRuleCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WafRuleCreateBulk{err: fmt.Errorf("calling to WafRuleClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WafRuleCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WafRuleCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WafRule.
+func (c *WafRuleClient) Update() *WafRuleUpdate {
+	mutation := newWafRuleMutation(c.config, OpUpdate)
+	return &WafRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WafRuleClient) UpdateOne(_m *WafRule) *WafRuleUpdateOne {
+	mutation := newWafRuleMutation(c.config, OpUpdateOne, withWafRule(_m))
+	return &WafRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WafRuleClient) UpdateOneID(id uint64) *WafRuleUpdateOne {
+	mutation := newWafRuleMutation(c.config, OpUpdateOne, withWafRuleID(id))
+	return &WafRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WafRule.
+func (c *WafRuleClient) Delete() *WafRuleDelete {
+	mutation := newWafRuleMutation(c.config, OpDelete)
+	return &WafRuleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WafRuleClient) DeleteOne(_m *WafRule) *WafRuleDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WafRuleClient) DeleteOneID(id uint64) *WafRuleDeleteOne {
+	builder := c.Delete().Where(wafrule.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WafRuleDeleteOne{builder}
+}
+
+// Query returns a query builder for WafRule.
+func (c *WafRuleClient) Query() *WafRuleQuery {
+	return &WafRuleQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWafRule},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WafRule entity by its id.
+func (c *WafRuleClient) Get(ctx context.Context, id uint64) (*WafRule, error) {
+	return c.Query().Where(wafrule.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WafRuleClient) GetX(ctx context.Context, id uint64) *WafRule {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryLibrary queries the library edge of a WafRule.
+func (c *WafRuleClient) QueryLibrary(_m *WafRule) *WafLibraryQuery {
+	query := (&WafLibraryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(wafrule.Table, wafrule.FieldID, id),
+			sqlgraph.To(waflibrary.Table, waflibrary.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, wafrule.LibraryTable, wafrule.LibraryColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WafRuleClient) Hooks() []Hook {
+	return c.hooks.WafRule
+}
+
+// Interceptors returns the client interceptors.
+func (c *WafRuleClient) Interceptors() []Interceptor {
+	return c.inters.WafRule
+}
+
+func (c *WafRuleClient) mutate(ctx context.Context, m *WafRuleMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WafRuleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WafRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WafRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WafRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WafRule mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
@@ -22017,8 +22331,8 @@ type (
 		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UnblockTask,
 		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
 		UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
-		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
-		UserUpgradePack []ent.Hook
+		UserPackageTerm, UserPosition, UserRole, UserTrafficPack, UserUpgradePack,
+		WafLibrary, WafRule []ent.Hook
 	}
 	inters struct {
 		AccessKey, AccountSecurity, Acl, AclRule, ActiveBan, Announcement, Api,
@@ -22049,8 +22363,8 @@ type (
 		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UnblockTask,
 		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
 		UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
-		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
-		UserUpgradePack []ent.Interceptor
+		UserPackageTerm, UserPosition, UserRole, UserTrafficPack, UserUpgradePack,
+		WafLibrary, WafRule []ent.Interceptor
 	}
 )
 

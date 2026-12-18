@@ -169,6 +169,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 	mailTasks.PackageExpiry = masterTask.NewPackageExpiryTask(dnsRepo.PackageDNS)
 	mailTasks.PackageUsage = masterTask.NewPackageUsageTask(dnsRepo.PackageDNS)
+	mailTasks.WafSync = masterTask.NewWafSyncTask(data.NewWafRepo(nodes))
 	mailTasks.Arrears = masterTask.NewArrearsTask(systemRepo.Arrears)
 	mailTasks.SystemDispatch = dispatch
 	mailTasks.UnifiedDispatch = dispatch

@@ -3615,6 +3615,54 @@ func (f UserUpgradePackMutationRuleFunc) EvalMutation(ctx context.Context, m ent
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserUpgradePackMutation", m)
 }
 
+// The WafLibraryQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type WafLibraryQueryRuleFunc func(context.Context, *ent.WafLibraryQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f WafLibraryQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.WafLibraryQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.WafLibraryQuery", q)
+}
+
+// The WafLibraryMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type WafLibraryMutationRuleFunc func(context.Context, *ent.WafLibraryMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f WafLibraryMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.WafLibraryMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.WafLibraryMutation", m)
+}
+
+// The WafRuleQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type WafRuleQueryRuleFunc func(context.Context, *ent.WafRuleQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f WafRuleQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.WafRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.WafRuleQuery", q)
+}
+
+// The WafRuleMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type WafRuleMutationRuleFunc func(context.Context, *ent.WafRuleMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f WafRuleMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.WafRuleMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.WafRuleMutation", m)
+}
+
 type (
 	// Filter is the interface that wraps the Where function
 	// for filtering nodes in queries and mutations.
@@ -3942,6 +3990,10 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.UserUpgradePackQuery:
 		return q.Filter(), nil
+	case *ent.WafLibraryQuery:
+		return q.Filter(), nil
+	case *ent.WafRuleQuery:
+		return q.Filter(), nil
 	default:
 		return nil, Denyf("ent/privacy: unexpected query type %T for query filter", q)
 	}
@@ -4240,6 +4292,10 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.UserTrafficPackMutation:
 		return m.Filter(), nil
 	case *ent.UserUpgradePackMutation:
+		return m.Filter(), nil
+	case *ent.WafLibraryMutation:
+		return m.Filter(), nil
+	case *ent.WafRuleMutation:
 		return m.Filter(), nil
 	default:
 		return nil, Denyf("ent/privacy: unexpected mutation type %T for mutation filter", m)

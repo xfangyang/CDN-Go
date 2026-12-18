@@ -1,0 +1,894 @@
+{
+ "version": 1,
+ "generated_at": "2026-12-18T00:00:00Z",
+ "rules": [
+  {
+   "id": "log4shell",
+   "name": "Log4Shell（CVE-2021-44228）JNDI 注入",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "${jndi:",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "body",
+       "op": "contains",
+       "value": "${jndi:",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "contains",
+       "value": "${jndi:",
+       "key": "User-Agent",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "contains",
+       "value": "${jndi:",
+       "key": "Referer",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "contains",
+       "value": "${jndi:",
+       "key": "X-Forwarded-For",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "contains",
+       "value": "${jndi:",
+       "key": "X-Api-Version",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "contains",
+       "value": "${jndi:",
+       "key": "Authorization",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "contains",
+       "value": "${jndi:",
+       "key": "Accept-Language",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "contains",
+       "value": "${jndi:",
+       "key": "X-Forwarded-Host",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "cookie",
+       "op": "contains",
+       "value": "${jndi:",
+       "key": "JSESSIONID",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "log4shell-obfuscated",
+   "name": "Log4Shell 混淆写法",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "body",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "key": "User-Agent",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "key": "Referer",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "key": "X-Forwarded-For",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "key": "X-Api-Version",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "key": "Authorization",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "key": "Accept-Language",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\$\\{\\$\\{(lower|upper|env|date|sys|java|::-)",
+       "key": "X-Forwarded-Host",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "text4shell",
+   "name": "Apache Commons Text 插值注入（CVE-2022-42889）",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "regex",
+       "value": "\\$\\{(script|dns|url|ldap|rmi|base64decoder)\\s*:",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "body",
+       "op": "regex",
+       "value": "\\$\\{(script|dns|url|ldap|rmi|base64decoder)\\s*:",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spring4shell",
+   "name": "Spring4Shell（CVE-2022-22965）classLoader 参数",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "class.module.classloader",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "body",
+       "op": "contains",
+       "value": "class.module.classloader",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "class.classloader",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spring-cloud-function",
+   "name": "Spring Cloud Function SpEL 注入（CVE-2022-22963）",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "key": "spring.cloud.function.routing-expression",
+       "op": "exists"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spring-gateway-actuator",
+   "name": "Spring Boot Actuator 敏感端点暴露",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "path",
+       "op": "regex",
+       "value": "^/actuator/(gateway|env|heapdump|jolokia|threaddump|configprops|mappings)",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shellshock",
+   "name": "Shellshock（CVE-2014-6271）",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\(\\)\\s*\\{",
+       "key": "User-Agent"
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\(\\)\\s*\\{",
+       "key": "Referer"
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\(\\)\\s*\\{",
+       "key": "Cookie"
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "\\(\\)\\s*\\{",
+       "key": "X-Forwarded-For"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "struts2-ognl",
+   "name": "Apache Struts2 OGNL 注入",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "regex",
+       "value": "(\\$|%)\\{\\s*[(#@]",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "(\\$|%)\\{\\s*[(#@]",
+       "key": "Content-Type",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "redirect:${",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "action:%{",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "thinkphp-rce",
+   "name": "ThinkPHP 远程代码执行",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "think\\app/invokefunction",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "think/app/invokefunction",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "index/\\think\\app/invokefunction",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "call_user_func_array",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "phpunit-eval-stdin",
+   "name": "PHPUnit eval-stdin.php（CVE-2017-9841）",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "path",
+       "op": "contains",
+       "value": "/phpunit/src/util/php/eval-stdin.php",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "confluence-ognl",
+   "name": "Atlassian Confluence OGNL 注入（CVE-2022-26134）",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "regex",
+       "value": "\\$\\{.*@java\\.lang",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "regex",
+       "value": "\\$\\{.*#a=@java",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fastjson-autotype",
+   "name": "Fastjson 反序列化 @type 利用",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "body",
+       "op": "contains",
+       "value": "\"@type\"",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      },
+      {
+       "field": "body",
+       "op": "regex",
+       "value": "jdbcrowsetimpl|templatesimpl|ldap://|rmi://|java\\.lang\\.class|com\\.mchange",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drupalgeddon2",
+   "name": "Drupalgeddon2（CVE-2018-7600）",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "#post_render",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "#markup",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "body",
+       "op": "contains",
+       "value": "#post_render",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "body",
+       "op": "contains",
+       "value": "[#lazy_builder]",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sensitive-files",
+   "name": "敏感文件探测（.git、.env、备份）",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "path",
+       "op": "regex",
+       "value": "(^|/)\\.(git|svn|hg|env|aws|ssh|bash_history|ds_store)(/|$|\\.)",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "path",
+       "op": "regex",
+       "value": "(^|/)(wp-config\\.php|config\\.php|web\\.config|database\\.yml)(\\.(bak|old|save|swp|orig|txt)|~)$",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "path",
+       "op": "regex",
+       "value": "\\.(sql|bak|swp)$",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weblogic-double-encoding",
+   "name": "WebLogic 控制台路径穿越（CVE-2020-14882）",
+   "enable": true,
+   "action": "protect",
+   "action_config": {
+    "status": 403
+   },
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "contains",
+       "value": "%252e%252e",
+       "transform": [
+        "lower"
+       ]
+      },
+      {
+       "field": "path",
+       "op": "contains",
+       "value": "/console/",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "path-traversal-observe",
+   "name": "路径穿越尝试（仅观察）",
+   "enable": true,
+   "action": "observe",
+   "action_config": {},
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "regex",
+       "value": "(\\.\\./|\\.\\.\\\\|%2e%2e[/\\\\])",
+       "transform": [
+        "lower"
+       ]
+      }
+     ]
+    },
+    {
+     "matcher": [
+      {
+       "field": "uri",
+       "op": "regex",
+       "value": "(\\.\\./|\\.\\.\\\\)",
+       "transform": [
+        "url_decode",
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scanner-ua-observe",
+   "name": "常见扫描器 User-Agent（仅观察）",
+   "enable": true,
+   "action": "observe",
+   "action_config": {},
+   "matcher_groups": [
+    {
+     "matcher": [
+      {
+       "field": "header",
+       "op": "regex",
+       "value": "(sqlmap|nikto|nmap|masscan|acunetix|nessus|dirbuster|wpscan|zgrab)",
+       "key": "User-Agent",
+       "transform": [
+        "lower"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

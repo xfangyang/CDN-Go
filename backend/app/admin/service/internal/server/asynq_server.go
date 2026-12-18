@@ -106,6 +106,14 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskServi
 				return nil, err
 			}
 		}
+		if sync := mailTasks[0].WafSync; sync != nil {
+			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.WafSyncType, sync); err != nil {
+				return nil, err
+			}
+			if _, err = srv.NewPeriodicTask("@every 1m", masterTask.WafSyncType, &struct{}{}, asynq.Unique(time.Minute), asynq.Timeout(5*time.Minute), asynq.MaxRetry(0)); err != nil {
+				return nil, err
+			}
+		}
 		if mailTasks[0].SystemDispatch != nil {
 			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.SystemDispatchType, mailTasks[0].SystemDispatch); err != nil {
 				return nil, err

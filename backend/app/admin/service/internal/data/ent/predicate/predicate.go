@@ -443,3 +443,9 @@ type UserTrafficPack func(*sql.Selector)
 
 // UserUpgradePack is the predicate function for userupgradepack builders.
 type UserUpgradePack func(*sql.Selector)
+
+// WafLibrary is the predicate function for waflibrary builders.
+type WafLibrary func(*sql.Selector)
+
+// WafRule is the predicate function for wafrule builders.
+type WafRule func(*sql.Selector)

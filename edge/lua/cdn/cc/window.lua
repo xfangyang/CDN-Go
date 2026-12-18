@@ -22,4 +22,11 @@ function M.peek(dict, key, window, now)
     return current + previous * (1 - (now - bucket * window) / window)
 end
 
+-- reset forgets the counts of key (the current and the previous bucket).
+function M.reset(dict, key, window, now)
+    local bucket = math.floor(now / window)
+    dict:delete(key .. ':' .. bucket)
+    dict:delete(key .. ':' .. (bucket - 1))
+end
+
 return M

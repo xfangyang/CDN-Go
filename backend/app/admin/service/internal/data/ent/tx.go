@@ -306,6 +306,10 @@ type Tx struct {
 	UserTrafficPack *UserTrafficPackClient
 	// UserUpgradePack is the client for interacting with the UserUpgradePack builders.
 	UserUpgradePack *UserUpgradePackClient
+	// WafLibrary is the client for interacting with the WafLibrary builders.
+	WafLibrary *WafLibraryClient
+	// WafRule is the client for interacting with the WafRule builders.
+	WafRule *WafRuleClient
 
 	// lazily loaded.
 	client     *Client
@@ -583,6 +587,8 @@ func (tx *Tx) init() {
 	tx.UserRole = NewUserRoleClient(tx.config)
 	tx.UserTrafficPack = NewUserTrafficPackClient(tx.config)
 	tx.UserUpgradePack = NewUserUpgradePackClient(tx.config)
+	tx.WafLibrary = NewWafLibraryClient(tx.config)
+	tx.WafRule = NewWafRuleClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

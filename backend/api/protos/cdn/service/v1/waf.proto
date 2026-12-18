@@ -1,0 +1,120 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+// WAF 规则库：有序规则（条件组之间“或”、组内“且”），可订阅外部规则、预置“已知漏洞防护”库（§9.14、§8.10）。
+// 管理端维护全局库（所有用户可选），用户端只维护自己的，并可引用全局库。格式见 docs/specs/waf-rule-schema.md。
+// / R-WAF-01, R-WAF-03
+
+service WafService {
+  rpc List(ListWafLibrariesRequest) returns (ListWafLibrariesResponse) {}
+  rpc Get(GetWafLibraryRequest) returns (WafLibrary) {}
+  rpc Create(CreateWafLibraryRequest) returns (WafLibrary) {}
+  rpc Update(UpdateWafLibraryRequest) returns (WafLibrary) {}
+  rpc Delete(DeleteWafLibraryRequest) returns (google.protobuf.Empty) {}
+  rpc SyncNow(SyncWafLibraryRequest) returns (WafLibrary) {}
+}
+
+service MyWafService {
+  rpc List(ListWafLibrariesRequest) returns (ListWafLibrariesResponse) {}
+  rpc Get(GetWafLibraryRequest) returns (WafLibrary) {}
+  rpc Create(CreateWafLibraryRequest) returns (WafLibrary) {}
+  rpc Update(UpdateWafLibraryRequest) returns (WafLibrary) {}
+  rpc Delete(DeleteWafLibraryRequest) returns (google.protobuf.Empty) {}
+}
+
+message WafCondition {
+  // host, scheme, method, uri, path, header, arg, cookie, body, ip, country, province, city, isp, asn,
+  // tls_fingerprint, date, time, weekday.
+  string field = 1;
+  // Header, parameter or cookie name; empty for the other fields.
+  string key = 2;
+  string op = 3;
+  // One value, or a list for in and in_cidr; empty for exists and not_exists.
+  repeated string value = 4;
+  // lower, url_decode, length (last).
+  repeated string transform = 5;
+}
+
+message WafGroup {
+  // "且".
+  repeated WafCondition matcher = 1;
+}
+
+message WafActionConfig {
+  // 403, 404, 444, 301, 302 or 307 for protect; 0 means 403.
+  uint32 status = 1;
+  // Required for 301, 302 and 307.
+  string location = 2;
+}
+
+message WafRule {
+  // Empty on a manual rule that is new: the server numbers it m1, m2, …
+  string id = 1;
+  string name = 2;
+  bool enable = 3;
+  // pass, observe or protect.
+  string action = 4;
+  WafActionConfig action_config = 5 [json_name = "actionConfig"];
+  // "或".
+  repeated WafGroup matcher_groups = 6 [json_name = "matcherGroups"];
+  // MANUAL or SUBSCRIPTION.
+  string source = 7;
+}
+
+message WafLibrary {
+  uint64 id = 1;
+  optional uint64 user_id = 2 [json_name = "userId"];
+  string name = 3;
+  string remark = 4;
+  // GLOBAL or USER.
+  string scope = 5;
+  // Global libraries only.
+  string subscription_url = 6 [json_name = "subscriptionUrl"];
+  // 5 to 10080, 360 by default.
+  uint32 subscription_interval_minutes = 7 [json_name = "subscriptionIntervalMinutes"];
+  optional google.protobuf.Timestamp last_synced_at = 8 [json_name = "lastSyncedAt"];
+  string last_sync_error = 9 [json_name = "lastSyncError"];
+  // Set on the preset library the release ships; it cannot be changed or deleted.
+  string builtin_code = 10 [json_name = "builtinCode"];
+  uint64 revision = 11;
+  // Only in Get: the rules in order. A list carries rule_count instead.
+  repeated WafRule rules = 12;
+  uint32 rule_count = 13 [json_name = "ruleCount"];
+  bool system = 14;
+  // Sites using it: the caller's own on the user portal, all on the admin portal.
+  uint64 used_by_sites = 15 [json_name = "usedBySites"];
+  google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
+  google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+// Admin portal: unset user_id lists global libraries, a user ID lists that user's own.
+// User portal: the caller's own plus global ones.
+message ListWafLibrariesRequest {
+  optional uint64 user_id = 1 [json_name = "userId"];
+}
+message ListWafLibrariesResponse {
+  repeated WafLibrary items = 1;
+  // Count cap of the owner's libraries (customer view); 0 when not limited.
+  uint64 limit = 2;
+  uint64 manual_rule_limit = 3 [json_name = "manualRuleLimit"];
+  uint64 subscription_rule_limit = 4 [json_name = "subscriptionRuleLimit"];
+}
+message GetWafLibraryRequest {
+  uint64 id = 1;
+}
+message CreateWafLibraryRequest {
+  WafLibrary data = 1;
+}
+message UpdateWafLibraryRequest {
+  uint64 id = 1;
+  WafLibrary data = 2;
+}
+message DeleteWafLibraryRequest {
+  uint64 id = 1;
+}
+message SyncWafLibraryRequest {
+  uint64 id = 1;
+}

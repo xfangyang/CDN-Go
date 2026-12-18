@@ -334,6 +334,16 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'waf',
+        name: 'CdnWaf',
+        component: () => import('#/views/app/cdn/waf/index.vue'),
+        meta: {
+          title: $t('waf.title'),
+          icon: 'lucide:shield-ban',
+          authority: ['cdn:waf:view'],
+        },
+      },
+      {
         path: 'acl',
         name: 'CdnAcl',
         component: () => import('#/views/app/cdn/acl/index.vue'),

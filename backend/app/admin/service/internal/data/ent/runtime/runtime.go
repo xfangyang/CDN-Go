@@ -152,6 +152,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
+	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
+	"cdn-go/app/admin/service/internal/data/ent/wafrule"
 	"context"
 	"encoding/json"
 	"time"
@@ -6674,6 +6676,160 @@ func init() {
 	userupgradepackDescID := userupgradepackMixinFields0[0].Descriptor()
 	// userupgradepack.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	userupgradepack.IDValidator = userupgradepackDescID.Validators[0].(func(uint64) error)
+	waflibraryMixin := schema.WafLibrary{}.Mixin()
+	waflibraryMixinFields0 := waflibraryMixin[0].Fields()
+	_ = waflibraryMixinFields0
+	waflibraryMixinFields1 := waflibraryMixin[1].Fields()
+	_ = waflibraryMixinFields1
+	waflibraryFields := schema.WafLibrary{}.Fields()
+	_ = waflibraryFields
+	// waflibraryDescCreatedAt is the schema descriptor for created_at field.
+	waflibraryDescCreatedAt := waflibraryMixinFields1[0].Descriptor()
+	// waflibrary.DefaultCreatedAt holds the default value on creation for the created_at field.
+	waflibrary.DefaultCreatedAt = waflibraryDescCreatedAt.Default.(func() time.Time)
+	// waflibraryDescUpdatedAt is the schema descriptor for updated_at field.
+	waflibraryDescUpdatedAt := waflibraryMixinFields1[1].Descriptor()
+	// waflibrary.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	waflibrary.DefaultUpdatedAt = waflibraryDescUpdatedAt.Default.(func() time.Time)
+	// waflibrary.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	waflibrary.UpdateDefaultUpdatedAt = waflibraryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// waflibraryDescUserID is the schema descriptor for user_id field.
+	waflibraryDescUserID := waflibraryFields[0].Descriptor()
+	// waflibrary.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	waflibrary.UserIDValidator = waflibraryDescUserID.Validators[0].(func(uint64) error)
+	// waflibraryDescName is the schema descriptor for name field.
+	waflibraryDescName := waflibraryFields[1].Descriptor()
+	// waflibrary.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	waflibrary.NameValidator = func() func(string) error {
+		validators := waflibraryDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// waflibraryDescRemark is the schema descriptor for remark field.
+	waflibraryDescRemark := waflibraryFields[2].Descriptor()
+	// waflibrary.DefaultRemark holds the default value on creation for the remark field.
+	waflibrary.DefaultRemark = waflibraryDescRemark.Default.(string)
+	// waflibrary.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	waflibrary.RemarkValidator = waflibraryDescRemark.Validators[0].(func(string) error)
+	// waflibraryDescSubscriptionURL is the schema descriptor for subscription_url field.
+	waflibraryDescSubscriptionURL := waflibraryFields[4].Descriptor()
+	// waflibrary.DefaultSubscriptionURL holds the default value on creation for the subscription_url field.
+	waflibrary.DefaultSubscriptionURL = waflibraryDescSubscriptionURL.Default.(string)
+	// waflibrary.SubscriptionURLValidator is a validator for the "subscription_url" field. It is called by the builders before save.
+	waflibrary.SubscriptionURLValidator = waflibraryDescSubscriptionURL.Validators[0].(func(string) error)
+	// waflibraryDescSubscriptionIntervalMinutes is the schema descriptor for subscription_interval_minutes field.
+	waflibraryDescSubscriptionIntervalMinutes := waflibraryFields[5].Descriptor()
+	// waflibrary.DefaultSubscriptionIntervalMinutes holds the default value on creation for the subscription_interval_minutes field.
+	waflibrary.DefaultSubscriptionIntervalMinutes = waflibraryDescSubscriptionIntervalMinutes.Default.(uint32)
+	// waflibraryDescLastSyncError is the schema descriptor for last_sync_error field.
+	waflibraryDescLastSyncError := waflibraryFields[7].Descriptor()
+	// waflibrary.DefaultLastSyncError holds the default value on creation for the last_sync_error field.
+	waflibrary.DefaultLastSyncError = waflibraryDescLastSyncError.Default.(string)
+	// waflibrary.LastSyncErrorValidator is a validator for the "last_sync_error" field. It is called by the builders before save.
+	waflibrary.LastSyncErrorValidator = waflibraryDescLastSyncError.Validators[0].(func(string) error)
+	// waflibraryDescBuiltinCode is the schema descriptor for builtin_code field.
+	waflibraryDescBuiltinCode := waflibraryFields[9].Descriptor()
+	// waflibrary.DefaultBuiltinCode holds the default value on creation for the builtin_code field.
+	waflibrary.DefaultBuiltinCode = waflibraryDescBuiltinCode.Default.(string)
+	// waflibrary.BuiltinCodeValidator is a validator for the "builtin_code" field. It is called by the builders before save.
+	waflibrary.BuiltinCodeValidator = waflibraryDescBuiltinCode.Validators[0].(func(string) error)
+	// waflibraryDescRevision is the schema descriptor for revision field.
+	waflibraryDescRevision := waflibraryFields[10].Descriptor()
+	// waflibrary.DefaultRevision holds the default value on creation for the revision field.
+	waflibrary.DefaultRevision = waflibraryDescRevision.Default.(uint64)
+	// waflibrary.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	waflibrary.RevisionValidator = waflibraryDescRevision.Validators[0].(func(uint64) error)
+	// waflibraryDescID is the schema descriptor for id field.
+	waflibraryDescID := waflibraryMixinFields0[0].Descriptor()
+	// waflibrary.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	waflibrary.IDValidator = waflibraryDescID.Validators[0].(func(uint64) error)
+	wafruleMixin := schema.WafRule{}.Mixin()
+	wafruleMixinFields0 := wafruleMixin[0].Fields()
+	_ = wafruleMixinFields0
+	wafruleMixinFields1 := wafruleMixin[1].Fields()
+	_ = wafruleMixinFields1
+	wafruleFields := schema.WafRule{}.Fields()
+	_ = wafruleFields
+	// wafruleDescCreatedAt is the schema descriptor for created_at field.
+	wafruleDescCreatedAt := wafruleMixinFields1[0].Descriptor()
+	// wafrule.DefaultCreatedAt holds the default value on creation for the created_at field.
+	wafrule.DefaultCreatedAt = wafruleDescCreatedAt.Default.(func() time.Time)
+	// wafruleDescUpdatedAt is the schema descriptor for updated_at field.
+	wafruleDescUpdatedAt := wafruleMixinFields1[1].Descriptor()
+	// wafrule.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	wafrule.DefaultUpdatedAt = wafruleDescUpdatedAt.Default.(func() time.Time)
+	// wafrule.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	wafrule.UpdateDefaultUpdatedAt = wafruleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// wafruleDescLibraryID is the schema descriptor for library_id field.
+	wafruleDescLibraryID := wafruleFields[0].Descriptor()
+	// wafrule.LibraryIDValidator is a validator for the "library_id" field. It is called by the builders before save.
+	wafrule.LibraryIDValidator = wafruleDescLibraryID.Validators[0].(func(uint64) error)
+	// wafruleDescExternalID is the schema descriptor for external_id field.
+	wafruleDescExternalID := wafruleFields[1].Descriptor()
+	// wafrule.ExternalIDValidator is a validator for the "external_id" field. It is called by the builders before save.
+	wafrule.ExternalIDValidator = func() func(string) error {
+		validators := wafruleDescExternalID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(external_id string) error {
+			for _, fn := range fns {
+				if err := fn(external_id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// wafruleDescName is the schema descriptor for name field.
+	wafruleDescName := wafruleFields[2].Descriptor()
+	// wafrule.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	wafrule.NameValidator = func() func(string) error {
+		validators := wafruleDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// wafruleDescEnabled is the schema descriptor for enabled field.
+	wafruleDescEnabled := wafruleFields[3].Descriptor()
+	// wafrule.DefaultEnabled holds the default value on creation for the enabled field.
+	wafrule.DefaultEnabled = wafruleDescEnabled.Default.(bool)
+	// wafruleDescActionConfig is the schema descriptor for action_config field.
+	wafruleDescActionConfig := wafruleFields[5].Descriptor()
+	// wafrule.DefaultActionConfig holds the default value on creation for the action_config field.
+	wafrule.DefaultActionConfig = wafruleDescActionConfig.Default.(biz.WAFActionConfig)
+	// wafruleDescMatcherGroups is the schema descriptor for matcher_groups field.
+	wafruleDescMatcherGroups := wafruleFields[6].Descriptor()
+	// wafrule.DefaultMatcherGroups holds the default value on creation for the matcher_groups field.
+	wafrule.DefaultMatcherGroups = wafruleDescMatcherGroups.Default.([]biz.WAFGroup)
+	// wafruleDescSort is the schema descriptor for sort field.
+	wafruleDescSort := wafruleFields[7].Descriptor()
+	// wafrule.DefaultSort holds the default value on creation for the sort field.
+	wafrule.DefaultSort = wafruleDescSort.Default.(int)
+	// wafruleDescID is the schema descriptor for id field.
+	wafruleDescID := wafruleMixinFields0[0].Descriptor()
+	// wafrule.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	wafrule.IDValidator = wafruleDescID.Validators[0].(func(uint64) error)
 }
 
 const (

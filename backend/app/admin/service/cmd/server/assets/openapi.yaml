@@ -13412,6 +13412,126 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserExistsResponse'
+    /api/admin/v1/waf-libraries:
+        get:
+            tags:
+                - WafService
+            operationId: WafService_List
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListWafLibrariesResponse'
+        post:
+            tags:
+                - WafService
+            operationId: WafService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateWafLibraryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafLibrary'
+    /api/admin/v1/waf-libraries/{id}:
+        get:
+            tags:
+                - WafService
+            operationId: WafService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafLibrary'
+        put:
+            tags:
+                - WafService
+            operationId: WafService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateWafLibraryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafLibrary'
+    /api/admin/v1/waf-libraries/{id}/delete:
+        post:
+            tags:
+                - WafService
+            operationId: WafService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteWafLibraryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/admin/v1/waf-libraries/{id}/sync:
+        post:
+            tags:
+                - WafService
+            operationId: WafService_SyncNow
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SyncWafLibraryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafLibrary'
     /api/user/v1/acls:
         get:
             tags:
@@ -17075,6 +17195,102 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/PackageUsageHistory'
+    /api/user/v1/waf-libraries:
+        get:
+            tags:
+                - MyWafService
+            operationId: MyWafService_List
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListWafLibrariesResponse'
+        post:
+            tags:
+                - MyWafService
+            operationId: MyWafService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateWafLibraryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafLibrary'
+    /api/user/v1/waf-libraries/{id}:
+        get:
+            tags:
+                - MyWafService
+            operationId: MyWafService_Get
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafLibrary'
+        put:
+            tags:
+                - MyWafService
+            operationId: MyWafService_Update
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateWafLibraryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafLibrary'
+    /api/user/v1/waf-libraries/{id}/delete:
+        post:
+            tags:
+                - MyWafService
+            operationId: MyWafService_Delete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeleteWafLibraryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
 components:
     schemas:
         AccessKey:
@@ -19135,6 +19351,11 @@ components:
                     type: string
                     description: 用户登录密码
             description: 创建用户 - 请求
+        CreateWafLibraryRequest:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/WafLibrary'
         Customer:
             type: object
             properties:
@@ -19563,6 +19784,11 @@ components:
                 revision:
                     type: string
                 confirmation:
+                    type: string
+        DeleteWafLibraryRequest:
+            type: object
+            properties:
+                id:
                     type: string
         DeviceInfo:
             type: object
@@ -21768,6 +21994,20 @@ components:
                     items:
                         $ref: '#/components/schemas/UserUpgradePack'
                 total:
+                    type: string
+        ListWafLibrariesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/WafLibrary'
+                limit:
+                    type: string
+                    description: Count cap of the owner's libraries (customer view); 0 when not limited.
+                manualRuleLimit:
+                    type: string
+                subscriptionRuleLimit:
                     type: string
         LoginAuditLog:
             type: object
@@ -26115,6 +26355,11 @@ components:
                 updateMask:
                     type: string
                     format: field-mask
+        SyncWafLibraryRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         SystemSetting:
             type: object
             properties:
@@ -27247,6 +27492,13 @@ components:
                     type: boolean
                     description: 如果设置为true的时候，资源不存在则会新增(插入)，并且在这种情况下`updateMask`字段将会被忽略。
             description: 更新用户 - 请求
+        UpdateWafLibraryRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/WafLibrary'
         UpgradePack:
             type: object
             properties:
@@ -27896,6 +28148,120 @@ components:
                     $ref: '#/components/schemas/WebAuthnAssertion'
                 backupCode:
                     type: string
+        WafActionConfig:
+            type: object
+            properties:
+                status:
+                    type: integer
+                    description: 403, 404, 444, 301, 302 or 307 for protect; 0 means 403.
+                    format: uint32
+                location:
+                    type: string
+                    description: Required for 301, 302 and 307.
+        WafCondition:
+            type: object
+            properties:
+                field:
+                    type: string
+                    description: |-
+                        host, scheme, method, uri, path, header, arg, cookie, body, ip, country, province, city, isp, asn,
+                         tls_fingerprint, date, time, weekday.
+                key:
+                    type: string
+                    description: Header, parameter or cookie name; empty for the other fields.
+                op:
+                    type: string
+                value:
+                    type: array
+                    items:
+                        type: string
+                    description: One value, or a list for in and in_cidr; empty for exists and not_exists.
+                transform:
+                    type: array
+                    items:
+                        type: string
+                    description: lower, url_decode, length (last).
+        WafGroup:
+            type: object
+            properties:
+                matcher:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/WafCondition'
+                    description: '"且".'
+        WafLibrary:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                name:
+                    type: string
+                remark:
+                    type: string
+                scope:
+                    type: string
+                    description: GLOBAL or USER.
+                subscriptionUrl:
+                    type: string
+                    description: Global libraries only.
+                subscriptionIntervalMinutes:
+                    type: integer
+                    description: 5 to 10080, 360 by default.
+                    format: uint32
+                lastSyncedAt:
+                    type: string
+                    format: date-time
+                lastSyncError:
+                    type: string
+                builtinCode:
+                    type: string
+                    description: Set on the preset library the release ships; it cannot be changed or deleted.
+                revision:
+                    type: string
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/WafRule'
+                    description: 'Only in Get: the rules in order. A list carries rule_count instead.'
+                ruleCount:
+                    type: integer
+                    format: uint32
+                system:
+                    type: boolean
+                usedBySites:
+                    type: string
+                    description: 'Sites using it: the caller''s own on the user portal, all on the admin portal.'
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        WafRule:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 'Empty on a manual rule that is new: the server numbers it m1, m2, …'
+                name:
+                    type: string
+                enable:
+                    type: boolean
+                action:
+                    type: string
+                    description: pass, observe or protect.
+                actionConfig:
+                    $ref: '#/components/schemas/WafActionConfig'
+                matcherGroups:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/WafGroup'
+                    description: '"或".'
+                source:
+                    type: string
+                    description: MANUAL or SUBSCRIPTION.
         WebAuthnAssertion:
             type: object
             properties:
@@ -28028,6 +28394,7 @@ tags:
     - name: MySiteService
     - name: MyStreamService
     - name: MyUserPackageService
+    - name: MyWafService
     - name: NodeMonitorService
     - name: NodeService
     - name: NodeUpgradeService
@@ -28099,3 +28466,4 @@ tags:
       description: 用户个人资料服务
     - name: UserService
       description: 用户管理服务
+    - name: WafService

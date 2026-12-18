@@ -154,6 +154,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
+	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
+	"cdn-go/app/admin/service/internal/data/ent/wafrule"
 	"cdn-go/pkg/money"
 	"cdn-go/pkg/nodeartifacts"
 	"context"
@@ -322,6 +324,8 @@ const (
 	TypeUserRole                 = "UserRole"
 	TypeUserTrafficPack          = "UserTrafficPack"
 	TypeUserUpgradePack          = "UserUpgradePack"
+	TypeWafLibrary               = "WafLibrary"
+	TypeWafRule                  = "WafRule"
 )
 
 // AccessKeyMutation represents an operation that mutates the AccessKey nodes in the graph.
@@ -174755,4 +174759,2218 @@ func (m *UserUpgradePackMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown UserUpgradePack edge %s", name)
+}
+
+// WafLibraryMutation represents an operation that mutates the WafLibrary nodes in the graph.
+type WafLibraryMutation struct {
+	config
+	op                               Op
+	typ                              string
+	id                               *uint64
+	created_at                       *time.Time
+	updated_at                       *time.Time
+	user_id                          *uint64
+	adduser_id                       *int64
+	name                             *string
+	remark                           *string
+	scope                            *waflibrary.Scope
+	subscription_url                 *string
+	subscription_interval_minutes    *uint32
+	addsubscription_interval_minutes *int32
+	last_synced_at                   *time.Time
+	last_sync_error                  *string
+	next_sync_at                     *time.Time
+	builtin_code                     *string
+	revision                         *uint64
+	addrevision                      *int64
+	clearedFields                    map[string]struct{}
+	rules                            map[uint64]struct{}
+	removedrules                     map[uint64]struct{}
+	clearedrules                     bool
+	done                             bool
+	oldValue                         func(context.Context) (*WafLibrary, error)
+	predicates                       []predicate.WafLibrary
+}
+
+var _ ent.Mutation = (*WafLibraryMutation)(nil)
+
+// waflibraryOption allows management of the mutation configuration using functional options.
+type waflibraryOption func(*WafLibraryMutation)
+
+// newWafLibraryMutation creates new mutation for the WafLibrary entity.
+func newWafLibraryMutation(c config, op Op, opts ...waflibraryOption) *WafLibraryMutation {
+	m := &WafLibraryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWafLibrary,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWafLibraryID sets the ID field of the mutation.
+func withWafLibraryID(id uint64) waflibraryOption {
+	return func(m *WafLibraryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WafLibrary
+		)
+		m.oldValue = func(ctx context.Context) (*WafLibrary, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WafLibrary.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWafLibrary sets the old WafLibrary of the mutation.
+func withWafLibrary(node *WafLibrary) waflibraryOption {
+	return func(m *WafLibraryMutation) {
+		m.oldValue = func(context.Context) (*WafLibrary, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WafLibraryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WafLibraryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WafLibrary entities.
+func (m *WafLibraryMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WafLibraryMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WafLibraryMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WafLibrary.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *WafLibraryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *WafLibraryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *WafLibraryMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *WafLibraryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *WafLibraryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *WafLibraryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *WafLibraryMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *WafLibraryMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldUserID(ctx context.Context) (v *uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *WafLibraryMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *WafLibraryMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (m *WafLibraryMutation) ClearUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	m.clearedFields[waflibrary.FieldUserID] = struct{}{}
+}
+
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *WafLibraryMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[waflibrary.FieldUserID]
+	return ok
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *WafLibraryMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+	delete(m.clearedFields, waflibrary.FieldUserID)
+}
+
+// SetName sets the "name" field.
+func (m *WafLibraryMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *WafLibraryMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *WafLibraryMutation) ResetName() {
+	m.name = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *WafLibraryMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *WafLibraryMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *WafLibraryMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetScope sets the "scope" field.
+func (m *WafLibraryMutation) SetScope(w waflibrary.Scope) {
+	m.scope = &w
+}
+
+// Scope returns the value of the "scope" field in the mutation.
+func (m *WafLibraryMutation) Scope() (r waflibrary.Scope, exists bool) {
+	v := m.scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScope returns the old "scope" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldScope(ctx context.Context) (v waflibrary.Scope, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScope: %w", err)
+	}
+	return oldValue.Scope, nil
+}
+
+// ResetScope resets all changes to the "scope" field.
+func (m *WafLibraryMutation) ResetScope() {
+	m.scope = nil
+}
+
+// SetSubscriptionURL sets the "subscription_url" field.
+func (m *WafLibraryMutation) SetSubscriptionURL(s string) {
+	m.subscription_url = &s
+}
+
+// SubscriptionURL returns the value of the "subscription_url" field in the mutation.
+func (m *WafLibraryMutation) SubscriptionURL() (r string, exists bool) {
+	v := m.subscription_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubscriptionURL returns the old "subscription_url" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldSubscriptionURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubscriptionURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubscriptionURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubscriptionURL: %w", err)
+	}
+	return oldValue.SubscriptionURL, nil
+}
+
+// ResetSubscriptionURL resets all changes to the "subscription_url" field.
+func (m *WafLibraryMutation) ResetSubscriptionURL() {
+	m.subscription_url = nil
+}
+
+// SetSubscriptionIntervalMinutes sets the "subscription_interval_minutes" field.
+func (m *WafLibraryMutation) SetSubscriptionIntervalMinutes(u uint32) {
+	m.subscription_interval_minutes = &u
+	m.addsubscription_interval_minutes = nil
+}
+
+// SubscriptionIntervalMinutes returns the value of the "subscription_interval_minutes" field in the mutation.
+func (m *WafLibraryMutation) SubscriptionIntervalMinutes() (r uint32, exists bool) {
+	v := m.subscription_interval_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubscriptionIntervalMinutes returns the old "subscription_interval_minutes" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldSubscriptionIntervalMinutes(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubscriptionIntervalMinutes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubscriptionIntervalMinutes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubscriptionIntervalMinutes: %w", err)
+	}
+	return oldValue.SubscriptionIntervalMinutes, nil
+}
+
+// AddSubscriptionIntervalMinutes adds u to the "subscription_interval_minutes" field.
+func (m *WafLibraryMutation) AddSubscriptionIntervalMinutes(u int32) {
+	if m.addsubscription_interval_minutes != nil {
+		*m.addsubscription_interval_minutes += u
+	} else {
+		m.addsubscription_interval_minutes = &u
+	}
+}
+
+// AddedSubscriptionIntervalMinutes returns the value that was added to the "subscription_interval_minutes" field in this mutation.
+func (m *WafLibraryMutation) AddedSubscriptionIntervalMinutes() (r int32, exists bool) {
+	v := m.addsubscription_interval_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSubscriptionIntervalMinutes resets all changes to the "subscription_interval_minutes" field.
+func (m *WafLibraryMutation) ResetSubscriptionIntervalMinutes() {
+	m.subscription_interval_minutes = nil
+	m.addsubscription_interval_minutes = nil
+}
+
+// SetLastSyncedAt sets the "last_synced_at" field.
+func (m *WafLibraryMutation) SetLastSyncedAt(t time.Time) {
+	m.last_synced_at = &t
+}
+
+// LastSyncedAt returns the value of the "last_synced_at" field in the mutation.
+func (m *WafLibraryMutation) LastSyncedAt() (r time.Time, exists bool) {
+	v := m.last_synced_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSyncedAt returns the old "last_synced_at" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldLastSyncedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSyncedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSyncedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSyncedAt: %w", err)
+	}
+	return oldValue.LastSyncedAt, nil
+}
+
+// ClearLastSyncedAt clears the value of the "last_synced_at" field.
+func (m *WafLibraryMutation) ClearLastSyncedAt() {
+	m.last_synced_at = nil
+	m.clearedFields[waflibrary.FieldLastSyncedAt] = struct{}{}
+}
+
+// LastSyncedAtCleared returns if the "last_synced_at" field was cleared in this mutation.
+func (m *WafLibraryMutation) LastSyncedAtCleared() bool {
+	_, ok := m.clearedFields[waflibrary.FieldLastSyncedAt]
+	return ok
+}
+
+// ResetLastSyncedAt resets all changes to the "last_synced_at" field.
+func (m *WafLibraryMutation) ResetLastSyncedAt() {
+	m.last_synced_at = nil
+	delete(m.clearedFields, waflibrary.FieldLastSyncedAt)
+}
+
+// SetLastSyncError sets the "last_sync_error" field.
+func (m *WafLibraryMutation) SetLastSyncError(s string) {
+	m.last_sync_error = &s
+}
+
+// LastSyncError returns the value of the "last_sync_error" field in the mutation.
+func (m *WafLibraryMutation) LastSyncError() (r string, exists bool) {
+	v := m.last_sync_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSyncError returns the old "last_sync_error" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldLastSyncError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSyncError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSyncError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSyncError: %w", err)
+	}
+	return oldValue.LastSyncError, nil
+}
+
+// ResetLastSyncError resets all changes to the "last_sync_error" field.
+func (m *WafLibraryMutation) ResetLastSyncError() {
+	m.last_sync_error = nil
+}
+
+// SetNextSyncAt sets the "next_sync_at" field.
+func (m *WafLibraryMutation) SetNextSyncAt(t time.Time) {
+	m.next_sync_at = &t
+}
+
+// NextSyncAt returns the value of the "next_sync_at" field in the mutation.
+func (m *WafLibraryMutation) NextSyncAt() (r time.Time, exists bool) {
+	v := m.next_sync_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextSyncAt returns the old "next_sync_at" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldNextSyncAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextSyncAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextSyncAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextSyncAt: %w", err)
+	}
+	return oldValue.NextSyncAt, nil
+}
+
+// ClearNextSyncAt clears the value of the "next_sync_at" field.
+func (m *WafLibraryMutation) ClearNextSyncAt() {
+	m.next_sync_at = nil
+	m.clearedFields[waflibrary.FieldNextSyncAt] = struct{}{}
+}
+
+// NextSyncAtCleared returns if the "next_sync_at" field was cleared in this mutation.
+func (m *WafLibraryMutation) NextSyncAtCleared() bool {
+	_, ok := m.clearedFields[waflibrary.FieldNextSyncAt]
+	return ok
+}
+
+// ResetNextSyncAt resets all changes to the "next_sync_at" field.
+func (m *WafLibraryMutation) ResetNextSyncAt() {
+	m.next_sync_at = nil
+	delete(m.clearedFields, waflibrary.FieldNextSyncAt)
+}
+
+// SetBuiltinCode sets the "builtin_code" field.
+func (m *WafLibraryMutation) SetBuiltinCode(s string) {
+	m.builtin_code = &s
+}
+
+// BuiltinCode returns the value of the "builtin_code" field in the mutation.
+func (m *WafLibraryMutation) BuiltinCode() (r string, exists bool) {
+	v := m.builtin_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBuiltinCode returns the old "builtin_code" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldBuiltinCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBuiltinCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBuiltinCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBuiltinCode: %w", err)
+	}
+	return oldValue.BuiltinCode, nil
+}
+
+// ResetBuiltinCode resets all changes to the "builtin_code" field.
+func (m *WafLibraryMutation) ResetBuiltinCode() {
+	m.builtin_code = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *WafLibraryMutation) SetRevision(u uint64) {
+	m.revision = &u
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *WafLibraryMutation) Revision() (r uint64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the WafLibrary entity.
+// If the WafLibrary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafLibraryMutation) OldRevision(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds u to the "revision" field.
+func (m *WafLibraryMutation) AddRevision(u int64) {
+	if m.addrevision != nil {
+		*m.addrevision += u
+	} else {
+		m.addrevision = &u
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *WafLibraryMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *WafLibraryMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// AddRuleIDs adds the "rules" edge to the WafRule entity by ids.
+func (m *WafLibraryMutation) AddRuleIDs(ids ...uint64) {
+	if m.rules == nil {
+		m.rules = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.rules[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRules clears the "rules" edge to the WafRule entity.
+func (m *WafLibraryMutation) ClearRules() {
+	m.clearedrules = true
+}
+
+// RulesCleared reports if the "rules" edge to the WafRule entity was cleared.
+func (m *WafLibraryMutation) RulesCleared() bool {
+	return m.clearedrules
+}
+
+// RemoveRuleIDs removes the "rules" edge to the WafRule entity by IDs.
+func (m *WafLibraryMutation) RemoveRuleIDs(ids ...uint64) {
+	if m.removedrules == nil {
+		m.removedrules = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.rules, ids[i])
+		m.removedrules[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRules returns the removed IDs of the "rules" edge to the WafRule entity.
+func (m *WafLibraryMutation) RemovedRulesIDs() (ids []uint64) {
+	for id := range m.removedrules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RulesIDs returns the "rules" edge IDs in the mutation.
+func (m *WafLibraryMutation) RulesIDs() (ids []uint64) {
+	for id := range m.rules {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRules resets all changes to the "rules" edge.
+func (m *WafLibraryMutation) ResetRules() {
+	m.rules = nil
+	m.clearedrules = false
+	m.removedrules = nil
+}
+
+// Where appends a list predicates to the WafLibraryMutation builder.
+func (m *WafLibraryMutation) Where(ps ...predicate.WafLibrary) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WafLibraryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WafLibraryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WafLibrary, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WafLibraryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WafLibraryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WafLibrary).
+func (m *WafLibraryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WafLibraryMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.created_at != nil {
+		fields = append(fields, waflibrary.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, waflibrary.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, waflibrary.FieldUserID)
+	}
+	if m.name != nil {
+		fields = append(fields, waflibrary.FieldName)
+	}
+	if m.remark != nil {
+		fields = append(fields, waflibrary.FieldRemark)
+	}
+	if m.scope != nil {
+		fields = append(fields, waflibrary.FieldScope)
+	}
+	if m.subscription_url != nil {
+		fields = append(fields, waflibrary.FieldSubscriptionURL)
+	}
+	if m.subscription_interval_minutes != nil {
+		fields = append(fields, waflibrary.FieldSubscriptionIntervalMinutes)
+	}
+	if m.last_synced_at != nil {
+		fields = append(fields, waflibrary.FieldLastSyncedAt)
+	}
+	if m.last_sync_error != nil {
+		fields = append(fields, waflibrary.FieldLastSyncError)
+	}
+	if m.next_sync_at != nil {
+		fields = append(fields, waflibrary.FieldNextSyncAt)
+	}
+	if m.builtin_code != nil {
+		fields = append(fields, waflibrary.FieldBuiltinCode)
+	}
+	if m.revision != nil {
+		fields = append(fields, waflibrary.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WafLibraryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case waflibrary.FieldCreatedAt:
+		return m.CreatedAt()
+	case waflibrary.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case waflibrary.FieldUserID:
+		return m.UserID()
+	case waflibrary.FieldName:
+		return m.Name()
+	case waflibrary.FieldRemark:
+		return m.Remark()
+	case waflibrary.FieldScope:
+		return m.Scope()
+	case waflibrary.FieldSubscriptionURL:
+		return m.SubscriptionURL()
+	case waflibrary.FieldSubscriptionIntervalMinutes:
+		return m.SubscriptionIntervalMinutes()
+	case waflibrary.FieldLastSyncedAt:
+		return m.LastSyncedAt()
+	case waflibrary.FieldLastSyncError:
+		return m.LastSyncError()
+	case waflibrary.FieldNextSyncAt:
+		return m.NextSyncAt()
+	case waflibrary.FieldBuiltinCode:
+		return m.BuiltinCode()
+	case waflibrary.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WafLibraryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case waflibrary.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case waflibrary.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case waflibrary.FieldUserID:
+		return m.OldUserID(ctx)
+	case waflibrary.FieldName:
+		return m.OldName(ctx)
+	case waflibrary.FieldRemark:
+		return m.OldRemark(ctx)
+	case waflibrary.FieldScope:
+		return m.OldScope(ctx)
+	case waflibrary.FieldSubscriptionURL:
+		return m.OldSubscriptionURL(ctx)
+	case waflibrary.FieldSubscriptionIntervalMinutes:
+		return m.OldSubscriptionIntervalMinutes(ctx)
+	case waflibrary.FieldLastSyncedAt:
+		return m.OldLastSyncedAt(ctx)
+	case waflibrary.FieldLastSyncError:
+		return m.OldLastSyncError(ctx)
+	case waflibrary.FieldNextSyncAt:
+		return m.OldNextSyncAt(ctx)
+	case waflibrary.FieldBuiltinCode:
+		return m.OldBuiltinCode(ctx)
+	case waflibrary.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown WafLibrary field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WafLibraryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case waflibrary.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case waflibrary.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case waflibrary.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case waflibrary.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case waflibrary.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case waflibrary.FieldScope:
+		v, ok := value.(waflibrary.Scope)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScope(v)
+		return nil
+	case waflibrary.FieldSubscriptionURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubscriptionURL(v)
+		return nil
+	case waflibrary.FieldSubscriptionIntervalMinutes:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubscriptionIntervalMinutes(v)
+		return nil
+	case waflibrary.FieldLastSyncedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSyncedAt(v)
+		return nil
+	case waflibrary.FieldLastSyncError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSyncError(v)
+		return nil
+	case waflibrary.FieldNextSyncAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextSyncAt(v)
+		return nil
+	case waflibrary.FieldBuiltinCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBuiltinCode(v)
+		return nil
+	case waflibrary.FieldRevision:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WafLibrary field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WafLibraryMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, waflibrary.FieldUserID)
+	}
+	if m.addsubscription_interval_minutes != nil {
+		fields = append(fields, waflibrary.FieldSubscriptionIntervalMinutes)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, waflibrary.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WafLibraryMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case waflibrary.FieldUserID:
+		return m.AddedUserID()
+	case waflibrary.FieldSubscriptionIntervalMinutes:
+		return m.AddedSubscriptionIntervalMinutes()
+	case waflibrary.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WafLibraryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case waflibrary.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case waflibrary.FieldSubscriptionIntervalMinutes:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSubscriptionIntervalMinutes(v)
+		return nil
+	case waflibrary.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WafLibrary numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WafLibraryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(waflibrary.FieldUserID) {
+		fields = append(fields, waflibrary.FieldUserID)
+	}
+	if m.FieldCleared(waflibrary.FieldLastSyncedAt) {
+		fields = append(fields, waflibrary.FieldLastSyncedAt)
+	}
+	if m.FieldCleared(waflibrary.FieldNextSyncAt) {
+		fields = append(fields, waflibrary.FieldNextSyncAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WafLibraryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WafLibraryMutation) ClearField(name string) error {
+	switch name {
+	case waflibrary.FieldUserID:
+		m.ClearUserID()
+		return nil
+	case waflibrary.FieldLastSyncedAt:
+		m.ClearLastSyncedAt()
+		return nil
+	case waflibrary.FieldNextSyncAt:
+		m.ClearNextSyncAt()
+		return nil
+	}
+	return fmt.Errorf("unknown WafLibrary nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WafLibraryMutation) ResetField(name string) error {
+	switch name {
+	case waflibrary.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case waflibrary.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case waflibrary.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case waflibrary.FieldName:
+		m.ResetName()
+		return nil
+	case waflibrary.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case waflibrary.FieldScope:
+		m.ResetScope()
+		return nil
+	case waflibrary.FieldSubscriptionURL:
+		m.ResetSubscriptionURL()
+		return nil
+	case waflibrary.FieldSubscriptionIntervalMinutes:
+		m.ResetSubscriptionIntervalMinutes()
+		return nil
+	case waflibrary.FieldLastSyncedAt:
+		m.ResetLastSyncedAt()
+		return nil
+	case waflibrary.FieldLastSyncError:
+		m.ResetLastSyncError()
+		return nil
+	case waflibrary.FieldNextSyncAt:
+		m.ResetNextSyncAt()
+		return nil
+	case waflibrary.FieldBuiltinCode:
+		m.ResetBuiltinCode()
+		return nil
+	case waflibrary.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown WafLibrary field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WafLibraryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.rules != nil {
+		edges = append(edges, waflibrary.EdgeRules)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WafLibraryMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case waflibrary.EdgeRules:
+		ids := make([]ent.Value, 0, len(m.rules))
+		for id := range m.rules {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WafLibraryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedrules != nil {
+		edges = append(edges, waflibrary.EdgeRules)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WafLibraryMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case waflibrary.EdgeRules:
+		ids := make([]ent.Value, 0, len(m.removedrules))
+		for id := range m.removedrules {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WafLibraryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedrules {
+		edges = append(edges, waflibrary.EdgeRules)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WafLibraryMutation) EdgeCleared(name string) bool {
+	switch name {
+	case waflibrary.EdgeRules:
+		return m.clearedrules
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WafLibraryMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown WafLibrary unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WafLibraryMutation) ResetEdge(name string) error {
+	switch name {
+	case waflibrary.EdgeRules:
+		m.ResetRules()
+		return nil
+	}
+	return fmt.Errorf("unknown WafLibrary edge %s", name)
+}
+
+// WafRuleMutation represents an operation that mutates the WafRule nodes in the graph.
+type WafRuleMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *uint64
+	created_at           *time.Time
+	updated_at           *time.Time
+	external_id          *string
+	name                 *string
+	enabled              *bool
+	action               *wafrule.Action
+	action_config        *biz.WAFActionConfig
+	matcher_groups       *[]biz.WAFGroup
+	appendmatcher_groups []biz.WAFGroup
+	sort                 *int
+	addsort              *int
+	source               *wafrule.Source
+	clearedFields        map[string]struct{}
+	library              *uint64
+	clearedlibrary       bool
+	done                 bool
+	oldValue             func(context.Context) (*WafRule, error)
+	predicates           []predicate.WafRule
+}
+
+var _ ent.Mutation = (*WafRuleMutation)(nil)
+
+// wafruleOption allows management of the mutation configuration using functional options.
+type wafruleOption func(*WafRuleMutation)
+
+// newWafRuleMutation creates new mutation for the WafRule entity.
+func newWafRuleMutation(c config, op Op, opts ...wafruleOption) *WafRuleMutation {
+	m := &WafRuleMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWafRule,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWafRuleID sets the ID field of the mutation.
+func withWafRuleID(id uint64) wafruleOption {
+	return func(m *WafRuleMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WafRule
+		)
+		m.oldValue = func(ctx context.Context) (*WafRule, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WafRule.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWafRule sets the old WafRule of the mutation.
+func withWafRule(node *WafRule) wafruleOption {
+	return func(m *WafRuleMutation) {
+		m.oldValue = func(context.Context) (*WafRule, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WafRuleMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WafRuleMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WafRule entities.
+func (m *WafRuleMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WafRuleMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WafRuleMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WafRule.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *WafRuleMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *WafRuleMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *WafRuleMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *WafRuleMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *WafRuleMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *WafRuleMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetLibraryID sets the "library_id" field.
+func (m *WafRuleMutation) SetLibraryID(u uint64) {
+	m.library = &u
+}
+
+// LibraryID returns the value of the "library_id" field in the mutation.
+func (m *WafRuleMutation) LibraryID() (r uint64, exists bool) {
+	v := m.library
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLibraryID returns the old "library_id" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldLibraryID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLibraryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLibraryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLibraryID: %w", err)
+	}
+	return oldValue.LibraryID, nil
+}
+
+// ResetLibraryID resets all changes to the "library_id" field.
+func (m *WafRuleMutation) ResetLibraryID() {
+	m.library = nil
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *WafRuleMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *WafRuleMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *WafRuleMutation) ResetExternalID() {
+	m.external_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *WafRuleMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *WafRuleMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *WafRuleMutation) ResetName() {
+	m.name = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *WafRuleMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *WafRuleMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *WafRuleMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetAction sets the "action" field.
+func (m *WafRuleMutation) SetAction(w wafrule.Action) {
+	m.action = &w
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *WafRuleMutation) Action() (r wafrule.Action, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldAction(ctx context.Context) (v wafrule.Action, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *WafRuleMutation) ResetAction() {
+	m.action = nil
+}
+
+// SetActionConfig sets the "action_config" field.
+func (m *WafRuleMutation) SetActionConfig(bac biz.WAFActionConfig) {
+	m.action_config = &bac
+}
+
+// ActionConfig returns the value of the "action_config" field in the mutation.
+func (m *WafRuleMutation) ActionConfig() (r biz.WAFActionConfig, exists bool) {
+	v := m.action_config
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActionConfig returns the old "action_config" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldActionConfig(ctx context.Context) (v biz.WAFActionConfig, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActionConfig is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActionConfig requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActionConfig: %w", err)
+	}
+	return oldValue.ActionConfig, nil
+}
+
+// ResetActionConfig resets all changes to the "action_config" field.
+func (m *WafRuleMutation) ResetActionConfig() {
+	m.action_config = nil
+}
+
+// SetMatcherGroups sets the "matcher_groups" field.
+func (m *WafRuleMutation) SetMatcherGroups(bg []biz.WAFGroup) {
+	m.matcher_groups = &bg
+	m.appendmatcher_groups = nil
+}
+
+// MatcherGroups returns the value of the "matcher_groups" field in the mutation.
+func (m *WafRuleMutation) MatcherGroups() (r []biz.WAFGroup, exists bool) {
+	v := m.matcher_groups
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMatcherGroups returns the old "matcher_groups" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldMatcherGroups(ctx context.Context) (v []biz.WAFGroup, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMatcherGroups is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMatcherGroups requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMatcherGroups: %w", err)
+	}
+	return oldValue.MatcherGroups, nil
+}
+
+// AppendMatcherGroups adds bg to the "matcher_groups" field.
+func (m *WafRuleMutation) AppendMatcherGroups(bg []biz.WAFGroup) {
+	m.appendmatcher_groups = append(m.appendmatcher_groups, bg...)
+}
+
+// AppendedMatcherGroups returns the list of values that were appended to the "matcher_groups" field in this mutation.
+func (m *WafRuleMutation) AppendedMatcherGroups() ([]biz.WAFGroup, bool) {
+	if len(m.appendmatcher_groups) == 0 {
+		return nil, false
+	}
+	return m.appendmatcher_groups, true
+}
+
+// ResetMatcherGroups resets all changes to the "matcher_groups" field.
+func (m *WafRuleMutation) ResetMatcherGroups() {
+	m.matcher_groups = nil
+	m.appendmatcher_groups = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *WafRuleMutation) SetSort(i int) {
+	m.sort = &i
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *WafRuleMutation) Sort() (r int, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldSort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds i to the "sort" field.
+func (m *WafRuleMutation) AddSort(i int) {
+	if m.addsort != nil {
+		*m.addsort += i
+	} else {
+		m.addsort = &i
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *WafRuleMutation) AddedSort() (r int, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *WafRuleMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// SetSource sets the "source" field.
+func (m *WafRuleMutation) SetSource(w wafrule.Source) {
+	m.source = &w
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *WafRuleMutation) Source() (r wafrule.Source, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the WafRule entity.
+// If the WafRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WafRuleMutation) OldSource(ctx context.Context) (v wafrule.Source, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *WafRuleMutation) ResetSource() {
+	m.source = nil
+}
+
+// ClearLibrary clears the "library" edge to the WafLibrary entity.
+func (m *WafRuleMutation) ClearLibrary() {
+	m.clearedlibrary = true
+	m.clearedFields[wafrule.FieldLibraryID] = struct{}{}
+}
+
+// LibraryCleared reports if the "library" edge to the WafLibrary entity was cleared.
+func (m *WafRuleMutation) LibraryCleared() bool {
+	return m.clearedlibrary
+}
+
+// LibraryIDs returns the "library" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LibraryID instead. It exists only for internal usage by the builders.
+func (m *WafRuleMutation) LibraryIDs() (ids []uint64) {
+	if id := m.library; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLibrary resets all changes to the "library" edge.
+func (m *WafRuleMutation) ResetLibrary() {
+	m.library = nil
+	m.clearedlibrary = false
+}
+
+// Where appends a list predicates to the WafRuleMutation builder.
+func (m *WafRuleMutation) Where(ps ...predicate.WafRule) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WafRuleMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WafRuleMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WafRule, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WafRuleMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WafRuleMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WafRule).
+func (m *WafRuleMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WafRuleMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.created_at != nil {
+		fields = append(fields, wafrule.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, wafrule.FieldUpdatedAt)
+	}
+	if m.library != nil {
+		fields = append(fields, wafrule.FieldLibraryID)
+	}
+	if m.external_id != nil {
+		fields = append(fields, wafrule.FieldExternalID)
+	}
+	if m.name != nil {
+		fields = append(fields, wafrule.FieldName)
+	}
+	if m.enabled != nil {
+		fields = append(fields, wafrule.FieldEnabled)
+	}
+	if m.action != nil {
+		fields = append(fields, wafrule.FieldAction)
+	}
+	if m.action_config != nil {
+		fields = append(fields, wafrule.FieldActionConfig)
+	}
+	if m.matcher_groups != nil {
+		fields = append(fields, wafrule.FieldMatcherGroups)
+	}
+	if m.sort != nil {
+		fields = append(fields, wafrule.FieldSort)
+	}
+	if m.source != nil {
+		fields = append(fields, wafrule.FieldSource)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WafRuleMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case wafrule.FieldCreatedAt:
+		return m.CreatedAt()
+	case wafrule.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case wafrule.FieldLibraryID:
+		return m.LibraryID()
+	case wafrule.FieldExternalID:
+		return m.ExternalID()
+	case wafrule.FieldName:
+		return m.Name()
+	case wafrule.FieldEnabled:
+		return m.Enabled()
+	case wafrule.FieldAction:
+		return m.Action()
+	case wafrule.FieldActionConfig:
+		return m.ActionConfig()
+	case wafrule.FieldMatcherGroups:
+		return m.MatcherGroups()
+	case wafrule.FieldSort:
+		return m.Sort()
+	case wafrule.FieldSource:
+		return m.Source()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WafRuleMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case wafrule.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case wafrule.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case wafrule.FieldLibraryID:
+		return m.OldLibraryID(ctx)
+	case wafrule.FieldExternalID:
+		return m.OldExternalID(ctx)
+	case wafrule.FieldName:
+		return m.OldName(ctx)
+	case wafrule.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case wafrule.FieldAction:
+		return m.OldAction(ctx)
+	case wafrule.FieldActionConfig:
+		return m.OldActionConfig(ctx)
+	case wafrule.FieldMatcherGroups:
+		return m.OldMatcherGroups(ctx)
+	case wafrule.FieldSort:
+		return m.OldSort(ctx)
+	case wafrule.FieldSource:
+		return m.OldSource(ctx)
+	}
+	return nil, fmt.Errorf("unknown WafRule field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WafRuleMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case wafrule.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case wafrule.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case wafrule.FieldLibraryID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLibraryID(v)
+		return nil
+	case wafrule.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
+	case wafrule.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case wafrule.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case wafrule.FieldAction:
+		v, ok := value.(wafrule.Action)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case wafrule.FieldActionConfig:
+		v, ok := value.(biz.WAFActionConfig)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActionConfig(v)
+		return nil
+	case wafrule.FieldMatcherGroups:
+		v, ok := value.([]biz.WAFGroup)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMatcherGroups(v)
+		return nil
+	case wafrule.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	case wafrule.FieldSource:
+		v, ok := value.(wafrule.Source)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WafRule field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WafRuleMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort != nil {
+		fields = append(fields, wafrule.FieldSort)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WafRuleMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case wafrule.FieldSort:
+		return m.AddedSort()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WafRuleMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case wafrule.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WafRule numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WafRuleMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WafRuleMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WafRuleMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown WafRule nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WafRuleMutation) ResetField(name string) error {
+	switch name {
+	case wafrule.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case wafrule.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case wafrule.FieldLibraryID:
+		m.ResetLibraryID()
+		return nil
+	case wafrule.FieldExternalID:
+		m.ResetExternalID()
+		return nil
+	case wafrule.FieldName:
+		m.ResetName()
+		return nil
+	case wafrule.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case wafrule.FieldAction:
+		m.ResetAction()
+		return nil
+	case wafrule.FieldActionConfig:
+		m.ResetActionConfig()
+		return nil
+	case wafrule.FieldMatcherGroups:
+		m.ResetMatcherGroups()
+		return nil
+	case wafrule.FieldSort:
+		m.ResetSort()
+		return nil
+	case wafrule.FieldSource:
+		m.ResetSource()
+		return nil
+	}
+	return fmt.Errorf("unknown WafRule field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WafRuleMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.library != nil {
+		edges = append(edges, wafrule.EdgeLibrary)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WafRuleMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case wafrule.EdgeLibrary:
+		if id := m.library; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WafRuleMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WafRuleMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WafRuleMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedlibrary {
+		edges = append(edges, wafrule.EdgeLibrary)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WafRuleMutation) EdgeCleared(name string) bool {
+	switch name {
+	case wafrule.EdgeLibrary:
+		return m.clearedlibrary
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WafRuleMutation) ClearEdge(name string) error {
+	switch name {
+	case wafrule.EdgeLibrary:
+		m.ClearLibrary()
+		return nil
+	}
+	return fmt.Errorf("unknown WafRule unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WafRuleMutation) ResetEdge(name string) error {
+	switch name {
+	case wafrule.EdgeLibrary:
+		m.ResetLibrary()
+		return nil
+	}
+	return fmt.Errorf("unknown WafRule edge %s", name)
 }

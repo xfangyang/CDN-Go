@@ -69,6 +69,12 @@ export const userPageCatalog = [
     title: 'acl.title',
   },
   {
+    key: 'my-waf',
+    path: '/waf',
+    permission: 'cdn:my-waf:view',
+    title: 'waf.title',
+  },
+  {
     key: 'my-certificates',
     path: '/certificates',
     permission: 'cdn:my-certificate:view',

@@ -38,6 +38,8 @@ function M.validate(value)
     end
     -- M7-04: present only when the operator configured the firewall.
     if value.firewall ~= nil then require('cdn.cc.schema').firewall(value.firewall) end
+    -- M7-09: the rule libraries the sites refer to, by id.
+    if value.waf_libraries ~= nil then require('cdn.waf.rules').validate_libraries(value.waf_libraries) end
     local ids, domains, listens, package_limits = {}, {}, {}, {}
     for _, site in ipairs(value.sites) do
         local allowed = { id = true, user_id = true, user_package_id = true, hosts = true,
@@ -50,6 +52,7 @@ function M.validate(value)
         end
         keys(site, allowed)
         require('cdn.cc.schema').site(site)
+        if site.waf ~= nil then require('cdn.waf.rules').validate_site(site.waf, value.waf_libraries or {}) end
         assert(id(site.id) and id(site.user_id) and id(site.user_package_id)
             and not ids[site.id], 'POLICY_ID_INVALID')
         ids[site.id] = true

@@ -149,6 +149,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
+	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
+	"cdn-go/app/admin/service/internal/data/ent/wafrule"
 	"context"
 	"errors"
 	"fmt"
@@ -364,6 +366,8 @@ func checkColumn(t, c string) error {
 			userrole.Table:                 userrole.ValidColumn,
 			usertrafficpack.Table:          usertrafficpack.ValidColumn,
 			userupgradepack.Table:          userupgradepack.ValidColumn,
+			waflibrary.Table:               waflibrary.ValidColumn,
+			wafrule.Table:                  wafrule.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

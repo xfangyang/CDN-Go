@@ -6546,6 +6546,104 @@ var (
 			},
 		},
 	}
+	// CdnWafLibraryColumns holds the columns for the "cdn_waf_library" table.
+	CdnWafLibraryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, Nullable: true},
+		{Name: "name", Type: field.TypeString, Size: 64},
+		{Name: "remark", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "scope", Type: field.TypeEnum, Enums: []string{"GLOBAL", "USER"}},
+		{Name: "subscription_url", Type: field.TypeString, Size: 2048, Default: ""},
+		{Name: "subscription_interval_minutes", Type: field.TypeUint32, Default: 360},
+		{Name: "last_synced_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_sync_error", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "next_sync_at", Type: field.TypeTime, Nullable: true},
+		{Name: "builtin_code", Type: field.TypeString, Size: 32, Default: ""},
+		{Name: "revision", Type: field.TypeUint64, Default: 1},
+	}
+	// CdnWafLibraryTable holds the schema information for the "cdn_waf_library" table.
+	CdnWafLibraryTable = &schema.Table{
+		Name:       "cdn_waf_library",
+		Columns:    CdnWafLibraryColumns,
+		PrimaryKey: []*schema.Column{CdnWafLibraryColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "waflibrary_user_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnWafLibraryColumns[3], CdnWafLibraryColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "waflibrary_name",
+				Unique:  true,
+				Columns: []*schema.Column{CdnWafLibraryColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "user_id IS NULL",
+				},
+			},
+			{
+				Name:    "waflibrary_builtin_code",
+				Unique:  true,
+				Columns: []*schema.Column{CdnWafLibraryColumns[12]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "builtin_code <> ''",
+				},
+			},
+			{
+				Name:    "waflibrary_next_sync_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnWafLibraryColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "subscription_url <> ''",
+				},
+			},
+		},
+	}
+	// CdnWafRuleColumns holds the columns for the "cdn_waf_rule" table.
+	CdnWafRuleColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "external_id", Type: field.TypeString, Size: 64},
+		{Name: "name", Type: field.TypeString, Size: 255},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "action", Type: field.TypeEnum, Enums: []string{"PASS", "OBSERVE", "PROTECT"}},
+		{Name: "action_config", Type: field.TypeJSON},
+		{Name: "matcher_groups", Type: field.TypeJSON},
+		{Name: "sort", Type: field.TypeInt, Default: 0},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"MANUAL", "SUBSCRIPTION"}, Default: "MANUAL"},
+		{Name: "library_id", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// CdnWafRuleTable holds the schema information for the "cdn_waf_rule" table.
+	CdnWafRuleTable = &schema.Table{
+		Name:       "cdn_waf_rule",
+		Columns:    CdnWafRuleColumns,
+		PrimaryKey: []*schema.Column{CdnWafRuleColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cdn_waf_rule_cdn_waf_library_library",
+				Columns:    []*schema.Column{CdnWafRuleColumns[11]},
+				RefColumns: []*schema.Column{CdnWafLibraryColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "wafrule_library_id_sort",
+				Unique:  false,
+				Columns: []*schema.Column{CdnWafRuleColumns[11], CdnWafRuleColumns[9]},
+			},
+			{
+				Name:    "wafrule_library_id_external_id",
+				Unique:  true,
+				Columns: []*schema.Column{CdnWafRuleColumns[11], CdnWafRuleColumns[3]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		SysAccessKeysTable,
@@ -6694,6 +6792,8 @@ var (
 		SysUserRolesTable,
 		CdnUserTrafficPackTable,
 		CdnUserUpgradePackTable,
+		CdnWafLibraryTable,
+		CdnWafRuleTable,
 	}
 )
 
@@ -7542,5 +7642,12 @@ func init() {
 		"cdn_user_upgrade_pack_identity": "user_id > 0 AND user_id <= 4294967295 AND order_id > 0",
 		"cdn_user_upgrade_pack_quantity": "quantity > 0 AND (type = 'TRAFFIC' OR quantity <= 4294967295)",
 		"cdn_user_upgrade_pack_type":     "type IN ('TRAFFIC', 'DOMAIN', 'ROOT_DOMAIN', 'NONSTD_PORT', 'STREAM_PORT', 'CUSTOM_CC')",
+	}
+	CdnWafLibraryTable.Annotation = &entsql.Annotation{
+		Table: "cdn_waf_library",
+	}
+	CdnWafRuleTable.ForeignKeys[0].RefTable = CdnWafLibraryTable
+	CdnWafRuleTable.Annotation = &entsql.Annotation{
+		Table: "cdn_waf_rule",
 	}
 }

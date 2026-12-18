@@ -4,6 +4,9 @@
 -- libraries, then the built-in modules (only the last exists so far). / R-WAF-01, R-WAF-04
 local engine = require('cdn.waf.engine')
 local libinjection = require('cdn.waf.libinjection')
+local rules = require('cdn.waf.rules')
+local auto_ban = require('cdn.waf.ban')
+local firewall = require('cdn.cc.firewall')
 local policy = require('cdn.policy')
 local json = require('cjson.safe')
 
@@ -72,17 +75,118 @@ local function request_of()
     }
 end
 
--- run returns true when the request was answered here.
-function M.run(site)
+-- ---- facts for the rule libraries ----
+
+local function as_list(value)
+    if type(value) == 'table' then return value end
+    if value == nil or value == true then return nil end
+    return { tostring(value) }
+end
+
+local function lists_of(map)
+    local out = {}
+    for name, value in pairs(map or {}) do out[name] = as_list(value) end
+    return out
+end
+
+local function parse_cookies(header)
+    local out = {}
+    if type(header) == 'table' then header = table.concat(header, ';') end
+    for pair in (header or ''):gmatch('[^;]+') do
+        local name, value = pair:match('^%s*([^=%s]+)%s*=%s*(.-)%s*$')
+        if name then
+            out[name] = out[name] or {}
+            out[name][#out[name] + 1] = value
+        end
+    end
+    return out
+end
+
+local BODY_FACT_LIMIT = 1048576
+
+-- facts_of gathers what a rule may read. Headers, arguments, cookies and the body are read only
+-- when a rule asks for them. The body fact is the text of a body that is neither a file upload nor binary.
+local function facts_of(info, ip)
+    local geo = ngx.ctx.cdn_geo or {}
+    local type_of = (info.content_type or ''):lower()
+    local function read_body()
+        if type_of:find('^multipart/') or type_of:find('^application/octet%-stream') then return nil end
+        return (info.body(BODY_FACT_LIMIT))
+    end
+    return {
+        host = ngx.var.host, scheme = ngx.var.scheme, method = info.method, uri = ngx.var.request_uri, path = info.path, ip = ip,
+        country = geo.country, province = geo.province, city = geo.city, isp = geo.isp, asn = geo.asn and tostring(geo.asn) or nil,
+        tls_fingerprint = ngx.var.cdn_tls_fingerprint,
+        headers = function() return lists_of(info.headers) end,
+        cookies = function() return parse_cookies(info.headers.cookie) end,
+        args = function()
+            local merged = lists_of(ngx.req.get_uri_args(100))
+            if type_of:find('^application/x%-www%-form%-urlencoded') then
+                ngx.req.read_body()
+                for name, value in pairs(lists_of(ngx.req.get_post_args(100))) do
+                    merged[name] = merged[name] or {}
+                    for _, v in ipairs(value) do merged[name][#merged[name] + 1] = v end
+                end
+            end
+            return merged
+        end,
+        body = read_body,
+    }
+end
+
+-- answer ends a request a library rule refused, the way the rule says. R-WAF-04
+local function answer(response)
+    ngx.ctx.cdn_blocked_by = 'WAF'
+    local status = response.status
+    if status == 403 then return require('cdn.error_page').respond('waf') end
+    ngx.ctx.cdn_billable, ngx.ctx.cdn_blocked = false, true
+    if status == 301 or status == 302 or status == 307 then return ngx.redirect(response.location, status) end
+    return ngx.exit(status)
+end
+
+local function count_block(site, ip, waf)
+    if not (waf.auto_ban and waf.auto_ban.enabled) or not ip then return end
+    auto_ban.record(ngx.shared.cdn_cc, firewall.config(policy.value), site.id, ip, waf.auto_ban, math.floor(ngx.now()))
+end
+
+-- run returns true when the request was answered here. Order: a banned address, the allow rules,
+-- the rule libraries, the built-in modules. / R-WAF-01
+function M.run(site, request)
     local waf = site.waf
     if not waf or not waf.enabled then return false end
     local section = policy.value.firewall and policy.value.firewall.waf
     if section and not section.enabled then return false end
+    local ip = request and request.ip
+    if ip and waf.auto_ban and waf.auto_ban.enabled and auto_ban.refused(ngx.shared.cdn_cc, site.id, ip) then
+        ngx.ctx.cdn_blocked_by = 'WAF'
+        require('cdn.error_page').respond('waf')
+        return true
+    end
+    local info = request_of()
+    local events = {}
+    if (waf.allow and #waf.allow > 0) or (waf.libraries and #waf.libraries > 0) then
+        local outcome = rules.evaluate(waf, policy.value.waf_libraries, facts_of(info, ip), ngx.now())
+        for _, e in ipairs(outcome.events) do events[#events + 1] = e end
+        if outcome.verdict == 'pass' then
+            if #events > 0 then ngx.ctx.cdn_waf = events end
+            return false
+        elseif outcome.verdict == 'block' then
+            ngx.ctx.cdn_waf = events
+            count_block(site, ip, waf)
+            answer(outcome.response)
+            return true
+        end
+    end
     local settings = engine.settings(waf)
-    if #settings.active == 0 then return false end
-    local result = engine.inspect(settings, engine.limits(section), request_of(), deps)
-    if #result.events > 0 then ngx.ctx.cdn_waf = result.events end
-    if result.action ~= 'block' then return false end
+    local blocked = false
+    if #settings.active > 0 then
+        local result = engine.inspect(settings, engine.limits(section), info, deps)
+        for _, e in ipairs(result.events) do events[#events + 1] = e end
+        blocked = result.action == 'block'
+    end
+    if #events > 0 then ngx.ctx.cdn_waf = events end
+    if not blocked then return false end
+    count_block(site, ip, waf)
     ngx.ctx.cdn_blocked_by = 'WAF'
     require('cdn.error_page').respond('waf')
     return true

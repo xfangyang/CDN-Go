@@ -10587,6 +10587,209 @@ export type cdnservicev1_DeleteUserPackageRequest = {
   revision: string | undefined;
 };
 
+export interface WafService {
+  List(
+    request: cdnservicev1_ListWafLibrariesRequest,
+  ): Promise<cdnservicev1_ListWafLibrariesResponse>;
+  Get(
+    request: cdnservicev1_GetWafLibraryRequest,
+  ): Promise<cdnservicev1_WafLibrary>;
+  Create(
+    request: cdnservicev1_CreateWafLibraryRequest,
+  ): Promise<cdnservicev1_WafLibrary>;
+  Update(
+    request: cdnservicev1_UpdateWafLibraryRequest,
+  ): Promise<cdnservicev1_WafLibrary>;
+  Delete(
+    request: cdnservicev1_DeleteWafLibraryRequest,
+  ): Promise<wellKnownEmpty>;
+  SyncNow(
+    request: cdnservicev1_SyncWafLibraryRequest,
+  ): Promise<cdnservicev1_WafLibrary>;
+}
+
+export function createWafServiceClient(
+  transport: ClientTransport,
+): WafService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/waf-libraries`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'WafService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListWafLibrariesResponse>;
+    },
+    Get(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/waf-libraries/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'WafService',
+        method: 'Get',
+      }) as Promise<cdnservicev1_WafLibrary>;
+    },
+    Create(request) {
+      const path = `/api/admin/v1/waf-libraries`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'WafService',
+        method: 'Create',
+      }) as Promise<cdnservicev1_WafLibrary>;
+    },
+    Update(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/waf-libraries/${request.id}`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'PUT', body, {
+        service: 'WafService',
+        method: 'Update',
+      }) as Promise<cdnservicev1_WafLibrary>;
+    },
+    Delete(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/waf-libraries/${request.id}/delete`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'WafService',
+        method: 'Delete',
+      }) as Promise<wellKnownEmpty>;
+    },
+    SyncNow(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/waf-libraries/${request.id}/sync`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'WafService',
+        method: 'SyncNow',
+      }) as Promise<cdnservicev1_WafLibrary>;
+    },
+  };
+}
+// Admin portal: unset user_id lists global libraries, a user ID lists that user's own.
+// User portal: the caller's own plus global ones.
+export type cdnservicev1_ListWafLibrariesRequest = {
+  userId?: string;
+};
+
+export type cdnservicev1_ListWafLibrariesResponse = {
+  items: cdnservicev1_WafLibrary[] | undefined;
+  // Count cap of the owner's libraries (customer view); 0 when not limited.
+  limit: string | undefined;
+  manualRuleLimit: string | undefined;
+  subscriptionRuleLimit: string | undefined;
+};
+
+export type cdnservicev1_WafLibrary = {
+  // Set on the preset library the release ships; it cannot be changed or deleted.
+  builtinCode: string | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  lastSyncError: string | undefined;
+  lastSyncedAt?: wellKnownTimestamp;
+  name: string | undefined;
+  remark: string | undefined;
+  revision: string | undefined;
+  ruleCount: number | undefined;
+  // Only in Get: the rules in order. A list carries rule_count instead.
+  rules: cdnservicev1_WafRule[] | undefined;
+  // GLOBAL or USER.
+  scope: string | undefined;
+  // 5 to 10080, 360 by default.
+  subscriptionIntervalMinutes: number | undefined;
+  // Global libraries only.
+  subscriptionUrl: string | undefined;
+  system: boolean | undefined;
+  updatedAt: undefined | wellKnownTimestamp;
+  // Sites using it: the caller's own on the user portal, all on the admin portal.
+  usedBySites: string | undefined;
+  userId?: string;
+};
+
+export type cdnservicev1_WafRule = {
+  // pass, observe or protect.
+  action: string | undefined;
+  actionConfig: cdnservicev1_WafActionConfig | undefined;
+  enable: boolean | undefined;
+  // Empty on a manual rule that is new: the server numbers it m1, m2, …
+  id: string | undefined;
+  // "或".
+  matcherGroups: cdnservicev1_WafGroup[] | undefined;
+  name: string | undefined;
+  // MANUAL or SUBSCRIPTION.
+  source: string | undefined;
+};
+
+export type cdnservicev1_WafActionConfig = {
+  // Required for 301, 302 and 307.
+  location: string | undefined;
+  // 403, 404, 444, 301, 302 or 307 for protect; 0 means 403.
+  status: number | undefined;
+};
+
+export type cdnservicev1_WafGroup = {
+  // "且".
+  matcher: cdnservicev1_WafCondition[] | undefined;
+};
+
+export type cdnservicev1_WafCondition = {
+  // host, scheme, method, uri, path, header, arg, cookie, body, ip, country, province, city, isp, asn,
+  // tls_fingerprint, date, time, weekday.
+  field: string | undefined;
+  // Header, parameter or cookie name; empty for the other fields.
+  key: string | undefined;
+  op: string | undefined;
+  // lower, url_decode, length (last).
+  transform: string[] | undefined;
+  // One value, or a list for in and in_cidr; empty for exists and not_exists.
+  value: string[] | undefined;
+};
+
+export type cdnservicev1_GetWafLibraryRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_CreateWafLibraryRequest = {
+  data: cdnservicev1_WafLibrary | undefined;
+};
+
+export type cdnservicev1_UpdateWafLibraryRequest = {
+  data: cdnservicev1_WafLibrary | undefined;
+  id: string | undefined;
+};
+
+export type cdnservicev1_DeleteWafLibraryRequest = {
+  id: string | undefined;
+};
+
+export type cdnservicev1_SyncWafLibraryRequest = {
+  id: string | undefined;
+};
+
 export class ApiClient {
   private _accountSecurityService?: AccountSecurityService;
   private _aclService?: AclService;
@@ -10639,6 +10842,7 @@ export class ApiClient {
   private _upgradePackService?: UpgradePackService;
   private _userGroupService?: UserGroupService;
   private _userPackageService?: UserPackageService;
+  private _wafService?: WafService;
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
@@ -10842,6 +11046,10 @@ export class ApiClient {
 
   get userPackageService(): UserPackageService {
     return this._userPackageService ??= createUserPackageServiceClient(this._transport);
+  }
+
+  get wafService(): WafService {
+    return this._wafService ??= createWafServiceClient(this._transport);
   }
 }
 

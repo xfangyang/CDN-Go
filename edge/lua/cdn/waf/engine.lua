@@ -35,7 +35,9 @@ M.SNIPPET_BYTES = 256
 -- validate checks the `waf` section of a site policy.
 function M.validate(waf)
     assert(type(waf) == 'table' and type(waf.enabled) == 'boolean', 'WAF_INVALID')
-    for name in pairs(waf) do assert(name == 'enabled' or name == 'modules', 'WAF_FIELD_UNKNOWN') end
+    for name in pairs(waf) do
+        assert(name == 'enabled' or name == 'modules' or name == 'libraries' or name == 'allow' or name == 'auto_ban', 'WAF_FIELD_UNKNOWN')
+    end
     if waf.modules ~= nil then
         assert(type(waf.modules) == 'table', 'WAF_MODULES_INVALID')
         for id, mode in pairs(waf.modules) do

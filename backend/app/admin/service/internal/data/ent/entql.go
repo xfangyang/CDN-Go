@@ -150,6 +150,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/userrole"
 	"cdn-go/app/admin/service/internal/data/ent/usertrafficpack"
 	"cdn-go/app/admin/service/internal/data/ent/userupgradepack"
+	"cdn-go/app/admin/service/internal/data/ent/waflibrary"
+	"cdn-go/app/admin/service/internal/data/ent/wafrule"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -159,7 +161,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 146)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 148)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -3822,6 +3824,56 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userupgradepack.FieldQuantity:      {Type: field.TypeInt64, Column: userupgradepack.FieldQuantity},
 		},
 	}
+	graph.Nodes[146] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   waflibrary.Table,
+			Columns: waflibrary.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: waflibrary.FieldID,
+			},
+		},
+		Type: "WafLibrary",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			waflibrary.FieldCreatedAt:                   {Type: field.TypeTime, Column: waflibrary.FieldCreatedAt},
+			waflibrary.FieldUpdatedAt:                   {Type: field.TypeTime, Column: waflibrary.FieldUpdatedAt},
+			waflibrary.FieldUserID:                      {Type: field.TypeUint64, Column: waflibrary.FieldUserID},
+			waflibrary.FieldName:                        {Type: field.TypeString, Column: waflibrary.FieldName},
+			waflibrary.FieldRemark:                      {Type: field.TypeString, Column: waflibrary.FieldRemark},
+			waflibrary.FieldScope:                       {Type: field.TypeEnum, Column: waflibrary.FieldScope},
+			waflibrary.FieldSubscriptionURL:             {Type: field.TypeString, Column: waflibrary.FieldSubscriptionURL},
+			waflibrary.FieldSubscriptionIntervalMinutes: {Type: field.TypeUint32, Column: waflibrary.FieldSubscriptionIntervalMinutes},
+			waflibrary.FieldLastSyncedAt:                {Type: field.TypeTime, Column: waflibrary.FieldLastSyncedAt},
+			waflibrary.FieldLastSyncError:               {Type: field.TypeString, Column: waflibrary.FieldLastSyncError},
+			waflibrary.FieldNextSyncAt:                  {Type: field.TypeTime, Column: waflibrary.FieldNextSyncAt},
+			waflibrary.FieldBuiltinCode:                 {Type: field.TypeString, Column: waflibrary.FieldBuiltinCode},
+			waflibrary.FieldRevision:                    {Type: field.TypeUint64, Column: waflibrary.FieldRevision},
+		},
+	}
+	graph.Nodes[147] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   wafrule.Table,
+			Columns: wafrule.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeUint64,
+				Column: wafrule.FieldID,
+			},
+		},
+		Type: "WafRule",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			wafrule.FieldCreatedAt:     {Type: field.TypeTime, Column: wafrule.FieldCreatedAt},
+			wafrule.FieldUpdatedAt:     {Type: field.TypeTime, Column: wafrule.FieldUpdatedAt},
+			wafrule.FieldLibraryID:     {Type: field.TypeUint64, Column: wafrule.FieldLibraryID},
+			wafrule.FieldExternalID:    {Type: field.TypeString, Column: wafrule.FieldExternalID},
+			wafrule.FieldName:          {Type: field.TypeString, Column: wafrule.FieldName},
+			wafrule.FieldEnabled:       {Type: field.TypeBool, Column: wafrule.FieldEnabled},
+			wafrule.FieldAction:        {Type: field.TypeEnum, Column: wafrule.FieldAction},
+			wafrule.FieldActionConfig:  {Type: field.TypeJSON, Column: wafrule.FieldActionConfig},
+			wafrule.FieldMatcherGroups: {Type: field.TypeJSON, Column: wafrule.FieldMatcherGroups},
+			wafrule.FieldSort:          {Type: field.TypeInt, Column: wafrule.FieldSort},
+			wafrule.FieldSource:        {Type: field.TypeEnum, Column: wafrule.FieldSource},
+		},
+	}
 	graph.MustAddE(
 		"rules",
 		&sqlgraph.EdgeSpec{
@@ -4649,6 +4701,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"UserUpgradePack",
 		"UpgradePack",
+	)
+	graph.MustAddE(
+		"rules",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   waflibrary.RulesTable,
+			Columns: []string{waflibrary.RulesColumn},
+			Bidi:    false,
+		},
+		"WafLibrary",
+		"WafRule",
+	)
+	graph.MustAddE(
+		"library",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   wafrule.LibraryTable,
+			Columns: []string{wafrule.LibraryColumn},
+			Bidi:    false,
+		},
+		"WafRule",
+		"WafLibrary",
 	)
 	return graph
 }()
@@ -20279,6 +20355,234 @@ func (f *UserUpgradePackFilter) WhereHasUpgradePack() {
 // WhereHasUpgradePackWith applies a predicate to check if query has an edge upgrade_pack with a given conditions (other predicates).
 func (f *UserUpgradePackFilter) WhereHasUpgradePackWith(preds ...predicate.UpgradePack) {
 	f.Where(entql.HasEdgeWith("upgrade_pack", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *WafLibraryQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the WafLibraryQuery builder.
+func (_q *WafLibraryQuery) Filter() *WafLibraryFilter {
+	return &WafLibraryFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *WafLibraryMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the WafLibraryMutation builder.
+func (m *WafLibraryMutation) Filter() *WafLibraryFilter {
+	return &WafLibraryFilter{config: m.config, predicateAdder: m}
+}
+
+// WafLibraryFilter provides a generic filtering capability at runtime for WafLibraryQuery.
+type WafLibraryFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *WafLibraryFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[146].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *WafLibraryFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(waflibrary.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *WafLibraryFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(waflibrary.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *WafLibraryFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(waflibrary.FieldUpdatedAt))
+}
+
+// WhereUserID applies the entql uint64 predicate on the user_id field.
+func (f *WafLibraryFilter) WhereUserID(p entql.Uint64P) {
+	f.Where(p.Field(waflibrary.FieldUserID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *WafLibraryFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(waflibrary.FieldName))
+}
+
+// WhereRemark applies the entql string predicate on the remark field.
+func (f *WafLibraryFilter) WhereRemark(p entql.StringP) {
+	f.Where(p.Field(waflibrary.FieldRemark))
+}
+
+// WhereScope applies the entql string predicate on the scope field.
+func (f *WafLibraryFilter) WhereScope(p entql.StringP) {
+	f.Where(p.Field(waflibrary.FieldScope))
+}
+
+// WhereSubscriptionURL applies the entql string predicate on the subscription_url field.
+func (f *WafLibraryFilter) WhereSubscriptionURL(p entql.StringP) {
+	f.Where(p.Field(waflibrary.FieldSubscriptionURL))
+}
+
+// WhereSubscriptionIntervalMinutes applies the entql uint32 predicate on the subscription_interval_minutes field.
+func (f *WafLibraryFilter) WhereSubscriptionIntervalMinutes(p entql.Uint32P) {
+	f.Where(p.Field(waflibrary.FieldSubscriptionIntervalMinutes))
+}
+
+// WhereLastSyncedAt applies the entql time.Time predicate on the last_synced_at field.
+func (f *WafLibraryFilter) WhereLastSyncedAt(p entql.TimeP) {
+	f.Where(p.Field(waflibrary.FieldLastSyncedAt))
+}
+
+// WhereLastSyncError applies the entql string predicate on the last_sync_error field.
+func (f *WafLibraryFilter) WhereLastSyncError(p entql.StringP) {
+	f.Where(p.Field(waflibrary.FieldLastSyncError))
+}
+
+// WhereNextSyncAt applies the entql time.Time predicate on the next_sync_at field.
+func (f *WafLibraryFilter) WhereNextSyncAt(p entql.TimeP) {
+	f.Where(p.Field(waflibrary.FieldNextSyncAt))
+}
+
+// WhereBuiltinCode applies the entql string predicate on the builtin_code field.
+func (f *WafLibraryFilter) WhereBuiltinCode(p entql.StringP) {
+	f.Where(p.Field(waflibrary.FieldBuiltinCode))
+}
+
+// WhereRevision applies the entql uint64 predicate on the revision field.
+func (f *WafLibraryFilter) WhereRevision(p entql.Uint64P) {
+	f.Where(p.Field(waflibrary.FieldRevision))
+}
+
+// WhereHasRules applies a predicate to check if query has an edge rules.
+func (f *WafLibraryFilter) WhereHasRules() {
+	f.Where(entql.HasEdge("rules"))
+}
+
+// WhereHasRulesWith applies a predicate to check if query has an edge rules with a given conditions (other predicates).
+func (f *WafLibraryFilter) WhereHasRulesWith(preds ...predicate.WafRule) {
+	f.Where(entql.HasEdgeWith("rules", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *WafRuleQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the WafRuleQuery builder.
+func (_q *WafRuleQuery) Filter() *WafRuleFilter {
+	return &WafRuleFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *WafRuleMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the WafRuleMutation builder.
+func (m *WafRuleMutation) Filter() *WafRuleFilter {
+	return &WafRuleFilter{config: m.config, predicateAdder: m}
+}
+
+// WafRuleFilter provides a generic filtering capability at runtime for WafRuleQuery.
+type WafRuleFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *WafRuleFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[147].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql uint64 predicate on the id field.
+func (f *WafRuleFilter) WhereID(p entql.Uint64P) {
+	f.Where(p.Field(wafrule.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *WafRuleFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(wafrule.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *WafRuleFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(wafrule.FieldUpdatedAt))
+}
+
+// WhereLibraryID applies the entql uint64 predicate on the library_id field.
+func (f *WafRuleFilter) WhereLibraryID(p entql.Uint64P) {
+	f.Where(p.Field(wafrule.FieldLibraryID))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *WafRuleFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(wafrule.FieldExternalID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *WafRuleFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(wafrule.FieldName))
+}
+
+// WhereEnabled applies the entql bool predicate on the enabled field.
+func (f *WafRuleFilter) WhereEnabled(p entql.BoolP) {
+	f.Where(p.Field(wafrule.FieldEnabled))
+}
+
+// WhereAction applies the entql string predicate on the action field.
+func (f *WafRuleFilter) WhereAction(p entql.StringP) {
+	f.Where(p.Field(wafrule.FieldAction))
+}
+
+// WhereActionConfig applies the entql json.RawMessage predicate on the action_config field.
+func (f *WafRuleFilter) WhereActionConfig(p entql.BytesP) {
+	f.Where(p.Field(wafrule.FieldActionConfig))
+}
+
+// WhereMatcherGroups applies the entql json.RawMessage predicate on the matcher_groups field.
+func (f *WafRuleFilter) WhereMatcherGroups(p entql.BytesP) {
+	f.Where(p.Field(wafrule.FieldMatcherGroups))
+}
+
+// WhereSort applies the entql int predicate on the sort field.
+func (f *WafRuleFilter) WhereSort(p entql.IntP) {
+	f.Where(p.Field(wafrule.FieldSort))
+}
+
+// WhereSource applies the entql string predicate on the source field.
+func (f *WafRuleFilter) WhereSource(p entql.StringP) {
+	f.Where(p.Field(wafrule.FieldSource))
+}
+
+// WhereHasLibrary applies a predicate to check if query has an edge library.
+func (f *WafRuleFilter) WhereHasLibrary() {
+	f.Where(entql.HasEdge("library"))
+}
+
+// WhereHasLibraryWith applies a predicate to check if query has an edge library with a given conditions (other predicates).
+func (f *WafRuleFilter) WhereHasLibraryWith(preds ...predicate.WafLibrary) {
+	f.Where(entql.HasEdgeWith("library", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}

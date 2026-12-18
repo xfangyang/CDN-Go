@@ -278,7 +278,7 @@ end
 -- (An address the CC settings let through is still inspected by the WAF.) / §10.6, R-WAF-01
 function M.run(site, request)
     if run_cc(site, request) then return true end
-    return require('cdn.waf.access').run(site)
+    return require('cdn.waf.access').run(site, request)
 end
 
 return M

@@ -1,0 +1,24 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/waf.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+service MyWafService {
+  rpc List(cdn.service.v1.ListWafLibrariesRequest) returns (cdn.service.v1.ListWafLibrariesResponse) {
+    option (google.api.http) = {get: "/api/user/v1/waf-libraries"};
+  }
+  rpc Get(cdn.service.v1.GetWafLibraryRequest) returns (cdn.service.v1.WafLibrary) {
+    option (google.api.http) = {get: "/api/user/v1/waf-libraries/{id}"};
+  }
+  rpc Create(cdn.service.v1.CreateWafLibraryRequest) returns (cdn.service.v1.WafLibrary) {
+    option (google.api.http) = {post: "/api/user/v1/waf-libraries" body: "*"};
+  }
+  rpc Update(cdn.service.v1.UpdateWafLibraryRequest) returns (cdn.service.v1.WafLibrary) {
+    option (google.api.http) = {put: "/api/user/v1/waf-libraries/{id}" body: "*"};
+  }
+  rpc Delete(cdn.service.v1.DeleteWafLibraryRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/api/user/v1/waf-libraries/{id}/delete" body: "*"};
+  }
+}

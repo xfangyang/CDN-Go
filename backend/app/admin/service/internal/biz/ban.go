@@ -5,6 +5,7 @@ import (
 	"net/netip"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	agentpb "cdn-go/api/gen/go/cdn/agent/service/v1"
@@ -30,8 +31,10 @@ const (
 
 // Ban reasons stored with a ban.
 const (
-	BanReasonCC        = "CC"
-	BanReasonWAF       = "WAF"
+	BanReasonCC  = "CC"
+	BanReasonWAF = "WAF"
+	// WAFBanRulePrefix starts the rule reference of an automatic WAF ban (edge/lua/cdn/waf/ban.lua).
+	WAFBanRulePrefix   = "waf:"
 	BanReasonACLManual = "ACL_MANUAL"
 )
 
@@ -99,6 +102,10 @@ func NormalizeBanEvent(e *agentpb.BanEvent, now time.Time) (BanInput, bool) {
 	switch e.Reason {
 	case "", BanReasonCC:
 		out.Reason = BanReasonCC
+		// The node does not name a reason: the automatic ban of the WAF carries its own rule reference. / M7-09
+		if e.Reason == "" && strings.HasPrefix(e.RuleRef, WAFBanRulePrefix) {
+			out.Reason = BanReasonWAF
+		}
 	case BanReasonWAF, BanReasonACLManual:
 		out.Reason = e.Reason
 	default:

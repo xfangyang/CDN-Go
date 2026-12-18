@@ -101,3 +101,17 @@ func TestM707BanDaysFillsEveryDayOfTheRange(t *testing.T) {
 		t.Fatal("range")
 	}
 }
+
+// M7-09: the automatic ban of the WAF is reported by the node as a CC-style ban with the rule
+// reference waf:auto; the master files it under the WAF reason. R-WAF-03
+func TestM709WAFAutoBanIsFiledUnderTheWAFReason(t *testing.T) {
+	event := &agentpb.BanEvent{Ip: "203.0.113.9", Network: "203.0.113.9", Site: "7", RuleRef: "waf:auto", Seconds: 600, BannedAt: banNow.Unix()}
+	in, ok := NormalizeBanEvent(event, banNow)
+	if !ok || in.Reason != BanReasonWAF || in.RuleRef != "waf:auto" {
+		t.Fatalf("waf auto ban: %+v %v", in, ok)
+	}
+	event.RuleRef = "x12"
+	if in, ok = NormalizeBanEvent(event, banNow); !ok || in.Reason != BanReasonCC {
+		t.Fatalf("a CC rule stays CC: %+v", in)
+	}
+}
