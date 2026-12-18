@@ -39,7 +39,7 @@ type MarketingRuleServiceHTTPServer interface {
 
 func RegisterMarketingRuleServiceHTTPServer(s *http.Server, srv MarketingRuleServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/marketing-rules", _MarketingRuleService_List14_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/marketing-rules", _MarketingRuleService_List15_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/marketing-rules/{id}", _MarketingRuleService_Get13_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/marketing-rules", _MarketingRuleService_Create11_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/marketing-rules/{id}", _MarketingRuleService_Update10_HTTP_Handler(srv))
@@ -47,7 +47,7 @@ func RegisterMarketingRuleServiceHTTPServer(s *http.Server, srv MarketingRuleSer
 	r.POST("/api/admin/v1/marketing-rules/{id}/disable", _MarketingRuleService_Disable1_HTTP_Handler(srv))
 }
 
-func _MarketingRuleService_List14_HTTP_Handler(srv MarketingRuleServiceHTTPServer) func(ctx http.Context) error {
+func _MarketingRuleService_List15_HTTP_Handler(srv MarketingRuleServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

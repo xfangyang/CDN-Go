@@ -22,6 +22,8 @@ type Tx struct {
 	Acl *ACLClient
 	// AclRule is the client for interacting with the AclRule builders.
 	AclRule *AclRuleClient
+	// ActiveBan is the client for interacting with the ActiveBan builders.
+	ActiveBan *ActiveBanClient
 	// Announcement is the client for interacting with the Announcement builders.
 	Announcement *AnnouncementClient
 	// Api is the client for interacting with the Api builders.
@@ -270,6 +272,8 @@ type Tx struct {
 	Tenant *TenantClient
 	// TrafficPack is the client for interacting with the TrafficPack builders.
 	TrafficPack *TrafficPackClient
+	// UnblockTask is the client for interacting with the UnblockTask builders.
+	UnblockTask *UnblockTaskClient
 	// UpgradeBatch is the client for interacting with the UpgradeBatch builders.
 	UpgradeBatch *UpgradeBatchClient
 	// UpgradePack is the client for interacting with the UpgradePack builders.
@@ -437,6 +441,7 @@ func (tx *Tx) init() {
 	tx.AccountSecurity = NewAccountSecurityClient(tx.config)
 	tx.Acl = NewACLClient(tx.config)
 	tx.AclRule = NewAclRuleClient(tx.config)
+	tx.ActiveBan = NewActiveBanClient(tx.config)
 	tx.Announcement = NewAnnouncementClient(tx.config)
 	tx.Api = NewAPIClient(tx.config)
 	tx.ApiAuditLog = NewApiAuditLogClient(tx.config)
@@ -561,6 +566,7 @@ func (tx *Tx) init() {
 	tx.TelemetryDocument = NewTelemetryDocumentClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
 	tx.TrafficPack = NewTrafficPackClient(tx.config)
+	tx.UnblockTask = NewUnblockTaskClient(tx.config)
 	tx.UpgradeBatch = NewUpgradeBatchClient(tx.config)
 	tx.UpgradePack = NewUpgradePackClient(tx.config)
 	tx.UpgradeTarget = NewUpgradeTargetClient(tx.config)

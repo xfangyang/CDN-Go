@@ -70,6 +70,7 @@ func configuredAgentSigningPublicKey() (ed25519.PublicKey, error) {
 	defer clear(key)
 	return append(ed25519.PublicKey{}, key.Public().(ed25519.PublicKey)...), nil
 }
+
 // configuredNodeConfigRepo adds the website and 四层转发 sources so API and task builds
 // sign the same bundle. / M6-slice S3
 func configuredNodeConfigRepo(nodes *data.NodeRepo, system *data.SystemRepo, packages *data.UserPackageRepo, certificates *data.CertificateRepo, keys *crypto.Keyring) (*data.NodeConfigRepo, error) {
@@ -102,7 +103,8 @@ func configuredAgentService(ctx *bootstrap.Context, infra *infrastructure, nodes
 		Heartbeats:   &biz.AgentHeartbeat{Repository: agents, Now: nodes.Now},
 		UsageReports: &biz.Usage{Repository: &data.UsageRepo{Agents: agents, Telemetry: metrics,
 			Sources: []data.UsageOwnershipSource{data.ResourceUsageOwnership{}}}, Now: nodes.Now},
-		Tasks:        &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: nodes.Now}, Runtime: agents, Artifacts: agents, InstallationBindings: agents, Configurations: versions, Nonces: &data.AgentNonceCache{Client: infra.redis}, Now: nodes.Now,
+		Bans:  data.NewBanRepo(nodes, tasks),
+		Tasks: &biz.NodeTasks{Repository: tasks, Wakeup: wake, Now: nodes.Now}, Runtime: agents, Artifacts: agents, InstallationBindings: agents, Configurations: versions, Nonces: &data.AgentNonceCache{Client: infra.redis}, Now: nodes.Now,
 		Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "Agent transport failed", "error", err) },
 	}, nil
 }

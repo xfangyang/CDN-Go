@@ -14,6 +14,7 @@ import (
 	"cdn-go/agent/internal/spool"
 	"cdn-go/agent/internal/state"
 	"cdn-go/agent/internal/tasks"
+	"cdn-go/agent/internal/unblock"
 	"cdn-go/agent/internal/upgrade"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/pkg/agentproto"
@@ -95,6 +96,33 @@ func hasHTTP3(versionOutput []byte) bool {
 
 // kernelBans is whether this host can drop banned clients in the kernel (root, ipset, iptables). / M7-04
 var kernelBans = ipsetban.Available(os.Geteuid(), exec.LookPath)
+
+func kernelManager() *ipsetban.Manager {
+	return &ipsetban.Manager{Runner: ipsetban.ExecRunner{}, IPv6: ipsetban.HasIPv6Tables(exec.LookPath)}
+}
+
+// kernelSets is nil on a host without kernel sets (a nil interface, not a nil manager).
+func kernelSets() ipsetban.Sets { return kernelManager() }
+
+func kernelRemover() unblock.Kernel {
+	if !kernelBans {
+		return nil
+	}
+	return kernelManager()
+}
+
+// banSink reports the bans to the master. / M7-07
+type banSink struct{ c *client.Client }
+
+func (s banSink) Send(ctx context.Context, bans []ipsetban.Event) error {
+	request := &pb.EventsRequest{Bans: make([]*pb.BanEvent, 0, len(bans))}
+	for _, ban := range bans {
+		request.Bans = append(request.Bans, &pb.BanEvent{Ip: ban.IP, Network: ban.Network, Site: ban.Site, RuleRef: ban.Rule,
+			Seconds: uint32(max(ban.Seconds, 0)), BannedAt: ban.At})
+	}
+	_, err := s.c.Events(ctx, request)
+	return err
+}
 
 // siteCapabilities lists what this Agent renders; HTTP/3 only with a QUIC build.
 func siteCapabilities(http3 bool, base ...string) []string {
@@ -216,15 +244,14 @@ func (a *App) Run(ctx context.Context) (err error) {
 		done <- (&crawlerverify.Worker{Node: crawlerverify.ControlNode{Control: &ipsetban.Control{Directory: filepath.Join(a.Config.EdgeRoot, "run")}},
 			Resolver: net.DefaultResolver, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}).Run(groupCtx)
 	}()
-	// M7-04: kernel bans and the global blacklist, only on a host that can do it.
+	// M7-04 and M7-07: every ban the node queued is reported to the master; with kernel sets the
+	// ones marked for it and the global blacklist go into the kernel too.
+	worker := &ipsetban.Worker{Events: &ipsetban.Control{Directory: filepath.Join(a.Config.EdgeRoot, "run")},
+		Sink: banSink{c}, Firewall: engine.Firewall, Report: a.report, Enabled: func() bool { return engine.Current() != 0 }}
 	if kernelBans {
-		worker := &ipsetban.Worker{Events: &ipsetban.Control{Directory: filepath.Join(a.Config.EdgeRoot, "run")},
-			Sets:     &ipsetban.Manager{Runner: ipsetban.ExecRunner{}, IPv6: ipsetban.HasIPv6Tables(exec.LookPath)},
-			Firewall: engine.Firewall, Report: a.report}
-		go func() { done <- worker.Run(groupCtx) }()
-	} else {
-		go func() { <-groupCtx.Done(); done <- nil }()
+		worker.Sets = kernelSets()
 	}
+	go func() { done <- worker.Run(groupCtx) }()
 	err = <-done
 	cancel()
 	other := <-done
@@ -335,7 +362,8 @@ func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store, en
 					if task.Type == "UPGRADE_AGENT" {
 						err = a.upgradeTask(ctx, store, c, task)
 					} else {
-						err = (&tasks.Executor{CacheDir: engine.CacheDirectory, ACMEDir: filepath.Join(engine.CacheDirectory(), "acme")}).Handle(ctx, store, c, task)
+						err = (&tasks.Executor{CacheDir: engine.CacheDirectory, ACMEDir: filepath.Join(engine.CacheDirectory(), "acme"),
+							Node: &ipsetban.Control{Directory: filepath.Join(a.Config.EdgeRoot, "run")}, Kernel: kernelRemover()}).Handle(ctx, store, c, task)
 					}
 					if err != nil {
 						break

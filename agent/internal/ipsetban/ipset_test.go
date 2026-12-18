@@ -6,9 +6,11 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"cdn-go/pkg/firewallsetting"
 )
@@ -194,7 +196,7 @@ func TestWorkerDoesNothingWithoutKernelMode(t *testing.T) { // R-CC-02
 	events, sets := &fakeEvents{}, &fakeSets{}
 	w := &Worker{Events: events, Sets: sets, Firewall: func() (firewallsetting.CC, bool) { return ccValue("PAGE", "203.0.113.1"), true }}
 	w.Step(context.Background())
-	if sets.ensured != 0 || events.drains != 0 {
+	if sets.ensured != 0 || len(sets.bans) != 0 {
 		t.Fatal("PAGE mode must not touch the kernel")
 	}
 	w.Firewall = func() (firewallsetting.CC, bool) { return firewallsetting.CC{}, false }
@@ -205,7 +207,7 @@ func TestWorkerDoesNothingWithoutKernelMode(t *testing.T) { // R-CC-02
 }
 
 func TestWorkerSyncsBlacklistOnChangeAndInstallsBans(t *testing.T) { // R-CC-02
-	events := &fakeEvents{events: []Event{{Network: "203.0.113.9", Seconds: 600}}}
+	events := &fakeEvents{events: []Event{{Network: "203.0.113.9", Seconds: 600, Kernel: true}, {Network: "203.0.113.10", Seconds: 600}}}
 	sets := &fakeSets{}
 	current := ccValue("IPSET", "203.0.113.1")
 	w := &Worker{Events: events, Sets: sets, Firewall: func() (firewallsetting.CC, bool) { return current, true }}
@@ -222,12 +224,11 @@ func TestWorkerSyncsBlacklistOnChangeAndInstallsBans(t *testing.T) { // R-CC-02
 	if sets.replaced != 2 || len(sets.lists[1]) != 2 {
 		t.Fatalf("lists %v", sets.lists)
 	}
-	// Switching the kernel mode off empties the list once, and stops draining.
+	// Switching the kernel mode off empties the list once.
 	current = ccValue("PAGE", "203.0.113.1")
-	drains := events.drains
 	w.Step(context.Background())
-	if sets.replaced != 3 || len(sets.lists[2]) != 0 || events.drains != drains {
-		t.Fatalf("lists %v drains %d", sets.lists, events.drains)
+	if sets.replaced != 3 || len(sets.lists[2]) != 0 {
+		t.Fatalf("lists %v", sets.lists)
 	}
 	w.Step(context.Background())
 	if sets.replaced != 3 {
@@ -298,5 +299,89 @@ func TestControlTalksHTTPOverTheUnixSocket(t *testing.T) { // R-CC-02
 	}
 	if err = c.Unban(context.Background(), "7", "203.0.113.9"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+type fakeSink struct {
+	sent [][]Event
+	err  error
+}
+
+func (f *fakeSink) Send(_ context.Context, bans []Event) error {
+	if f.err != nil {
+		return f.err
+	}
+	f.sent = append(f.sent, slices.Clone(bans))
+	return nil
+}
+
+func reportingWorker(events *fakeEvents, sink *fakeSink, clock *time.Time) *Worker {
+	return &Worker{Events: events, Sink: sink, Now: func() time.Time { return *clock },
+		Firewall: func() (firewallsetting.CC, bool) { return firewallsetting.CC{}, false }}
+}
+
+func TestM707BansAreReportedWithoutKernelSetsOrFirewallSettings(t *testing.T) { // §9.12 封禁事件上报
+	clock := time.Unix(1000, 0)
+	events := &fakeEvents{events: []Event{{Network: "203.0.113.9", IP: "203.0.113.9", Seconds: 600, Site: "7", Rule: "r1", At: 1000}}}
+	sink := &fakeSink{}
+	w := reportingWorker(events, sink, &clock)
+	w.Step(context.Background())
+	if len(sink.sent) != 0 {
+		t.Fatal("a ban waits for the rest of the batch for a few seconds")
+	}
+	clock = clock.Add(FlushAfter)
+	w.Step(context.Background())
+	if len(sink.sent) != 1 || len(sink.sent[0]) != 1 || sink.sent[0][0].Site != "7" {
+		t.Fatalf("sent %v", sink.sent)
+	}
+	w.Step(context.Background())
+	if len(sink.sent) != 1 {
+		t.Fatal("a reported ban is not sent again")
+	}
+}
+
+func TestM707FullBatchGoesOutAtOnceAndFailureKeepsBansForRetry(t *testing.T) {
+	clock := time.Unix(1000, 0)
+	batch := make([]Event, MaxBatch)
+	for i := range batch {
+		batch[i] = Event{Network: "203.0.113.9", IP: "203.0.113.9", Seconds: 60}
+	}
+	events := &fakeEvents{events: batch}
+	sink := &fakeSink{err: errors.New("master down")}
+	var seen []error
+	w := reportingWorker(events, sink, &clock)
+	w.Report = func(err error) { seen = append(seen, err) }
+	w.Step(context.Background())
+	w.Step(context.Background())
+	if len(w.pending) != MaxBatch || len(seen) != 1 {
+		t.Fatalf("pending %d, errors told %d: a failure keeps the bans and is told once", len(w.pending), len(seen))
+	}
+	sink.err = nil
+	w.Step(context.Background())
+	if len(sink.sent) != 1 || len(sink.sent[0]) != MaxBatch || len(w.pending) != 0 {
+		t.Fatalf("sent %d pending %d", len(sink.sent), len(w.pending))
+	}
+}
+
+func TestM707PendingBansAreBounded(t *testing.T) {
+	clock := time.Unix(1000, 0)
+	sink := &fakeSink{err: errors.New("master down")}
+	w := reportingWorker(&fakeEvents{}, sink, &clock)
+	for range MaxPending/MaxBatch + 3 {
+		w.queue(make([]Event, MaxBatch))
+	}
+	if len(w.pending) != MaxPending {
+		t.Fatalf("pending %d", len(w.pending))
+	}
+}
+
+func TestM707NothingIsDrainedBeforeTheNodeHasAConfiguration(t *testing.T) {
+	clock := time.Unix(1000, 0)
+	events := &fakeEvents{}
+	w := reportingWorker(events, &fakeSink{}, &clock)
+	w.Enabled = func() bool { return false }
+	w.Step(context.Background())
+	if events.drains != 0 {
+		t.Fatal("no socket to ask yet")
 	}
 }

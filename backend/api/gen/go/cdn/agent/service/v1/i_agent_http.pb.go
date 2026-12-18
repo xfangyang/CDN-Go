@@ -25,6 +25,7 @@ const OperationAgentServiceArtifact = "/cdn.agent.service.v1.AgentService/Artifa
 const OperationAgentServiceConfig = "/cdn.agent.service.v1.AgentService/Config"
 const OperationAgentServiceConfigResult = "/cdn.agent.service.v1.AgentService/ConfigResult"
 const OperationAgentServiceESCredential = "/cdn.agent.service.v1.AgentService/ESCredential"
+const OperationAgentServiceEvents = "/cdn.agent.service.v1.AgentService/Events"
 const OperationAgentServiceHeartbeat = "/cdn.agent.service.v1.AgentService/Heartbeat"
 const OperationAgentServiceInstallation = "/cdn.agent.service.v1.AgentService/Installation"
 const OperationAgentServicePollTasks = "/cdn.agent.service.v1.AgentService/PollTasks"
@@ -39,6 +40,7 @@ type AgentServiceHTTPServer interface {
 	Config(context.Context, *ConfigRequest) (*httpbody.HttpBody, error)
 	ConfigResult(context.Context, *ConfigResultRequest) (*emptypb.Empty, error)
 	ESCredential(context.Context, *ESCredentialRequest) (*ESCredentialResponse, error)
+	Events(context.Context, *EventsRequest) (*EventsResponse, error)
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
 	Installation(context.Context, *InstallationRequest) (*InstallationResponse, error)
 	PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error)
@@ -56,6 +58,7 @@ func RegisterAgentServiceHTTPServer(s *http.Server, srv AgentServiceHTTPServer) 
 	r.POST("/agent/v1/register", _AgentService_Register0_HTTP_Handler(srv))
 	r.POST("/agent/v1/heartbeat", _AgentService_Heartbeat0_HTTP_Handler(srv))
 	r.POST("/agent/v1/usage", _AgentService_Usage0_HTTP_Handler(srv))
+	r.POST("/agent/v1/events", _AgentService_Events0_HTTP_Handler(srv))
 	r.GET("/agent/v1/tasks", _AgentService_PollTasks0_HTTP_Handler(srv))
 	r.POST("/agent/v1/tasks/{id}/result", _AgentService_TaskResult0_HTTP_Handler(srv))
 	r.GET("/agent/v1/configs/{version}", _AgentService_Config0_HTTP_Handler(srv))
@@ -195,6 +198,28 @@ func _AgentService_Usage0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http
 	}
 }
 
+func _AgentService_Events0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in EventsRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceEvents)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Events(ctx, req.(*EventsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*EventsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _AgentService_PollTasks0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in PollTasksRequest
@@ -314,6 +339,7 @@ type AgentServiceHTTPClient interface {
 	Config(ctx context.Context, req *ConfigRequest, opts ...http.CallOption) (rsp *httpbody.HttpBody, err error)
 	ConfigResult(ctx context.Context, req *ConfigResultRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	ESCredential(ctx context.Context, req *ESCredentialRequest, opts ...http.CallOption) (rsp *ESCredentialResponse, err error)
+	Events(ctx context.Context, req *EventsRequest, opts ...http.CallOption) (rsp *EventsResponse, err error)
 	Heartbeat(ctx context.Context, req *HeartbeatRequest, opts ...http.CallOption) (rsp *HeartbeatResponse, err error)
 	Installation(ctx context.Context, req *InstallationRequest, opts ...http.CallOption) (rsp *InstallationResponse, err error)
 	PollTasks(ctx context.Context, req *PollTasksRequest, opts ...http.CallOption) (rsp *PollTasksResponse, err error)
@@ -376,6 +402,19 @@ func (c *AgentServiceHTTPClientImpl) ESCredential(ctx context.Context, in *ESCre
 	pattern := "/agent/v1/es-credential"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAgentServiceESCredential))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *AgentServiceHTTPClientImpl) Events(ctx context.Context, in *EventsRequest, opts ...http.CallOption) (*EventsResponse, error) {
+	var out EventsResponse
+	pattern := "/agent/v1/events"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceEvents))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

@@ -27,6 +27,7 @@ const (
 	AgentService_Register_FullMethodName      = "/cdn.agent.service.v1.AgentService/Register"
 	AgentService_Heartbeat_FullMethodName     = "/cdn.agent.service.v1.AgentService/Heartbeat"
 	AgentService_Usage_FullMethodName         = "/cdn.agent.service.v1.AgentService/Usage"
+	AgentService_Events_FullMethodName        = "/cdn.agent.service.v1.AgentService/Events"
 	AgentService_PollTasks_FullMethodName     = "/cdn.agent.service.v1.AgentService/PollTasks"
 	AgentService_TaskResult_FullMethodName    = "/cdn.agent.service.v1.AgentService/TaskResult"
 	AgentService_Config_FullMethodName        = "/cdn.agent.service.v1.AgentService/Config"
@@ -44,6 +45,7 @@ type AgentServiceClient interface {
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 	Heartbeat(ctx context.Context, in *HeartbeatRequest, opts ...grpc.CallOption) (*HeartbeatResponse, error)
 	Usage(ctx context.Context, in *UsageRequest, opts ...grpc.CallOption) (*UsageResponse, error)
+	Events(ctx context.Context, in *EventsRequest, opts ...grpc.CallOption) (*EventsResponse, error)
 	PollTasks(ctx context.Context, in *PollTasksRequest, opts ...grpc.CallOption) (*PollTasksResponse, error)
 	TaskResult(ctx context.Context, in *TaskResultRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// The handler streams raw octets with Range support, never a JSON/base64 envelope.
@@ -120,6 +122,16 @@ func (c *agentServiceClient) Usage(ctx context.Context, in *UsageRequest, opts .
 	return out, nil
 }
 
+func (c *agentServiceClient) Events(ctx context.Context, in *EventsRequest, opts ...grpc.CallOption) (*EventsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EventsResponse)
+	err := c.cc.Invoke(ctx, AgentService_Events_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *agentServiceClient) PollTasks(ctx context.Context, in *PollTasksRequest, opts ...grpc.CallOption) (*PollTasksResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PollTasksResponse)
@@ -180,6 +192,7 @@ type AgentServiceServer interface {
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
 	Usage(context.Context, *UsageRequest) (*UsageResponse, error)
+	Events(context.Context, *EventsRequest) (*EventsResponse, error)
 	PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error)
 	TaskResult(context.Context, *TaskResultRequest) (*emptypb.Empty, error)
 	// The handler streams raw octets with Range support, never a JSON/base64 envelope.
@@ -213,6 +226,9 @@ func (UnimplementedAgentServiceServer) Heartbeat(context.Context, *HeartbeatRequ
 }
 func (UnimplementedAgentServiceServer) Usage(context.Context, *UsageRequest) (*UsageResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Usage not implemented")
+}
+func (UnimplementedAgentServiceServer) Events(context.Context, *EventsRequest) (*EventsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Events not implemented")
 }
 func (UnimplementedAgentServiceServer) PollTasks(context.Context, *PollTasksRequest) (*PollTasksResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PollTasks not implemented")
@@ -358,6 +374,24 @@ func _AgentService_Usage_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AgentService_Events_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).Events(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_Events_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).Events(ctx, req.(*EventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AgentService_PollTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PollTasksRequest)
 	if err := dec(in); err != nil {
@@ -478,6 +512,10 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Usage",
 			Handler:    _AgentService_Usage_Handler,
+		},
+		{
+			MethodName: "Events",
+			Handler:    _AgentService_Events_Handler,
 		},
 		{
 			MethodName: "PollTasks",

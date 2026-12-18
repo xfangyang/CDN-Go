@@ -31,11 +31,11 @@ type PackageCatalogServiceHTTPServer interface {
 
 func RegisterPackageCatalogServiceHTTPServer(s *http.Server, srv PackageCatalogServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/package-catalog", _PackageCatalogService_List6_HTTP_Handler(srv))
+	r.GET("/api/user/v1/package-catalog", _PackageCatalogService_List7_HTTP_Handler(srv))
 	r.GET("/api/user/v1/package-catalog/{id}", _PackageCatalogService_Get3_HTTP_Handler(srv))
 }
 
-func _PackageCatalogService_List6_HTTP_Handler(srv PackageCatalogServiceHTTPServer) func(ctx http.Context) error {
+func _PackageCatalogService_List7_HTTP_Handler(srv PackageCatalogServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

@@ -78,6 +78,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ESCredentialResponse'
+    /agent/v1/events:
+        post:
+            tags:
+                - AgentService
+            operationId: AgentService_Events
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/EventsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/EventsResponse'
     /agent/v1/heartbeat:
         post:
             tags:
@@ -214,6 +232,31 @@ paths:
                                 $ref: '#/components/schemas/UsageResponse'
 components:
     schemas:
+        BanEvent:
+            type: object
+            properties:
+                ip:
+                    type: string
+                    description: The address the client used.
+                network:
+                    type: string
+                    description: 'The address the ban covers: the IPv4 address, or the /64 of an IPv6 client.'
+                site:
+                    type: string
+                    description: Site the ban belongs to (the site id as text), empty for a node-wide ban.
+                reason:
+                    type: string
+                    description: CC, WAF or ACL_MANUAL; empty means CC.
+                ruleRef:
+                    type: string
+                    description: Id of the rule that caused it, empty when unknown.
+                seconds:
+                    type: integer
+                    format: uint32
+                bannedAt:
+                    type: string
+                    description: Seconds since the epoch when the node banned the client.
+            description: 'M7-07 / §9.12: one ban the node carried out, as the node''s firewall queued it.'
         ConfigResultRequest:
             type: object
             properties:
@@ -245,6 +288,19 @@ components:
                 generation:
                     type: string
             description: 'R-NODE-02/03: the caller can only read its own current key over authenticated TLS.'
+        EventsRequest:
+            type: object
+            properties:
+                bans:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BanEvent'
+        EventsResponse:
+            type: object
+            properties:
+                accepted:
+                    type: integer
+                    format: uint32
         HeartbeatRequest:
             type: object
             properties:

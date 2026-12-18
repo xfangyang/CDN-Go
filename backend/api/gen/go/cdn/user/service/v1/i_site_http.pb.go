@@ -64,7 +64,7 @@ type MySiteServiceHTTPServer interface {
 
 func RegisterMySiteServiceHTTPServer(s *http.Server, srv MySiteServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/sites", _MySiteService_List7_HTTP_Handler(srv))
+	r.GET("/api/user/v1/sites", _MySiteService_List8_HTTP_Handler(srv))
 	r.GET("/api/user/v1/sites/{id}", _MySiteService_Get4_HTTP_Handler(srv))
 	r.POST("/api/user/v1/sites", _MySiteService_Create3_HTTP_Handler(srv))
 	r.PUT("/api/user/v1/sites/{id}", _MySiteService_Update3_HTTP_Handler(srv))
@@ -84,7 +84,7 @@ func RegisterMySiteServiceHTTPServer(s *http.Server, srv MySiteServiceHTTPServer
 	r.GET("/api/user/v1/sites/{id}/dns-check", _MySiteService_CheckDns0_HTTP_Handler(srv))
 }
 
-func _MySiteService_List7_HTTP_Handler(srv MySiteServiceHTTPServer) func(ctx http.Context) error {
+func _MySiteService_List8_HTTP_Handler(srv MySiteServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

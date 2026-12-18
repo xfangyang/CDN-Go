@@ -9,6 +9,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/acl"
 	"cdn-go/app/admin/service/internal/data/ent/aclrule"
+	"cdn-go/app/admin/service/internal/data/ent/activeban"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
@@ -134,6 +135,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/unblocktask"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
 	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
@@ -319,6 +321,77 @@ func init() {
 	aclruleDescID := aclruleMixinFields0[0].Descriptor()
 	// aclrule.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	aclrule.IDValidator = aclruleDescID.Validators[0].(func(uint64) error)
+	activebanMixin := schema.ActiveBan{}.Mixin()
+	activebanMixinFields0 := activebanMixin[0].Fields()
+	_ = activebanMixinFields0
+	activebanMixinFields1 := activebanMixin[1].Fields()
+	_ = activebanMixinFields1
+	activebanFields := schema.ActiveBan{}.Fields()
+	_ = activebanFields
+	// activebanDescCreatedAt is the schema descriptor for created_at field.
+	activebanDescCreatedAt := activebanMixinFields1[0].Descriptor()
+	// activeban.DefaultCreatedAt holds the default value on creation for the created_at field.
+	activeban.DefaultCreatedAt = activebanDescCreatedAt.Default.(func() time.Time)
+	// activebanDescUpdatedAt is the schema descriptor for updated_at field.
+	activebanDescUpdatedAt := activebanMixinFields1[1].Descriptor()
+	// activeban.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	activeban.DefaultUpdatedAt = activebanDescUpdatedAt.Default.(func() time.Time)
+	// activeban.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	activeban.UpdateDefaultUpdatedAt = activebanDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// activebanDescSiteID is the schema descriptor for site_id field.
+	activebanDescSiteID := activebanFields[1].Descriptor()
+	// activeban.DefaultSiteID holds the default value on creation for the site_id field.
+	activeban.DefaultSiteID = activebanDescSiteID.Default.(uint64)
+	// activebanDescUserID is the schema descriptor for user_id field.
+	activebanDescUserID := activebanFields[2].Descriptor()
+	// activeban.DefaultUserID holds the default value on creation for the user_id field.
+	activeban.DefaultUserID = activebanDescUserID.Default.(uint64)
+	// activebanDescIP is the schema descriptor for ip field.
+	activebanDescIP := activebanFields[3].Descriptor()
+	// activeban.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	activeban.IPValidator = func() func(string) error {
+		validators := activebanDescIP.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(ip string) error {
+			for _, fn := range fns {
+				if err := fn(ip); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activebanDescNetwork is the schema descriptor for network field.
+	activebanDescNetwork := activebanFields[4].Descriptor()
+	// activeban.NetworkValidator is a validator for the "network" field. It is called by the builders before save.
+	activeban.NetworkValidator = func() func(string) error {
+		validators := activebanDescNetwork.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(network string) error {
+			for _, fn := range fns {
+				if err := fn(network); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activebanDescRuleRef is the schema descriptor for rule_ref field.
+	activebanDescRuleRef := activebanFields[6].Descriptor()
+	// activeban.DefaultRuleRef holds the default value on creation for the rule_ref field.
+	activeban.DefaultRuleRef = activebanDescRuleRef.Default.(string)
+	// activeban.RuleRefValidator is a validator for the "rule_ref" field. It is called by the builders before save.
+	activeban.RuleRefValidator = activebanDescRuleRef.Validators[0].(func(string) error)
+	// activebanDescID is the schema descriptor for id field.
+	activebanDescID := activebanMixinFields0[0].Descriptor()
+	// activeban.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	activeban.IDValidator = activebanDescID.Validators[0].(func(uint64) error)
 	announcementMixin := schema.Announcement{}.Mixin()
 	announcementMixinFields0 := announcementMixin[0].Fields()
 	_ = announcementMixinFields0
@@ -5660,6 +5733,39 @@ func init() {
 	trafficpackDescID := trafficpackMixinFields0[0].Descriptor()
 	// trafficpack.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	trafficpack.IDValidator = trafficpackDescID.Validators[0].(func(uint64) error)
+	unblocktaskMixin := schema.UnblockTask{}.Mixin()
+	unblocktaskMixinFields0 := unblocktaskMixin[0].Fields()
+	_ = unblocktaskMixinFields0
+	unblocktaskMixinFields1 := unblocktaskMixin[1].Fields()
+	_ = unblocktaskMixinFields1
+	unblocktaskFields := schema.UnblockTask{}.Fields()
+	_ = unblocktaskFields
+	// unblocktaskDescCreatedAt is the schema descriptor for created_at field.
+	unblocktaskDescCreatedAt := unblocktaskMixinFields1[0].Descriptor()
+	// unblocktask.DefaultCreatedAt holds the default value on creation for the created_at field.
+	unblocktask.DefaultCreatedAt = unblocktaskDescCreatedAt.Default.(func() time.Time)
+	// unblocktaskDescUpdatedAt is the schema descriptor for updated_at field.
+	unblocktaskDescUpdatedAt := unblocktaskMixinFields1[1].Descriptor()
+	// unblocktask.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	unblocktask.DefaultUpdatedAt = unblocktaskDescUpdatedAt.Default.(func() time.Time)
+	// unblocktask.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	unblocktask.UpdateDefaultUpdatedAt = unblocktaskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// unblocktaskDescUserID is the schema descriptor for user_id field.
+	unblocktaskDescUserID := unblocktaskFields[0].Descriptor()
+	// unblocktask.DefaultUserID holds the default value on creation for the user_id field.
+	unblocktask.DefaultUserID = unblocktaskDescUserID.Default.(uint64)
+	// unblocktaskDescRequestedBy is the schema descriptor for requested_by field.
+	unblocktaskDescRequestedBy := unblocktaskFields[1].Descriptor()
+	// unblocktask.DefaultRequestedBy holds the default value on creation for the requested_by field.
+	unblocktask.DefaultRequestedBy = unblocktaskDescRequestedBy.Default.(uint64)
+	// unblocktaskDescSiteID is the schema descriptor for site_id field.
+	unblocktaskDescSiteID := unblocktaskFields[3].Descriptor()
+	// unblocktask.SiteIDValidator is a validator for the "site_id" field. It is called by the builders before save.
+	unblocktask.SiteIDValidator = unblocktaskDescSiteID.Validators[0].(func(uint64) error)
+	// unblocktaskDescID is the schema descriptor for id field.
+	unblocktaskDescID := unblocktaskMixinFields0[0].Descriptor()
+	// unblocktask.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	unblocktask.IDValidator = unblocktaskDescID.Validators[0].(func(uint64) error)
 	upgradebatchMixin := schema.UpgradeBatch{}.Mixin()
 	upgradebatchMixinFields0 := upgradebatchMixin[0].Fields()
 	_ = upgradebatchMixinFields0

@@ -1,0 +1,17 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/ban.proto";
+import "google/api/annotations.proto";
+
+service MyBanService {
+  rpc List(cdn.service.v1.ListBansRequest) returns (cdn.service.v1.ListBansResponse) {
+    option (google.api.http) = {get: "/api/user/v1/bans"};
+  }
+  rpc Unblock(cdn.service.v1.UnblockRequest) returns (cdn.service.v1.UnblockTask) {
+    option (google.api.http) = {post: "/api/user/v1/bans/unblock" body: "*"};
+  }
+  rpc Stats(cdn.service.v1.BanStatsRequest) returns (cdn.service.v1.BanStats) {
+    option (google.api.http) = {get: "/api/user/v1/bans/stats"};
+  }
+}

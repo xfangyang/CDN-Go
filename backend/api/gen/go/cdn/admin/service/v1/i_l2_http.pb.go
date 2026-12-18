@@ -42,7 +42,7 @@ type L2ConfigServiceHTTPServer interface {
 
 func RegisterL2ConfigServiceHTTPServer(s *http.Server, srv L2ConfigServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/l2-configs", _L2ConfigService_List11_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/l2-configs", _L2ConfigService_List12_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/l2-configs/{id}", _L2ConfigService_Get9_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/l2-configs", _L2ConfigService_Create8_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/l2-configs/{id}", _L2ConfigService_Update7_HTTP_Handler(srv))
@@ -51,7 +51,7 @@ func RegisterL2ConfigServiceHTTPServer(s *http.Server, srv L2ConfigServiceHTTPSe
 	r.PUT("/api/admin/v1/l2-configs/{id}/members", _L2ConfigService_SaveMembers0_HTTP_Handler(srv))
 }
 
-func _L2ConfigService_List11_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConfigService_List12_HTTP_Handler(srv L2ConfigServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -333,14 +333,14 @@ type L2ConditionServiceHTTPServer interface {
 
 func RegisterL2ConditionServiceHTTPServer(s *http.Server, srv L2ConditionServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/l2-conditions", _L2ConditionService_List12_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/l2-conditions", _L2ConditionService_List13_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/l2-conditions/{id}", _L2ConditionService_Get10_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/l2-conditions", _L2ConditionService_Create9_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/l2-conditions/{id}", _L2ConditionService_Update8_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/l2-conditions/{id}", _L2ConditionService_Delete5_HTTP_Handler(srv))
 }
 
-func _L2ConditionService_List12_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
+func _L2ConditionService_List13_HTTP_Handler(srv L2ConditionServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

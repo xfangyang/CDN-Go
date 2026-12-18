@@ -45,7 +45,7 @@ type PackagePlanServiceHTTPServer interface {
 
 func RegisterPackagePlanServiceHTTPServer(s *http.Server, srv PackagePlanServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/package-plans", _PackagePlanService_List26_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/package-plans", _PackagePlanService_List27_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/package-plans/{id}", _PackagePlanService_Get26_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/package-plans", _PackagePlanService_Create17_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/package-plans/{id}", _PackagePlanService_Update18_HTTP_Handler(srv))
@@ -56,7 +56,7 @@ func RegisterPackagePlanServiceHTTPServer(s *http.Server, srv PackagePlanService
 	r.POST("/api/admin/v1/package-plans/{id}/revoke-assignment", _PackagePlanService_RevokeAssignment0_HTTP_Handler(srv))
 }
 
-func _PackagePlanService_List26_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
+func _PackagePlanService_List27_HTTP_Handler(srv PackagePlanServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

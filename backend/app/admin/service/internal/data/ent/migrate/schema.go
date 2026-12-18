@@ -135,6 +135,46 @@ var (
 			},
 		},
 	}
+	// CdnActiveBanColumns holds the columns for the "cdn_active_ban" table.
+	CdnActiveBanColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "scope", Type: field.TypeEnum, Enums: []string{"SITE", "GLOBAL"}, Default: "SITE"},
+		{Name: "site_id", Type: field.TypeUint64, Default: 0},
+		{Name: "user_id", Type: field.TypeUint64, Default: 0},
+		{Name: "ip", Type: field.TypeString, Size: 64},
+		{Name: "network", Type: field.TypeString, Size: 64},
+		{Name: "reason", Type: field.TypeEnum, Enums: []string{"CC", "WAF", "ACL_MANUAL"}, Default: "CC"},
+		{Name: "rule_ref", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "node_ids", Type: field.TypeJSON},
+		{Name: "banned_at", Type: field.TypeTime},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "unbanned_at", Type: field.TypeTime, Nullable: true},
+	}
+	// CdnActiveBanTable holds the schema information for the "cdn_active_ban" table.
+	CdnActiveBanTable = &schema.Table{
+		Name:       "cdn_active_ban",
+		Columns:    CdnActiveBanColumns,
+		PrimaryKey: []*schema.Column{CdnActiveBanColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "activeban_site_id_network_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnActiveBanColumns[4], CdnActiveBanColumns[7], CdnActiveBanColumns[12]},
+			},
+			{
+				Name:    "activeban_user_id_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnActiveBanColumns[5], CdnActiveBanColumns[12]},
+			},
+			{
+				Name:    "activeban_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnActiveBanColumns[12]},
+			},
+		},
+	}
 	// CdnAnnouncementColumns holds the columns for the "cdn_announcement" table.
 	CdnAnnouncementColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -5588,6 +5628,31 @@ var (
 		Columns:    CdnTrafficPackColumns,
 		PrimaryKey: []*schema.Column{CdnTrafficPackColumns[0]},
 	}
+	// CdnUnblockTaskColumns holds the columns for the "cdn_unblock_task" table.
+	CdnUnblockTaskColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "user_id", Type: field.TypeUint64, Default: 0},
+		{Name: "requested_by", Type: field.TypeUint64, Default: 0},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"IP", "SITE"}},
+		{Name: "site_id", Type: field.TypeUint64},
+		{Name: "ips", Type: field.TypeJSON},
+		{Name: "node_task_ids", Type: field.TypeJSON},
+	}
+	// CdnUnblockTaskTable holds the schema information for the "cdn_unblock_task" table.
+	CdnUnblockTaskTable = &schema.Table{
+		Name:       "cdn_unblock_task",
+		Columns:    CdnUnblockTaskColumns,
+		PrimaryKey: []*schema.Column{CdnUnblockTaskColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "unblocktask_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{CdnUnblockTaskColumns[3], CdnUnblockTaskColumns[0]},
+			},
+		},
+	}
 	// CdnNodeUpgradeBatchColumns holds the columns for the "cdn_node_upgrade_batch" table.
 	CdnNodeUpgradeBatchColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -6487,6 +6552,7 @@ var (
 		CdnAccountSecurityTable,
 		CdnACLTable,
 		CdnACLRuleTable,
+		CdnActiveBanTable,
 		CdnAnnouncementTable,
 		SysApisTable,
 		SysAPIAuditLogsTable,
@@ -6611,6 +6677,7 @@ var (
 		CdnTelemetryDocumentTable,
 		SysTenantsTable,
 		CdnTrafficPackTable,
+		CdnUnblockTaskTable,
 		CdnNodeUpgradeBatchTable,
 		CdnUpgradePackTable,
 		CdnNodeUpgradeTargetTable,
@@ -6648,6 +6715,9 @@ func init() {
 	CdnACLRuleTable.ForeignKeys[0].RefTable = CdnACLTable
 	CdnACLRuleTable.Annotation = &entsql.Annotation{
 		Table: "cdn_acl_rule",
+	}
+	CdnActiveBanTable.Annotation = &entsql.Annotation{
+		Table: "cdn_active_ban",
 	}
 	CdnAnnouncementTable.Annotation = &entsql.Annotation{
 		Table: "cdn_announcement",
@@ -7348,6 +7418,9 @@ func init() {
 		"cdn_traffic_pack_price":      "price >= 0 AND price <> 'NaN'",
 		"cdn_traffic_pack_revision":   "revision > 0",
 		"cdn_traffic_pack_valid_days": "valid_days > 0 AND valid_days <= 4294967295",
+	}
+	CdnUnblockTaskTable.Annotation = &entsql.Annotation{
+		Table: "cdn_unblock_task",
 	}
 	CdnNodeUpgradeBatchTable.Annotation = &entsql.Annotation{
 		Table: "cdn_node_upgrade_batch",

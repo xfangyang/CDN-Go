@@ -7,6 +7,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/acl"
 	"cdn-go/app/admin/service/internal/data/ent/aclrule"
+	"cdn-go/app/admin/service/internal/data/ent/activeban"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
@@ -131,6 +132,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/unblocktask"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
 	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
@@ -220,6 +222,7 @@ func checkColumn(t, c string) error {
 			accountsecurity.Table:          accountsecurity.ValidColumn,
 			acl.Table:                      acl.ValidColumn,
 			aclrule.Table:                  aclrule.ValidColumn,
+			activeban.Table:                activeban.ValidColumn,
 			announcement.Table:             announcement.ValidColumn,
 			api.Table:                      api.ValidColumn,
 			apiauditlog.Table:              apiauditlog.ValidColumn,
@@ -344,6 +347,7 @@ func checkColumn(t, c string) error {
 			telemetrydocument.Table:        telemetrydocument.ValidColumn,
 			tenant.Table:                   tenant.ValidColumn,
 			trafficpack.Table:              trafficpack.ValidColumn,
+			unblocktask.Table:              unblocktask.ValidColumn,
 			upgradebatch.Table:             upgradebatch.ValidColumn,
 			upgradepack.Table:              upgradepack.ValidColumn,
 			upgradetarget.Table:            upgradetarget.ValidColumn,

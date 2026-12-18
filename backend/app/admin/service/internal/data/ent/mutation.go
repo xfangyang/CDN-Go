@@ -11,6 +11,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/acl"
 	"cdn-go/app/admin/service/internal/data/ent/aclrule"
+	"cdn-go/app/admin/service/internal/data/ent/activeban"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
@@ -136,6 +137,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/unblocktask"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
 	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
@@ -178,6 +180,7 @@ const (
 	TypeAccountSecurity          = "AccountSecurity"
 	TypeACL                      = "Acl"
 	TypeAclRule                  = "AclRule"
+	TypeActiveBan                = "ActiveBan"
 	TypeAnnouncement             = "Announcement"
 	TypeAPI                      = "Api"
 	TypeApiAuditLog              = "ApiAuditLog"
@@ -302,6 +305,7 @@ const (
 	TypeTelemetryDocument        = "TelemetryDocument"
 	TypeTenant                   = "Tenant"
 	TypeTrafficPack              = "TrafficPack"
+	TypeUnblockTask              = "UnblockTask"
 	TypeUpgradeBatch             = "UpgradeBatch"
 	TypeUpgradePack              = "UpgradePack"
 	TypeUpgradeTarget            = "UpgradeTarget"
@@ -3942,6 +3946,1093 @@ func (m *AclRuleMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown AclRule edge %s", name)
+}
+
+// ActiveBanMutation represents an operation that mutates the ActiveBan nodes in the graph.
+type ActiveBanMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	scope          *activeban.Scope
+	site_id        *uint64
+	addsite_id     *int64
+	user_id        *uint64
+	adduser_id     *int64
+	ip             *string
+	network        *string
+	reason         *activeban.Reason
+	rule_ref       *string
+	node_ids       *[]uint64
+	appendnode_ids []uint64
+	banned_at      *time.Time
+	expires_at     *time.Time
+	unbanned_at    *time.Time
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*ActiveBan, error)
+	predicates     []predicate.ActiveBan
+}
+
+var _ ent.Mutation = (*ActiveBanMutation)(nil)
+
+// activebanOption allows management of the mutation configuration using functional options.
+type activebanOption func(*ActiveBanMutation)
+
+// newActiveBanMutation creates new mutation for the ActiveBan entity.
+func newActiveBanMutation(c config, op Op, opts ...activebanOption) *ActiveBanMutation {
+	m := &ActiveBanMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeActiveBan,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withActiveBanID sets the ID field of the mutation.
+func withActiveBanID(id uint64) activebanOption {
+	return func(m *ActiveBanMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ActiveBan
+		)
+		m.oldValue = func(ctx context.Context) (*ActiveBan, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ActiveBan.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withActiveBan sets the old ActiveBan of the mutation.
+func withActiveBan(node *ActiveBan) activebanOption {
+	return func(m *ActiveBanMutation) {
+		m.oldValue = func(context.Context) (*ActiveBan, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ActiveBanMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ActiveBanMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ActiveBan entities.
+func (m *ActiveBanMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ActiveBanMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ActiveBanMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ActiveBan.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ActiveBanMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ActiveBanMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ActiveBanMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ActiveBanMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ActiveBanMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ActiveBanMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetScope sets the "scope" field.
+func (m *ActiveBanMutation) SetScope(a activeban.Scope) {
+	m.scope = &a
+}
+
+// Scope returns the value of the "scope" field in the mutation.
+func (m *ActiveBanMutation) Scope() (r activeban.Scope, exists bool) {
+	v := m.scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScope returns the old "scope" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldScope(ctx context.Context) (v activeban.Scope, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScope: %w", err)
+	}
+	return oldValue.Scope, nil
+}
+
+// ResetScope resets all changes to the "scope" field.
+func (m *ActiveBanMutation) ResetScope() {
+	m.scope = nil
+}
+
+// SetSiteID sets the "site_id" field.
+func (m *ActiveBanMutation) SetSiteID(u uint64) {
+	m.site_id = &u
+	m.addsite_id = nil
+}
+
+// SiteID returns the value of the "site_id" field in the mutation.
+func (m *ActiveBanMutation) SiteID() (r uint64, exists bool) {
+	v := m.site_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSiteID returns the old "site_id" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldSiteID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSiteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSiteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSiteID: %w", err)
+	}
+	return oldValue.SiteID, nil
+}
+
+// AddSiteID adds u to the "site_id" field.
+func (m *ActiveBanMutation) AddSiteID(u int64) {
+	if m.addsite_id != nil {
+		*m.addsite_id += u
+	} else {
+		m.addsite_id = &u
+	}
+}
+
+// AddedSiteID returns the value that was added to the "site_id" field in this mutation.
+func (m *ActiveBanMutation) AddedSiteID() (r int64, exists bool) {
+	v := m.addsite_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSiteID resets all changes to the "site_id" field.
+func (m *ActiveBanMutation) ResetSiteID() {
+	m.site_id = nil
+	m.addsite_id = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *ActiveBanMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ActiveBanMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *ActiveBanMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *ActiveBanMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ActiveBanMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetIP sets the "ip" field.
+func (m *ActiveBanMutation) SetIP(s string) {
+	m.ip = &s
+}
+
+// IP returns the value of the "ip" field in the mutation.
+func (m *ActiveBanMutation) IP() (r string, exists bool) {
+	v := m.ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIP returns the old "ip" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIP: %w", err)
+	}
+	return oldValue.IP, nil
+}
+
+// ResetIP resets all changes to the "ip" field.
+func (m *ActiveBanMutation) ResetIP() {
+	m.ip = nil
+}
+
+// SetNetwork sets the "network" field.
+func (m *ActiveBanMutation) SetNetwork(s string) {
+	m.network = &s
+}
+
+// Network returns the value of the "network" field in the mutation.
+func (m *ActiveBanMutation) Network() (r string, exists bool) {
+	v := m.network
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNetwork returns the old "network" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldNetwork(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNetwork is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNetwork requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNetwork: %w", err)
+	}
+	return oldValue.Network, nil
+}
+
+// ResetNetwork resets all changes to the "network" field.
+func (m *ActiveBanMutation) ResetNetwork() {
+	m.network = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *ActiveBanMutation) SetReason(a activeban.Reason) {
+	m.reason = &a
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *ActiveBanMutation) Reason() (r activeban.Reason, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldReason(ctx context.Context) (v activeban.Reason, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *ActiveBanMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetRuleRef sets the "rule_ref" field.
+func (m *ActiveBanMutation) SetRuleRef(s string) {
+	m.rule_ref = &s
+}
+
+// RuleRef returns the value of the "rule_ref" field in the mutation.
+func (m *ActiveBanMutation) RuleRef() (r string, exists bool) {
+	v := m.rule_ref
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRuleRef returns the old "rule_ref" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldRuleRef(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRuleRef is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRuleRef requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRuleRef: %w", err)
+	}
+	return oldValue.RuleRef, nil
+}
+
+// ResetRuleRef resets all changes to the "rule_ref" field.
+func (m *ActiveBanMutation) ResetRuleRef() {
+	m.rule_ref = nil
+}
+
+// SetNodeIds sets the "node_ids" field.
+func (m *ActiveBanMutation) SetNodeIds(u []uint64) {
+	m.node_ids = &u
+	m.appendnode_ids = nil
+}
+
+// NodeIds returns the value of the "node_ids" field in the mutation.
+func (m *ActiveBanMutation) NodeIds() (r []uint64, exists bool) {
+	v := m.node_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeIds returns the old "node_ids" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldNodeIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeIds: %w", err)
+	}
+	return oldValue.NodeIds, nil
+}
+
+// AppendNodeIds adds u to the "node_ids" field.
+func (m *ActiveBanMutation) AppendNodeIds(u []uint64) {
+	m.appendnode_ids = append(m.appendnode_ids, u...)
+}
+
+// AppendedNodeIds returns the list of values that were appended to the "node_ids" field in this mutation.
+func (m *ActiveBanMutation) AppendedNodeIds() ([]uint64, bool) {
+	if len(m.appendnode_ids) == 0 {
+		return nil, false
+	}
+	return m.appendnode_ids, true
+}
+
+// ResetNodeIds resets all changes to the "node_ids" field.
+func (m *ActiveBanMutation) ResetNodeIds() {
+	m.node_ids = nil
+	m.appendnode_ids = nil
+}
+
+// SetBannedAt sets the "banned_at" field.
+func (m *ActiveBanMutation) SetBannedAt(t time.Time) {
+	m.banned_at = &t
+}
+
+// BannedAt returns the value of the "banned_at" field in the mutation.
+func (m *ActiveBanMutation) BannedAt() (r time.Time, exists bool) {
+	v := m.banned_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBannedAt returns the old "banned_at" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldBannedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBannedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBannedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBannedAt: %w", err)
+	}
+	return oldValue.BannedAt, nil
+}
+
+// ResetBannedAt resets all changes to the "banned_at" field.
+func (m *ActiveBanMutation) ResetBannedAt() {
+	m.banned_at = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *ActiveBanMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *ActiveBanMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *ActiveBanMutation) ResetExpiresAt() {
+	m.expires_at = nil
+}
+
+// SetUnbannedAt sets the "unbanned_at" field.
+func (m *ActiveBanMutation) SetUnbannedAt(t time.Time) {
+	m.unbanned_at = &t
+}
+
+// UnbannedAt returns the value of the "unbanned_at" field in the mutation.
+func (m *ActiveBanMutation) UnbannedAt() (r time.Time, exists bool) {
+	v := m.unbanned_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUnbannedAt returns the old "unbanned_at" field's value of the ActiveBan entity.
+// If the ActiveBan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActiveBanMutation) OldUnbannedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUnbannedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUnbannedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUnbannedAt: %w", err)
+	}
+	return oldValue.UnbannedAt, nil
+}
+
+// ClearUnbannedAt clears the value of the "unbanned_at" field.
+func (m *ActiveBanMutation) ClearUnbannedAt() {
+	m.unbanned_at = nil
+	m.clearedFields[activeban.FieldUnbannedAt] = struct{}{}
+}
+
+// UnbannedAtCleared returns if the "unbanned_at" field was cleared in this mutation.
+func (m *ActiveBanMutation) UnbannedAtCleared() bool {
+	_, ok := m.clearedFields[activeban.FieldUnbannedAt]
+	return ok
+}
+
+// ResetUnbannedAt resets all changes to the "unbanned_at" field.
+func (m *ActiveBanMutation) ResetUnbannedAt() {
+	m.unbanned_at = nil
+	delete(m.clearedFields, activeban.FieldUnbannedAt)
+}
+
+// Where appends a list predicates to the ActiveBanMutation builder.
+func (m *ActiveBanMutation) Where(ps ...predicate.ActiveBan) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ActiveBanMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ActiveBanMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ActiveBan, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ActiveBanMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ActiveBanMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ActiveBan).
+func (m *ActiveBanMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ActiveBanMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.created_at != nil {
+		fields = append(fields, activeban.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, activeban.FieldUpdatedAt)
+	}
+	if m.scope != nil {
+		fields = append(fields, activeban.FieldScope)
+	}
+	if m.site_id != nil {
+		fields = append(fields, activeban.FieldSiteID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, activeban.FieldUserID)
+	}
+	if m.ip != nil {
+		fields = append(fields, activeban.FieldIP)
+	}
+	if m.network != nil {
+		fields = append(fields, activeban.FieldNetwork)
+	}
+	if m.reason != nil {
+		fields = append(fields, activeban.FieldReason)
+	}
+	if m.rule_ref != nil {
+		fields = append(fields, activeban.FieldRuleRef)
+	}
+	if m.node_ids != nil {
+		fields = append(fields, activeban.FieldNodeIds)
+	}
+	if m.banned_at != nil {
+		fields = append(fields, activeban.FieldBannedAt)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, activeban.FieldExpiresAt)
+	}
+	if m.unbanned_at != nil {
+		fields = append(fields, activeban.FieldUnbannedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ActiveBanMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case activeban.FieldCreatedAt:
+		return m.CreatedAt()
+	case activeban.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case activeban.FieldScope:
+		return m.Scope()
+	case activeban.FieldSiteID:
+		return m.SiteID()
+	case activeban.FieldUserID:
+		return m.UserID()
+	case activeban.FieldIP:
+		return m.IP()
+	case activeban.FieldNetwork:
+		return m.Network()
+	case activeban.FieldReason:
+		return m.Reason()
+	case activeban.FieldRuleRef:
+		return m.RuleRef()
+	case activeban.FieldNodeIds:
+		return m.NodeIds()
+	case activeban.FieldBannedAt:
+		return m.BannedAt()
+	case activeban.FieldExpiresAt:
+		return m.ExpiresAt()
+	case activeban.FieldUnbannedAt:
+		return m.UnbannedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ActiveBanMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case activeban.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case activeban.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case activeban.FieldScope:
+		return m.OldScope(ctx)
+	case activeban.FieldSiteID:
+		return m.OldSiteID(ctx)
+	case activeban.FieldUserID:
+		return m.OldUserID(ctx)
+	case activeban.FieldIP:
+		return m.OldIP(ctx)
+	case activeban.FieldNetwork:
+		return m.OldNetwork(ctx)
+	case activeban.FieldReason:
+		return m.OldReason(ctx)
+	case activeban.FieldRuleRef:
+		return m.OldRuleRef(ctx)
+	case activeban.FieldNodeIds:
+		return m.OldNodeIds(ctx)
+	case activeban.FieldBannedAt:
+		return m.OldBannedAt(ctx)
+	case activeban.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case activeban.FieldUnbannedAt:
+		return m.OldUnbannedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ActiveBan field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActiveBanMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case activeban.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case activeban.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case activeban.FieldScope:
+		v, ok := value.(activeban.Scope)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScope(v)
+		return nil
+	case activeban.FieldSiteID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSiteID(v)
+		return nil
+	case activeban.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case activeban.FieldIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIP(v)
+		return nil
+	case activeban.FieldNetwork:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNetwork(v)
+		return nil
+	case activeban.FieldReason:
+		v, ok := value.(activeban.Reason)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case activeban.FieldRuleRef:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRuleRef(v)
+		return nil
+	case activeban.FieldNodeIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeIds(v)
+		return nil
+	case activeban.FieldBannedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBannedAt(v)
+		return nil
+	case activeban.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case activeban.FieldUnbannedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUnbannedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActiveBan field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ActiveBanMutation) AddedFields() []string {
+	var fields []string
+	if m.addsite_id != nil {
+		fields = append(fields, activeban.FieldSiteID)
+	}
+	if m.adduser_id != nil {
+		fields = append(fields, activeban.FieldUserID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ActiveBanMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case activeban.FieldSiteID:
+		return m.AddedSiteID()
+	case activeban.FieldUserID:
+		return m.AddedUserID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActiveBanMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case activeban.FieldSiteID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSiteID(v)
+		return nil
+	case activeban.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActiveBan numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ActiveBanMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(activeban.FieldUnbannedAt) {
+		fields = append(fields, activeban.FieldUnbannedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ActiveBanMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ActiveBanMutation) ClearField(name string) error {
+	switch name {
+	case activeban.FieldUnbannedAt:
+		m.ClearUnbannedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ActiveBan nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ActiveBanMutation) ResetField(name string) error {
+	switch name {
+	case activeban.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case activeban.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case activeban.FieldScope:
+		m.ResetScope()
+		return nil
+	case activeban.FieldSiteID:
+		m.ResetSiteID()
+		return nil
+	case activeban.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case activeban.FieldIP:
+		m.ResetIP()
+		return nil
+	case activeban.FieldNetwork:
+		m.ResetNetwork()
+		return nil
+	case activeban.FieldReason:
+		m.ResetReason()
+		return nil
+	case activeban.FieldRuleRef:
+		m.ResetRuleRef()
+		return nil
+	case activeban.FieldNodeIds:
+		m.ResetNodeIds()
+		return nil
+	case activeban.FieldBannedAt:
+		m.ResetBannedAt()
+		return nil
+	case activeban.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case activeban.FieldUnbannedAt:
+		m.ResetUnbannedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ActiveBan field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ActiveBanMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ActiveBanMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ActiveBanMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ActiveBanMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ActiveBanMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ActiveBanMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ActiveBanMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ActiveBan unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ActiveBanMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ActiveBan edge %s", name)
 }
 
 // AnnouncementMutation represents an operation that mutates the Announcement nodes in the graph.
@@ -151461,6 +152552,850 @@ func (m *TrafficPackMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *TrafficPackMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown TrafficPack edge %s", name)
+}
+
+// UnblockTaskMutation represents an operation that mutates the UnblockTask nodes in the graph.
+type UnblockTaskMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	user_id             *uint64
+	adduser_id          *int64
+	requested_by        *uint64
+	addrequested_by     *int64
+	kind                *unblocktask.Kind
+	site_id             *uint64
+	addsite_id          *int64
+	ips                 *[]string
+	appendips           []string
+	node_task_ids       *[]uint64
+	appendnode_task_ids []uint64
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*UnblockTask, error)
+	predicates          []predicate.UnblockTask
+}
+
+var _ ent.Mutation = (*UnblockTaskMutation)(nil)
+
+// unblocktaskOption allows management of the mutation configuration using functional options.
+type unblocktaskOption func(*UnblockTaskMutation)
+
+// newUnblockTaskMutation creates new mutation for the UnblockTask entity.
+func newUnblockTaskMutation(c config, op Op, opts ...unblocktaskOption) *UnblockTaskMutation {
+	m := &UnblockTaskMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUnblockTask,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUnblockTaskID sets the ID field of the mutation.
+func withUnblockTaskID(id uint64) unblocktaskOption {
+	return func(m *UnblockTaskMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UnblockTask
+		)
+		m.oldValue = func(ctx context.Context) (*UnblockTask, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UnblockTask.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUnblockTask sets the old UnblockTask of the mutation.
+func withUnblockTask(node *UnblockTask) unblocktaskOption {
+	return func(m *UnblockTaskMutation) {
+		m.oldValue = func(context.Context) (*UnblockTask, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UnblockTaskMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UnblockTaskMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UnblockTask entities.
+func (m *UnblockTaskMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UnblockTaskMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UnblockTaskMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UnblockTask.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UnblockTaskMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UnblockTaskMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UnblockTask entity.
+// If the UnblockTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnblockTaskMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UnblockTaskMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UnblockTaskMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UnblockTaskMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UnblockTask entity.
+// If the UnblockTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnblockTaskMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UnblockTaskMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *UnblockTaskMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *UnblockTaskMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the UnblockTask entity.
+// If the UnblockTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnblockTaskMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *UnblockTaskMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *UnblockTaskMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *UnblockTaskMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetRequestedBy sets the "requested_by" field.
+func (m *UnblockTaskMutation) SetRequestedBy(u uint64) {
+	m.requested_by = &u
+	m.addrequested_by = nil
+}
+
+// RequestedBy returns the value of the "requested_by" field in the mutation.
+func (m *UnblockTaskMutation) RequestedBy() (r uint64, exists bool) {
+	v := m.requested_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestedBy returns the old "requested_by" field's value of the UnblockTask entity.
+// If the UnblockTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnblockTaskMutation) OldRequestedBy(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestedBy: %w", err)
+	}
+	return oldValue.RequestedBy, nil
+}
+
+// AddRequestedBy adds u to the "requested_by" field.
+func (m *UnblockTaskMutation) AddRequestedBy(u int64) {
+	if m.addrequested_by != nil {
+		*m.addrequested_by += u
+	} else {
+		m.addrequested_by = &u
+	}
+}
+
+// AddedRequestedBy returns the value that was added to the "requested_by" field in this mutation.
+func (m *UnblockTaskMutation) AddedRequestedBy() (r int64, exists bool) {
+	v := m.addrequested_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRequestedBy resets all changes to the "requested_by" field.
+func (m *UnblockTaskMutation) ResetRequestedBy() {
+	m.requested_by = nil
+	m.addrequested_by = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *UnblockTaskMutation) SetKind(u unblocktask.Kind) {
+	m.kind = &u
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *UnblockTaskMutation) Kind() (r unblocktask.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the UnblockTask entity.
+// If the UnblockTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnblockTaskMutation) OldKind(ctx context.Context) (v unblocktask.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *UnblockTaskMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetSiteID sets the "site_id" field.
+func (m *UnblockTaskMutation) SetSiteID(u uint64) {
+	m.site_id = &u
+	m.addsite_id = nil
+}
+
+// SiteID returns the value of the "site_id" field in the mutation.
+func (m *UnblockTaskMutation) SiteID() (r uint64, exists bool) {
+	v := m.site_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSiteID returns the old "site_id" field's value of the UnblockTask entity.
+// If the UnblockTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnblockTaskMutation) OldSiteID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSiteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSiteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSiteID: %w", err)
+	}
+	return oldValue.SiteID, nil
+}
+
+// AddSiteID adds u to the "site_id" field.
+func (m *UnblockTaskMutation) AddSiteID(u int64) {
+	if m.addsite_id != nil {
+		*m.addsite_id += u
+	} else {
+		m.addsite_id = &u
+	}
+}
+
+// AddedSiteID returns the value that was added to the "site_id" field in this mutation.
+func (m *UnblockTaskMutation) AddedSiteID() (r int64, exists bool) {
+	v := m.addsite_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSiteID resets all changes to the "site_id" field.
+func (m *UnblockTaskMutation) ResetSiteID() {
+	m.site_id = nil
+	m.addsite_id = nil
+}
+
+// SetIps sets the "ips" field.
+func (m *UnblockTaskMutation) SetIps(s []string) {
+	m.ips = &s
+	m.appendips = nil
+}
+
+// Ips returns the value of the "ips" field in the mutation.
+func (m *UnblockTaskMutation) Ips() (r []string, exists bool) {
+	v := m.ips
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIps returns the old "ips" field's value of the UnblockTask entity.
+// If the UnblockTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnblockTaskMutation) OldIps(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIps is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIps requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIps: %w", err)
+	}
+	return oldValue.Ips, nil
+}
+
+// AppendIps adds s to the "ips" field.
+func (m *UnblockTaskMutation) AppendIps(s []string) {
+	m.appendips = append(m.appendips, s...)
+}
+
+// AppendedIps returns the list of values that were appended to the "ips" field in this mutation.
+func (m *UnblockTaskMutation) AppendedIps() ([]string, bool) {
+	if len(m.appendips) == 0 {
+		return nil, false
+	}
+	return m.appendips, true
+}
+
+// ResetIps resets all changes to the "ips" field.
+func (m *UnblockTaskMutation) ResetIps() {
+	m.ips = nil
+	m.appendips = nil
+}
+
+// SetNodeTaskIds sets the "node_task_ids" field.
+func (m *UnblockTaskMutation) SetNodeTaskIds(u []uint64) {
+	m.node_task_ids = &u
+	m.appendnode_task_ids = nil
+}
+
+// NodeTaskIds returns the value of the "node_task_ids" field in the mutation.
+func (m *UnblockTaskMutation) NodeTaskIds() (r []uint64, exists bool) {
+	v := m.node_task_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNodeTaskIds returns the old "node_task_ids" field's value of the UnblockTask entity.
+// If the UnblockTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnblockTaskMutation) OldNodeTaskIds(ctx context.Context) (v []uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNodeTaskIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNodeTaskIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNodeTaskIds: %w", err)
+	}
+	return oldValue.NodeTaskIds, nil
+}
+
+// AppendNodeTaskIds adds u to the "node_task_ids" field.
+func (m *UnblockTaskMutation) AppendNodeTaskIds(u []uint64) {
+	m.appendnode_task_ids = append(m.appendnode_task_ids, u...)
+}
+
+// AppendedNodeTaskIds returns the list of values that were appended to the "node_task_ids" field in this mutation.
+func (m *UnblockTaskMutation) AppendedNodeTaskIds() ([]uint64, bool) {
+	if len(m.appendnode_task_ids) == 0 {
+		return nil, false
+	}
+	return m.appendnode_task_ids, true
+}
+
+// ResetNodeTaskIds resets all changes to the "node_task_ids" field.
+func (m *UnblockTaskMutation) ResetNodeTaskIds() {
+	m.node_task_ids = nil
+	m.appendnode_task_ids = nil
+}
+
+// Where appends a list predicates to the UnblockTaskMutation builder.
+func (m *UnblockTaskMutation) Where(ps ...predicate.UnblockTask) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UnblockTaskMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UnblockTaskMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UnblockTask, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UnblockTaskMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UnblockTaskMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UnblockTask).
+func (m *UnblockTaskMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UnblockTaskMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, unblocktask.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, unblocktask.FieldUpdatedAt)
+	}
+	if m.user_id != nil {
+		fields = append(fields, unblocktask.FieldUserID)
+	}
+	if m.requested_by != nil {
+		fields = append(fields, unblocktask.FieldRequestedBy)
+	}
+	if m.kind != nil {
+		fields = append(fields, unblocktask.FieldKind)
+	}
+	if m.site_id != nil {
+		fields = append(fields, unblocktask.FieldSiteID)
+	}
+	if m.ips != nil {
+		fields = append(fields, unblocktask.FieldIps)
+	}
+	if m.node_task_ids != nil {
+		fields = append(fields, unblocktask.FieldNodeTaskIds)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UnblockTaskMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case unblocktask.FieldCreatedAt:
+		return m.CreatedAt()
+	case unblocktask.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case unblocktask.FieldUserID:
+		return m.UserID()
+	case unblocktask.FieldRequestedBy:
+		return m.RequestedBy()
+	case unblocktask.FieldKind:
+		return m.Kind()
+	case unblocktask.FieldSiteID:
+		return m.SiteID()
+	case unblocktask.FieldIps:
+		return m.Ips()
+	case unblocktask.FieldNodeTaskIds:
+		return m.NodeTaskIds()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UnblockTaskMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case unblocktask.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case unblocktask.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case unblocktask.FieldUserID:
+		return m.OldUserID(ctx)
+	case unblocktask.FieldRequestedBy:
+		return m.OldRequestedBy(ctx)
+	case unblocktask.FieldKind:
+		return m.OldKind(ctx)
+	case unblocktask.FieldSiteID:
+		return m.OldSiteID(ctx)
+	case unblocktask.FieldIps:
+		return m.OldIps(ctx)
+	case unblocktask.FieldNodeTaskIds:
+		return m.OldNodeTaskIds(ctx)
+	}
+	return nil, fmt.Errorf("unknown UnblockTask field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UnblockTaskMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case unblocktask.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case unblocktask.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case unblocktask.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case unblocktask.FieldRequestedBy:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestedBy(v)
+		return nil
+	case unblocktask.FieldKind:
+		v, ok := value.(unblocktask.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case unblocktask.FieldSiteID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSiteID(v)
+		return nil
+	case unblocktask.FieldIps:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIps(v)
+		return nil
+	case unblocktask.FieldNodeTaskIds:
+		v, ok := value.([]uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNodeTaskIds(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UnblockTask field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UnblockTaskMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, unblocktask.FieldUserID)
+	}
+	if m.addrequested_by != nil {
+		fields = append(fields, unblocktask.FieldRequestedBy)
+	}
+	if m.addsite_id != nil {
+		fields = append(fields, unblocktask.FieldSiteID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UnblockTaskMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case unblocktask.FieldUserID:
+		return m.AddedUserID()
+	case unblocktask.FieldRequestedBy:
+		return m.AddedRequestedBy()
+	case unblocktask.FieldSiteID:
+		return m.AddedSiteID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UnblockTaskMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case unblocktask.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case unblocktask.FieldRequestedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequestedBy(v)
+		return nil
+	case unblocktask.FieldSiteID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSiteID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UnblockTask numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UnblockTaskMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UnblockTaskMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UnblockTaskMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown UnblockTask nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UnblockTaskMutation) ResetField(name string) error {
+	switch name {
+	case unblocktask.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case unblocktask.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case unblocktask.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case unblocktask.FieldRequestedBy:
+		m.ResetRequestedBy()
+		return nil
+	case unblocktask.FieldKind:
+		m.ResetKind()
+		return nil
+	case unblocktask.FieldSiteID:
+		m.ResetSiteID()
+		return nil
+	case unblocktask.FieldIps:
+		m.ResetIps()
+		return nil
+	case unblocktask.FieldNodeTaskIds:
+		m.ResetNodeTaskIds()
+		return nil
+	}
+	return fmt.Errorf("unknown UnblockTask field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UnblockTaskMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UnblockTaskMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UnblockTaskMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UnblockTaskMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UnblockTaskMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UnblockTaskMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UnblockTaskMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown UnblockTask unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UnblockTaskMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown UnblockTask edge %s", name)
 }
 
 // UpgradeBatchMutation represents an operation that mutates the UpgradeBatch nodes in the graph.

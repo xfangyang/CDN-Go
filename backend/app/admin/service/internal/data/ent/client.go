@@ -15,6 +15,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/accountsecurity"
 	"cdn-go/app/admin/service/internal/data/ent/acl"
 	"cdn-go/app/admin/service/internal/data/ent/aclrule"
+	"cdn-go/app/admin/service/internal/data/ent/activeban"
 	"cdn-go/app/admin/service/internal/data/ent/announcement"
 	"cdn-go/app/admin/service/internal/data/ent/api"
 	"cdn-go/app/admin/service/internal/data/ent/apiauditlog"
@@ -139,6 +140,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/telemetrydocument"
 	"cdn-go/app/admin/service/internal/data/ent/tenant"
 	"cdn-go/app/admin/service/internal/data/ent/trafficpack"
+	"cdn-go/app/admin/service/internal/data/ent/unblocktask"
 	"cdn-go/app/admin/service/internal/data/ent/upgradebatch"
 	"cdn-go/app/admin/service/internal/data/ent/upgradepack"
 	"cdn-go/app/admin/service/internal/data/ent/upgradetarget"
@@ -177,6 +179,8 @@ type Client struct {
 	Acl *ACLClient
 	// AclRule is the client for interacting with the AclRule builders.
 	AclRule *AclRuleClient
+	// ActiveBan is the client for interacting with the ActiveBan builders.
+	ActiveBan *ActiveBanClient
 	// Announcement is the client for interacting with the Announcement builders.
 	Announcement *AnnouncementClient
 	// Api is the client for interacting with the Api builders.
@@ -425,6 +429,8 @@ type Client struct {
 	Tenant *TenantClient
 	// TrafficPack is the client for interacting with the TrafficPack builders.
 	TrafficPack *TrafficPackClient
+	// UnblockTask is the client for interacting with the UnblockTask builders.
+	UnblockTask *UnblockTaskClient
 	// UpgradeBatch is the client for interacting with the UpgradeBatch builders.
 	UpgradeBatch *UpgradeBatchClient
 	// UpgradePack is the client for interacting with the UpgradePack builders.
@@ -472,6 +478,7 @@ func (c *Client) init() {
 	c.AccountSecurity = NewAccountSecurityClient(c.config)
 	c.Acl = NewACLClient(c.config)
 	c.AclRule = NewAclRuleClient(c.config)
+	c.ActiveBan = NewActiveBanClient(c.config)
 	c.Announcement = NewAnnouncementClient(c.config)
 	c.Api = NewAPIClient(c.config)
 	c.ApiAuditLog = NewApiAuditLogClient(c.config)
@@ -596,6 +603,7 @@ func (c *Client) init() {
 	c.TelemetryDocument = NewTelemetryDocumentClient(c.config)
 	c.Tenant = NewTenantClient(c.config)
 	c.TrafficPack = NewTrafficPackClient(c.config)
+	c.UnblockTask = NewUnblockTaskClient(c.config)
 	c.UpgradeBatch = NewUpgradeBatchClient(c.config)
 	c.UpgradePack = NewUpgradePackClient(c.config)
 	c.UpgradeTarget = NewUpgradeTargetClient(c.config)
@@ -708,6 +716,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AccountSecurity:          NewAccountSecurityClient(cfg),
 		Acl:                      NewACLClient(cfg),
 		AclRule:                  NewAclRuleClient(cfg),
+		ActiveBan:                NewActiveBanClient(cfg),
 		Announcement:             NewAnnouncementClient(cfg),
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
@@ -832,6 +841,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
 		TrafficPack:              NewTrafficPackClient(cfg),
+		UnblockTask:              NewUnblockTaskClient(cfg),
 		UpgradeBatch:             NewUpgradeBatchClient(cfg),
 		UpgradePack:              NewUpgradePackClient(cfg),
 		UpgradeTarget:            NewUpgradeTargetClient(cfg),
@@ -871,6 +881,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AccountSecurity:          NewAccountSecurityClient(cfg),
 		Acl:                      NewACLClient(cfg),
 		AclRule:                  NewAclRuleClient(cfg),
+		ActiveBan:                NewActiveBanClient(cfg),
 		Announcement:             NewAnnouncementClient(cfg),
 		Api:                      NewAPIClient(cfg),
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
@@ -995,6 +1006,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		TelemetryDocument:        NewTelemetryDocumentClient(cfg),
 		Tenant:                   NewTenantClient(cfg),
 		TrafficPack:              NewTrafficPackClient(cfg),
+		UnblockTask:              NewUnblockTaskClient(cfg),
 		UpgradeBatch:             NewUpgradeBatchClient(cfg),
 		UpgradePack:              NewUpgradePackClient(cfg),
 		UpgradeTarget:            NewUpgradeTargetClient(cfg),
@@ -1040,8 +1052,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AccessKey, c.AccountSecurity, c.Acl, c.AclRule, c.Announcement, c.Api,
-		c.ApiAuditLog, c.Area, c.BalanceTxn, c.CDNMessage, c.CDNSetting,
+		c.AccessKey, c.AccountSecurity, c.Acl, c.AclRule, c.ActiveBan, c.Announcement,
+		c.Api, c.ApiAuditLog, c.Area, c.BalanceTxn, c.CDNMessage, c.CDNSetting,
 		c.CacheQuotaUsage, c.CacheTask, c.CacheTaskNode, c.CcFilter, c.CcMatcher,
 		c.CcRule, c.CcRuleGroup, c.Certificate, c.CertificateMaterial, c.ChangeOutbox,
 		c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile,
@@ -1068,10 +1080,11 @@ func (c *Client) Use(hooks ...Hook) {
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
 		c.SecretRotation, c.Site, c.SiteDefault, c.SiteDomain, c.SiteGroup, c.Stream,
 		c.StreamDefault, c.StreamGroup, c.StreamListen, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI,
-		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
-		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
+		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UnblockTask, c.UpgradeBatch,
+		c.UpgradePack, c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential,
+		c.UserDNSAPI, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
+		c.UserPackageTerm, c.UserPosition, c.UserRole, c.UserTrafficPack,
+		c.UserUpgradePack,
 	} {
 		n.Use(hooks...)
 	}
@@ -1081,8 +1094,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AccessKey, c.AccountSecurity, c.Acl, c.AclRule, c.Announcement, c.Api,
-		c.ApiAuditLog, c.Area, c.BalanceTxn, c.CDNMessage, c.CDNSetting,
+		c.AccessKey, c.AccountSecurity, c.Acl, c.AclRule, c.ActiveBan, c.Announcement,
+		c.Api, c.ApiAuditLog, c.Area, c.BalanceTxn, c.CDNMessage, c.CDNSetting,
 		c.CacheQuotaUsage, c.CacheTask, c.CacheTaskNode, c.CcFilter, c.CcMatcher,
 		c.CcRule, c.CcRuleGroup, c.Certificate, c.CertificateMaterial, c.ChangeOutbox,
 		c.ConfigBlob, c.ConfigState, c.Coupon, c.CouponUsage, c.CustomerProfile,
@@ -1109,10 +1122,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
 		c.SecretRotation, c.Site, c.SiteDefault, c.SiteDomain, c.SiteGroup, c.Stream,
 		c.StreamDefault, c.StreamGroup, c.StreamListen, c.SysConfig, c.SystemTask,
-		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UpgradeBatch, c.UpgradePack,
-		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI,
-		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
-		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack,
+		c.TelemetryDocument, c.Tenant, c.TrafficPack, c.UnblockTask, c.UpgradeBatch,
+		c.UpgradePack, c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential,
+		c.UserDNSAPI, c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage,
+		c.UserPackageTerm, c.UserPosition, c.UserRole, c.UserTrafficPack,
+		c.UserUpgradePack,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1129,6 +1143,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Acl.mutate(ctx, m)
 	case *AclRuleMutation:
 		return c.AclRule.mutate(ctx, m)
+	case *ActiveBanMutation:
+		return c.ActiveBan.mutate(ctx, m)
 	case *AnnouncementMutation:
 		return c.Announcement.mutate(ctx, m)
 	case *APIMutation:
@@ -1377,6 +1393,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Tenant.mutate(ctx, m)
 	case *TrafficPackMutation:
 		return c.TrafficPack.mutate(ctx, m)
+	case *UnblockTaskMutation:
+		return c.UnblockTask.mutate(ctx, m)
 	case *UpgradeBatchMutation:
 		return c.UpgradeBatch.mutate(ctx, m)
 	case *UpgradePackMutation:
@@ -1976,6 +1994,139 @@ func (c *AclRuleClient) mutate(ctx context.Context, m *AclRuleMutation) (Value, 
 		return (&AclRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AclRule mutation op: %q", m.Op())
+	}
+}
+
+// ActiveBanClient is a client for the ActiveBan schema.
+type ActiveBanClient struct {
+	config
+}
+
+// NewActiveBanClient returns a client for the ActiveBan from the given config.
+func NewActiveBanClient(c config) *ActiveBanClient {
+	return &ActiveBanClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `activeban.Hooks(f(g(h())))`.
+func (c *ActiveBanClient) Use(hooks ...Hook) {
+	c.hooks.ActiveBan = append(c.hooks.ActiveBan, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `activeban.Intercept(f(g(h())))`.
+func (c *ActiveBanClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ActiveBan = append(c.inters.ActiveBan, interceptors...)
+}
+
+// Create returns a builder for creating a ActiveBan entity.
+func (c *ActiveBanClient) Create() *ActiveBanCreate {
+	mutation := newActiveBanMutation(c.config, OpCreate)
+	return &ActiveBanCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ActiveBan entities.
+func (c *ActiveBanClient) CreateBulk(builders ...*ActiveBanCreate) *ActiveBanCreateBulk {
+	return &ActiveBanCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ActiveBanClient) MapCreateBulk(slice any, setFunc func(*ActiveBanCreate, int)) *ActiveBanCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ActiveBanCreateBulk{err: fmt.Errorf("calling to ActiveBanClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ActiveBanCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ActiveBanCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ActiveBan.
+func (c *ActiveBanClient) Update() *ActiveBanUpdate {
+	mutation := newActiveBanMutation(c.config, OpUpdate)
+	return &ActiveBanUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ActiveBanClient) UpdateOne(_m *ActiveBan) *ActiveBanUpdateOne {
+	mutation := newActiveBanMutation(c.config, OpUpdateOne, withActiveBan(_m))
+	return &ActiveBanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ActiveBanClient) UpdateOneID(id uint64) *ActiveBanUpdateOne {
+	mutation := newActiveBanMutation(c.config, OpUpdateOne, withActiveBanID(id))
+	return &ActiveBanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ActiveBan.
+func (c *ActiveBanClient) Delete() *ActiveBanDelete {
+	mutation := newActiveBanMutation(c.config, OpDelete)
+	return &ActiveBanDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ActiveBanClient) DeleteOne(_m *ActiveBan) *ActiveBanDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ActiveBanClient) DeleteOneID(id uint64) *ActiveBanDeleteOne {
+	builder := c.Delete().Where(activeban.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ActiveBanDeleteOne{builder}
+}
+
+// Query returns a query builder for ActiveBan.
+func (c *ActiveBanClient) Query() *ActiveBanQuery {
+	return &ActiveBanQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeActiveBan},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ActiveBan entity by its id.
+func (c *ActiveBanClient) Get(ctx context.Context, id uint64) (*ActiveBan, error) {
+	return c.Query().Where(activeban.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ActiveBanClient) GetX(ctx context.Context, id uint64) *ActiveBan {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ActiveBanClient) Hooks() []Hook {
+	return c.hooks.ActiveBan
+}
+
+// Interceptors returns the client interceptors.
+func (c *ActiveBanClient) Interceptors() []Interceptor {
+	return c.inters.ActiveBan
+}
+
+func (c *ActiveBanClient) mutate(ctx context.Context, m *ActiveBanMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ActiveBanCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ActiveBanUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ActiveBanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ActiveBanDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ActiveBan mutation op: %q", m.Op())
 	}
 }
 
@@ -19392,6 +19543,139 @@ func (c *TrafficPackClient) mutate(ctx context.Context, m *TrafficPackMutation) 
 	}
 }
 
+// UnblockTaskClient is a client for the UnblockTask schema.
+type UnblockTaskClient struct {
+	config
+}
+
+// NewUnblockTaskClient returns a client for the UnblockTask from the given config.
+func NewUnblockTaskClient(c config) *UnblockTaskClient {
+	return &UnblockTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `unblocktask.Hooks(f(g(h())))`.
+func (c *UnblockTaskClient) Use(hooks ...Hook) {
+	c.hooks.UnblockTask = append(c.hooks.UnblockTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `unblocktask.Intercept(f(g(h())))`.
+func (c *UnblockTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UnblockTask = append(c.inters.UnblockTask, interceptors...)
+}
+
+// Create returns a builder for creating a UnblockTask entity.
+func (c *UnblockTaskClient) Create() *UnblockTaskCreate {
+	mutation := newUnblockTaskMutation(c.config, OpCreate)
+	return &UnblockTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UnblockTask entities.
+func (c *UnblockTaskClient) CreateBulk(builders ...*UnblockTaskCreate) *UnblockTaskCreateBulk {
+	return &UnblockTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UnblockTaskClient) MapCreateBulk(slice any, setFunc func(*UnblockTaskCreate, int)) *UnblockTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UnblockTaskCreateBulk{err: fmt.Errorf("calling to UnblockTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UnblockTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UnblockTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UnblockTask.
+func (c *UnblockTaskClient) Update() *UnblockTaskUpdate {
+	mutation := newUnblockTaskMutation(c.config, OpUpdate)
+	return &UnblockTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UnblockTaskClient) UpdateOne(_m *UnblockTask) *UnblockTaskUpdateOne {
+	mutation := newUnblockTaskMutation(c.config, OpUpdateOne, withUnblockTask(_m))
+	return &UnblockTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UnblockTaskClient) UpdateOneID(id uint64) *UnblockTaskUpdateOne {
+	mutation := newUnblockTaskMutation(c.config, OpUpdateOne, withUnblockTaskID(id))
+	return &UnblockTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UnblockTask.
+func (c *UnblockTaskClient) Delete() *UnblockTaskDelete {
+	mutation := newUnblockTaskMutation(c.config, OpDelete)
+	return &UnblockTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UnblockTaskClient) DeleteOne(_m *UnblockTask) *UnblockTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UnblockTaskClient) DeleteOneID(id uint64) *UnblockTaskDeleteOne {
+	builder := c.Delete().Where(unblocktask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UnblockTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for UnblockTask.
+func (c *UnblockTaskClient) Query() *UnblockTaskQuery {
+	return &UnblockTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUnblockTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UnblockTask entity by its id.
+func (c *UnblockTaskClient) Get(ctx context.Context, id uint64) (*UnblockTask, error) {
+	return c.Query().Where(unblocktask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UnblockTaskClient) GetX(ctx context.Context, id uint64) *UnblockTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UnblockTaskClient) Hooks() []Hook {
+	return c.hooks.UnblockTask
+}
+
+// Interceptors returns the client interceptors.
+func (c *UnblockTaskClient) Interceptors() []Interceptor {
+	return c.inters.UnblockTask
+}
+
+func (c *UnblockTaskClient) mutate(ctx context.Context, m *UnblockTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UnblockTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UnblockTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UnblockTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UnblockTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UnblockTask mutation op: %q", m.Op())
+	}
+}
+
 // UpgradeBatchClient is a client for the UpgradeBatch schema.
 type UpgradeBatchClient struct {
 	config
@@ -21705,62 +21989,64 @@ func (c *UserUpgradePackClient) mutate(ctx context.Context, m *UserUpgradePackMu
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AccessKey, AccountSecurity, Acl, AclRule, Announcement, Api, ApiAuditLog, Area,
-		BalanceTxn, CDNMessage, CDNSetting, CacheQuotaUsage, CacheTask, CacheTaskNode,
-		CcFilter, CcMatcher, CcRule, CcRuleGroup, Certificate, CertificateMaterial,
-		ChangeOutbox, ConfigBlob, ConfigState, Coupon, CouponUsage, CustomerProfile,
-		DNSAccount, DNSReconcileAction, DNSRecordState, DNSRecordTask,
-		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
-		File, IdempotencyRecord, InstallToken, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
-		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
-		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
-		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
-		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
-		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
-		NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
-		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
-		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
-		SiteDefault, SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup,
-		StreamListen, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
+		AccessKey, AccountSecurity, Acl, AclRule, ActiveBan, Announcement, Api,
+		ApiAuditLog, Area, BalanceTxn, CDNMessage, CDNSetting, CacheQuotaUsage,
+		CacheTask, CacheTaskNode, CcFilter, CcMatcher, CcRule, CcRuleGroup,
+		Certificate, CertificateMaterial, ChangeOutbox, ConfigBlob, ConfigState,
+		Coupon, CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction,
+		DNSRecordState, DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n,
+		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
+		InternalMessage, InternalMessageCategory, InternalMessageRecipient,
+		L2Condition, L2Config, L2Member, Language, LicenseEvent, LicenseRuntime,
+		LineGroup, LineMember, LoginAuditLog, LoginPolicy, MarketingRule, Membership,
+		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
+		MonitorBandwidthState, MonitorDNSFence, MonitorGroup, MonitorInstallToken,
+		MonitorPoint, MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound,
+		MonitorSetting, MonitorSwitchLog, MonitorTarget, Node, NodeAgent,
+		NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
+		NodePackageActivity, NodeTask, NotificationChannel, NotificationDelivery,
+		NotificationRule, NotificationSubscription, NotificationTask,
+		OperationAuditLog, Order, OrgUnit, Outbox, PackageChange, PackageGroup,
+		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
+		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDefault,
+		SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup, StreamListen,
+		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UnblockTask,
 		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
 		UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
 		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,
 		UserUpgradePack []ent.Hook
 	}
 	inters struct {
-		AccessKey, AccountSecurity, Acl, AclRule, Announcement, Api, ApiAuditLog, Area,
-		BalanceTxn, CDNMessage, CDNSetting, CacheQuotaUsage, CacheTask, CacheTaskNode,
-		CcFilter, CcMatcher, CcRule, CcRuleGroup, Certificate, CertificateMaterial,
-		ChangeOutbox, ConfigBlob, ConfigState, Coupon, CouponUsage, CustomerProfile,
-		DNSAccount, DNSReconcileAction, DNSRecordState, DNSRecordTask,
-		DataAccessAuditLog, DictEntry, DictEntryI18n, DictType, EmailVerification,
-		File, IdempotencyRecord, InstallToken, InternalMessage,
-		InternalMessageCategory, InternalMessageRecipient, L2Condition, L2Config,
-		L2Member, Language, LicenseEvent, LicenseRuntime, LineGroup, LineMember,
-		LoginAuditLog, LoginPolicy, MarketingRule, Membership, MembershipOrgUnit,
-		MembershipPosition, MembershipRole, Menu, MonitorBandwidthState,
-		MonitorDNSFence, MonitorGroup, MonitorInstallToken, MonitorPoint,
-		MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound, MonitorSetting,
-		MonitorSwitchLog, MonitorTarget, Node, NodeAgent, NodeConfigVersion, NodeESKey,
-		NodeIP, NodeLifecycleOperation, NodePackageActivity, NodeTask,
-		NotificationChannel, NotificationDelivery, NotificationRule,
-		NotificationSubscription, NotificationTask, OperationAuditLog, Order, OrgUnit,
-		Outbox, PackageChange, PackageGroup, PackagePlan, PackagePlanAssignment,
-		PackageUsageAdjustment, PackageUsageDirty, PackageUsageQuota, PaymentWallet,
-		Permission, PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
-		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
-		Receivable, ResourceLimit, Role, RoleFieldPermission, RoleMetadata,
-		RoleOrgUnit, RolePermission, RootDomain, ScopedSetting, SecretRotation, Site,
-		SiteDefault, SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup,
-		StreamListen, SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack,
+		AccessKey, AccountSecurity, Acl, AclRule, ActiveBan, Announcement, Api,
+		ApiAuditLog, Area, BalanceTxn, CDNMessage, CDNSetting, CacheQuotaUsage,
+		CacheTask, CacheTaskNode, CcFilter, CcMatcher, CcRule, CcRuleGroup,
+		Certificate, CertificateMaterial, ChangeOutbox, ConfigBlob, ConfigState,
+		Coupon, CouponUsage, CustomerProfile, DNSAccount, DNSReconcileAction,
+		DNSRecordState, DNSRecordTask, DataAccessAuditLog, DictEntry, DictEntryI18n,
+		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
+		InternalMessage, InternalMessageCategory, InternalMessageRecipient,
+		L2Condition, L2Config, L2Member, Language, LicenseEvent, LicenseRuntime,
+		LineGroup, LineMember, LoginAuditLog, LoginPolicy, MarketingRule, Membership,
+		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
+		MonitorBandwidthState, MonitorDNSFence, MonitorGroup, MonitorInstallToken,
+		MonitorPoint, MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound,
+		MonitorSetting, MonitorSwitchLog, MonitorTarget, Node, NodeAgent,
+		NodeConfigVersion, NodeESKey, NodeIP, NodeLifecycleOperation,
+		NodePackageActivity, NodeTask, NotificationChannel, NotificationDelivery,
+		NotificationRule, NotificationSubscription, NotificationTask,
+		OperationAuditLog, Order, OrgUnit, Outbox, PackageChange, PackageGroup,
+		PackagePlan, PackagePlanAssignment, PackageUsageAdjustment, PackageUsageDirty,
+		PackageUsageQuota, PaymentWallet, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, Receivable,
+		ResourceLimit, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, RootDomain, ScopedSetting, SecretRotation, Site, SiteDefault,
+		SiteDomain, SiteGroup, Stream, StreamDefault, StreamGroup, StreamListen,
+		SysConfig, SystemTask, TelemetryDocument, Tenant, TrafficPack, UnblockTask,
 		UpgradeBatch, UpgradePack, UpgradeTarget, UsagePackageMinute, User,
 		UserCredential, UserDNSAPI, UserGroup, UserMfaFactor, UserOrgUnit, UserPackage,
 		UserPackageTerm, UserPosition, UserRole, UserTrafficPack,

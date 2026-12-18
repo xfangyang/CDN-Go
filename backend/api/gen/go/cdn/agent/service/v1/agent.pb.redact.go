@@ -111,6 +111,17 @@ func (s *redactedAgentControlServiceServer) Usage(ctx context.Context, in *Usage
 	return res, err
 }
 
+// Events is the redacted wrapper for the actual AgentControlServiceServer.Events method
+// Unary RPC
+func (s *redactedAgentControlServiceServer) Events(ctx context.Context, in *EventsRequest) (*EventsResponse, error) {
+	res, err := s.srv.Events(ctx, in)
+	if !s.bypass.CheckInternal(ctx) {
+		// Apply redaction to the response
+		redact.Apply(res)
+	}
+	return res, err
+}
+
 // PollTasks is the redacted wrapper for the actual AgentControlServiceServer.PollTasks method
 // Unary RPC
 func (s *redactedAgentControlServiceServer) PollTasks(ctx context.Context, in *PollTasksRequest) (*PollTasksResponse, error) {
@@ -302,6 +313,54 @@ func (x *UsageResponse) Redact() {
 	}
 
 	// Safe field: Sha256
+}
+
+// Ensure BanEvent implements the Redactor interface at compile time.
+var _ redact.Redactor = (*BanEvent)(nil)
+
+// Redact method implementation for BanEvent
+func (x *BanEvent) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Ip
+
+	// Safe field: Network
+
+	// Safe field: Site
+
+	// Safe field: Reason
+
+	// Safe field: RuleRef
+
+	// Safe field: Seconds
+
+	// Safe field: BannedAt
+}
+
+// Ensure EventsRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*EventsRequest)(nil)
+
+// Redact method implementation for EventsRequest
+func (x *EventsRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Bans
+}
+
+// Ensure EventsResponse implements the Redactor interface at compile time.
+var _ redact.Redactor = (*EventsResponse)(nil)
+
+// Redact method implementation for EventsResponse
+func (x *EventsResponse) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Accepted
 }
 
 // Ensure HeartbeatRequest implements the Redactor interface at compile time.

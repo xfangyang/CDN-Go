@@ -1,0 +1,117 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Bans the nodes carried out (CC 拉黑日志), §9.12 / M7-07. The admin portal sees every
+// site; the user portal only the caller's own sites (MyBanService).
+service BanService {
+  rpc List(ListBansRequest) returns (ListBansResponse) {}
+  rpc Unblock(UnblockRequest) returns (UnblockTask) {}
+  rpc Stats(BanStatsRequest) returns (BanStats) {}
+}
+
+service MyBanService {
+  rpc List(ListBansRequest) returns (ListBansResponse) {}
+  rpc Unblock(UnblockRequest) returns (UnblockTask) {}
+  rpc Stats(BanStatsRequest) returns (BanStats) {}
+}
+
+enum BanView {
+  BAN_VIEW_UNSPECIFIED = 0;
+  // 当前拉黑: not expired and not lifted.
+  BAN_VIEW_CURRENT = 1;
+  // 历史拉黑: expired or lifted.
+  BAN_VIEW_HISTORY = 2;
+}
+
+enum BanState {
+  BAN_STATE_UNSPECIFIED = 0;
+  BAN_STATE_ACTIVE = 1;
+  BAN_STATE_EXPIRED = 2;
+  BAN_STATE_LIFTED = 3;
+}
+
+enum UnblockKind {
+  UNBLOCK_KIND_UNSPECIFIED = 0;
+  UNBLOCK_KIND_IP = 1;
+  UNBLOCK_KIND_SITE = 2;
+}
+
+message Ban {
+  uint64 id = 1;
+  uint64 site_id = 2;
+  // A domain of the site, for display.
+  string site_domain = 3;
+  uint64 user_id = 4;
+  // The address the client used.
+  string ip = 5;
+  // The address the ban covers.
+  string network = 6;
+  // CC, WAF or ACL_MANUAL.
+  string reason = 7;
+  string rule_ref = 8;
+  repeated uint64 node_ids = 9;
+  google.protobuf.Timestamp banned_at = 10;
+  google.protobuf.Timestamp expires_at = 11;
+  google.protobuf.Timestamp unbanned_at = 12;
+  BanState state = 13;
+}
+
+message ListBansRequest {
+  BanView view = 1;
+  // Filters; all optional. user_id is read by the admin portal only.
+  uint64 site_id = 2;
+  uint64 user_id = 3;
+  string ip = 4;
+  uint32 page = 5;
+  uint32 page_size = 6;
+}
+
+message ListBansResponse {
+  repeated Ban items = 1;
+  uint64 total = 2;
+}
+
+message UnblockRequest {
+  UnblockKind kind = 1;
+  uint64 site_id = 2;
+  // For UNBLOCK_KIND_IP: the address of a current ban.
+  string ip = 3;
+}
+
+message UnblockTask {
+  uint64 id = 1;
+  UnblockKind kind = 2;
+  uint64 site_id = 3;
+  repeated string ips = 4;
+  // Nodes asked to lift the bans.
+  uint32 node_total = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message BanStatsRequest {
+  uint64 site_id = 1;
+  uint64 user_id = 2;
+  // Days back, counting today; 1 to 30, default 7.
+  uint32 days = 3;
+}
+
+message BanReasonCount {
+  string reason = 1;
+  uint64 count = 2;
+}
+
+message BanDayCount {
+  // UTC date, YYYY-MM-DD.
+  string date = 1;
+  uint64 count = 2;
+}
+
+message BanStats {
+  uint64 current = 1;
+  uint64 total = 2;
+  uint64 distinct_ips = 3;
+  repeated BanReasonCount reasons = 4;
+  repeated BanDayCount days = 5;
+}

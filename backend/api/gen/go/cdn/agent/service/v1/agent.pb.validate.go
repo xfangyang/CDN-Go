@@ -840,6 +840,355 @@ var _ interface {
 	ErrorName() string
 } = UsageResponseValidationError{}
 
+// Validate checks the field values on BanEvent with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *BanEvent) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on BanEvent with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in BanEventMultiError, or nil
+// if none found.
+func (m *BanEvent) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *BanEvent) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Ip
+
+	// no validation rules for Network
+
+	// no validation rules for Site
+
+	// no validation rules for Reason
+
+	// no validation rules for RuleRef
+
+	// no validation rules for Seconds
+
+	// no validation rules for BannedAt
+
+	if len(errors) > 0 {
+		return BanEventMultiError(errors)
+	}
+
+	return nil
+}
+
+// BanEventMultiError is an error wrapping multiple validation errors returned
+// by BanEvent.ValidateAll() if the designated constraints aren't met.
+type BanEventMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m BanEventMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m BanEventMultiError) AllErrors() []error { return m }
+
+// BanEventValidationError is the validation error returned by
+// BanEvent.Validate if the designated constraints aren't met.
+type BanEventValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e BanEventValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e BanEventValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e BanEventValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e BanEventValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e BanEventValidationError) ErrorName() string { return "BanEventValidationError" }
+
+// Error satisfies the builtin error interface
+func (e BanEventValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sBanEvent.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = BanEventValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = BanEventValidationError{}
+
+// Validate checks the field values on EventsRequest with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *EventsRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on EventsRequest with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in EventsRequestMultiError, or
+// nil if none found.
+func (m *EventsRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *EventsRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetBans() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, EventsRequestValidationError{
+						field:  fmt.Sprintf("Bans[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, EventsRequestValidationError{
+						field:  fmt.Sprintf("Bans[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return EventsRequestValidationError{
+					field:  fmt.Sprintf("Bans[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return EventsRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// EventsRequestMultiError is an error wrapping multiple validation errors
+// returned by EventsRequest.ValidateAll() if the designated constraints
+// aren't met.
+type EventsRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m EventsRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m EventsRequestMultiError) AllErrors() []error { return m }
+
+// EventsRequestValidationError is the validation error returned by
+// EventsRequest.Validate if the designated constraints aren't met.
+type EventsRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e EventsRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e EventsRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e EventsRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e EventsRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e EventsRequestValidationError) ErrorName() string { return "EventsRequestValidationError" }
+
+// Error satisfies the builtin error interface
+func (e EventsRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sEventsRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = EventsRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = EventsRequestValidationError{}
+
+// Validate checks the field values on EventsResponse with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *EventsResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on EventsResponse with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in EventsResponseMultiError,
+// or nil if none found.
+func (m *EventsResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *EventsResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Accepted
+
+	if len(errors) > 0 {
+		return EventsResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// EventsResponseMultiError is an error wrapping multiple validation errors
+// returned by EventsResponse.ValidateAll() if the designated constraints
+// aren't met.
+type EventsResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m EventsResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m EventsResponseMultiError) AllErrors() []error { return m }
+
+// EventsResponseValidationError is the validation error returned by
+// EventsResponse.Validate if the designated constraints aren't met.
+type EventsResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e EventsResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e EventsResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e EventsResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e EventsResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e EventsResponseValidationError) ErrorName() string { return "EventsResponseValidationError" }
+
+// Error satisfies the builtin error interface
+func (e EventsResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sEventsResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = EventsResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = EventsResponseValidationError{}
+
 // Validate checks the field values on HeartbeatRequest with the rules defined
 // in the proto definition for this message. If any rules are violated, the
 // first error encountered is returned, or nil if there are no violations.

@@ -5,6 +5,7 @@ import (
 	"cdn-go/agent/internal/cachetask"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/state"
+	"cdn-go/agent/internal/unblock"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"context"
 	"encoding/json"
@@ -45,7 +46,10 @@ type Executor struct {
 	Preloader cachetask.Preloader
 	// ACMEDir holds HTTP-01 challenge responses read by OpenResty.
 	ACMEDir string
-	Now     func() time.Time
+	// Node and Kernel lift bans early (UNBLOCK_IP, UNBLOCK_SITE); Kernel is nil without kernel sets. / M7-07
+	Node   unblock.Node
+	Kernel unblock.Kernel
+	Now    func() time.Time
 }
 
 // Run executes one task. Purge and preload are idempotent, so a task re-run
@@ -70,6 +74,12 @@ func (x *Executor) Run(ctx context.Context, task *pb.NodeTask) *pb.TaskResultReq
 	case task.Type == cachetask.PreloadURL:
 		p, err := cachetask.Decode(task.Payload)
 		if err != nil || x.Preloader.Preload(ctx, p.URLs) != nil {
+			return failed()
+		}
+		return &pb.TaskResultRequest{Id: task.Id, LeaseRevision: task.LeaseRevision, Success: true}
+	case task.Type == unblock.IP || task.Type == unblock.Site:
+		p, err := unblock.Decode(task.Type, task.Payload)
+		if err != nil || x.Node == nil || unblock.Apply(ctx, x.Node, x.Kernel, p) != nil {
 			return failed()
 		}
 		return &pb.TaskResultRequest{Id: task.Id, LeaseRevision: task.LeaseRevision, Success: true}

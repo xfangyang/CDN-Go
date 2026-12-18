@@ -41,7 +41,7 @@ type TrafficPackServiceHTTPServer interface {
 
 func RegisterTrafficPackServiceHTTPServer(s *http.Server, srv TrafficPackServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/traffic-packs", _TrafficPackService_List32_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/traffic-packs", _TrafficPackService_List33_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/traffic-packs/{id}", _TrafficPackService_Get32_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/traffic-packs", _TrafficPackService_Create22_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/traffic-packs/{id}", _TrafficPackService_Update23_HTTP_Handler(srv))
@@ -50,7 +50,7 @@ func RegisterTrafficPackServiceHTTPServer(s *http.Server, srv TrafficPackService
 	r.GET("/api/admin/v1/user-traffic-packs", _TrafficPackService_ListSold0_HTTP_Handler(srv))
 }
 
-func _TrafficPackService_List32_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
+func _TrafficPackService_List33_HTTP_Handler(srv TrafficPackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

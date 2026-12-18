@@ -18,6 +18,9 @@ type Acl func(*sql.Selector)
 // AclRule is the predicate function for aclrule builders.
 type AclRule func(*sql.Selector)
 
+// ActiveBan is the predicate function for activeban builders.
+type ActiveBan func(*sql.Selector)
+
 // Announcement is the predicate function for announcement builders.
 type Announcement func(*sql.Selector)
 
@@ -389,6 +392,9 @@ type Tenant func(*sql.Selector)
 
 // TrafficPack is the predicate function for trafficpack builders.
 type TrafficPack func(*sql.Selector)
+
+// UnblockTask is the predicate function for unblocktask builders.
+type UnblockTask func(*sql.Selector)
 
 // UpgradeBatch is the predicate function for upgradebatch builders.
 type UpgradeBatch func(*sql.Selector)

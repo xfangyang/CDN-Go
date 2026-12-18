@@ -14,6 +14,7 @@ service AgentControlService {
   rpc Register(RegisterRequest) returns (RegisterResponse) {}
   rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse) {}
   rpc Usage(UsageRequest) returns (UsageResponse) {}
+  rpc Events(EventsRequest) returns (EventsResponse) {}
   rpc PollTasks(PollTasksRequest) returns (PollTasksResponse) {}
   rpc TaskResult(TaskResultRequest) returns (google.protobuf.Empty) {}
   rpc Artifact(ArtifactRequest) returns (google.api.HttpBody) {}
@@ -79,6 +80,24 @@ message UsageMinute {
 message UsageRequest { repeated UsageMinute minutes = 1; }
 // SHA-256 of deterministic binary UsageRequest (ordered rows), only after PG commit.
 message UsageResponse { string sha256 = 1; }
+// M7-07 / §9.12: one ban the node carried out, as the node's firewall queued it.
+message BanEvent {
+  // The address the client used.
+  string ip = 1;
+  // The address the ban covers: the IPv4 address, or the /64 of an IPv6 client.
+  string network = 2;
+  // Site the ban belongs to (the site id as text), empty for a node-wide ban.
+  string site = 3;
+  // CC, WAF or ACL_MANUAL; empty means CC.
+  string reason = 4;
+  // Id of the rule that caused it, empty when unknown.
+  string rule_ref = 5;
+  uint32 seconds = 6;
+  // Seconds since the epoch when the node banned the client.
+  int64 banned_at = 7;
+}
+message EventsRequest { repeated BanEvent bans = 1; }
+message EventsResponse { uint32 accepted = 1; }
 message HeartbeatRequest {
   uint64 applied_version = 1;
   repeated string capabilities = 2;

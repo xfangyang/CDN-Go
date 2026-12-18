@@ -64,7 +64,7 @@ type SiteServiceHTTPServer interface {
 
 func RegisterSiteServiceHTTPServer(s *http.Server, srv SiteServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/sites", _SiteService_List29_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/sites", _SiteService_List30_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/sites/{id}", _SiteService_Get29_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/sites", _SiteService_Create20_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/sites/{id}", _SiteService_Update21_HTTP_Handler(srv))
@@ -84,7 +84,7 @@ func RegisterSiteServiceHTTPServer(s *http.Server, srv SiteServiceHTTPServer) {
 	r.GET("/api/admin/v1/sites/{id}/dns-check", _SiteService_CheckDns0_HTTP_Handler(srv))
 }
 
-func _SiteService_List29_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
+func _SiteService_List30_HTTP_Handler(srv SiteServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

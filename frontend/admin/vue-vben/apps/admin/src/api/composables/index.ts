@@ -18,6 +18,7 @@ export * from './area';
 // 认证相关
 export * from './auth';
 
+export * from './ban';
 export * from './cache-task';
 export * from './cc';
 

@@ -38,14 +38,14 @@ type PackageGroupServiceHTTPServer interface {
 
 func RegisterPackageGroupServiceHTTPServer(s *http.Server, srv PackageGroupServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/package-groups", _PackageGroupService_List25_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/package-groups", _PackageGroupService_List26_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/package-groups/{id}", _PackageGroupService_Get25_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/package-groups", _PackageGroupService_Create16_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/package-groups/{id}", _PackageGroupService_Update17_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/package-groups/{id}", _PackageGroupService_Delete10_HTTP_Handler(srv))
 }
 
-func _PackageGroupService_List25_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
+func _PackageGroupService_List26_HTTP_Handler(srv PackageGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

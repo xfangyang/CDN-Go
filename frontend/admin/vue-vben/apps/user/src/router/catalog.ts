@@ -87,6 +87,12 @@ export const userPageCatalog = [
     title: 'cache.title',
   },
   {
+    key: 'my-bans',
+    path: '/bans',
+    permission: 'cdn:my-ban:view',
+    title: 'ban.title',
+  },
+  {
     key: 'recharge',
     path: '/finance/recharge',
     permission: 'cdn:my-finance:view',

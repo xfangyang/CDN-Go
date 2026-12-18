@@ -66,7 +66,7 @@ func TestM207PortalIdentityPermissionsAndNavigation_R_AUTH_01_08(t *testing.T) {
 	})
 	// M6-slice S7 / R-AUTH-08: site pages appear only with their own view codes.
 	require.NotContains(t, nav.Items, &pb.PortalMenuItem{Key: "my-sites", Path: "/sites", Permission: "cdn:my-site:view"})
-	customer.Codes = append(customer.Codes, "cdn:my-site:view", "cdn:my-stream:view", "cdn:my-cc:view", "cdn:my-acl:view", "cdn:my-certificate:view", "cdn:my-cache-task:view")
+	customer.Codes = append(customer.Codes, "cdn:my-site:view", "cdn:my-stream:view", "cdn:my-cc:view", "cdn:my-acl:view", "cdn:my-certificate:view", "cdn:my-cache-task:view", "cdn:my-ban:view")
 	nav, err = UserNavigation(customer)
 	require.NoError(t, err)
 	require.Subset(t, nav.Items, []*pb.PortalMenuItem{
@@ -74,6 +74,7 @@ func TestM207PortalIdentityPermissionsAndNavigation_R_AUTH_01_08(t *testing.T) {
 		{Key: "my-certificates", Path: "/certificates", Permission: "cdn:my-certificate:view"},
 		{Key: "my-dns-apis", Path: "/dns-apis", Permission: "cdn:my-certificate:view"},
 		{Key: "my-cache-tasks", Path: "/cache-tasks", Permission: "cdn:my-cache-task:view"}, // M6-08
+		{Key: "my-bans", Path: "/bans", Permission: "cdn:my-ban:view"},                      // M7-07
 		{Key: "my-streams", Path: "/streams", Permission: "cdn:my-stream:view"},             // M6-09
 		{Key: "my-cc", Path: "/cc", Permission: "cdn:my-cc:view"},                           // M7-01
 		{Key: "my-acl", Path: "/acl", Permission: "cdn:my-acl:view"},                        // M7-06

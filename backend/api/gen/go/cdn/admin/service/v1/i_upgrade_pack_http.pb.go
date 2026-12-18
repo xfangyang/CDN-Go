@@ -41,7 +41,7 @@ type UpgradePackServiceHTTPServer interface {
 
 func RegisterUpgradePackServiceHTTPServer(s *http.Server, srv UpgradePackServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/upgrade-packs", _UpgradePackService_List33_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/upgrade-packs", _UpgradePackService_List34_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/upgrade-packs/{id}", _UpgradePackService_Get33_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/upgrade-packs", _UpgradePackService_Create23_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/upgrade-packs/{id}", _UpgradePackService_Update24_HTTP_Handler(srv))
@@ -50,7 +50,7 @@ func RegisterUpgradePackServiceHTTPServer(s *http.Server, srv UpgradePackService
 	r.GET("/api/admin/v1/user-upgrade-packs", _UpgradePackService_ListSold1_HTTP_Handler(srv))
 }
 
-func _UpgradePackService_List33_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
+func _UpgradePackService_List34_HTTP_Handler(srv UpgradePackServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

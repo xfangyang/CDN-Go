@@ -370,6 +370,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnUserV1.RegisterMyDNSAPIServiceHTTPServer(srv, services.accounts.MyDNSAPIs)
 	cdnAdminV1.RegisterCacheTaskServiceHTTPServer(srv, services.accounts.CacheTasks)
 	cdnUserV1.RegisterMyCacheTaskServiceHTTPServer(srv, services.accounts.MyCacheTasks)
+	cdnAdminV1.RegisterBanServiceHTTPServer(srv, services.accounts.Bans)
+	cdnUserV1.RegisterMyBanServiceHTTPServer(srv, services.accounts.MyBans)
 	cdnAdminV1.RegisterPackageUsageServiceHTTPServer(srv, services.accounts.PackageUsage)
 	cdnUserV1.RegisterMyPackageUsageServiceHTTPServer(srv, services.accounts.MyPackageUsage)
 	cdnAdminV1.RegisterPackagePurchaseServiceHTTPServer(srv, services.accounts.PackagePurchases)
@@ -436,6 +438,8 @@ type AccountServices struct {
 	MyDNSAPIs          *service.MyDNSAPIService
 	CacheTasks         *service.CacheTaskService
 	MyCacheTasks       *service.MyCacheTaskService
+	Bans               *service.BanService
+	MyBans             *service.MyBanService
 	PackageUsage       *service.PackageUsageService
 	MyPackageUsage     *service.MyPackageUsageService
 	PackagePurchases   *service.PackagePurchaseService

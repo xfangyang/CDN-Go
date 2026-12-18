@@ -80,3 +80,37 @@ func TestRCERT03ExecutorACMEToken(t *testing.T) {
 		t.Fatal("invalid token accepted")
 	}
 }
+
+type unbanRecorder struct {
+	lifted []string
+	err    error
+}
+
+func (u *unbanRecorder) Unban(_ context.Context, site, ip string) error {
+	u.lifted = append(u.lifted, site+"/"+ip)
+	return u.err
+}
+
+func TestM707UnblockTasksLiftTheListedBans(t *testing.T) { // §9.12 解封任务
+	node := &unbanRecorder{}
+	x := &Executor{Node: node}
+	for _, kind := range []string{"UNBLOCK_IP", "UNBLOCK_SITE"} {
+		result := x.Run(context.Background(), &pb.NodeTask{Id: 5, LeaseRevision: 2, Type: kind, Payload: []byte(`{"site_id":7,"ips":["203.0.113.9"]}`)})
+		if !result.Success || result.LeaseRevision != 2 {
+			t.Fatalf("%s: %+v", kind, result)
+		}
+	}
+	if len(node.lifted) != 2 || node.lifted[0] != "7/203.0.113.9" {
+		t.Fatalf("lifted %v", node.lifted)
+	}
+	if bad := x.Run(context.Background(), &pb.NodeTask{Id: 6, Type: "UNBLOCK_IP", Payload: []byte(`{"site_id":7}`)}); bad.Success {
+		t.Fatal("a task without addresses must fail")
+	}
+	node.err = context.DeadlineExceeded
+	if failed := x.Run(context.Background(), &pb.NodeTask{Id: 7, Type: "UNBLOCK_IP", Payload: []byte(`{"site_id":7,"ips":["203.0.113.9"]}`)}); failed.Success || failed.ErrorCode != "TASK_EXECUTION_FAILED" {
+		t.Fatalf("%+v", failed)
+	}
+	if none := (&Executor{}).Run(context.Background(), &pb.NodeTask{Id: 8, Type: "UNBLOCK_IP", Payload: []byte(`{"site_id":7,"ips":["203.0.113.9"]}`)}); none.Success {
+		t.Fatal("no firewall table, no success")
+	}
+}

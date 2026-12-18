@@ -25,6 +25,9 @@ service AgentService {
   rpc Usage(UsageRequest) returns (UsageResponse) {
     option (google.api.http) = {post: "/agent/v1/usage" body: "*"};
   }
+  rpc Events(EventsRequest) returns (EventsResponse) {
+    option (google.api.http) = {post: "/agent/v1/events" body: "*"};
+  }
   rpc PollTasks(PollTasksRequest) returns (PollTasksResponse) {
     option (google.api.http) = {get: "/agent/v1/tasks"};
   }

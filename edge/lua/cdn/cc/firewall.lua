@@ -84,33 +84,38 @@ local function enqueue(dict, event)
     if length and length > M.MAX_EVENTS then dict:lpop('ban_events') end
 end
 
--- punish bans a client and, when the kernel set is in use, queues the ban for the Agent. The
--- number of bans per minute drives the automatic switch to IPSET.
+-- punish bans a client and queues the ban for the Agent, which reports every ban to the master
+-- (the 拉黑日志 and the current-ban list, M7-07) and puts the ones marked `kernel` into the
+-- kernel set. The number of bans per minute drives the automatic switch to IPSET.
 function M.punish(dict, fw, site_id, ip, seconds, rule_id, now)
     M.ban(dict, site_id, ip, seconds, rule_id)
-    if not fw then return end
-    local threshold = fw.auto_ipset_threshold or 0
-    if threshold > 0 then
-        local key = 'banrate:' .. tostring(math.floor(now / 60))
-        local count = dict:incr(key, 1, 0, 120)
-        if count and count > threshold and not dict:get(AUTO_KEY) then
-            dict:set(AUTO_KEY, '1', M.AUTO_IPSET_SECONDS)
+    if fw then
+        local threshold = fw.auto_ipset_threshold or 0
+        if threshold > 0 then
+            local key = 'banrate:' .. tostring(math.floor(now / 60))
+            local count = dict:incr(key, 1, 0, 120)
+            if count and count > threshold and not dict:get(AUTO_KEY) then
+                dict:set(AUTO_KEY, '1', M.AUTO_IPSET_SECONDS)
+            end
         end
     end
-    if M.ipset_active(dict, fw) then
-        enqueue(dict, table.concat({ M.network(ip), seconds, tostring(site_id), tostring(rule_id or '-'), now }, '|'))
-    end
+    local kernel = M.ipset_active(dict, fw) and 1 or 0
+    enqueue(dict, table.concat({ M.network(ip), seconds, tostring(site_id), tostring(rule_id or '-'), now, ip, kernel }, '|'))
 end
 
--- drain returns up to `limit` queued bans, oldest first: {scope, seconds, site, rule, at}.
+-- drain returns up to `limit` queued bans, oldest first:
+-- {network, seconds, site, rule, at, ip, kernel}. `kernel` tells the Agent to also install the ban
+-- in the kernel set.
 function M.drain(dict, limit)
     local out = {}
     for _ = 1, limit do
         local item = dict:lpop('ban_events')
         if not item then break end
-        local network, seconds, site, rule, at = item:match('^([^|]+)|(%d+)|([^|]*)|([^|]*)|(%d+)$')
+        local network, seconds, site, rule, at, ip, kernel =
+            item:match('^([^|]+)|(%d+)|([^|]*)|([^|]*)|(%d+)|([^|]+)|([01])$')
         if network then
-            out[#out + 1] = { network = network, seconds = tonumber(seconds), site = site, rule = rule, at = tonumber(at) }
+            out[#out + 1] = { network = network, seconds = tonumber(seconds), site = site, rule = rule,
+                at = tonumber(at), ip = ip, kernel = kernel == '1' }
         end
     end
     return out

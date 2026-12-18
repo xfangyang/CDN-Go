@@ -24,6 +24,9 @@ type Event struct {
 	Site    string `json:"site"`
 	Rule    string `json:"rule"`
 	At      int64  `json:"at"`
+	// IP is the address the client used; Kernel asks for the ban to be installed in the kernel set too. / M7-07
+	IP     string `json:"ip"`
+	Kernel bool   `json:"kernel"`
 }
 
 // Control is the Agent's side of the node's local firewall control (`mh.sock`, `/firewall`).

@@ -42,7 +42,7 @@ type MonitorPointServiceHTTPServer interface {
 
 func RegisterMonitorPointServiceHTTPServer(s *http.Server, srv MonitorPointServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/monitor-points", _MonitorPointService_List16_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/monitor-points", _MonitorPointService_List17_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/monitor-points/{id}", _MonitorPointService_Get15_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/monitor-points", _MonitorPointService_Create12_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/monitor-points/{id}", _MonitorPointService_Update11_HTTP_Handler(srv))
@@ -51,7 +51,7 @@ func RegisterMonitorPointServiceHTTPServer(s *http.Server, srv MonitorPointServi
 	r.GET("/api/admin/v1/monitor-points/{id}/installation", _MonitorPointService_PreviewInstallation0_HTTP_Handler(srv))
 }
 
-func _MonitorPointService_List16_HTTP_Handler(srv MonitorPointServiceHTTPServer) func(ctx http.Context) error {
+func _MonitorPointService_List17_HTTP_Handler(srv MonitorPointServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -333,14 +333,14 @@ type MonitorGroupServiceHTTPServer interface {
 
 func RegisterMonitorGroupServiceHTTPServer(s *http.Server, srv MonitorGroupServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/monitor-groups", _MonitorGroupService_List17_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/monitor-groups", _MonitorGroupService_List18_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/monitor-groups/{id}", _MonitorGroupService_Get16_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/monitor-groups", _MonitorGroupService_Create13_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/monitor-groups/{id}", _MonitorGroupService_Update12_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/monitor-groups/{id}", _MonitorGroupService_Delete8_HTTP_Handler(srv))
 }
 
-func _MonitorGroupService_List17_HTTP_Handler(srv MonitorGroupServiceHTTPServer) func(ctx http.Context) error {
+func _MonitorGroupService_List18_HTTP_Handler(srv MonitorGroupServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -547,14 +547,14 @@ type MonitorPolicyServiceHTTPServer interface {
 
 func RegisterMonitorPolicyServiceHTTPServer(s *http.Server, srv MonitorPolicyServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/monitor-policies", _MonitorPolicyService_List18_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/monitor-policies", _MonitorPolicyService_List19_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/monitor-policies/{id}", _MonitorPolicyService_Get17_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/monitor-policies", _MonitorPolicyService_Create14_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/monitor-policies/{id}", _MonitorPolicyService_Update13_HTTP_Handler(srv))
 	r.DELETE("/api/admin/v1/monitor-policies/{id}", _MonitorPolicyService_Delete9_HTTP_Handler(srv))
 }
 
-func _MonitorPolicyService_List18_HTTP_Handler(srv MonitorPolicyServiceHTTPServer) func(ctx http.Context) error {
+func _MonitorPolicyService_List19_HTTP_Handler(srv MonitorPolicyServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -755,11 +755,11 @@ type MonitorTargetServiceHTTPServer interface {
 
 func RegisterMonitorTargetServiceHTTPServer(s *http.Server, srv MonitorTargetServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/monitor-targets", _MonitorTargetService_List19_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/monitor-targets", _MonitorTargetService_List20_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/monitor-targets/{id}", _MonitorTargetService_Get18_HTTP_Handler(srv))
 }
 
-func _MonitorTargetService_List19_HTTP_Handler(srv MonitorTargetServiceHTTPServer) func(ctx http.Context) error {
+func _MonitorTargetService_List20_HTTP_Handler(srv MonitorTargetServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -849,11 +849,11 @@ type MonitorSwitchLogServiceHTTPServer interface {
 
 func RegisterMonitorSwitchLogServiceHTTPServer(s *http.Server, srv MonitorSwitchLogServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/monitor-switch-logs", _MonitorSwitchLogService_List20_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/monitor-switch-logs", _MonitorSwitchLogService_List21_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/monitor-switch-logs/{id}", _MonitorSwitchLogService_Get19_HTTP_Handler(srv))
 }
 
-func _MonitorSwitchLogService_List20_HTTP_Handler(srv MonitorSwitchLogServiceHTTPServer) func(ctx http.Context) error {
+func _MonitorSwitchLogService_List21_HTTP_Handler(srv MonitorSwitchLogServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

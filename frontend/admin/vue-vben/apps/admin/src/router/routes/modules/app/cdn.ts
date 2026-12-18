@@ -20,6 +20,7 @@ const routes: RouteRecordRaw[] = [
         'cdn:site:view',
         'cdn:certificate:view',
         'cdn:cache-task:view',
+        'cdn:ban:view',
         'cdn:dns:view',
         'cdn:line:view',
         'cdn:l2:view',
@@ -360,6 +361,16 @@ const routes: RouteRecordRaw[] = [
           title: $t('cache.title'),
           icon: 'lucide:refresh-cw',
           authority: ['cdn:cache-task:view'],
+        },
+      },
+      {
+        path: 'bans',
+        name: 'CdnBans',
+        component: () => import('#/views/app/cdn/ban/index.vue'),
+        meta: {
+          title: $t('ban.title'),
+          icon: 'lucide:shield-ban',
+          authority: ['cdn:ban:view'],
         },
       },
       {

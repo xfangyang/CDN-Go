@@ -18,11 +18,17 @@ type AgentArtifacts interface {
 type AgentESKeys interface {
 	Credential(context.Context, uint64) (*pb.ESCredentialResponse, error)
 }
+
+// AgentBans records the bans a node reports. / M7-07
+type AgentBans interface {
+	Ingest(context.Context, uint64, []*pb.BanEvent) (uint32, error)
+}
 type AgentService struct {
 	pb.UnimplementedAgentServiceServer
 	Registration         *biz.AgentRegistration
 	Heartbeats           *biz.AgentHeartbeat
 	UsageReports         *biz.Usage
+	Bans                 AgentBans
 	Tasks                *biz.NodeTasks
 	ESKeys               AgentESKeys
 	Runtime              biz.AgentRuntimeRepository
@@ -98,6 +104,23 @@ func (s *AgentService) Usage(ctx context.Context, r *pb.UsageRequest) (*pb.Usage
 		return nil, biz.AgentError("UNAVAILABLE")
 	}
 	return s.UsageReports.Report(ctx, id, r)
+}
+func (s *AgentService) Events(ctx context.Context, r *pb.EventsRequest) (*pb.EventsResponse, error) {
+	id, err := agentNode(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if s.Bans == nil {
+		return nil, biz.AgentError("UNAVAILABLE")
+	}
+	if r == nil || len(r.Bans) > biz.MaxBanEvents {
+		return nil, biz.AgentError("INVALID_REQUEST")
+	}
+	accepted, err := s.Bans.Ingest(ctx, id, r.Bans)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.EventsResponse{Accepted: accepted}, nil
 }
 func (s *AgentService) PollTasks(ctx context.Context, r *pb.PollTasksRequest) (*pb.PollTasksResponse, error) {
 	id, err := agentNode(ctx)

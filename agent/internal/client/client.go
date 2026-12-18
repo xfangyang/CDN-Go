@@ -140,6 +140,13 @@ func (c *Client) Usage(ctx context.Context, r *pb.UsageRequest) (*pb.UsageRespon
 	err := c.JSON(ctx, "POST", "/agent/v1/usage", "", r, response, "")
 	return response, err
 }
+
+// Events reports the bans the node carried out. / M7-07
+func (c *Client) Events(ctx context.Context, r *pb.EventsRequest) (*pb.EventsResponse, error) {
+	response := new(pb.EventsResponse)
+	err := c.JSON(ctx, "POST", "/agent/v1/events", "", r, response, "")
+	return response, err
+}
 func (c *Client) Poll(ctx context.Context, known uint64) (*pb.PollTasksResponse, error) {
 	response := new(pb.PollTasksResponse)
 	query := "wait=25&known_version=" + strconv.FormatUint(known, 10)

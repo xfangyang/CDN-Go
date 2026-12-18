@@ -29,6 +29,7 @@ func NewRouteRegistry(ssePath string) (*routepolicy.Registry, error) {
 	routes = append(routes, aclRoutePolicies()...)
 	routes = append(routes, certificateRoutePolicies()...)
 	routes = append(routes, cacheTaskRoutePolicies()...)
+	routes = append(routes, banRoutePolicies()...)
 	routes = append(routes, packagePurchaseRoutePolicies()...)
 	routes = append(routes, packageChangeRoutePolicies()...)
 	routes = append(routes, financeRoutePolicies()...)

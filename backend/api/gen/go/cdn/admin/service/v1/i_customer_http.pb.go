@@ -35,13 +35,13 @@ type CustomerServiceHTTPServer interface {
 
 func RegisterCustomerServiceHTTPServer(s *http.Server, srv CustomerServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/customers", _CustomerService_List6_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/customers", _CustomerService_List7_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/customers/{id}", _CustomerService_Get5_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/customers", _CustomerService_Create6_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/customers/{id}", _CustomerService_Update5_HTTP_Handler(srv))
 }
 
-func _CustomerService_List6_HTTP_Handler(srv CustomerServiceHTTPServer) func(ctx http.Context) error {
+func _CustomerService_List7_HTTP_Handler(srv CustomerServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

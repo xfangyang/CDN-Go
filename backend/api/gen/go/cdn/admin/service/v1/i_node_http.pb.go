@@ -49,7 +49,7 @@ func RegisterNodeServiceHTTPServer(s *http.Server, srv NodeServiceHTTPServer) {
 	r.POST("/api/admin/v1/nodes/{id}/actions", _NodeService_Action0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/nodes/{node_id}/operation", _NodeService_GetOperation0_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/nodes/{node_id}/operation/{operation_id}/resume", _NodeService_Resume0_HTTP_Handler(srv))
-	r.GET("/api/admin/v1/nodes", _NodeService_List21_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/nodes", _NodeService_List22_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/nodes/{id}", _NodeService_Get22_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/nodes/{id}", _NodeService_Update16_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/nodes/{node_id}/ips", _NodeService_AddIPs0_HTTP_Handler(srv))
@@ -129,7 +129,7 @@ func _NodeService_Resume0_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.
 	}
 }
 
-func _NodeService_List21_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
+func _NodeService_List22_HTTP_Handler(srv NodeServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

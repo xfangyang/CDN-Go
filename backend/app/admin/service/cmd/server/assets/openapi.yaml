@@ -990,6 +990,96 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminBalanceTxn'
+    /api/admin/v1/bans:
+        get:
+            tags:
+                - BanService
+            operationId: BanService_List
+            parameters:
+                - name: view
+                  in: query
+                  schema:
+                    enum:
+                        - BAN_VIEW_UNSPECIFIED
+                        - BAN_VIEW_CURRENT
+                        - BAN_VIEW_HISTORY
+                    type: string
+                    format: enum
+                - name: siteId
+                  in: query
+                  description: Filters; all optional. user_id is read by the admin portal only.
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: ip
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListBansResponse'
+    /api/admin/v1/bans/stats:
+        get:
+            tags:
+                - BanService
+            operationId: BanService_Stats
+            parameters:
+                - name: siteId
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: days
+                  in: query
+                  description: Days back, counting today; 1 to 30, default 7.
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BanStats'
+    /api/admin/v1/bans/unblock:
+        post:
+            tags:
+                - BanService
+            operationId: BanService_Unblock
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UnblockRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UnblockTask'
     /api/admin/v1/cache-tasks:
         get:
             tags:
@@ -13585,6 +13675,96 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListBalanceTxnsResponse'
+    /api/user/v1/bans:
+        get:
+            tags:
+                - MyBanService
+            operationId: MyBanService_List
+            parameters:
+                - name: view
+                  in: query
+                  schema:
+                    enum:
+                        - BAN_VIEW_UNSPECIFIED
+                        - BAN_VIEW_CURRENT
+                        - BAN_VIEW_HISTORY
+                    type: string
+                    format: enum
+                - name: siteId
+                  in: query
+                  description: Filters; all optional. user_id is read by the admin portal only.
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: ip
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListBansResponse'
+    /api/user/v1/bans/stats:
+        get:
+            tags:
+                - MyBanService
+            operationId: MyBanService_Stats
+            parameters:
+                - name: siteId
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: days
+                  in: query
+                  description: Days back, counting today; 1 to 30, default 7.
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BanStats'
+    /api/user/v1/bans/unblock:
+        post:
+            tags:
+                - MyBanService
+            operationId: MyBanService_Unblock
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UnblockRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UnblockTask'
     /api/user/v1/cache-tasks:
         get:
             tags:
@@ -17498,6 +17678,82 @@ components:
                 createdAt:
                     type: string
                     format: date-time
+        Ban:
+            type: object
+            properties:
+                id:
+                    type: string
+                siteId:
+                    type: string
+                siteDomain:
+                    type: string
+                    description: A domain of the site, for display.
+                userId:
+                    type: string
+                ip:
+                    type: string
+                    description: The address the client used.
+                network:
+                    type: string
+                    description: The address the ban covers.
+                reason:
+                    type: string
+                    description: CC, WAF or ACL_MANUAL.
+                ruleRef:
+                    type: string
+                nodeIds:
+                    type: array
+                    items:
+                        type: string
+                bannedAt:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    format: date-time
+                unbannedAt:
+                    type: string
+                    format: date-time
+                state:
+                    enum:
+                        - BAN_STATE_UNSPECIFIED
+                        - BAN_STATE_ACTIVE
+                        - BAN_STATE_EXPIRED
+                        - BAN_STATE_LIFTED
+                    type: string
+                    format: enum
+        BanDayCount:
+            type: object
+            properties:
+                date:
+                    type: string
+                    description: UTC date, YYYY-MM-DD.
+                count:
+                    type: string
+        BanReasonCount:
+            type: object
+            properties:
+                reason:
+                    type: string
+                count:
+                    type: string
+        BanStats:
+            type: object
+            properties:
+                current:
+                    type: string
+                total:
+                    type: string
+                distinctIps:
+                    type: string
+                reasons:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BanReasonCount'
+                days:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BanDayCount'
         BatchCreateLanguagesRequest:
             type: object
             properties:
@@ -20656,6 +20912,15 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/BalanceTxn'
+                total:
+                    type: string
+        ListBansResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Ban'
                 total:
                     type: string
         ListCacheTasksResponse:
@@ -26095,6 +26360,46 @@ components:
                     type: integer
                     format: uint32
             description: 趋势数据点
+        UnblockRequest:
+            type: object
+            properties:
+                kind:
+                    enum:
+                        - UNBLOCK_KIND_UNSPECIFIED
+                        - UNBLOCK_KIND_IP
+                        - UNBLOCK_KIND_SITE
+                    type: string
+                    format: enum
+                siteId:
+                    type: string
+                ip:
+                    type: string
+                    description: 'For UNBLOCK_KIND_IP: the address of a current ban.'
+        UnblockTask:
+            type: object
+            properties:
+                id:
+                    type: string
+                kind:
+                    enum:
+                        - UNBLOCK_KIND_UNSPECIFIED
+                        - UNBLOCK_KIND_IP
+                        - UNBLOCK_KIND_SITE
+                    type: string
+                    format: enum
+                siteId:
+                    type: string
+                ips:
+                    type: array
+                    items:
+                        type: string
+                nodeTotal:
+                    type: integer
+                    description: Nodes asked to lift the bans.
+                    format: uint32
+                createdAt:
+                    type: string
+                    format: date-time
         UpdateAccessKeyRequest:
             type: object
             properties:
@@ -27647,6 +27952,7 @@ tags:
     - name: AreaService
     - name: AuthenticationService
       description: 用户后台登录认证服务
+    - name: BanService
     - name: CacheTaskService
     - name: CcService
     - name: CdnAdminPortalService
@@ -27710,6 +28016,7 @@ tags:
     - name: MonitorSwitchLogService
     - name: MonitorTargetService
     - name: MyAclService
+    - name: MyBanService
     - name: MyCacheTaskService
     - name: MyCcService
     - name: MyCertificateService

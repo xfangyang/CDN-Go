@@ -33,12 +33,12 @@ type MyCacheTaskServiceHTTPServer interface {
 
 func RegisterMyCacheTaskServiceHTTPServer(s *http.Server, srv MyCacheTaskServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/user/v1/cache-tasks", _MyCacheTaskService_List2_HTTP_Handler(srv))
+	r.GET("/api/user/v1/cache-tasks", _MyCacheTaskService_List3_HTTP_Handler(srv))
 	r.POST("/api/user/v1/cache-tasks", _MyCacheTaskService_Create1_HTTP_Handler(srv))
 	r.GET("/api/user/v1/cache-tasks/quota", _MyCacheTaskService_Quota0_HTTP_Handler(srv))
 }
 
-func _MyCacheTaskService_List2_HTTP_Handler(srv MyCacheTaskServiceHTTPServer) func(ctx http.Context) error {
+func _MyCacheTaskService_List3_HTTP_Handler(srv MyCacheTaskServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

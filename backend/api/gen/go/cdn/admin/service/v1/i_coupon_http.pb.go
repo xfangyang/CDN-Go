@@ -41,7 +41,7 @@ type CouponServiceHTTPServer interface {
 
 func RegisterCouponServiceHTTPServer(s *http.Server, srv CouponServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/admin/v1/coupons", _CouponService_List5_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/coupons", _CouponService_List6_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/coupons/{id}", _CouponService_Get4_HTTP_Handler(srv))
 	r.POST("/api/admin/v1/coupons", _CouponService_Create5_HTTP_Handler(srv))
 	r.PUT("/api/admin/v1/coupons/{id}", _CouponService_Update4_HTTP_Handler(srv))
@@ -50,7 +50,7 @@ func RegisterCouponServiceHTTPServer(s *http.Server, srv CouponServiceHTTPServer
 	r.GET("/api/admin/v1/coupon-usages", _CouponService_ListUsages0_HTTP_Handler(srv))
 }
 
-func _CouponService_List5_HTTP_Handler(srv CouponServiceHTTPServer) func(ctx http.Context) error {
+func _CouponService_List6_HTTP_Handler(srv CouponServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v1.PagingRequest
 		if err := ctx.BindQuery(&in); err != nil {

@@ -56,6 +56,18 @@ func (f AclRuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AclRuleMutation", m)
 }
 
+// The ActiveBanFunc type is an adapter to allow the use of ordinary
+// function as ActiveBan mutator.
+type ActiveBanFunc func(context.Context, *ent.ActiveBanMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActiveBanFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActiveBanMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActiveBanMutation", m)
+}
+
 // The AnnouncementFunc type is an adapter to allow the use of ordinary
 // function as Announcement mutator.
 type AnnouncementFunc func(context.Context, *ent.AnnouncementMutation) (ent.Value, error)
@@ -1542,6 +1554,18 @@ func (f TrafficPackFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TrafficPackMutation", m)
+}
+
+// The UnblockTaskFunc type is an adapter to allow the use of ordinary
+// function as UnblockTask mutator.
+type UnblockTaskFunc func(context.Context, *ent.UnblockTaskMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UnblockTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UnblockTaskMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UnblockTaskMutation", m)
 }
 
 // The UpgradeBatchFunc type is an adapter to allow the use of ordinary

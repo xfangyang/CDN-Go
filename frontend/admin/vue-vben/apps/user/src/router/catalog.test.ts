@@ -4,7 +4,7 @@ import { userMenus, userPageCatalog, userPageMeta } from './catalog';
 
 it('m2-07 R-AUTH-08 accepts only exact registered user portal pages and permission points', () => {
   const items = userPageCatalog.map((item) => ({ ...item }));
-  expect(userMenus(items, 'user')).toHaveLength(20);
+  expect(userMenus(items, 'user')).toHaveLength(21);
   expect(userMenus(items, 'admin')).toEqual([]);
   expect(
     userMenus(
@@ -73,6 +73,12 @@ it('m5-09 lists package usage for the exact own-package read grant', () => {
 it('m6-08 lists the purge/preload page for its own view grant', () => {
   expect(userPageMeta('my-cache-tasks')).toMatchObject({
     permission: 'cdn:my-cache-task:view',
+  });
+});
+
+it('m7-07 lists the block log page for its own view grant', () => {
+  expect(userPageMeta('my-bans')).toMatchObject({
+    permission: 'cdn:my-ban:view',
   });
 });
 

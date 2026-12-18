@@ -46,4 +46,10 @@ export default [
     meta: userPageMeta('my-cache-tasks'),
     component: () => import('#/views/cache-tasks/index.vue'),
   },
+  {
+    path: 'bans',
+    name: 'UserBans',
+    meta: userPageMeta('my-bans'),
+    component: () => import('#/views/bans/index.vue'),
+  },
 ] satisfies RouteRecordRaw[];

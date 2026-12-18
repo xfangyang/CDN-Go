@@ -207,6 +207,30 @@ func (f AclRuleMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutatio
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.AclRuleMutation", m)
 }
 
+// The ActiveBanQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ActiveBanQueryRuleFunc func(context.Context, *ent.ActiveBanQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ActiveBanQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ActiveBanQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.ActiveBanQuery", q)
+}
+
+// The ActiveBanMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ActiveBanMutationRuleFunc func(context.Context, *ent.ActiveBanMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ActiveBanMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.ActiveBanMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.ActiveBanMutation", m)
+}
+
 // The AnnouncementQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type AnnouncementQueryRuleFunc func(context.Context, *ent.AnnouncementQuery) error
@@ -3183,6 +3207,30 @@ func (f TrafficPackMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mut
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.TrafficPackMutation", m)
 }
 
+// The UnblockTaskQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UnblockTaskQueryRuleFunc func(context.Context, *ent.UnblockTaskQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UnblockTaskQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UnblockTaskQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.UnblockTaskQuery", q)
+}
+
+// The UnblockTaskMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UnblockTaskMutationRuleFunc func(context.Context, *ent.UnblockTaskMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UnblockTaskMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.UnblockTaskMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UnblockTaskMutation", m)
+}
+
 // The UpgradeBatchQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UpgradeBatchQueryRuleFunc func(context.Context, *ent.UpgradeBatchQuery) error
@@ -3610,6 +3658,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.AclRuleQuery:
 		return q.Filter(), nil
+	case *ent.ActiveBanQuery:
+		return q.Filter(), nil
 	case *ent.AnnouncementQuery:
 		return q.Filter(), nil
 	case *ent.APIQuery:
@@ -3858,6 +3908,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.TrafficPackQuery:
 		return q.Filter(), nil
+	case *ent.UnblockTaskQuery:
+		return q.Filter(), nil
 	case *ent.UpgradeBatchQuery:
 		return q.Filter(), nil
 	case *ent.UpgradePackQuery:
@@ -3904,6 +3956,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.ACLMutation:
 		return m.Filter(), nil
 	case *ent.AclRuleMutation:
+		return m.Filter(), nil
+	case *ent.ActiveBanMutation:
 		return m.Filter(), nil
 	case *ent.AnnouncementMutation:
 		return m.Filter(), nil
@@ -4152,6 +4206,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.TenantMutation:
 		return m.Filter(), nil
 	case *ent.TrafficPackMutation:
+		return m.Filter(), nil
+	case *ent.UnblockTaskMutation:
 		return m.Filter(), nil
 	case *ent.UpgradeBatchMutation:
 		return m.Filter(), nil

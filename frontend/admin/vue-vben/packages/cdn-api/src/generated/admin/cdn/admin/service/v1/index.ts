@@ -692,6 +692,196 @@ export type cdnservicev1_UpdateAreaRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+export interface BanService {
+  List(
+    request: cdnservicev1_ListBansRequest,
+  ): Promise<cdnservicev1_ListBansResponse>;
+  Unblock(
+    request: cdnservicev1_UnblockRequest,
+  ): Promise<cdnservicev1_UnblockTask>;
+  Stats(
+    request: cdnservicev1_BanStatsRequest,
+  ): Promise<cdnservicev1_BanStats>;
+}
+
+export function createBanServiceClient(
+  transport: ClientTransport,
+): BanService {
+  return {
+    List(request) {
+      const path = `/api/admin/v1/bans`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.view) {
+        queryParams.push(
+          `view=${encodeURIComponent(request.view.toString())}`,
+        );
+      }
+      if (request.siteId) {
+        queryParams.push(
+          `siteId=${encodeURIComponent(request.siteId.toString())}`,
+        );
+      }
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      if (request.ip) {
+        queryParams.push(
+          `ip=${encodeURIComponent(request.ip.toString())}`,
+        );
+      }
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'BanService',
+        method: 'List',
+      }) as Promise<cdnservicev1_ListBansResponse>;
+    },
+    Unblock(request) {
+      const path = `/api/admin/v1/bans/unblock`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'BanService',
+        method: 'Unblock',
+      }) as Promise<cdnservicev1_UnblockTask>;
+    },
+    Stats(request) {
+      const path = `/api/admin/v1/bans/stats`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.siteId) {
+        queryParams.push(
+          `siteId=${encodeURIComponent(request.siteId.toString())}`,
+        );
+      }
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      if (request.days) {
+        queryParams.push(
+          `days=${encodeURIComponent(request.days.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'BanService',
+        method: 'Stats',
+      }) as Promise<cdnservicev1_BanStats>;
+    },
+  };
+}
+export type cdnservicev1_ListBansRequest = {
+  ip: string | undefined;
+  page: number | undefined;
+  pageSize: number | undefined;
+  // Filters; all optional. user_id is read by the admin portal only.
+  siteId: string | undefined;
+  userId: string | undefined;
+  view: cdnservicev1_BanView | undefined;
+};
+
+export type cdnservicev1_BanView =
+  // 当前拉黑: not expired and not lifted.
+  | 'BAN_VIEW_CURRENT'
+  // 历史拉黑: expired or lifted.
+  | 'BAN_VIEW_HISTORY'
+  | 'BAN_VIEW_UNSPECIFIED';
+export type cdnservicev1_ListBansResponse = {
+  items: cdnservicev1_Ban[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_Ban = {
+  bannedAt: undefined | wellKnownTimestamp;
+  expiresAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  // The address the client used.
+  ip: string | undefined;
+  // The address the ban covers.
+  network: string | undefined;
+  nodeIds: string[] | undefined;
+  // CC, WAF or ACL_MANUAL.
+  reason: string | undefined;
+  ruleRef: string | undefined;
+  // A domain of the site, for display.
+  siteDomain: string | undefined;
+  siteId: string | undefined;
+  state: cdnservicev1_BanState | undefined;
+  unbannedAt: undefined | wellKnownTimestamp;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_BanState =
+  | 'BAN_STATE_ACTIVE'
+  | 'BAN_STATE_EXPIRED'
+  | 'BAN_STATE_LIFTED'
+  | 'BAN_STATE_UNSPECIFIED';
+export type cdnservicev1_UnblockRequest = {
+  // For UNBLOCK_KIND_IP: the address of a current ban.
+  ip: string | undefined;
+  kind: cdnservicev1_UnblockKind | undefined;
+  siteId: string | undefined;
+};
+
+export type cdnservicev1_UnblockKind =
+  | 'UNBLOCK_KIND_IP'
+  | 'UNBLOCK_KIND_SITE'
+  | 'UNBLOCK_KIND_UNSPECIFIED';
+export type cdnservicev1_UnblockTask = {
+  createdAt: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  ips: string[] | undefined;
+  kind: cdnservicev1_UnblockKind | undefined;
+  // Nodes asked to lift the bans.
+  nodeTotal: number | undefined;
+  siteId: string | undefined;
+};
+
+export type cdnservicev1_BanStatsRequest = {
+  // Days back, counting today; 1 to 30, default 7.
+  days: number | undefined;
+  siteId: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_BanStats = {
+  current: string | undefined;
+  days: cdnservicev1_BanDayCount[] | undefined;
+  distinctIps: string | undefined;
+  reasons: cdnservicev1_BanReasonCount[] | undefined;
+  total: string | undefined;
+};
+
+export type cdnservicev1_BanReasonCount = {
+  count: string | undefined;
+  reason: string | undefined;
+};
+
+export type cdnservicev1_BanDayCount = {
+  count: string | undefined;
+  // UTC date, YYYY-MM-DD.
+  date: string | undefined;
+};
+
 export interface CacheTaskService {
   List(
     request: pagination_PagingRequest,
@@ -10402,6 +10592,7 @@ export class ApiClient {
   private _aclService?: AclService;
   private _announcementService?: AnnouncementService;
   private _areaService?: AreaService;
+  private _banService?: BanService;
   private _cacheTaskService?: CacheTaskService;
   private _ccService?: CcService;
   private _cdnAdminPortalService?: CdnAdminPortalService;
@@ -10467,6 +10658,10 @@ export class ApiClient {
 
   get areaService(): AreaService {
     return this._areaService ??= createAreaServiceClient(this._transport);
+  }
+
+  get banService(): BanService {
+    return this._banService ??= createBanServiceClient(this._transport);
   }
 
   get cacheTaskService(): CacheTaskService {
