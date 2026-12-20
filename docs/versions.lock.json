@@ -68,7 +68,7 @@
   },
   "locked_files": {
     ".github/workflows/check.yml": "752bd209bceea6c8b55bfc82eff8d300c455fe9e6fc596584eecbedabf65ddeb",
-    "Makefile": "b6caa2f9bc62926dac3d106416a4fe27ab3ca8f2b54ac633c9d7eb772628b267",
+    "Makefile": "cdae0895fedb258f3dcabfaf59644ce2493935bcf67912503570ed927b4d6d47",
     "agent/.golangci.yml": "42fca925af29bacd2c8b545b6a24d95a96f478bd674464aaec4e162e3f37eaf8",
     "agent/go.mod": "009f16052d2f9cbd131d8213fff669bde3f134116affc35afc762e1d89be000d",
     "agent/go.sum": "b8e2389fea6d9720f28a969e695f187b878b5b2ae436a438f2e44970d4c6877c",
