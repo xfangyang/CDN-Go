@@ -188,3 +188,4 @@
 | 2026-12-18 | C-04 | 完成。节点安装抽屉增加前置条件说明（与安装器预检一致：systemd、openssl、logrotate、ipset、iptables、ip6tables、glibc、Python、内存、80/443）；ACME 提示补充邮箱用途。 | `vitest` admin；`vue-tsc` | 纯展示文案 |
 | 2026-12-18 | C-05 | 完成。管理端“客户与系统”拆为 7 个业务分组（客户、套餐与计费、网站与证书、安全防护、线路与 DNS、节点与监控、系统与运维），页面地址仍为 /cdn/...；测试保证每个页面恰好在一个分组内、分组权限为子页面权限并集。 | `vitest run src/router`（admin）；`vue-tsc` | |
 | 2026-12-18 | C-06 | 完成。用户端 17+ 项顶栏改为左侧分组导航（概览、网站与证书、安全防护、套餐与流量、财务、公告与消息、账户设置）；概览页去掉“尚未接入”占位卡片，改为按菜单权限显示真实余额卡和套餐卡（读取失败如实提示）。 | `vitest run --dom`（user，106 项）；`vue-tsc` | 网络概览、趋势、TOP10 暂无数据来源，先隐藏，留待 M8 统计 |
+| 2026-12-20 | M7-11 修正 | 完成。CI 在 `check-versions` 阶段因 Makefile 哈希变更失败（M7-11 新增 `waf-eval` 目标）；已更新 `docs/versions.lock.json` 中 Makefile 的哈希。 | `./scripts/check-versions.sh`（本机仅 Node 版本与 CI 不同，锁定文件检查已通过） | 重新推送后的 CI 为完整 `make check-full`，结果待看 |
