@@ -1,0 +1,14 @@
+ip: 47.236.66.47
+priv: 172.31.192.1 172.17.0.1 
+8
+Mem:           15325        2429       11954          44        1260       12895
+/dev/vda3       100G   30G   66G  31% /
+ 23:02:50 up 2 min,  0 user,  load average: 1.79, 0.92, 0.36
+active
+active
+active
+active
+active
+cdn-s8-es Up About a minute
+cdn-s8-redis Up About a minute
+cdn-s8-postgres Up About a minute
