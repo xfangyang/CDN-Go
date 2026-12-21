@@ -1,0 +1,29 @@
+bundle: 19/runtime
+=== I 正常请求不被误杀
+PASS 正常 首页 | code=200
+PASS 正常 带参数 | code=200
+PASS 正常 含单引号的正常搜索词 | code=200
+PASS 正常 正常中文参数 | code=200
+=== J 攻击被拦截（白名单来源，只剩 WAF）
+PASS 拦截 SQL 注入 union select | code=403
+PASS 拦截 SQL 注入 or 1=1 | code=403
+PASS 拦截 XSS script 标签 | code=403
+PASS 拦截 XSS onerror | code=403
+PASS 拦截 文件包含 ../etc/passwd | code=403
+PASS 拦截 文件包含 php://input | code=403
+PASS 拦截 命令注入 ;cat /etc/passwd | code=403
+PASS 拦截 命令注入 $(id) | code=403
+PASS 拦截 Java 代码注入 Runtime.exec | code=403
+PASS 拦截 OGNL/表达式 #_memberAccess | code=403
+PASS 拦截 PHP 代码注入 eval( | code=403
+FAIL 拦截 PHP 反序列化 O:8: | code=200
+PASS 拦截 模板注入 {{7*7}} | code=403
+PASS 拦截 模板注入 ${7*7} | code=403
+=== K POST 与头部
+PASS POST 体内 SQL 注入被拦截 | code=403
+PASS Shellshock UA 被拦截 | code=403
+PASS Cookie 内 SQL 注入被拦截 | code=403
+PASS 上传 .php 文件被拦截 | code=403
+=== L 自动封禁（3 次拦截 / 60 秒）
+PASS 封禁后同来源正常请求也被拒绝 | attacks=['403', '403', '403', '403'] normal=403
+PASS 其他来源不受影响 | code=200
