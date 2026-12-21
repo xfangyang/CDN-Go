@@ -1,0 +1,16 @@
+--- DNS (resolvers: system, 223.5.5.5, 8.8.8.8)
+awm.pulsescdn.com via system: 84a82q70l2qf.pulsehighspeedcdn.com. 0wqt0dgqosq6.pulsehighspeedcdn.com. 47.84.77.145 
+awm.pulsescdn.com via @223.5.5.5: 84a82q70l2qf.pulsehighspeedcdn.com. 0wqt0dgqosq6.pulsehighspeedcdn.com. 47.84.77.145 
+awm.pulsescdn.com via @8.8.8.8: 84a82q70l2qf.pulsehighspeedcdn.com. 0wqt0dgqosq6.pulsehighspeedcdn.com. 47.84.77.145 
+--- firewall control
+/opt/cdn-go/edge/run/mh.sock
+srw-rw-rw- 1 root root 0 Dec 21 21:22 /opt/cdn-go/edge/run/mh.sock
+700 root:root
+{"bans":{}}
+http=200
+--- agent firewall log last 10 min
+0
+--- nginx location /firewall in conf
+66:        location = /firewall { content_by_lua_block { require('cdn.firewall_rpc').http() } }
+/usr/sbin/ipset
+/usr/sbin/nft
