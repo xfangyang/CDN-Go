@@ -1,0 +1,30 @@
+ExecStart=/opt/cdn-go/agent/bin/cdn-agent --edge-start --config /opt/cdn-go/agent/conf/agent.yaml
+bin=/opt/cdn-go/agent/bin/cdn-agent
+flag provided but not defined: -V
+Usage of cdn-agent:
+  -config string
+flag provided but not defined: -t
+Usage of cdn-agent:
+  -config string
+    	0600 Agent configuration file (default "/opt/cdn-go/agent/conf/agent.yaml")
+  -edge-start
+    	start the owned OpenResty master for systemd
+  -edge-stop
+    	stop the owned OpenResty master for systemd
+    lua_package_path '/opt/cdn-go/agent/bundles/22/runtime/lua/?.lua;/opt/cdn-go/edge/runtime/lualib/?.lua;/opt/cdn-go/edge/runtime/lualib/?/init.lua;;';
+    lua_package_cpath '/opt/cdn-go/edge/runtime/lualib/?.so;;';
+    lua_shared_dict cdn_policy 16777216;
+    lua_shared_dict cdn_metering 33554432;
+    lua_shared_dict cdn_conn 4194304;
+    lua_shared_dict cdn_health 1m;
+    # M7-02: CC counters (sliding windows and failed attempts); entries expire by themselves.
+    lua_shared_dict cdn_cc 20m;
+    # M7-04: new TLS handshakes per client and second, counted before a certificate is chosen.
+    lua_shared_dict cdn_tls 10m;
+    ssl_client_hello_by_lua_block { require('cdn.tls_guard').hello() }
+    lua_shared_dict cdn_l2 1m;
+    # M6-06: the Agent writes HTTP-01 responses here (ACME_HTTP_TOKEN). S8: next to the cache directory (never inside it: nginx's cache loader would unlink the tokens), because workers cannot enter the root-only Edge prefix.
+    map $host $cdn_acme_dir { default '/var/cache/cdn-go-data/acme'; }
+    # M7-02: image challenges prepared by the Agent (CAPTCHA, ROTATE, SLIDE, CLICK) are read from here.
+    map $host $cdn_cc_dir { default '/var/cache/cdn-go-data/cc'; }
+    init_by_lua_block {
