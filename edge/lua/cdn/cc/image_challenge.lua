@@ -1,5 +1,5 @@
 -- M7-02: the image challenges (验证码、旋转图片、滑动验证、点击验证). The pictures are
--- drawn ahead of time by the Agent (agent/internal/ccpool) into <cache_dir>/cc/<KIND>/;
+-- drawn ahead of time by the Agent (agent/internal/ccpool) into <cache_dir>-data/cc/<KIND>/;
 -- the node only picks one, shows its pictures and later checks the visitor's answer with
 -- the tolerance of the kind. The answer stays inside the signed token (sealed, see
 -- cdn.cc.challenge) and never reaches the page. / §9.12, R-CC-03

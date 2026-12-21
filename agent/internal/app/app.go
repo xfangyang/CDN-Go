@@ -11,6 +11,7 @@ import (
 	"cdn-go/agent/internal/metering"
 	"cdn-go/agent/internal/metrics"
 	"cdn-go/agent/internal/registration"
+	"cdn-go/agent/internal/render"
 	"cdn-go/agent/internal/spool"
 	"cdn-go/agent/internal/state"
 	"cdn-go/agent/internal/tasks"
@@ -258,7 +259,7 @@ func (a *App) Run(ctx context.Context) (err error) {
 	go func() { done <- meter.Run(groupCtx) }()
 	go func() { done <- a.esCredentials(groupCtx, c, store, engine.LogDirectory) }()
 	// M7-02: image challenges for CC rules, prepared under the cache directory.
-	go func() { done <- (&ccpool.Pool{}).Run(groupCtx, engine.CacheDirectory, 0, a.report) }()
+	go func() { done <- (&ccpool.Pool{}).Run(groupCtx, workerDataDirectory(engine), 0, a.report) }()
 	// M7-04: search engine crawlers named in the User-Agent are checked by DNS (R-CC-08).
 	go func() {
 		done <- (&crawlerverify.Worker{Node: crawlerverify.ControlNode{Control: &ipsetban.Control{Directory: filepath.Join(a.Config.EdgeRoot, "run")}},
@@ -285,6 +286,18 @@ func (a *App) Run(ctx context.Context) (err error) {
 	}
 	return errors.Join(err, other, third, fourth, fifth, sixth, seventh)
 }
+
+// workerDataDirectory reports where workers read the challenge pool and ACME tokens; it is empty
+// until the first configuration has been applied (the cache directory is not known before).
+func workerDataDirectory(engine *apply.Engine) func() string {
+	return func() string {
+		if dir := engine.CacheDirectory(); dir != "" {
+			return render.WorkerDataDirectory(dir)
+		}
+		return ""
+	}
+}
+
 func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.Engine, edgeVersion string, http3 bool, runtimeMeter *metering.LocalSource) error {
 	sample := a.Sample
 	if sample == nil {
@@ -382,7 +395,7 @@ func (a *App) poll(ctx context.Context, c *client.Client, store *state.Store, en
 					if task.Type == "UPGRADE_AGENT" {
 						err = a.upgradeTask(ctx, store, c, task)
 					} else {
-						err = (&tasks.Executor{CacheDir: engine.CacheDirectory, ACMEDir: filepath.Join(engine.CacheDirectory(), "acme"),
+						err = (&tasks.Executor{CacheDir: engine.CacheDirectory, ACMEDir: filepath.Join(workerDataDirectory(engine)(), "acme"),
 							Node: &ipsetban.Control{Directory: filepath.Join(a.Config.EdgeRoot, "run")}, Kernel: kernelRemover()}).Handle(ctx, store, c, task)
 					}
 					if err != nil {

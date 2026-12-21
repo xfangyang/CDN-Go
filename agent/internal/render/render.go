@@ -189,6 +189,11 @@ func EnsureLogDirectory(path string) error {
 			if err = os.Mkdir(current, 0711); err != nil {
 				return err
 			}
+			// The Agent service runs with UMask=0077, which turns 0711 into 0700; the OpenResty
+			// workers (another user) must still be able to enter the directory to reopen their logs.
+			if err = os.Chmod(current, 0711); err != nil {
+				return err
+			}
 			info, err = os.Lstat(current)
 			if err == nil {
 				if e := ownership.Record(current, true, true); e != nil {
@@ -198,6 +203,15 @@ func EnsureLogDirectory(path string) error {
 		}
 		if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !safeDirectoryMode(info) {
 			return fmt.Errorf("CONFIG_LOG_DIRECTORY_UNSAFE")
+		}
+		// 早期版本在 UMask=0077 下建出 0700 的日志目录，worker 进不去；只修复 root 自己的最终目录。
+		// Repairs the 0700 leaf an earlier version created under UMask=0077 (root-owned leaf only).
+		if current == path && info.Mode().Perm()&0001 == 0 {
+			if stat, ok := info.Sys().(*syscall.Stat_t); ok && stat.Uid == 0 {
+				if err = os.Chmod(current, 0711); err != nil {
+					return err
+				}
+			}
 		}
 	}
 	for _, name := range []string{"error.log", "access.json", "stream.json", "waf.json"} {
@@ -242,6 +256,10 @@ func EnsureCacheDirectory(path string) error {
 			if e = os.Mkdir(current, mode); e != nil {
 				return e
 			}
+			// UMask=0077 would otherwise leave a new parent at 0700 and workers could not reach the leaf.
+			if e = os.Chmod(current, mode); e != nil {
+				return e
+			}
 			if current == path && os.Geteuid() == 0 {
 				u, e := user.Lookup("nobody")
 				if e != nil {
@@ -268,6 +286,47 @@ func EnsureCacheDirectory(path string) error {
 		}
 		if e != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !safeDirectoryMode(info) {
 			return fmt.Errorf("CONFIG_CACHE_DIRECTORY_UNSAFE")
+		}
+	}
+	return nil
+}
+
+// WorkerDataDirectory is where the Agent leaves files that OpenResty workers only read: the image
+// challenge pool (cc/) and the HTTP-01 tokens (acme/). It is a sibling of the cache directory, never
+// inside it: nginx's cache loader treats every file under proxy_cache_path as a cache entry and
+// unlinks the ones that do not look like one (real-machine defect, M7-02).
+// 这些文件不能放在 nginx 缓存目录里，否则缓存加载进程会把它们当成无效缓存项删除。
+func WorkerDataDirectory(cacheDir string) string { return cacheDir + "-data" }
+
+// EnsureWorkerDataDirectory creates the worker data directory (0755, readable by workers) and removes
+// the pool and token directories earlier versions kept inside the cache directory.
+func EnsureWorkerDataDirectory(cacheDir string) error {
+	path := WorkerDataDirectory(cacheDir)
+	if !safePath(path) {
+		return fmt.Errorf("CONFIG_CACHE_DIRECTORY_INVALID")
+	}
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		if err = os.Mkdir(path, 0755); err != nil {
+			return err
+		}
+		// UMask=0077 would turn this into 0700.
+		if err = os.Chmod(path, 0755); err != nil {
+			return err
+		}
+		if info, err = os.Lstat(path); err == nil {
+			err = ownership.Record(path, true, true)
+		}
+	}
+	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !safeDirectoryMode(info) {
+		return fmt.Errorf("CONFIG_CACHE_DIRECTORY_UNSAFE")
+	}
+	for _, legacy := range []string{"cc", "acme"} {
+		old := filepath.Join(cacheDir, legacy)
+		if fi, e := os.Lstat(old); e == nil && fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 {
+			if e = os.RemoveAll(old); e != nil {
+				return e
+			}
 		}
 	}
 	return nil

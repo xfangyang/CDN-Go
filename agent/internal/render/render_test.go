@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -143,5 +144,130 @@ func TestS8WorkerTempPathsLiveInCacheDirectory(t *testing.T) {
 		if !strings.Contains(string(raw), want) {
 			t.Fatal("missing worker-accessible temp path", want)
 		}
+	}
+}
+
+// M7-02 真机缺陷：Agent 服务带 UMask=0077，建出的日志目录成了 0700，OpenResty 工作进程（nobody）
+// 进不去，重开日志失败。目录必须不受 umask 影响，并修复旧版本留下的 0700。
+// Real-machine defect: under UMask=0077 the log directory became 0700 and workers could not reopen logs.
+func TestM702LogDirectoryReachableByWorkersUnderRestrictiveUmask(t *testing.T) {
+	base, err := os.MkdirTemp(".", "logdir-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(base) })
+	abs, err := filepath.Abs(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := syscall.Umask(0o077)
+	defer syscall.Umask(old)
+
+	leaf := filepath.Join(abs, "var", "log", "cdn-go")
+	if err = EnsureLogDirectory(leaf); err != nil {
+		if strings.Contains(err.Error(), "UNSAFE") {
+			t.Skip("an ancestor of the working directory is group/world writable in this environment")
+		}
+		t.Fatal(err)
+	}
+	for _, dir := range []string{filepath.Join(abs, "var"), filepath.Join(abs, "var", "log"), leaf} {
+		info, e := os.Stat(dir)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if info.Mode().Perm()&0o001 == 0 {
+			t.Fatalf("%s is %o: a worker running as another user cannot enter it", dir, info.Mode().Perm())
+		}
+	}
+
+	// A leaf left at 0700 by an earlier version is repaired on the next run (root-owned only).
+	if os.Geteuid() == 0 {
+		if err = os.Chmod(leaf, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err = EnsureLogDirectory(leaf); err != nil {
+			t.Fatal(err)
+		}
+		if info, _ := os.Stat(leaf); info.Mode().Perm()&0o001 == 0 {
+			t.Fatalf("leaf not repaired: %o", info.Mode().Perm())
+		}
+	}
+}
+
+// M7-02: new cache parents are traversable under UMask=0077; only the cache leaf stays private.
+func TestM702CacheParentsTraversableUnderRestrictiveUmask(t *testing.T) {
+	base, err := os.MkdirTemp(".", "cachedir-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(base) })
+	abs, err := filepath.Abs(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := syscall.Umask(0o077)
+	defer syscall.Umask(old)
+	leaf := filepath.Join(abs, "var", "cache", "cdn-go")
+	if err = EnsureCacheDirectory(leaf); err != nil {
+		if strings.Contains(err.Error(), "UNSAFE") {
+			t.Skip("an ancestor of the working directory is group/world writable in this environment")
+		}
+		t.Fatal(err)
+	}
+	for _, dir := range []string{filepath.Join(abs, "var"), filepath.Join(abs, "var", "cache")} {
+		if info, e := os.Stat(dir); e != nil || info.Mode().Perm()&0o001 == 0 {
+			t.Fatalf("%s must be traversable by workers (err=%v)", dir, e)
+		}
+	}
+	if info, e := os.Stat(leaf); e != nil || info.Mode().Perm() != 0o700 {
+		t.Fatalf("cache leaf must stay private: %v %v", info, e)
+	}
+}
+
+// M7-02 真机缺陷：题库与 ACME 令牌放在 nginx 缓存目录里，会被缓存加载进程当作无效缓存项删除。
+// 它们必须在缓存目录之外，旧目录在升级后被清理。
+// Real-machine defect: the pool and ACME tokens must live outside proxy_cache_path.
+func TestM702WorkerDataLivesOutsideCacheDirectoryAndLegacyIsRemoved(t *testing.T) {
+	base, err := os.MkdirTemp(".", "workerdata-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(base) })
+	abs, err := filepath.Abs(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cache := filepath.Join(abs, "cdn-go")
+	data := WorkerDataDirectory(cache)
+	if strings.HasPrefix(data+"/", cache+"/") {
+		t.Fatalf("%s is inside the cache directory %s", data, cache)
+	}
+	for _, legacy := range []string{"cc/SLIDE", "acme"} {
+		if err = os.MkdirAll(filepath.Join(cache, legacy), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(filepath.Join(cache, legacy, "0123456789abcdef.json"), []byte("{}"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := syscall.Umask(0o077)
+	defer syscall.Umask(old)
+	if err = EnsureWorkerDataDirectory(cache); err != nil {
+		if strings.Contains(err.Error(), "UNSAFE") {
+			t.Skip("an ancestor of the working directory is group/world writable in this environment")
+		}
+		t.Fatal(err)
+	}
+	if info, e := os.Stat(data); e != nil || info.Mode().Perm() != 0o755 {
+		t.Fatalf("worker data directory must be 0755 under UMask=0077: %v %v", info, e)
+	}
+	for _, legacy := range []string{"cc", "acme"} {
+		if _, e := os.Lstat(filepath.Join(cache, legacy)); !os.IsNotExist(e) {
+			t.Fatalf("legacy %s directory still inside the cache directory (err=%v)", legacy, e)
+		}
+	}
+	// Repeating is harmless.
+	if err = EnsureWorkerDataDirectory(cache); err != nil {
+		t.Fatal(err)
 	}
 }

@@ -73,6 +73,9 @@ func (o OpenResty) Test(ctx context.Context, dir string, s nginxsetting.Settings
 	if err := render.EnsureCacheDirectory(cacheDir); err != nil {
 		return err
 	}
+	if err := render.EnsureWorkerDataDirectory(cacheDir); err != nil {
+		return err
+	}
 	if err := prepareRuntimePrefix(dir); err != nil {
 		return err
 	}

@@ -33,7 +33,7 @@ func TestRCERT03RenderACMEChallenge(t *testing.T) {
 			t.Fatalf("%s lacks the ACME location", name)
 		}
 	}
-	if !strings.Contains(read("conf/nginx.conf"), "map $host $cdn_acme_dir { default '/var/cache/cdn-go/acme'; }") {
+	if !strings.Contains(read("conf/nginx.conf"), "map $host $cdn_acme_dir { default '/var/cache/cdn-go-data/acme'; }") {
 		t.Fatal("nginx.conf lacks the ACME directory")
 	}
 }
@@ -52,7 +52,7 @@ func TestM702RenderCCDictionaryAndPoolDirectory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"lua_shared_dict cdn_cc 20m;", "map $host $cdn_cc_dir { default '/var/cache/cdn-go/cc'; }"} {
+	for _, want := range []string{"lua_shared_dict cdn_cc 20m;", "map $host $cdn_cc_dir { default '/var/cache/cdn-go-data/cc'; }"} {
 		if !strings.Contains(string(raw), want) {
 			t.Fatalf("nginx.conf lacks %q", want)
 		}
