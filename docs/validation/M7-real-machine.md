@@ -9,6 +9,8 @@
 - 修复管理端与用户端站点编辑页「WAF 防护」页签空白：文案 `||` 被 vue-i18n 当复数分隔符。新增 `packages/locales/src/message-syntax.test.ts`（旧文案上失败，新文案通过）。已重建部署，管理端 WAF 页签恢复正常。
 - 修复：在 DNS 核对页点一次「确认覆盖」后，`cdn_dns_reconcile_action` 有了数据，这张表不在节点引用检查的已知表里，导致线路分组列表与套餐保存一律返回 503（`NODE_LIFECYCLE_ADAPTER_UNAVAILABLE`）。已把它加入已知表（审批记录不含节点或线路引用），新增 `TestM702ReconcileActionRowDoesNotBlockReferenceGuards`（旧代码失败、新代码通过）。
 
+- 修复：防火墙控制通道在队列为空时，cjson 把空表编码成 `{}`，Agent 按数组读取失败，每次空闲轮询都报 `FIREWALL_CONTROL_RESPONSE_INVALID`（有封禁事件时是数组，封禁本身没丢；本机单测用的 dkjson 编码成 `[]`，所以一直测不出）。边缘端空结果显式标为数组，Agent 端也容忍 `{}`；新增 `TestM707EmptyListsFromCjsonAreNotInvalidResponses`（旧代码失败）和 `firewall_rpc_empty_spec.lua`（本机无 Lua，由 CI 运行）。
+
 ## 通过项（节点本机请求）
 HTTPS/HTTP2、HTTP/1.1、TLS 1.2/1.3；HTTP→HTTPS 行为；缓存 MISS→HIT、`If-Modified-Since` 304、源站 404 透传；回源改到新 IP 生效。CC：JS、5 秒盾、简单点击、简单滑动四类挑战提交后放行且仅对本来源生效；错误答案、5 秒盾提前提交、令牌换来源均被拒；验证码/旋转/滑动/点击四类图片挑战页出图、验证码错误答案被拒；例外规则 ALLOW/BLOCK、白名单 IP、黑名单 IP；默认组「宽松」下同一路径第 61 次、总请求第 201 次触发挑战，不解题连续失败被拉黑。
 

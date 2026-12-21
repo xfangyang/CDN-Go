@@ -33,10 +33,28 @@ type Event struct {
 type Control struct{ Directory string }
 
 type result struct {
-	Error    string            `json:"error"`
-	Bans     []Event           `json:"bans"`
-	Unbanned bool              `json:"unbanned"`
-	Crawlers []CrawlerQuestion `json:"crawlers"`
+	Error    string                    `json:"error"`
+	Bans     jsonList[Event]           `json:"bans"`
+	Unbanned bool                      `json:"unbanned"`
+	Crawlers jsonList[CrawlerQuestion] `json:"crawlers"`
+}
+
+// jsonList reads a JSON array, and also the `{}` that an empty Lua table becomes in cjson: an older
+// edge bundle answers an idle poll that way, and the Agent must not call that an invalid response.
+type jsonList[T any] []T
+
+func (l *jsonList[T]) UnmarshalJSON(data []byte) error {
+	trimmed := bytes.TrimSpace(data)
+	if bytes.Equal(trimmed, []byte("{}")) || bytes.Equal(trimmed, []byte("null")) {
+		*l = nil
+		return nil
+	}
+	var items []T
+	if err := json.Unmarshal(trimmed, &items); err != nil {
+		return err
+	}
+	*l = items
+	return nil
 }
 
 func (c *Control) call(ctx context.Context, request map[string]any) (res result, err error) {
@@ -97,7 +115,7 @@ func (c *Control) call(ctx context.Context, request map[string]any) (res result,
 // DrainBans takes the queued bans off the node.
 func (c *Control) DrainBans(ctx context.Context, limit int) ([]Event, error) {
 	res, err := c.call(ctx, map[string]any{"operation": "drain_bans", "limit": limit})
-	return res.Bans, err
+	return []Event(res.Bans), err
 }
 
 // Unban lifts a ban on the node's own table.
@@ -115,7 +133,7 @@ type CrawlerQuestion struct {
 // DrainCrawlers takes the waiting crawler questions off the node. / R-CC-08
 func (c *Control) DrainCrawlers(ctx context.Context, limit int) ([]CrawlerQuestion, error) {
 	res, err := c.call(ctx, map[string]any{"operation": "drain_crawlers", "limit": limit})
-	return res.Crawlers, err
+	return []CrawlerQuestion(res.Crawlers), err
 }
 
 // CrawlerResult hands the node the answer for one address; the node keeps it for 24 hours.
