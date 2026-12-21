@@ -208,8 +208,14 @@ func (r *WafRepo) List(ctx context.Context, ownerScope uint32, req *pb.ListWafLi
 	if owner != 0 {
 		out.Limit = biz.WAFMaxLibraries
 	}
+	used, err := r.usedCounts(ctx, c, ids)
+	if err != nil {
+		return nil, err
+	}
 	for _, row := range rows {
-		out.Items = append(out.Items, wafDTO(row, nil, counts[row.ID], ownerScope))
+		item := wafDTO(row, nil, counts[row.ID], ownerScope)
+		item.UsedBySites = used[row.ID]
+		out.Items = append(out.Items, item)
 	}
 	return out, nil
 }
@@ -227,7 +233,13 @@ func (r *WafRepo) Get(ctx context.Context, ownerScope uint32, id uint64) (*pb.Wa
 	if err != nil {
 		return nil, err
 	}
-	return wafDTO(row, rules, len(rules), ownerScope), nil
+	out := wafDTO(row, rules, len(rules), ownerScope)
+	used, err := r.usedBySites(ctx, r.node.client, id)
+	if err != nil {
+		return nil, err
+	}
+	out.UsedBySites = uint64(used)
+	return out, nil
 }
 
 type wafInput struct {
@@ -372,8 +384,11 @@ func (r *WafRepo) Update(ctx context.Context, ownerScope uint32, req *pb.UpdateW
 			if _, err = tx.WafRule.Delete().Where(wafrule.LibraryIDEQ(row.ID)).Exec(ctx); err != nil {
 				return err
 			}
-			if err = wafWriteRules(ctx, tx, row.ID, in.rules, biz.WAFSourceManual); err != nil {
-				return err
+			if row.SubscriptionURL == "" {
+				// Cancelling a subscription leaves the library empty; the rules sent with the request are the old synced ones.
+				if err = wafWriteRules(ctx, tx, row.ID, in.rules, biz.WAFSourceManual); err != nil {
+					return err
+				}
 			}
 		}
 		if row, err = update.Save(ctx); err != nil {
@@ -432,6 +447,22 @@ func selectingSiteIDs(ctx context.Context, c *ent.Client, libraryID uint64) ([]u
 // usedBySites counts the live sites selecting a library; a removed site keeps no claim on it.
 func (r *WafRepo) usedBySites(ctx context.Context, c *ent.Client, id uint64) (int, error) {
 	return c.SiteWafLibrary.Query().Where(sitewaflibrary.LibraryIDEQ(id), sitewaflibrary.HasSiteWith(site.DeletedAtIsNil())).Count(ctx)
+}
+
+// usedCounts counts the live sites selecting each library in one query. / R-WAF-01
+func (r *WafRepo) usedCounts(ctx context.Context, c *ent.Client, ids []uint64) (map[uint64]uint64, error) {
+	out := map[uint64]uint64{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := c.SiteWafLibrary.Query().Where(sitewaflibrary.LibraryIDIn(ids...), sitewaflibrary.HasSiteWith(site.DeletedAtIsNil())).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		out[row.LibraryID]++
+	}
+	return out, nil
 }
 
 func (r *WafRepo) Delete(ctx context.Context, ownerScope uint32, id uint64) error {

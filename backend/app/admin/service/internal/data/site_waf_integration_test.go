@@ -3,6 +3,8 @@
 package data
 
 import (
+	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"strconv"
 	"testing"
@@ -140,6 +142,7 @@ func TestM710PostgresSiteWAFReachesNodes(t *testing.T) {
 		require.NoError(t, err)
 		b, required, err := configs.snapshotInputs(f.ctx, f.c, row, configbundle.Keys{})
 		require.NoError(t, err)
+		b.Keys = configbundle.Keys{Day: "2026-12-13", Current: base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{0x55}, 32))} // Test-only key.
 		require.NoError(t, b.Validate())
 		return b, required
 	}

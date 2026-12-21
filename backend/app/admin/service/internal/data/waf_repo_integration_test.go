@@ -85,6 +85,7 @@ func TestRWAF01PostgresOwnership(t *testing.T) {
 	require.Equal(t, "WAF_SYSTEM_READONLY", s2Reason(t, err))
 	require.Equal(t, "WAF_SYSTEM_READONLY", s2Reason(t, repo.Delete(f.ctx, m506Customer, global.Id)))
 
+	require.NoError(t, repo.EnsureBuiltin(f.ctx), "the preset library is seeded at start-up")
 	list, err := repo.List(f.ctx, m506Customer, &pb.ListWafLibrariesRequest{})
 	require.NoError(t, err)
 	var names []string
