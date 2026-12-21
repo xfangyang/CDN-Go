@@ -1,0 +1,42 @@
+--- cached HIT, range
+HTTP/2 200 
+date: Mon, 21 Dec 2026 14:44:11 GMT
+content-type: text/html
+content-length: 25
+last-modified: Wed, 16 Dec 2026 16:43:16 GMT
+cache-control: public, max-age=60
+server: cdn-go
+via: L1:1
+x-cache-status: HIT from L1:1
+
+<html>S9 origin B</html>
+--- plain HEAD
+HTTP/2 200 
+date: Mon, 21 Dec 2026 14:44:11 GMT
+content-type: text/html
+content-length: 25
+last-modified: Wed, 16 Dec 2026 16:43:16 GMT
+cache-control: public, max-age=60
+server: cdn-go
+via: L1:1
+x-cache-status: HIT from L1:1
+
+--- origin direct range
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.3
+Date: Mon, 21 Dec 2026 14:44:11 GMT
+Content-type: text/html
+Content-Length: 25
+Last-Modified: Wed, 16 Dec 2026 16:43:16 GMT
+Cache-Control: public, max-age=60
+
+<html>S9 origin B</html>
+--- conf grep
+/opt/cdn-go/agent/bundles/17/runtime/conf/nginx.conf:10:    gzip_comp_level 1;
+/opt/cdn-go/agent/bundles/17/runtime/conf/nginx.conf:11:    gzip_http_version 1.1;
+/opt/cdn-go/agent/bundles/17/runtime/conf/nginx.conf:12:    gzip_min_length 20;
+/opt/cdn-go/agent/bundles/17/runtime/conf/nginx.conf:13:    gzip_vary off;
+/opt/cdn-go/agent/bundles/17/runtime/conf/nginx.conf:15:    proxy_request_buffering on;
+/opt/cdn-go/agent/bundles/17/runtime/conf/nginx.conf:16:    proxy_buffering on;
+/opt/cdn-go/agent/bundles/17/runtime/conf/nginx.conf:22:    proxy_http_version 1.1;
+done
