@@ -1,0 +1,13 @@
+before:
+/dev/vda3        40G   37G  734M  99% /
+11G	/root/.cache
+9.9G	/root/.cache/go-build
+464M	/root/.cache/pnpm
+39M	/root/.cache/node
+after:
+/dev/vda3        40G   27G   11G  71% /
+502M	/root/.cache
+464M	/root/.cache/pnpm
+39M	/root/.cache/node
+12K	/root/.cache/go-build
+--- done
