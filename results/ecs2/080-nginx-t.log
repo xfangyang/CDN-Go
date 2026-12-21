@@ -1,0 +1,24 @@
+bin=
+{"version":22,"sha256":"eed5ea955d4931e347d94f3a93c67a26c3ee40b30ac1d658fb8a5519343efa81","http_page":"\u003c!doctype html\u003e\u003chtml lang=\"zh-CN\"\u003e\u003cmeta charset=\"utf-8\"\u003e\u003ctitle\u003e域名未配置\u003c/title\u003e\u003cbody\u003e\u003ch1\u003e域名未配置\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e\n","http":"127.0.0.1:80","https":"127.0.0.1:443"}
+/opt/cdn-go/agent/bundles/22/runtime:
+client_body_temp
+conf
+fastcgi_temp
+logs
+lua
+pages
+policy
+proxy_temp
+scgi_temp
+uwsgi_temp
+
+/opt/cdn-go/agent/bundles/22/runtime/conf:
+certs
+default-http.conf
+default-https.conf
+hooks
+http-logging.conf
+nginx.conf
+sites
+/opt/cdn-relay/run/080-nginx-t.sh: 4: -t: not found
+/opt/cdn-go/agent/bundles/22/runtime/conf/nginx.conf:50:    ssl_client_hello_by_lua_block { require('cdn.tls_guard').hello() }
