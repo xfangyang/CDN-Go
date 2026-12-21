@@ -1,0 +1,29 @@
+Tue Dec 22 12:13:32 AM CST 2026
+/opt/cdn-go/agent/bundles/21/runtime
+/opt/cdn-go/agent/bundles/22:
+total 28
+drwx------  3 root root 4096 Dec 22 00:04 .
+drwx------  7 root root 4096 Dec 22 00:04 ..
+-rw-------  1 root root 5539 Dec 22 00:04 bundle.gz
+-rw-------  1 root root  225 Dec 22 00:04 metadata.json
+-rw-------  1 root root  387 Dec 22 00:04 plan.json
+drwx------ 12 root root 4096 Dec 22 00:04 runtime
+
+/opt/cdn-go/agent/bundles/22/runtime:
+total 48
+drwx------ 12 root root 4096 Dec 22 00:04 .
+Dec 21 23:51:57 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:51:57 Agent operation failed: Post "https://172.31.192.1:18443/agent/v1/heartbeat": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 21 23:52:09 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:52:09 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 21 23:52:10 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:52:10 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 21 23:52:11 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:52:11 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 21 23:52:12 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:52:12 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 21 23:52:12 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:52:12 Agent operation failed: Post "https://172.31.192.1:18443/agent/v1/heartbeat": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 21 23:52:13 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:52:13 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18443: connect: connection refused
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopping cdn-agent.service - CDN Go node agent...
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Deactivated successfully.
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopped cdn-agent.service - CDN Go node agent.
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Consumed 3min 26.653s CPU time, 26.0M memory peak, 0B memory swap peak.
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: Started cdn-agent.service - CDN Go node agent.
+Dec 22 00:04:25 iZt4nii02z9tkgqhtnibckZ cdn-agent[42986]: 2026/12/22 00:04:25 Agent operation failed: CONFIG_SYNTAX_FAILED: emerg; output_bytes=139; output_sha256=72a2ccc2bf920484b2aeb419b0dbc4d9029a501f4fd300d4fc7988ad967498f6
+---
+/opt/cdn-relay/run/079-why22.sh: 3: /opt/cdn-go/edge/bin/openresty: not found
