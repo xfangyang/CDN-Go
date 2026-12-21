@@ -1,0 +1,13 @@
+bundle: /opt/cdn-go/agent/bundles/26/runtime -> /opt/cdn-go/agent/bundles/26/runtime
+/opt/cdn-go/edge/current/conf/default-https.conf:1
+/opt/cdn-go/edge/current/conf/nginx.conf:0
+0
+PASS 低于限制：5 次握手放行 | ['404', '404', '404', '404', '404']
+60 handshakes in 1.25s: passed(404)=35 dropped(000)=0 other=['403', '503']
+FAIL 超过限制：握手被丢弃
+FAIL 每秒通过数不超过限制 | ok=35
+FAIL 其他来源不受影响
+FAIL 下一秒同来源恢复
+real-site check (SNI hit, below limit):
+503
+67
