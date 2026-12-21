@@ -1,0 +1,3 @@
+dsn var: 
+/opt/cdn-relay/run/151-oldip-scan.sh: 7: psql: not found
+done
