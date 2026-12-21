@@ -1,0 +1,6 @@
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+active
+active
+/dev/vda3       100G   30G   66G  31% /
+DEPLOYFE_DONE
