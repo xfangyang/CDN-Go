@@ -1,0 +1,29 @@
+local admin code=200
+public admin code=000
+Dec 21 21:57:13 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]:   Version: 1.0.0
+Dec 21 21:57:13 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]:   AppId: admin-service
+Dec 21 21:57:13 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]:   InstanceId: cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckj0ef76jvfhsifur3g
+Dec 21 21:57:13 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: DEBUG msg=config loaded: fixture.yaml format: yaml
+Dec 21 21:57:33 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: time=2026-12-21T21:57:33.808+08:00 level=INFO msg="reloaded authorization policies for 5 roles" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4ni
+Dec 21 21:58:28 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: 2026/12/21 21:58:28 http: TLS handshake error from 185.247.137.203:41647: tls: client offered only unsupported versions: [302 301]
+Dec 21 21:58:29 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: 2026/12/21 21:58:29 http: TLS handshake error from 195.96.139.209:42657: read tcp 172.31.192.1:443->195.96.139.209:42657: read: connection reset by peer
+Dec 21 21:59:02 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: 2026/12/21 21:59:02 http: TLS handshake error from 195.96.139.192:52587: read tcp 172.31.192.1:443->195.96.139.192:52587: read: connection reset by peer
+Dec 21 21:59:03 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: 2026/12/21 21:59:03 http: TLS handshake error from 185.247.137.216:36571: read tcp 172.31.192.1:443->185.247.137.216:36571: read: connection reset by peer
+Dec 21 21:59:35 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: 2026/12/21 21:59:35 http: TLS handshake error from 195.96.139.185:43679: EOF
+Dec 21 22:00:09 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: 2026/12/21 22:00:09 http: TLS handshake error from 87.236.176.182:33685: tls: no cipher suite supported by both client and server; client offered: [16 33 67 c09e c0a2 9e 3
+Dec 21 22:00:42 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: 2026/12/21 22:00:42 http: TLS handshake error from 87.236.176.216:35619: read tcp 172.31.192.1:443->87.236.176.216:35619: read: connection reset by peer
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ systemd[1]: Stopping cdn-s8-master-api.service - CDN-Go S8 TEST ONLY master api...
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: time=2026-12-21T22:03:52.183+08:00 level=INFO msg="[sse] server stopping..." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@d
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ cdn-master[32372]: time=2026-12-21T22:03:52.183+08:00 level=INFO msg="[sse] server stopped." service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckj
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Deactivated successfully.
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ systemd[1]: Stopped cdn-s8-master-api.service - CDN-Go S8 TEST ONLY master api.
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Consumed 5.360s CPU time.
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ systemd[1]: Started cdn-s8-master-api.service - CDN-Go S8 TEST ONLY master api.
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ cdn-master[36850]: [2026-12-21T22:03:52+08:00] CdnGo AdminService (pid:36850@iZt4nii02z9tkgqhtnibclZ)
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ cdn-master[36850]:   Version: 1.0.0
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ cdn-master[36850]:   AppId: admin-service
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ cdn-master[36850]:   InstanceId: cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckj3i776jv0it27cu1g
+Dec 21 22:03:52 iZt4nii02z9tkgqhtnibclZ cdn-master[36850]: DEBUG msg=config loaded: fixture.yaml format: yaml
+Dec 21 22:04:06 iZt4nii02z9tkgqhtnibclZ cdn-master[36850]: time=2026-12-21T22:04:06.055+08:00 level=INFO msg="reloaded authorization policies for 5 roles" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4ni
+LISTEN 0      4096               *:443              *:*     (("cdn-master",pid=36850,fd=11))                
+done
