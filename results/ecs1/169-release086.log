@@ -1,0 +1,16 @@
+c1c35931 M7-07: 防火墙控制通道空队列不再被 Agent 判为无效响应（cjson 把空表编码成 {}）
+0.8.6
+release 0.8.6 added
+active
+active
+active
+0.8.0
+0.8.1
+0.8.2
+0.8.3
+0.8.4
+0.8.5
+0.8.6
+catalog.json
+release-public.pem
+RELEASE086_DONE
