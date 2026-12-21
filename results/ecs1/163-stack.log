@@ -1,0 +1,11 @@
+"error: code = 503 reason = NODE_LIFECYCLE_ADAPTER_UNAVAILABLE message = Node lifecycle action rejected metadata = map[] cause = <nil>" latency=0.177582377
+
+--- node_ip vs member
+ERROR:  column "address" does not exist
+LINE 1: select id,node_id,address from cdn_node_ip
+                          ^
+ id | node_ip_id | ip_snapshot  | enabled 
+----+------------+--------------+---------
+  1 |          0 | 47.84.77.145 | t
+(1 row)
+
