@@ -1,0 +1,16 @@
+Dec 21 23:01:44 iZt4nii02z9tkgqhtnibclZ cdn-master[2179]: 2026/12/21 23:01:44 http: TLS handshake error from 104.165.164.176:47339: EOF
+Dec 21 23:06:54 iZt4nii02z9tkgqhtnibclZ systemd[1]: Stopping cdn-s8-master-api.service - CDN-Go S8 TEST ONLY master api...
+Dec 21 23:07:19 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Deactivated successfully.
+Dec 21 23:07:19 iZt4nii02z9tkgqhtnibclZ systemd[1]: Stopped cdn-s8-master-api.service - CDN-Go S8 TEST ONLY master api.
+Dec 21 23:07:19 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Consumed 7.991s CPU time.
+Dec 21 23:07:19 iZt4nii02z9tkgqhtnibclZ systemd[1]: Started cdn-s8-master-api.service - CDN-Go S8 TEST ONLY master api.
+Dec 21 23:07:20 iZt4nii02z9tkgqhtnibclZ cdn-master[4979]: [2026-12-21T23:07:20+08:00] CdnGo AdminService (pid:4979@iZt4nii02z9tkgqhtnibclZ)
+Dec 21 23:07:20 iZt4nii02z9tkgqhtnibclZ cdn-master[4979]:   Version: 1.0.0
+Dec 21 23:07:20 iZt4nii02z9tkgqhtnibclZ cdn-master[4979]:   AppId: admin-service
+Dec 21 23:07:20 iZt4nii02z9tkgqhtnibclZ cdn-master[4979]:   InstanceId: cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckk1a776jv9btft9g70
+Dec 21 23:07:20 iZt4nii02z9tkgqhtnibclZ cdn-master[4979]: DEBUG msg=config loaded: fixture.yaml format: yaml
+Dec 21 23:08:07 iZt4nii02z9tkgqhtnibclZ cdn-master[4979]: time=2026-12-21T23:08:07.378+08:00 level=ERROR msg="" kind=server component=http operation=/cdn.admin.service.v1.SiteService/Update args="id:1 data:{id:1 user_id:2 user_package_id:1 group_id:1 domains:\"awm.pulsescdn.com\" http_enabled:true http_ports:80 https_enabled:true https_ports:443 certificate_id:1 origin:{servers:{address:\"47.236.6
+Dec 21 23:08:43 iZt4nii02z9tkgqhtnibclZ cdn-master[4979]: time=2026-12-21T23:08:43.940+08:00 level=ERROR msg="" kind=server component=http operation=/cdn.admin.service.v1.LineGroupService/List args="no_paging:true order_by:\"[\\\"name\\\",\\\"id\\\"]\"" code=503 reason=NODE_LIFECYCLE_ADAPTER_UNAVAILABLE stack="error: code = 503 reason = NODE_LIFECYCLE_ADAPTER_UNAVAILABLE message = Node lifecycle a
+Dec 21 23:08:56 iZt4nii02z9tkgqhtnibclZ cdn-master[4979]: time=2026-12-21T23:08:56.996+08:00 level=ERROR msg="" kind=server component=http operation=/cdn.admin.service.v1.PackagePlanService/Update args="id:1 data:{waf:true} update_mask:{paths:\"waf\"} revision:2" code=503 reason=NODE_LIFECYCLE_ADAPTER_UNAVAILABLE stack="error: code = 503 reason = NODE_LIFECYCLE_ADAPTER_UNAVAILABLE message = Node l
+--- line-groups via local
+done
