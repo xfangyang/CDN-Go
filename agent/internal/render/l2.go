@@ -64,6 +64,9 @@ type httpSiteData struct {
 	// QUICListens are "address quic [reuseport]" for HTTP/3; reuseport goes
 	// on the first site per address, as Nginx allows it once. / M6-03 A3
 	QUICListens []string
+	// TLSGuard puts the ClientHello callback into this server: OpenResty runs the callback of the
+	// server picked by SNI and drops the handshake when that server has none. / M7-04
+	TLSGuard bool
 	// Origin timeouts (0: Nginx default), keepalive and origin TLS; visitor
 	// TLS protocols and ciphers. / M6-03 A3
 	ConnectTimeout, ReadTimeout      int
@@ -181,6 +184,7 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 				rejectPorts[port] = true
 			}
 		}
+		value.TLSGuard = data.TLSGuard && len(value.HTTPSAddresses) > 0
 		ports := []int{site.Origin.HTTPPort, site.Origin.HTTPSPort}
 		if site.Origin.Protocol == "FOLLOW_SCHEME_PORT" {
 			ports = append(ports, site.HTTPPorts...)
@@ -208,8 +212,12 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 	slices.Sort(ports)
 	if len(ports) > 0 {
 		var out bytes.Buffer
+		guard := ""
+		if data.TLSGuard {
+			guard = "ssl_client_hello_by_lua_block { require('cdn.tls_guard').hello() } "
+		}
 		for _, port := range ports {
-			fmt.Fprintf(&out, "server { listen %s ssl default_server; server_name _; ssl_reject_handshake on; location / { content_by_lua_block { require('cdn.router').reject() } } }\n", net.JoinHostPort(httpsIP, strconv.Itoa(port)))
+			fmt.Fprintf(&out, "server { listen %s ssl default_server; server_name _; ssl_reject_handshake on; "+guard+"location / { content_by_lua_block { require('cdn.router').reject() } } }\n", net.JoinHostPort(httpsIP, strconv.Itoa(port)))
 		}
 		if err = state.AtomicWrite(filepath.Join(dir, "conf/sites/000-default-https.conf"), out.Bytes()); err != nil {
 			return err

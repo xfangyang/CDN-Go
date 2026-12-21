@@ -2,12 +2,20 @@ package render
 
 import (
 	"bytes"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/base64"
 	"encoding/json"
+	"encoding/pem"
+	"math/big"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"cdn-go/pkg/configbundle"
 	"cdn-go/pkg/firewallsetting"
@@ -89,5 +97,64 @@ func TestTLSHandshakeGuardIsRenderedOnlyWhenConfigured(t *testing.T) {
 func TestFirewallControlLocationIsRendered(t *testing.T) { // M7-04
 	if out := renderedWithFirewall(t, nil); !strings.Contains(out, "location = /firewall") {
 		t.Fatal("the Agent's firewall control is missing")
+	}
+}
+
+// R-CC-02 / M7-04 (real machine, OpenResty 1.31): the ClientHello callback of the server chosen by SNI runs for the
+// handshake, and a handshake whose server has none is dropped ("no ssl_client_hello_by_lua* defined in server").
+// So every server with an ssl listener carries the directive; a port-80-only site must not ("no ssl configured").
+func TestTLSHandshakeGuardIsInEveryServerWithSSL(t *testing.T) {
+	b := m406Bundle(t)
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "TEST ONLY M704"},
+		DNSNames: []string{"site.test.invalid"}, NotBefore: time.Now().Add(-time.Minute), NotAfter: time.Now().Add(time.Hour)}
+	der, err := x509.CreateCertificate(rand.Reader, tpl, tpl, &key.PublicKey, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	private, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cert, err := json.Marshal(configbundle.CertificatePolicy{ID: "1", CertificatePEM: string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})),
+		PrivateKeyPEM: string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: private}))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	site, err := configbundle.ParseV2Site(b.Sites[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	site.L2ConfigID, site.Origin.Protocol = "", "HTTP"
+	site.HTTPSPorts, site.CertificateID = []int{443}, "1"
+	secure, err := json.Marshal(site)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain := site
+	plain.ID, plain.Hosts, plain.HTTPSPorts, plain.CertificateID = "6", []string{"plain.test.invalid"}, []int{}, ""
+	plainRaw, err := json.Marshal(plain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(&firewallsetting.CC{Enabled: true, BanSeconds: 360, WhitelistSeconds: 21600, BlockMode: "PAGE", Whitelist: []string{}, Blacklist: []string{}, TLSHandshakeLimit: 50})
+	b.Firewall = map[string]json.RawMessage{"cc": raw}
+	b.Certificates, b.Sites = []json.RawMessage{cert}, []json.RawMessage{secure, plainRaw}
+	work := t.TempDir()
+	r := Renderer{EdgeRoot: filepath.Join(work, "edge"), RuntimeHome: filepath.Join(work, "runtime")}
+	dir := filepath.Join(work, "generation")
+	if _, err := r.Render(dir, b, configbundle.Metadata{NodeID: 7, Version: 1, Schema: 2, SHA256: strings.Repeat("a", 64)}); err != nil {
+		t.Fatal(err)
+	}
+	withSSL, _ := os.ReadFile(filepath.Join(dir, "conf/sites/5.conf"))
+	withoutSSL, _ := os.ReadFile(filepath.Join(dir, "conf/sites/6.conf"))
+	if !strings.Contains(string(withSSL), "ssl_client_hello_by_lua_block") {
+		t.Fatal("a site with an ssl listener needs the handshake guard")
+	}
+	if strings.Contains(string(withoutSSL), "ssl_client_hello_by_lua_block") {
+		t.Fatal("a site without an ssl listener must not carry it")
 	}
 }
