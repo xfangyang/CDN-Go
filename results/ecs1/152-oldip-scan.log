@@ -3,3 +3,6 @@ cdn_dns_record_state.desired_json = 1
 cdn_dns_record_task.payload_json = 1
 cdn_line_member.ip_snapshot = 1
 cdn_node.main_ip = 1
+--- node
+1|iZt4nii02z9tkgqhtnibckZ|47.236.205.175|ENABLED
+done
