@@ -1,0 +1,39 @@
+0.8.3
+--- http 80
+code=000 t=6.001535
+code=404 t=0.000952
+--- https full verbose tail
+* [HTTP/2] [1] [:path: /]
+* [HTTP/2] [1] [user-agent: curl/8.5.0]
+* [HTTP/2] [1] [accept: */*]
+> GET / HTTP/2
+> Host: awm.pulsescdn.com
+> User-Agent: curl/8.5.0
+> Accept: */*
+> 
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+* old SSL session ID is stale, removing
+* Operation timed out after 6001 milliseconds with 0 bytes received
+* Connection #0 to host awm.pulsescdn.com left intact
+curl: (28) Operation timed out after 6001 milliseconds with 0 bytes received
+--- worker state
+pid 1269 State: S (sleeping) wchan=ep_poll fds=20
+pid 1270 State: S (sleeping) wchan=ep_poll fds=16
+--- sockets
+      2 CLOSE-WAIT
+      3 ESTAB
+      2 FIN-WAIT-2
+      1 State
+      2 SYN-SENT
+CLOSE-WAIT 0      0          127.0.0.1:443        127.0.0.1:45878       
+FIN-WAIT-2 0      0          127.0.0.1:45878      127.0.0.1:443         
+--- edge unit log
+Dec 21 21:22:10 iZt4nii02z9tkgqhtnibckZ systemd[1]: Starting cdn-edge.service - CDN Go OpenResty...
+Dec 21 21:22:13 iZt4nii02z9tkgqhtnibckZ systemd[1]: Started cdn-edge.service - CDN Go OpenResty.
+--- edge/logs
+total 0
+-rw------- 1 root root 0 Dec 16 15:15 error.log
+--- current -> 
+/opt/cdn-go/agent/bundles/10/runtime
+--- done
