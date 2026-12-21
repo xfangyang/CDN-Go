@@ -1,0 +1,5 @@
+warm 404
+PASS 同一路径超过 60 次/10 秒触发滑动验证 | first challenge at #61 of 80, elapsed 1.6s, codes=['403', '404', '503']
+FAIL 该来源之后继续被挑战 | code=403
+PASS 另一来源不受影响 | code=404
+PASS 不同路径超过 200 次/10 秒触发挑战 | first challenge at #201 of 230, elapsed 4.7s
