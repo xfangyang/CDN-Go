@@ -1,0 +1,28 @@
+--- files mentioning old domain/IP (names only)
+/opt/cdn-go-s8/master-configs/fixture.yaml
+/opt/cdn-go-s8/fixture.yaml.bak-testca
+/opt/cdn-go-s8/admin-login.txt
+--- lines (sslip/IP only)
+  admin_domain: "admin.47-237-111-116.sslip.io"
+  user_domain: "user.47-237-111-116.sslip.io"
+--- tls dirs
+/opt/cdn-go-s8/master-tls:
+total 12
+-rw------- 1 root root 574 Dec 16 13:47 test-only-ca.pem
+-rw------- 1 root root 749 Dec 16 13:47 test-only-cert.pem
+-rw------- 1 root root 241 Dec 16 13:47 test-only-key.pem
+
+/opt/cdn-go-s8/portal-tls:
+total 12
+-rw------- 1 root root 4890 Dec 17 00:16 fullchain.pem
+-rw------- 1 root root  241 Dec 17 00:16 privkey.pem
+--- cert SANs
+/opt/cdn-go-s8/portal-tls/fullchain.pem
+    DNS:admin.47-237-111-116.sslip.io, DNS:user.47-237-111-116.sslip.io
+/opt/cdn-go-s8/master-tls/test-only-ca.pem
+/opt/cdn-go-s8/master-tls/test-only-cert.pem
+    DNS:admin.47-237-111-116.sslip.io, DNS:user.47-237-111-116.sslip.io, DNS:localhost, IP Address:127.0.0.1, IP Address:47.237.111.116, IP Address:172.31.192.1
+--- DB: domains/IPs
+sudo: unknown user postgres
+sudo: error initializing audit plugin sudoers_audit
+done
