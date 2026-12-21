@@ -1,0 +1,14 @@
+-[ RECORD 1 ]-----+------------------------------
+node_id           | 1
+agent_version     | 0.8.5
+last_heartbeat_at | 2026-12-21 14:32:27.71136+00
+now_ts            | 2026-12-21 14:32:41.011376+00
+
+cdn_node_upgrade_batch
+cdn_node_upgrade_target
+cdn_upgrade_pack
+cdn_user_upgrade_pack
+Dec 21 22:27:58 iZt4nii02z9tkgqhtnibclZ cdn-master[43398]: time=2026-12-21T22:27:58.325+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckj93776jv2u008avag service.version=1.0.0 ts=2026-12-21T22:27:58+08:00 caller=logger@v0.1.3/ad
+Dec 21 22:28:00 iZt4nii02z9tkgqhtnibclZ cdn-master[43398]: time=2026-12-21T22:28:00.525+08:00 level=INFO msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckj93776jv2u008avag service.version=1.0.0 ts=2026-12-21T22:28:00+08:00 caller=logger@v0.1.3/ad
+Dec 21 22:32:17 iZt4nii02z9tkgqhtnibclZ cdn-master[43398]: time=2026-12-21T22:32:17.389+08:00 level=ERROR msg="" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckj93776jv2u008avag service.version=1.0.0 ts=2026-12-21T22:32:17+08:00 caller=logger@v0.1.3/a
+done
