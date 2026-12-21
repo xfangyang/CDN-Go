@@ -1,0 +1,3 @@
+PASS PHP 反序列化：Monolog gadget 被拦截 | code=403
+PASS PHP 反序列化：PendingBroadcast 被拦截 | code=403
+PASS PHP 反序列化：普通对象放行 | code=200
