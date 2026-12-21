@@ -1,0 +1,27 @@
+origin 47.236.66.47:8082 code=200
+origin 47.236.66.47:8081 code=200
+origin 172.31.192.1:8082 code=200
+--- body
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Verifying your visit</title><style>body{font-family:system-ui,sans-serif;background:#f5f6f8;margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;color:#222}.box{background:#fff;padding:32px 40px;border
+--- upstream conf
+/opt/cdn-go/agent/bundles/14/runtime/conf/nginx.conf:24:    proxy_next_upstream error timeout;
+/opt/cdn-go/agent/bundles/14/runtime/conf/sites/1.conf:2:upstream cdn_origin_1_443 { server 47.236.66.47:443 weight=1; }
+/opt/cdn-go/agent/bundles/14/runtime/conf/sites/1.conf:3:upstream cdn_origin_1_8082 { server 47.236.66.47:8082 weight=1; }
+/opt/cdn-go/agent/bundles/14/runtime/conf/sites/1.conf:4:upstream cdn_l2_1 {
+/opt/cdn-go/agent/bundles/14/runtime/conf/sites/1.conf:5:    server 127.0.0.1:1;
+--- error log last 6 non-stale
+2026/12/21 21:36:05 [error] 1269#1269: *2222 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/2.0", upstream: "http://47.237.111.116:8082/", host: "awm.pulsescdn.com
+2026/12/21 21:37:01 [error] 1269#1269: *2384 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8082/", host: "awm.pulsescdn.com
+2026/12/21 21:37:08 [error] 1269#1269: *2403 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/2.0", upstream: "http://47.237.111.116:8082/", host: "awm.pulsescdn.com
+2026/12/21 22:05:37 [error] 1269#1269: *7251 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/2.0", upstream: "http://47.237.111.116:8082/", host: "awm.pulsescdn.com
+2026/12/21 22:05:47 [error] 1269#1269: *7281 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/2.0", upstream: "http://47.237.111.116:8082/", host: "awm.pulsescdn.com
+2026/12/21 22:05:57 [error] 1269#1269: *7309 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstream: "http://47.237.111.116:8082/", host: "awm.pulsescdn.com
+--- agent apply
+Dec 21 22:27:42 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopping cdn-agent.service - CDN Go node agent...
+Dec 21 22:27:42 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Deactivated successfully.
+Dec 21 22:27:42 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopped cdn-agent.service - CDN Go node agent.
+Dec 21 22:27:42 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Consumed 1min 58.772s CPU time, 32.2M memory peak, 0B memory swap peak.
+Dec 21 22:27:42 iZt4nii02z9tkgqhtnibckZ systemd[1]: Started cdn-agent.service - CDN Go node agent.
+Dec 21 22:27:42 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 22:27:42 Agent operation failed: FIREWALL_CONTROL_RESPONSE_INVALID
+Dec 21 22:27:42 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 22:27:42 Agent operation failed: FIREWALL_CONTROL_RESPONSE_INVALID
+done
