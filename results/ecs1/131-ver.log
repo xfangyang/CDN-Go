@@ -1,0 +1,34 @@
+eb3f3337 M7-05: 真机验证修复——Agent 内嵌 Lua 清单自动遍历、统计同步任务降为最低优先级
+## main...origin/main
+total 343108
+-rwx------ 1 root root  83828898 2026-12-16 13:52 cdn-license
+-rwx------ 1 root root 267497634 2026-12-18 00:29 cdn-master
+0.8.0
+0.8.1
+0.8.2
+0.8.3
+catalog.json
+release-public.pem
+/opt/cdn-go-s8/node-artifacts/catalog.json
+/opt/cdn-go-s8/node-artifacts/release-public.pem
+
+/opt/cdn-go-s8/node-artifacts/0.8.0:
+cdn-agent-linux-amd64
+cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz
+filebeat-9.5.4-linux-x86_64.tar.gz
+manifest.json
+
+/opt/cdn-go-s8/node-artifacts/0.8.1:
+cdn-agent-linux-amd64
+cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz
+filebeat-9.5.4-linux-x86_64.tar.gz
+manifest.json
+
+/opt/cdn-go-s8/node-artifacts/0.8.2:
+cdn-agent-linux-amd64
+cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz
+filebeat-9.5.4-linux-x86_64.tar.gz
+manifest.json
+EnvironmentFile=/opt/cdn-go-s8/cdn-s8-license-api.env
+ExecStart=/opt/cdn-go-s8/bin/cdn-license api --conf /opt/cdn-go-s8/license-configs
+--- done
