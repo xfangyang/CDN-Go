@@ -1,5 +1,13 @@
 {
-  "menu": {"customers": "客户管理", "packages": "套餐与计费", "sites": "网站与证书", "security": "安全防护", "dns": "线路与 DNS", "nodes": "节点与监控", "ops": "系统与运维"},
+  "menu": {
+    "customers": "客户管理",
+    "packages": "套餐与计费",
+    "sites": "网站与证书",
+    "security": "安全防护",
+    "dns": "线路与 DNS",
+    "nodes": "节点与监控",
+    "ops": "系统与运维"
+  },
   "title": "客户与系统",
   "customers": "终端用户",
   "groups": "用户组",

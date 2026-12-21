@@ -6,5 +6,5 @@ export * as licenseClient from './generated/license/license/client/service/v1/in
 export * as user from './generated/user/cdn/user/service/v1/index';
 export * from './package-change';
 export * from './site-cc';
-export * from './site-waf';
 export * from './site-form';
+export * from './site-waf';

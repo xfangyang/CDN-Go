@@ -2,7 +2,6 @@ export { userApi } from './client';
 export * from './composables/account';
 export * from './composables/account-log';
 export * from './composables/acl';
-export * from './composables/waf';
 export * from './composables/auth';
 export * from './composables/bans';
 export * from './composables/cache-tasks';
@@ -16,5 +15,6 @@ export * from './composables/packages';
 export * from './composables/registration';
 export * from './composables/sites';
 export * from './composables/streams';
-
 export * from './composables/system';
+
+export * from './composables/waf';

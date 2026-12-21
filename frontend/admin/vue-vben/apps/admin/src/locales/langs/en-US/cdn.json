@@ -1,5 +1,13 @@
 {
-  "menu": {"customers": "Customers", "packages": "Packages & Billing", "sites": "Sites & Certificates", "security": "Security", "dns": "Lines & DNS", "nodes": "Nodes & Monitoring", "ops": "System & Operations"},
+  "menu": {
+    "customers": "Customers",
+    "packages": "Packages & Billing",
+    "sites": "Sites & Certificates",
+    "security": "Security",
+    "dns": "Lines & DNS",
+    "nodes": "Nodes & Monitoring",
+    "ops": "System & Operations"
+  },
   "title": "Customers and system",
   "customers": "Customers",
   "groups": "User groups",
