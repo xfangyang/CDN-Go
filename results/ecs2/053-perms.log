@@ -1,0 +1,48 @@
+755 root:root /var
+775 root:syslog /var/log
+700 root:root /var/log/cdn-go
+600 nobody:root /var/log/cdn-go/access.json
+600 root:root /var/log/cdn-go/access.json-20261218-1797523209
+600 nobody:root /var/log/cdn-go/access.json-20261221-1797859331
+600 nobody:root /var/log/cdn-go/error.log
+600 root:root /var/log/cdn-go/error.log-20261218-1797523209
+600 nobody:root /var/log/cdn-go/error.log-20261221-1797859331
+644 root:root /var/log/cdn-go/error.log.mark
+600 nobody:root /var/log/cdn-go/stream.json
+600 root:root /var/log/cdn-go/waf.json
+700 root:root /opt/cdn-go
+700 root:root /opt/cdn-go/edge
+755 root:root /var/cache
+700 nobody:root /var/cache/cdn-go
+--- boot time perms
+drwxrwxr-x 13 root syslog 4096 Dec 21 21:22 /var/log
+--- nginx conf ssl/log
+/opt/cdn-go/edge:
+acme
+client_body_temp
+conf
+current
+fastcgi_temp
+logs
+proxy_temp
+run
+runtime
+scgi_temp
+uwsgi_temp
+
+/opt/cdn-go/edge/conf/:
+nginx.conf
+--- certs stat
+600 root:root /opt/cdn-go/agent/bundles/10/runtime/conf/certs/1.key
+600 root:root /opt/cdn-go/agent/bundles/10/runtime/conf/certs/1.pem
+600 root:root /opt/cdn-go/agent/bundles/11/runtime/conf/certs/1.key
+600 root:root /opt/cdn-go/agent/bundles/11/runtime/conf/certs/1.pem
+600 root:root /opt/cdn-go/agent/bundles/9/runtime/conf/certs/1.key
+--- tls time
+code=000 t=6.002147
+code=000 t=6.002795
+code=000 t=6.002710
+--- agent->edge sockets
+u_str LISTEN 0      511                                           /opt/cdn-go/edge/run/mh.sock 9162             * 0    users:(("nginx",pid=1270,fd=7),("nginx",p
+u_str LISTEN 0      511                                           /opt/cdn-go/edge/run/ms.sock 9165             * 0    users:(("nginx",pid=1270,fd=10),("nginx",
+--- done
