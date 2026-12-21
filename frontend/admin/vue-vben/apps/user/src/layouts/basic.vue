@@ -2,10 +2,17 @@
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { fetchUserNavigation, useLicenseMode, userApi } from '#/api';
+import {
+  fetchUserNavigation,
+  useLicenseMode,
+  userApi,
+  useUserOverview,
+} from '#/api';
 import { $t, toggleLocale } from '#/locales';
 import { userMenuGroups, userPageCatalog } from '#/router/catalog';
 import { useUserAuth } from '#/stores/auth';
+
+import NavIcon from './nav-icon.vue';
 
 const auth = useUserAuth();
 const license = useLicenseMode();
@@ -38,6 +45,17 @@ watch(
     if (!token && route.meta.requiresAuth) void router.replace('/auth/login');
   },
 );
+// 头像取用户名首字符 / avatar initial
+const overview = useUserOverview();
+const displayName = computed(
+  () =>
+    overview.data.value?.account?.nickname ||
+    overview.data.value?.account?.username ||
+    '',
+);
+const initial = computed(() =>
+  (displayName.value || '?').slice(0, 1).toUpperCase(),
+);
 async function logout() {
   try {
     await userApi.userAuthService.Logout({});
@@ -51,72 +69,127 @@ async function logout() {
 <template>
   <a-layout class="min-h-screen">
     <a-layout-header
-      class="!bg-background flex !h-auto flex-wrap items-center justify-between gap-3 !px-6 !py-3"
+      class="!bg-card border-border sticky top-0 z-20 flex !h-14 items-center justify-between gap-3 border-b !px-5 !leading-none"
     >
-      <strong>{{ $t('portal.brand') }} </strong>
-      <a-space wrap>
+      <div class="flex items-center gap-2.5">
+        <span
+          class="bg-primary flex size-8 items-center justify-center rounded-lg text-sm font-bold text-white"
+          aria-hidden="true"
+        >
+          C
+        </span>
+        <strong class="text-[15px] tracking-wide">{{
+          $t('portal.brand')
+        }}</strong>
+      </div>
+      <div class="flex items-center gap-2">
         <RouterLink
           v-if="!auth.token"
           to="/auth/login"
           data-testid="nav-security"
+          class="text-sm"
         >
           {{ $t('account.login') }}
         </RouterLink>
-        <a-button v-if="auth.token" data-testid="user-logout" @click="logout">
-          {{ $t('account.logout') }}
-        </a-button>
         <RouterLink v-slot="{ href, navigate }" to="/about" custom>
-          <a-button :href="href" data-testid="nav-about" @click="navigate">
+          <a
+            :href="href"
+            class="text-muted-foreground hover:text-foreground px-2 text-sm transition-colors"
+            data-testid="nav-about"
+            @click="navigate"
+          >
             {{ $t('portal.about') }}
-          </a-button>
+          </a>
         </RouterLink>
-        <a-button data-testid="toggle-locale" @click="toggleLocale">
+        <button
+          type="button"
+          class="text-muted-foreground hover:text-foreground hover:bg-accent flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors"
+          data-testid="toggle-locale"
+          @click="toggleLocale"
+        >
+          <NavIcon name="language" />
           {{ $t('portal.language') }}
-        </a-button>
-      </a-space>
+        </button>
+        <template v-if="auth.token">
+          <span class="bg-border mx-1 h-5 w-px" aria-hidden="true"></span>
+          <span
+            v-if="displayName"
+            class="flex items-center gap-2 text-sm"
+            data-testid="user-chip"
+          >
+            <span
+              class="bg-primary/15 text-primary flex size-7 items-center justify-center rounded-full text-xs font-semibold"
+            >
+              {{ initial }}
+            </span>
+            <span class="hidden max-w-[160px] truncate sm:inline">{{
+              displayName
+            }}</span>
+          </span>
+          <button
+            type="button"
+            class="text-muted-foreground hover:text-destructive hover:bg-accent flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors"
+            data-testid="user-logout"
+            @click="logout"
+          >
+            <NavIcon name="logout" />
+            {{ $t('account.logout') }}
+          </button>
+        </template>
+      </div>
     </a-layout-header>
     <a-layout class="md:flex-row">
       <aside
         v-if="auth.token && auth.navigationReady"
-        class="bg-background w-full shrink-0 md:w-52"
+        class="bg-card border-border w-full shrink-0 border-b md:sticky md:top-14 md:h-[calc(100vh-56px)] md:w-60 md:overflow-y-auto md:border-b-0 md:border-r"
       >
         <nav
-          class="flex flex-col gap-4 px-4 py-3"
+          class="flex flex-col gap-5 px-3 py-4"
           data-testid="user-navigation"
         >
           <section v-for="entry in groupedMenus" :key="entry.group">
             <div
               v-if="entry.group !== 'home'"
-              class="text-muted-foreground mb-1 text-xs"
+              class="text-muted-foreground mb-1.5 px-3 text-xs font-medium tracking-wider"
             >
               {{ $t(`portal.groups.${entry.group}`) }}
             </div>
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-0.5">
               <RouterLink
                 v-for="item in entry.items"
                 :key="item.key"
                 :to="item.path"
                 :data-testid="`nav-${item.key === 'overview' ? 'home' : item.key}`"
                 :aria-current="route.path === item.path ? 'page' : undefined"
-                :class="route.path === item.path ? 'font-semibold' : ''"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors"
+                :class="
+                  route.path === item.path
+                    ? 'bg-primary/10 text-primary font-medium'
+                    : 'text-foreground/80 hover:bg-accent hover:text-foreground'
+                "
               >
-                {{ $t(item.title) }}
+                <NavIcon :name="item.key" />
+                <span class="truncate">{{ $t(item.title) }}</span>
               </RouterLink>
             </div>
           </section>
         </nav>
       </aside>
-      <a-layout-content>
+      <a-layout-content class="min-w-0 flex-1 p-4 md:p-6">
         <a-alert
           v-if="auth.token && license.isError.value"
+          class="mb-4"
           type="warning"
+          show-icon
           :message="$t('license.statusUnavailable')"
         />
         <a-alert
           v-else-if="
             auth.token && license.data.value && !license.data.value.writable
           "
+          class="mb-4"
           type="error"
+          show-icon
           :message="$t('license.readOnly')"
           data-testid="user-license-banner"
         />
@@ -125,7 +198,9 @@ async function logout() {
             auth.token &&
             license.data.value?.mode === 'LICENSE_RUN_MODE_FULL_WARNING'
           "
+          class="mb-4"
           type="warning"
+          show-icon
           :message="$t('license.warning')"
           data-testid="user-license-banner"
         />
@@ -135,6 +210,7 @@ async function logout() {
         >
           <a-alert type="error" :message="$t('overview.navigationError')" />
           <a-button
+            class="mt-3"
             data-testid="user-navigation-retry"
             @click="retryNavigation"
           >

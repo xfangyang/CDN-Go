@@ -35,14 +35,19 @@ const { data, isPending, isFetching, isError, refetch } = useUserOverview();
       />
       <template v-else>
         <a-card data-testid="portal-success">
-          <a-space class="w-full justify-between" wrap>
-            <a-typography-title :level="3">
-              {{
-                $t('overview.greeting', {
-                  name: data.account.nickname || data.account.username,
-                })
-              }}
-            </a-typography-title>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <a-typography-title :level="3" class="!mb-1">
+                {{
+                  $t('overview.greeting', {
+                    name: data.account.nickname || data.account.username,
+                  })
+                }}
+              </a-typography-title>
+              <div class="text-muted-foreground text-sm">
+                {{ $t('account.username') }}：{{ data.account.username }}
+              </div>
+            </div>
             <a-button
               data-testid="portal-refresh"
               :loading="isFetching"
@@ -50,37 +55,47 @@ const { data, isPending, isFetching, isError, refetch } = useUserOverview();
             >
               {{ $t('portal.refresh') }}
             </a-button>
-          </a-space>
-          <a-descriptions :column="1">
-            <a-descriptions-item :label="$t('account.username')">
-              {{ data.account.username }}
-            </a-descriptions-item>
-            <a-descriptions-item
+          </div>
+          <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <RouterLink
               v-if="data.announcements !== undefined"
-              :label="$t('system.announcements')"
+              to="/announcements"
+              class="bg-accent/50 hover:bg-accent rounded-lg px-4 py-3 transition-colors"
+              data-testid="overview-announcements"
             >
-              <RouterLink
-                to="/announcements"
-                data-testid="overview-announcements"
-              >
+              <div class="text-muted-foreground text-xs">
+                {{ $t('system.announcements') }}
+              </div>
+              <div class="mt-1 text-2xl font-semibold">
                 {{ data.announcements }}
-              </RouterLink>
-            </a-descriptions-item>
-            <a-descriptions-item
+              </div>
+            </RouterLink>
+            <RouterLink
               v-if="data.unreadMessages !== undefined"
-              :label="$t('overview.unread')"
+              to="/messages"
+              class="bg-accent/50 hover:bg-accent rounded-lg px-4 py-3 transition-colors"
+              data-testid="overview-messages"
             >
-              <RouterLink to="/messages" data-testid="overview-messages">
+              <div class="text-muted-foreground text-xs">
+                {{ $t('overview.unread') }}
+              </div>
+              <div
+                class="mt-1 text-2xl font-semibold"
+                :class="data.unreadMessages ? 'text-primary' : ''"
+              >
                 {{ data.unreadMessages }}
-              </RouterLink>
-            </a-descriptions-item>
-            <a-descriptions-item
+              </div>
+            </RouterLink>
+            <div
               v-if="data.messages !== undefined"
-              :label="$t('system.messages')"
+              class="bg-accent/50 rounded-lg px-4 py-3"
             >
-              {{ data.messages }}
-            </a-descriptions-item>
-          </a-descriptions>
+              <div class="text-muted-foreground text-xs">
+                {{ $t('system.messages') }}
+              </div>
+              <div class="mt-1 text-2xl font-semibold">{{ data.messages }}</div>
+            </div>
+          </div>
         </a-card>
         <a-card
           v-if="data.announcements !== undefined"

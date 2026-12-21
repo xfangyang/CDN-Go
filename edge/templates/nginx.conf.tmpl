@@ -47,7 +47,6 @@ http {
     lua_shared_dict cdn_cc 20m;
     {{if .TLSGuard}}# M7-04: new TLS handshakes per client and second, counted before a certificate is chosen.
     lua_shared_dict cdn_tls 10m;
-    ssl_client_hello_by_lua_block { require('cdn.tls_guard').hello() }
     {{end}}{{if .L2Enabled}}lua_shared_dict cdn_l2 1m;
     {{end}}# M6-06: the Agent writes HTTP-01 responses here (ACME_HTTP_TOKEN). S8: next to the cache directory (never inside it: nginx's cache loader would unlink the tokens), because workers cannot enter the root-only Edge prefix.
     map $host $cdn_acme_dir { default '{{.Settings.Values.cache_dir}}-data/acme'; }

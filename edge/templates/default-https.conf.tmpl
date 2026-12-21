@@ -2,7 +2,11 @@ server {
     listen {{.HTTPSListen}} ssl default_server;
     server_name _;
     ssl_reject_handshake on;
-    # A known SNI with an unknown Host lands here: answer with the configured
+    {{if .TLSGuard}}# M7-04: the ClientHello callback belongs to a server that has an ssl listener (OpenResty refuses it
+    # at http level: "no ssl configured for the server" on the port-80 servers). The default server
+    # of the 443 listener sees every handshake before the certificate is chosen.
+    ssl_client_hello_by_lua_block { require('cdn.tls_guard').hello() }
+    {{end}}    # A known SNI with an unknown Host lands here: answer with the configured
     # page instead of nginx's static root, whose result depends on file modes.
     location / { content_by_lua_block { require('cdn.router').reject() } }
 }

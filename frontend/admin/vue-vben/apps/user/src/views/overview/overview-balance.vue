@@ -22,8 +22,8 @@ const amount = computed(() =>
       :message="$t('overview.cardError')"
     />
     <template v-else>
-      <a-typography-title :level="3">{{ amount }}</a-typography-title>
-      <RouterLink to="/finance/recharge">
+      <div class="mb-2 text-3xl font-semibold tracking-tight">{{ amount }}</div>
+      <RouterLink to="/finance/recharge" class="text-primary text-sm">
         {{ $t('overview.recharge') }}
       </RouterLink>
     </template>
