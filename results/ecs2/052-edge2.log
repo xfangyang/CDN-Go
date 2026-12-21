@@ -1,0 +1,53 @@
+ 21:33:33 up 11 min,  0 user,  load average: 0.08, 0.20, 0.15
+Mem:            3627         544        2341           3         976        3082
+--- top
+    PID USER     %CPU %MEM STAT     ELAPSED COMMAND
+    804 root      2.7  0.7 Ssl        11:22 /opt/cdn-go/agent/bin/cdn-agent --config /opt/cdn-go/agent/conf/agent.yaml
+   1580 root      1.7  0.8 Rsl        11:10 /usr/local/aegis/aegis_client/aegis_12_93/AliYunDunMonitor
+   1132 root      0.7  0.4 Ssl        11:20 /usr/local/aegis/aegis_client/aegis_12_93/AliYunDun
+      1 root      0.4  0.3 Ss         11:36 /sbin/init noibrs
+    802 root      0.1  0.6 Ssl        11:22 /usr/local/share/aliyun-assist/aliyun-service.symlink
+    816 root      0.1  0.2 Ssl        11:22 /usr/local/aegis/aegis_update/AliYunDunUpdate
+    916 root      0.1  1.2 Ssl        11:22 /usr/bin/containerd
+--- cache dir perms
+700 nobody:root /var/cache/cdn-go
+755 root:root /var/cache/cdn-go/cc
+755 root:root /var/cache/cdn-go/cc/SLIDE
+101
+-rw-r--r-- 1 root root  9975 Dec 21 21:32 0046b97a78eeb8a0.json
+-rw-r--r-- 1 root root 11379 Dec 18 16:39 006486657dd42d34.json
+-rw-r--r-- 1 root root  9551 Dec 21 21:30 01abad84ea582868.json
+nobody
+--- error log (no unlink)
+2026/12/21 21:22:14 [emerg] 1269#1269: open() "/var/log/cdn-go/error.log" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1269#1269: open() "/var/log/cdn-go/access.json" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1269#1269: open() "/var/log/cdn-go/stream.json" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1271#1271: open() "/var/log/cdn-go/error.log" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1271#1271: open() "/var/log/cdn-go/access.json" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1271#1271: open() "/var/log/cdn-go/stream.json" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1272#1272: open() "/var/log/cdn-go/error.log" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1272#1272: open() "/var/log/cdn-go/access.json" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1272#1272: open() "/var/log/cdn-go/stream.json" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1270#1270: open() "/var/log/cdn-go/error.log" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1270#1270: open() "/var/log/cdn-go/access.json" failed (13: Permission denied)
+2026/12/21 21:22:14 [emerg] 1270#1270: open() "/var/log/cdn-go/stream.json" failed (13: Permission denied)
+--- unlink count
+404
+--- listen backlog
+LISTEN 0      511          0.0.0.0:80         0.0.0.0:*          
+LISTEN 0      511          0.0.0.0:443        0.0.0.0:*          
+1
+--- local https (verbose)
+* Added awm.pulsescdn.com:443:127.0.0.1 to DNS cache
+* Hostname awm.pulsescdn.com was found in DNS cache
+*   Trying 127.0.0.1:443...
+* Connected to awm.pulsescdn.com (127.0.0.1) port 443
+* ALPN: curl offers h2,http/1.1
+} [5 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+} [512 bytes data]
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+{ [122 bytes data]
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+{ [41 bytes data]
+--- done
