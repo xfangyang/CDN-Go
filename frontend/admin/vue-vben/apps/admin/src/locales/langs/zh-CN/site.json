@@ -271,6 +271,6 @@
   "wafLibraries": "规则库",
   "wafLibrariesHelp": "可多选，按选择的先后顺序依次匹配，在内置模块之前执行。",
   "wafAllow": "放行规则",
-  "wafAllowHelp": "每行一条，命中的请求直接放行、不再做 WAF 检查，最多 100 条：字段 操作符 \"值\"，多个条件用 && 连接，多组之间用 || 连接。请求头、参数、Cookie 写成 header:名称、arg:名称、cookie:名称。例如 ip in_cidr 203.0.113.0/24 或 path prefix \"/api/\" && method eq POST。",
+  "wafAllowHelp": "每行一条，命中的请求直接放行、不再做 WAF 检查，最多 100 条：字段 操作符 \"值\"，多个条件用 && 连接，多组之间用 {'||'} 连接。请求头、参数、Cookie 写成 header:名称、arg:名称、cookie:名称。例如 ip in_cidr 203.0.113.0/24 或 path prefix \"/api/\" && method eq POST。",
   "systemObject": "系统"
 }
