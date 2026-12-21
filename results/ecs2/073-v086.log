@@ -1,0 +1,9 @@
+agent: 0.8.6  active=active
+drain_bans: {"bans":{}}
+drain_crawlers: {"crawlers":{}}
+firewall errors in last 3 min: 0
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Deactivated successfully.
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: Stopped cdn-agent.service - CDN Go node agent.
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent.service: Consumed 3min 26.653s CPU time, 26.0M memory peak, 0B memory swap peak.
+Dec 21 23:53:03 iZt4nii02z9tkgqhtnibckZ systemd[1]: Started cdn-agent.service - CDN Go node agent.
+bundle: /opt/cdn-go/agent/bundles/19/runtime
