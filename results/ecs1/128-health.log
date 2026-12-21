@@ -1,0 +1,36 @@
+Mon Dec 21 01:23:07 PM UTC 2026
+ 21:23:07 up 1 min,  0 user,  load average: 2.92, 0.83, 0.28
+--- mem/disk
+               total        used        free      shared  buff/cache   available
+Mem:            7526        1958        4693          37        1154        5568
+/dev/vda3        40G   37G  742M  99% /
+--- services
+cdn-master-api: inactive
+cdn-master-task: inactive
+cdn-license-api: inactive
+cdn-relay: active
+postgresql: inactive
+redis: inactive
+redis-server: inactive
+elasticsearch: inactive
+cdn-relay.service active running
+cdn-s8-license-api.service active running
+cdn-s8-master-api.service active running
+cdn-s8-master-task.service active running
+cdn-s9-origin-b.service active running
+cdn-s9-origin.service active running
+--- versions
+/opt/cdn-go-s8
+/opt/cdn-go-src
+/opt/cdn-relay
+--- source
+--- listen
+127.0.0.1:5432 
+127.0.0.1:6379 
+127.0.0.1:7855 
+127.0.0.1:9200 
+172.31.192.1:9200 
+*:18443 
+*:443 
+*:80 
+--- done
