@@ -1,0 +1,11 @@
+fixture.yaml
+active
+active
+active
+== admin.47-236-66-47.sslip.io
+code=404 verify=0
+== user.47-236-66-47.sslip.io
+code=200 verify=0
+issuer=C = US, O = Let's Encrypt, CN = YE1
+notAfter=Mar 21 13:15:41 2027 GMT
+done
