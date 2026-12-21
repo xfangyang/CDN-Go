@@ -1,0 +1,29 @@
+Mon Dec 21 01:23:16 PM UTC 2026
+ 21:23:16 up 1 min,  0 user,  load average: 0.97, 0.43, 0.16
+--- mem/disk
+               total        used        free      shared  buff/cache   available
+Mem:            3627         529        2702           3         617        3097
+/dev/vda3        40G  8.3G   29G  23% /
+--- services
+cdn-agent: active
+cdn-edge: active
+cdn-filebeat: active
+cdn-relay: active
+--- versions
+/opt/cdn-relay/run/050-health.sh: 7: /opt/cdn-agent/bin/cdn-agent: not found
+/opt/cdn-relay/run/050-health.sh: 7: cdn-agent: not found
+/opt/cdn-relay/run/050-health.sh: 8: openresty: not found
+/opt/cdn-relay/run/050-health.sh: 8: /opt/cdn-edge/openresty/bin/openresty: not found
+--- listen
+0.0.0.0:443 
+0.0.0.0:80 
+--- agent recent
+Dec 21 21:22:49 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:22:49 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=0": dial tcp 172.31.192.1:18443: connect: connectio
+Dec 21 21:22:50 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:22:50 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=0": dial tcp 172.31.192.1:18443: connect: connectio
+Dec 21 21:22:51 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:22:51 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=0": dial tcp 172.31.192.1:18443: connect: connectio
+Dec 21 21:22:52 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:22:52 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=0": dial tcp 172.31.192.1:18443: connect: connectio
+Dec 21 21:22:53 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:22:53 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=0": dial tcp 172.31.192.1:18443: connect: connectio
+Dec 21 21:22:54 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:22:54 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=0": dial tcp 172.31.192.1:18443: connect: connectio
+Dec 21 21:22:55 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:22:55 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=0": dial tcp 172.31.192.1:18443: connect: connectio
+Dec 21 21:22:56 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:22:56 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=0": dial tcp 172.31.192.1:18443: connect: connectio
+--- done
