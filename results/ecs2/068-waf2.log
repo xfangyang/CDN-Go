@@ -1,0 +1,3 @@
+FAIL PHP 反序列化：gadget 类被拦截 | code=200
+PASS PHP 反序列化：普通 stdClass 放行（设计如此） | code=200
+FAIL PHP 反序列化：PendingBroadcast 被拦截 | code=200
