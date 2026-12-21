@@ -1,0 +1,10 @@
+activating
+activating
+active
+== admin.47-236-66-47.sslip.io
+code=000 verify=0
+== user.47-236-66-47.sslip.io
+code=000 verify=0
+Could not read certificate from <stdin>
+Unable to load certificate
+done
