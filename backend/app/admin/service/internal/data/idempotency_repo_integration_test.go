@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"os"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -31,6 +32,12 @@ import (
 // 仅创建并清理本测试的 PostgreSQL 17 容器，不连接外部数据库。 / Create and clean up only this test's PostgreSQL 17 container, never an external database.
 func idempotencyPostgres(t *testing.T, audited ...bool) *ent.Client {
 	t.Helper()
+	if admin := os.Getenv("CDN_TEST_POSTGRES_ADMIN_URL"); admin != "" {
+		db, _ := localPostgres(t, admin)
+		ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+		defer cancel()
+		return idempotencyClientOn(t, ctx, db, audited)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	postgresPort := network.MustParsePort("5432/tcp")
@@ -75,6 +82,13 @@ func idempotencyPostgres(t *testing.T, audited ...bool) *ent.Client {
 	address := net.JoinHostPort("127.0.0.1", ports[postgresPort][0].HostPort)
 	db, err := sql.Open("pgx", "postgres://test_only_user:Test-only-idempotency-database-password@"+address+"/cdn_go_idempotency_test?sslmode=disable")
 	require.NoError(t, err)
+	return idempotencyClientOn(t, ctx, db, audited)
+}
+
+// idempotencyClientOn builds the ent client on a ready PostgreSQL database and creates the schema.
+func idempotencyClientOn(t *testing.T, ctx context.Context, db *sql.DB, audited []bool) *ent.Client {
+	t.Helper()
+	var err error
 	var driver dialect.Driver = entSQL.OpenDB(dialect.Postgres, db)
 	if len(audited) > 0 && audited[0] {
 		driver = &auditDriver{driver}

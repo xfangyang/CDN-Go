@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"net/url"
+	"os"
 	"slices"
 	"testing"
 	"time"
@@ -31,6 +33,9 @@ import (
 // M0-05：独立回环 PostgreSQL 使用真实嵌入迁移，不调用 Schema.Create。 / Test real embedded migrations on dedicated loopback PostgreSQL without Schema.Create.
 func migrationStartupPostgres(t *testing.T) (*sql.DB, string) {
 	t.Helper()
+	if admin := os.Getenv("CDN_TEST_POSTGRES_ADMIN_URL"); admin != "" {
+		return localPostgres(t, admin)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	postgresPort := network.MustParsePort("5432/tcp")
@@ -189,4 +194,30 @@ func TestM005NewEntClientMigrationCheck(t *testing.T) {
 	require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename <> 'cdn_schema_migrations'").Scan(&tables))
 	require.Equal(t, installedTables, tables, "rejecting a tampered manifest must not change installed tables")
 	require.Equal(t, installedTableNames, migrationStartupTableNames(t, ctx, db), "rejecting a tampered manifest must not change the installed table-name set")
+}
+
+// localPostgres is an opt-in replacement for the container, for machines without Docker:
+// CDN_TEST_POSTGRES_ADMIN_URL names a loopback server whose account may create databases.
+// Each call gets a fresh, empty database that is dropped at cleanup, like a fresh container.
+func localPostgres(t *testing.T, adminURL string) (*sql.DB, string) {
+	t.Helper()
+	u, err := url.Parse(adminURL)
+	require.NoError(t, err)
+	require.Equal(t, "127.0.0.1", u.Hostname(), "a local test server must be on loopback")
+	name := fmt.Sprintf("cdn_go_local_%d", time.Now().UnixNano())
+	admin, err := sql.Open("pgx", adminURL)
+	require.NoError(t, err)
+	_, err = admin.ExecContext(t.Context(), "CREATE DATABASE "+name)
+	require.NoError(t, err)
+	u.Path = "/" + name
+	db, err := sql.Open("pgx", u.String())
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		require.NoError(t, db.Close())
+		_, dropErr := admin.ExecContext(context.Background(), "DROP DATABASE "+name+" WITH (FORCE)")
+		require.NoError(t, dropErr)
+		require.NoError(t, admin.Close())
+	})
+	require.NoError(t, db.PingContext(t.Context()))
+	return db, u.String()
 }

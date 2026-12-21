@@ -25,3 +25,11 @@
 - 未配置 ES 时统计同步任务 30 分钟后重试（`biz.ESUnconfiguredRetryDelay`）。
 - DNS 服务商失败用 4xx（422/429/424），因为 5xx 会被传输层统一改写成“服务内部错误”。
 - 网络概览、趋势图、TOP10 网站因没有数据来源而隐藏。
+
+## 补充：本机 PostgreSQL 集成测试（2026-12-21）
+
+- CI 暴露 4 个 PostgreSQL 集成测试失败后，本机用官方 Debian 的 PostgreSQL 17.12 软件包（解压到用户目录，仅监听 127.0.0.1，不改系统）复现并修复。
+- 集成测试新增可选开关 `CDN_TEST_POSTGRES_ADMIN_URL`（必须是回环地址）：设置后每个测试在该服务器上建一个全新数据库、结束时删除，不再需要 Docker；不设置时行为与 CI 完全相同（Testcontainers）。
+- 命令：`CDN_TEST_POSTGRES_ADMIN_URL=postgres://<用户>@127.0.0.1:<端口>/postgres?sslmode=disable go test -tags integration -count=1 -p 1 ./app/admin/service/internal/data/`。
+- 结果：626 项通过、3 项跳过（需要保留的 ES/数据库夹具）、0 失败，其中包括原先失败的 `TestRWAF01*`、`TestRWAF03PostgresSubscriptionSync`、`TestM710PostgresSiteWAFReachesNodes`。
+- 差异：本机是 PostgreSQL 17.12（Debian），CI 镜像是 17.11（alpine）；其余包（server、pkg/migrate、授权中心）的集成测试本机未跑。
