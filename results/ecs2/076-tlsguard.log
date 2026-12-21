@@ -1,1 +1,9 @@
 bundle: /opt/cdn-go/agent/bundles/21/runtime -> /opt/cdn-go/agent/bundles/21/runtime
+FAIL 低于限制：5 次握手全部成功 | ['503', '503', '503', '503', '403'] in 0.12s
+burst 60 handshakes in 206.21s: ok=0 dropped=41
+PASS 超过限制：部分握手被丢弃（000）
+PASS 每秒不超过 10 次成功（按秒窗口，允许跨秒边界） | ok=0 secs=206.21
+PASS 其他来源不受影响
+FAIL 下一秒同来源恢复
+PASS 全局白名单为空时，站点白名单 IP 仍按全局限制处理（仅记录） | code=404
+agent/edge errors: 0
