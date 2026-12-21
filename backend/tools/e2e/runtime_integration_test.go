@@ -155,6 +155,7 @@ func TestM008RuntimeProcesses(t *testing.T) {
 		"cdn:package:expiry":                   true,
 		"cdn:package:usage":                    true,
 		"cdn:finance:arrears":                  true,
+		"cdn:waf:sync":                         true, // R-WAF-03: subscription library sync (M7-09).
 	}
 	worker, err := f.start("integration master task", f.binaryDir, env, binary, "task", "--conf", taskConfig)
 	require.NoError(t, err)
