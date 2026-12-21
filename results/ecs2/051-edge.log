@@ -1,0 +1,43 @@
+● cdn-edge.service - CDN Go OpenResty
+     Loaded: loaded (/etc/systemd/system/cdn-edge.service; enabled; preset: enabled)
+     Active: active (running) since Mon 2026-12-21 21:22:13 CST; 10min ago
+   Main PID: 1154 (nginx)
+      Tasks: 4 (limit: 4228)
+     Memory: 27.6M (peak: 40.2M)
+        CPU: 949ms
+     CGroup: /system.slice/cdn-edge.service
+             ├─1154 "nginx: master process /opt/cdn-go/edge/runtime/nginx/sbin/nginx -p /opt/cdn-go/edge/ -c conf/nginx.conf"
+             ├─1269 "nginx: worker process"
+             ├─1270 "nginx: worker process"
+             └─1271 "nginx: cache manager process"
+/opt/cdn-go
+/opt/cdn-go-src
+/opt/cdn-relay
+--- edge error log
+/var/log/cdn-go/error.log
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/e1be0a1545193462.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/1c15a1f8d0f64f4f.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/f2a7d6c779841d6b.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/ad2d3b1d7033473f.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/1f2734c6cd4f2055.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/80bcf8af74f897c6.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/8cfc6b9a0a3b484c.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/edc5e551b435155b.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/3ce955ad03a59e1c.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/7000c4f4fb9e2803.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/40601a6e264ceca4.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/50be13866d9a261b.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/1891e610e289bce8.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/7bc95a985ea8b463.json" failed (13: Permission denied)
+2026/12/21 21:23:12 [crit] 1272#1272: unlink() "/var/cache/cdn-go/cc/SLIDE/b28c021b6269f99b.json" failed (13: Permission denied)
+--- ssl test local
+curl: (28) Operation timed out after 8002 milliseconds with 0 bytes received
+code=000
+--- agent log
+Dec 21 21:29:30 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:29:30 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=12": net/http: timeout awaiting response headers
+Dec 21 21:30:01 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:30:01 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=12": net/http: timeout awaiting response headers
+Dec 21 21:30:32 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:30:32 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=12": net/http: timeout awaiting response headers
+Dec 21 21:31:03 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:31:03 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=12": net/http: timeout awaiting response headers
+Dec 21 21:31:34 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:31:34 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=12": net/http: timeout awaiting response headers
+Dec 21 21:32:05 iZt4nii02z9tkgqhtnibckZ cdn-agent[804]: 2026/12/21 21:32:05 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=12": net/http: timeout awaiting response headers
+--- done
