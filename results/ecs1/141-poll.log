@@ -1,0 +1,12 @@
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+[5/5] status
+active
+active
+active
+/dev/vda3        40G   30G  8.2G  79% /
+DEPLOY084_DONE
+--- mem
+Mem:            7526        1655        2783          47        3441        5871
+/dev/vda3        40G   30G  8.2G  79% /
+ 22:02:50 up 40 min,  0 user,  load average: 1.60, 3.28, 4.29
