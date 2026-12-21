@@ -1,0 +1,41 @@
+/var/log/cdn-go/error.log
+/var/log/cdn-go/error.log-20261218-1797523209
+/var/log/cdn-go/error.log-20261221-1797859331
+2026/12/22 00:32:34 [alert] 53015#53015: *38442 no ssl_client_hello_by_lua* defined in server awm.pulsescdn.com while loading SSL client hello by lua, client: 127.0.10.2, server: 0.0.0.0:443
+2026/12/22 00:32:34 [alert] 53015#53015: *38444 no ssl_client_hello_by_lua* defined in server awm.pulsescdn.com while loading SSL client hello by lua, client: 127.0.10.2, server: 0.0.0.0:443
+2026/12/22 00:32:34 [alert] 53015#53015: *38446 no ssl_client_hello_by_lua* defined in server awm.pulsescdn.com while loading SSL client hello by lua, client: 127.0.10.2, server: 0.0.0.0:443
+2026/12/22 00:32:34 [alert] 53015#53015: *38448 no ssl_client_hello_by_lua* defined in server awm.pulsescdn.com while loading SSL client hello by lua, client: 127.0.10.2, server: 0.0.0.0:443
+2026/12/22 00:32:34 [alert] 53015#53015: *38450 no ssl_client_hello_by_lua* defined in server awm.pulsescdn.com while loading SSL client hello by lua, client: 127.0.10.2, server: 0.0.0.0:443
+2026/12/22 00:32:34 [alert] 53015#53015: *38452 no ssl_client_hello_by_lua* defined in server awm.pulsescdn.com while loading SSL client hello by lua, client: 127.0.10.2, server: 0.0.0.0:443
+2026/12/22 00:32:34 [alert] 53015#53015: *38454 no ssl_client_hello_by_lua* defined in server awm.pulsescdn.com while loading SSL client hello by lua, client: 127.0.10.3, server: 0.0.0.0:443
+2026/12/22 00:32:36 [alert] 53016#53016: *38463 no ssl_client_hello_by_lua* defined in server awm.pulsescdn.com while loading SSL client hello by lua, client: 127.0.10.2, server: 0.0.0.0:443
+	no file '/usr/local/lib/lua/5.1/cdn/acme.so'
+	no file '/usr/local/lib/lua/5.1/loadall.so'
+	no file '/opt/cdn-go/edge/runtime/lualib/cdn.so'
+	no file '/opt/cdn-openresty/site/lualib/cdn.so'
+	no file '/opt/cdn-openresty/lualib/cdn.so'
+	no file '/usr/local/lib/lua/5.1/cdn.so'
+	no file '/usr/local/lib/lua/5.1/loadall.so'
+	content_by_lua(...t/bundles/6/runtime/conf/sites/1.conf:13):1: in main chunk, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET /.well-known/acme-challenge/probe HTTP/1.1", host: "awm.pulsescdn.com"
+	no file '/opt/cdn-openresty/site/lualib/cdn.so'
+	no file '/opt/cdn-openresty/lualib/cdn.so'
+	no file '/usr/local/lib/lua/5.1/cdn.so'
+	no file '/usr/local/lib/lua/5.1/loadall.so'
+	/opt/cdn-go/agent/bundles/12/runtime/lua/cdn/policy.lua:40: in function 'validate'
+	/opt/cdn-go/agent/bundles/12/runtime/lua/cdn/policy.lua:130: in function 'load'
+	/opt/cdn-go/agent/bundles/12/runtime/lua/cdn/init.lua:5: in function 'load'
+	init_by_lua(nginx.conf:53):2: in main chunk
+function M.hello()
+    local fw = firewall.config(policy.value)
+    if not fw then return end
+    local loaded, ssl = pcall(require, 'ngx.ssl')
+    if not loaded then return end
+    local raw = ssl.raw_client_addr()
+    local ip, key = M.text(raw)
+    if not ip then return end -- an address that cannot be read is never a reason to refuse
+    if not M.allow(ngx.shared.cdn_tls, fw, ip, key, math.floor(ngx.now())) then
+        return ngx.exit(ngx.ERROR)
+    end
+end
+
+return M
