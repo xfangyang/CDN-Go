@@ -1,0 +1,5 @@
+bin=/opt/cdn-go/edge/runtime/nginx/sbin/nginx
+nginx version: openresty/1.31.1.1
+built by gcc 8.5.0 20210514 (Red Hat 8.5.0-29) (GCC) 
+nginx: [emerg] no ssl configured for the server
+nginx: configuration file /opt/cdn-go/agent/bundles/22/runtime/conf/nginx.conf test failed
