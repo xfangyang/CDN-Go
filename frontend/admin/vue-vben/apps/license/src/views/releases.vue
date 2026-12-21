@@ -66,7 +66,7 @@ const [TokenForm, tokenForm] = useVbenForm({
 });
 const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
-    height: 'auto',
+    maxHeight: 640,
     pagerConfig: { pageSize: 10 },
     toolbarConfig: { refresh: true },
     columns: [

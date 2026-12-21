@@ -333,12 +333,17 @@ func s8Copy(source, target string) (err error) {
 func s8Build(t *testing.T, ctx context.Context, f *fixture, s s8Settings, binDir string) {
 	t.Helper()
 	public := base64.RawURLEncoding.EncodeToString(f.masterLicenseKey.Public().(ed25519.PublicKey))
-	command := exec.CommandContext(ctx, "./scripts/build.sh")
+	// CDN_S8_NATIVE=1 builds for this machine (for example arm64 without Docker) with the same embedded portals.
+	args, dist := []string{}, filepath.Join(s.Source, "dist")
+	if os.Getenv("CDN_S8_NATIVE") == "1" {
+		args, dist = []string{"--native"}, filepath.Join(dist, "native")
+	}
+	command := exec.CommandContext(ctx, "./scripts/build.sh", args...)
 	command.Dir, command.Env = s.Source, append(cleanEnvironment(), "CDN_LICENSE_VERIFY_KEY="+public)
 	command.Stdout, command.Stderr = os.Stdout, os.Stderr
 	require.NoError(t, command.Run(), "build production master and license center")
 	for _, name := range []string{"cdn-master", "cdn-license"} {
-		require.NoError(t, s8Copy(filepath.Join(s.Source, "dist", name), filepath.Join(binDir, name)))
+		require.NoError(t, s8Copy(filepath.Join(dist, name), filepath.Join(binDir, name)))
 		require.NoError(t, os.Chmod(filepath.Join(binDir, name), 0700))
 	}
 }
