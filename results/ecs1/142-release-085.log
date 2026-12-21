@@ -1,0 +1,15 @@
+02d16e44 M7-02: 真机修正——日志目录不受 umask 影响；题库与 ACME 令牌移出 nginx 缓存目录
+0.8.5
+release 0.8.5 added
+active
+active
+active
+0.8.0
+0.8.1
+0.8.2
+0.8.3
+0.8.4
+0.8.5
+catalog.json
+release-public.pem
+RELEASE085_DONE
