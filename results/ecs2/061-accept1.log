@@ -1,0 +1,37 @@
+bundle: 15/runtime
+=== A 基础
+[A1 https/h2 index] /index.html -> code=200 http=2 t=0.009507 title='' x-cache-status: MISS from L1:1
+[A2 again (cache?)] /index.html -> code=200 http=2 t=0.006859 title='' x-cache-status: HIT from L1:1
+[A3 again] /index.html -> code=200 http=2 t=0.011677 title='' x-cache-status: HIT from L1:1
+[A4 http1.1] /index.html -> code=200 http=1.1 t=0.006676 title='' X-Cache-Status: HIT from L1:1
+[A5 tls1.2] /index.html -> code=200 http=2 t=0.006833 title='' x-cache-status: HIT from L1:1
+[A6 tls1.3] /index.html -> code=200 http=2 t=0.007072 title='' x-cache-status: HIT from L1:1
+[A7 plain path (origin 404 ok)] /plain/x -> code=404 http=2 t=0.009462 title='Error response' x-cache-status: MISS from L1:1
+--- headers of A3
+HTTP/2 200 
+date: Mon, 21 Dec 2026 14:36:09 GMT
+content-type: text/html
+content-length: 25
+last-modified: Wed, 16 Dec 2026 16:43:16 GMT
+cache-control: public, max-age=60
+server: cdn-go
+via: L1:1
+x-cache-status: HIT from L1:1
+
+--- http->https
+HTTP/1.1 200 OK
+Date: Mon, 21 Dec 2026 14:36:09 GMT
+Content-Type: text/html
+Content-Length: 25
+=== B CC 挑战类型（预期都不是源站内容）
+[B] /t/js -> code=503 http=2 t=0.008035 title='Verifying your visit' 
+[B] /t/shield5 -> code=503 http=2 t=0.008214 title='Verifying your visit' 
+[B] /t/click-simple -> code=503 http=2 t=0.007339 title='Verifying your visit' 
+[B] /t/slide-simple -> code=503 http=2 t=0.007425 title='Verifying your visit' 
+[B] /t/captcha -> code=503 http=2 t=0.007665 title='Verifying your visit' 
+[B] /t/rotate -> code=503 http=2 t=0.009354 title='Verifying your visit' 
+[B] /t/click -> code=503 http=2 t=0.007780 title='Verifying your visit' 
+[B] /t/slide -> code=503 http=2 t=0.007813 title='Verifying your visit' 
+[B] /t/block -> code=403 http=2 t=0.006867 title='访问已被禁止' 
+[B] / -> code=403 http=2 t=0.007577 title='访问已被禁止' 
+=== done
