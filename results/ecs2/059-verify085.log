@@ -1,0 +1,29 @@
+agent: 0.8.5
+711 root:root /var/log/cdn-go
+700 nobody:root /var/cache/cdn-go
+755 root:root /var/cache/cdn-go-data
+755 root:root /var/cache/cdn-go-data/cc
+stat: cannot statx '/var/cache/cdn-go-data/acme': No such file or directory
+client_body_temp
+proxy_temp
+cc pool: CAPTCHA CLICK ROTATE SLIDE 
+121
+--- edge
+active
+active
+/opt/cdn-go/agent/bundles/14/runtime
+unlink errors since 5min:
+0
+emerg since 5min:
+0
+2026/12/21 22:05:37 [error] 1269#1269: *7251 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/2.0", upstr
+2026/12/21 22:05:47 [error] 1269#1269: *7281 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/2.0", upstr
+2026/12/21 22:05:57 [error] 1269#1269: *7309 upstream timed out (110: Connection timed out) while connecting to upstream, client: 127.0.0.1, server: awm.pulsescdn.com, request: "GET / HTTP/1.1", upstr
+--- dns
+47.236.205.175  0wqt0dgqosq6.pulsehighspeedcdn.com awm.pulsescdn.com 84a82q70l2qf.pulsehighspeedcdn.com
+--- site
+https code=503 http=2 t=0.010436
+https code=503 http=2 t=0.009542
+HTTP/2 503 
+server: cdn-go
+done
