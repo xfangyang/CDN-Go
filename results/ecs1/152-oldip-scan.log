@@ -1,0 +1,5 @@
+cdn_dns_record_state.applied_json = 1
+cdn_dns_record_state.desired_json = 1
+cdn_dns_record_task.payload_json = 1
+cdn_line_member.ip_snapshot = 1
+cdn_node.main_ip = 1
