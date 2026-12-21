@@ -1,0 +1,9 @@
+bundle: /opt/cdn-go/agent/bundles/21/runtime -> /opt/cdn-go/agent/bundles/21/runtime
+=== M 爬虫
+PASS 假冒 Googlebot（反查不通过）与普通请求一样处理 | googlebot-ua code=404 normal code=404
+PASS 验证结果缓存后仍不放行（不是 200 放行页） | code=404
+=== N 自动切换
+PASS 切换前：新来源直接到源站 | code=404
+burst: 900 requests in 13.6s = 66 req/s
+PASS 切换后：新来源被 5 秒盾挑战 | code=503 title=Verifying your visit
+PASS 白名单来源不受影响 | code=200
