@@ -406,16 +406,16 @@ func (r *SystemRepo) finishTaskTx(ctx context.Context, tx *ent.Tx, job *biz.Task
 		reason = "SMTP_DELIVERY_FAILED"
 	}
 	attempt := row.Attempts
-	delay := biz.MailRetryDelay(attempt)
-	if errors.Is(runErr, biz.ErrESUnconfigured) {
-		reason, delay = esUnconfiguredRetry()
-	}
 	if row.Type == biz.PackageSwitchJob {
 		reason = "PACKAGE_SWITCH_FAILED"
 		attempt = meta.Failures + 1
 		if err = switchTask.lastError(ctx, tx, reason, false); err != nil {
 			return err
 		}
+	}
+	delay := biz.MailRetryDelay(attempt)
+	if errors.Is(runErr, biz.ErrESUnconfigured) {
+		reason, delay = esUnconfiguredRetry()
 	}
 	u := tx.Outbox.UpdateOneID(row.ID).SetStatus(outbox.StatusRETRY).ClearLeaseUntil().SetLastError(reason).SetNextAttemptAt(now.Add(delay)).AddRevision(1)
 	if row.FirstFailedAt == nil {

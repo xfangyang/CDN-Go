@@ -74,13 +74,13 @@ func (d *dnsla) call(ctx context.Context, op, method, path string, query url.Val
 	if err = decode("dnsla", op, raw, &envelope, mutation); err != nil {
 		return err
 	}
-	switch code := envelope.Code.String(); {
-	case code == "200":
-	case code == "401":
+	switch envelope.Code.String() {
+	case "200":
+	case "401":
 		return failure("dnsla", op, Unauthorized, "AUTHORIZATION")
-	case code == "400":
+	case "400":
 		return failure("dnsla", op, Invalid, "PARAMETER")
-	case code == "500":
+	case "500":
 		e := failure("dnsla", op, Remote, "INTERNAL")
 		e.Retryable = true
 		return e
