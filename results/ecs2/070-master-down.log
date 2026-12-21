@@ -1,0 +1,16 @@
+master reachable before test: 0 (0 = down)  at 15:25:23
+round 1 /index.html -> code=200 t=0.017025
+round 1 /index.html?id=1%20union%20select%201,2-- -> code=403 t=0.020832
+round 1 /nope -> code=404 t=0.026996
+round 2 /index.html -> code=200 t=0.008584
+round 2 /index.html?id=1%20union%20select%201,2-- -> code=403 t=0.008449
+round 2 /nope -> code=404 t=0.008997
+round 3 /index.html -> code=200 t=0.008280
+round 3 /index.html?id=1%20union%20select%201,2-- -> code=403 t=0.007812
+round 3 /nope -> code=404 t=0.017445
+agent: active edge: active
+Dec 21 23:26:19 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:26:19 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18
+Dec 21 23:26:20 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:26:20 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18
+Dec 21 23:26:21 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:26:21 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18
+Dec 21 23:26:22 iZt4nii02z9tkgqhtnibckZ cdn-agent[18448]: 2026/12/21 23:26:22 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=19": dial tcp 172.31.192.1:18
+done
