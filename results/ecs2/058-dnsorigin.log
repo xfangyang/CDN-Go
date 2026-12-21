@@ -1,0 +1,7 @@
+origin new public 47.236.66.47:8081 code=200
+origin private 172.31.192.1:8081 code=200
+awm.pulsescdn.com -> 47.236.205.175  0wqt0dgqosq6.pulsehighspeedcdn.com awm.pulsescdn.com 84a82q70l2qf.pulsehighspeedcdn.com
+84a82q70l2qf.pulsehighspeedcdn.com -> 47.236.205.175  0wqt0dgqosq6.pulsehighspeedcdn.com 84a82q70l2qf.pulsehighspeedcdn.com
+0wqt0dgqosq6.pulsehighspeedcdn.com -> 47.236.205.175  0wqt0dgqosq6.pulsehighspeedcdn.com
+84a82q70l2qf.pulsehighspeedcdn.com. 0wqt0dgqosq6.pulsehighspeedcdn.com. 47.236.205.175 
+done
