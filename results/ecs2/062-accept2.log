@@ -1,0 +1,28 @@
+bundle: 16/runtime  (blacklist probe=403)
+=== C 简单挑战：通过后放行
+PASS js: 挑战页->提交->放行 | page=503 verify=302 loc=/t/js cookie=True after=404 title='Error response'
+PASS js: 其他来源仍被挑战
+PASS shield5: 挑战页->提交->放行 | page=503 verify=302 loc=/t/shield5 cookie=True after=404 title='Error response'
+PASS shield5: 其他来源仍被挑战
+PASS click_simple: 挑战页->提交->放行 | page=503 verify=302 loc=/t/click-simple cookie=True after=404 title='Error response'
+PASS click_simple: 其他来源仍被挑战
+PASS slide_simple: 挑战页->提交->放行 | page=503 verify=302 loc=/t/slide-simple cookie=True after=404 title='Error response'
+PASS slide_simple: 其他来源仍被挑战
+=== D 负面
+PASS JS 错误答案被拒绝 | verify=302 title='302 Found'
+PASS 5 秒盾提前提交被拒绝 | verify=302 title='302 Found'
+PASS 令牌换来源地址后无效 | verify=302
+=== E 图片挑战页（出图；错误答案被拒）
+PASS CAPTCHA 页面带图片 | code=503 images=1 bytes=6497
+PASS ROTATE 页面带图片 | code=503 images=1 bytes=7397
+PASS SLIDE 页面带图片 | code=503 images=2 bytes=11119
+PASS CLICK 页面带图片 | code=503 images=1 bytes=8540
+PASS CAPTCHA 错误答案被拒绝 | verify=302 title='302 Found'
+=== F 名单
+PASS 白名单 IP 访问 / 直接到源站 | code=200 len=25
+PASS 白名单 IP 访问挑战路径也跳过挑战 | code=404
+PASS 黑名单 IP 直接拒绝 | code=403 title='访问已被禁止'
+PASS 默认规则（点击验证）对新来源 | code=503
+PASS 先前被 BLOCK 拉黑的 127.0.0.1 仍被拒 | code=403
+PASS BLOCK 拉黑后该来源后续请求被拒 | block=403 next=403
+=== done
