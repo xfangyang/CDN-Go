@@ -1,0 +1,33 @@
+bundle: /opt/cdn-go/agent/bundles/20/runtime -> /opt/cdn-go/agent/bundles/20/runtime
+drain_bans idle: {"bans":[]}
+ipset sets before:
+cdn_ban
+cdn_black
+cdn_ban6
+cdn_black6
+ban trigger: 403
+same source again: 403
+ipset sets after:
+cdn_ban
+cdn_black
+cdn_ban6
+cdn_black6
+== cdn_ban
+Type: hash:net
+Header: family inet hashsize 1024 maxelem 1000000 timeout 0 bucketsize 12 initval 0xb023d2e4
+Number of entries: 1
+127.0.5.1 timeout 349
+== cdn_black
+Type: hash:net
+Number of entries: 0
+== cdn_ban6
+Type: hash:net
+Header: family inet6 hashsize 1024 maxelem 1000000 timeout 0 bucketsize 12 initval 0xd1b7ae6f
+Number of entries: 0
+== cdn_black6
+Type: hash:net
+Number of entries: 0
+kernel-banned source now: code=000 t=5.002065 (expect timeout/000)
+other source: 404
+agent errors: 0
+done
