@@ -1,0 +1,10 @@
+[1/5] pull
+c69a81d2 M7-09: 运行时测试补上 cdn:waf:sync 定时任务预期项
+[2/5] agent 0.8.4
+0.8.4
+release 0.8.4 added
+[3/5] master (frontend + build + migrate + restart)
+--- mem
+Mem:            7526        1231        4917          42        1725        6294
+/dev/vda3        40G   28G   10G  74% /
+ 21:38:31 up 16 min,  0 user,  load average: 5.30, 5.37, 3.55
