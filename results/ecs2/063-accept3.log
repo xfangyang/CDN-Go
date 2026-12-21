@@ -1,0 +1,12 @@
+bundle: 17/runtime
+=== G 请求频率（默认组=宽松）
+FAIL 同一路径 75 次/10 秒后触发挑战 | first non-200 at request #None; tail=200
+PASS 另一来源不受影响（正常 200 或首次挑战页） | code=200
+FAIL 被限频来源仍被挑战（滑动验证页） | code=200
+=== H 缓存与范围请求
+PASS 白名单来源 index.html 命中缓存 | HIT from L1:1
+FAIL Range 请求 206 | code=200 body='<html>S9 origin B</html>\n'
+PASS If-Modified-Since 返回 304 | code=304
+PASS 带 Accept-Encoding 正常返回 | code=200
+PASS 源站 404 被透传 | code=404
+=== done
