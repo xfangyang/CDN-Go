@@ -1,0 +1,10 @@
+bundle: /opt/cdn-go/agent/bundles/24/runtime -> /opt/cdn-go/agent/bundles/24/runtime
+/opt/cdn-go/edge/current/conf/default-https.conf:1
+/opt/cdn-go/edge/current/conf/nginx.conf:0
+0
+FAIL 低于限制：5 次握手放行 | ['000', '000', '000', '000', '000']
+60 handshakes in 0.80s: passed(404)=0 dropped(000)=60 other=[]
+PASS 超过限制：握手被丢弃
+PASS 每秒通过数不超过限制 | ok=0
+FAIL 其他来源不受影响
+FAIL 下一秒同来源恢复
