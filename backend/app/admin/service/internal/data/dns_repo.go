@@ -638,7 +638,7 @@ func checkDNSFutureReferences(ctx context.Context, c *ent.Client, driver string,
 		if slices.Contains(known, name) {
 			continue
 		}
-		if strings.HasPrefix(name, "cdn_line_") || strings.HasPrefix(name, "cdn_package_") || strings.HasPrefix(name, "cdn_user_package") || strings.HasPrefix(name, "cdn_dns_") && !slices.Contains([]string{"cdn_dns_account", "cdn_dns_record_state", "cdn_dns_record_task"}, name) {
+		if strings.HasPrefix(name, "cdn_line_") || strings.HasPrefix(name, "cdn_package_") || strings.HasPrefix(name, "cdn_user_package") || strings.HasPrefix(name, "cdn_dns_") && !slices.Contains(dnsKnownTables, name) {
 			names = append(names, name)
 		}
 	}

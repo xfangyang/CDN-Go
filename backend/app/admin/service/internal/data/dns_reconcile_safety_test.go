@@ -181,3 +181,18 @@ func TestM404CancelledOrphanReadOnlyRecovery(t *testing.T) {
 		})
 	}
 }
+
+// M7-02 真机修正 / R-DNS-03: an approved reconcile action (cdn_dns_reconcile_action row) holds no node or
+// line reference, so it must not make the fail-closed reference guards reject line and package reads.
+func TestM702ReconcileActionRowDoesNotBlockReferenceGuards(t *testing.T) {
+	f := newM402(t, enttest.NewEntClientForTest(t).Client(), "sqlite3")
+	c := f.repo.Nodes.client
+	r := dnsprovider.Record{ID: "FAKE_M702_ORPHAN", ZoneID: "zone-1", Name: "m702.example.co.uk", Type: "A", Values: []string{"192.0.2.41"}, TTL: 600, Line: "DEFAULT", Enabled: true}
+	f.provider.rows[r.ID] = r
+	rows := m404Scan(t, f)
+	m404Apply(t, f, rows[0])
+	require.Equal(t, 1, c.DNSReconcileAction.Query().CountX(f.ctx))
+	refs := &DNSNodeReferences{DNS: f.repo}
+	require.NoError(t, refs.unknown(f.ctx, c))
+	require.NoError(t, checkDNSFutureReferences(f.ctx, c, "sqlite3", nil))
+}

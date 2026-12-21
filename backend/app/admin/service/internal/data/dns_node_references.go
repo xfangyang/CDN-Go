@@ -17,6 +17,13 @@ type DNSNodeReferences struct {
 	Monitors *MonitorRepo
 }
 
+// dnsKnownTables are the cdn_dns_ tables whose rows never reference a node, so they
+// never block node or line operations. cdn_dns_reconcile_action is an immutable
+// approval of one DNS record repair (no node or line id); before M7 it was missing
+// here, so the first "确认覆盖" on the reconcile page made every line-group list and
+// package save fail with NODE_LIFECYCLE_ADAPTER_UNAVAILABLE. / R-DNS-03
+var dnsKnownTables = []string{"cdn_dns_account", "cdn_dns_record_state", "cdn_dns_record_task", "cdn_dns_reconcile_action"}
+
 func (r *DNSNodeReferences) unknown(ctx context.Context, c *ent.Client) error {
 	query := "SELECT name FROM sqlite_master WHERE type='table'"
 	if r.DNS.Nodes.driver == "postgres" {
@@ -39,7 +46,7 @@ func (r *DNSNodeReferences) unknown(ctx context.Context, c *ent.Client) error {
 		if r.Monitors != nil && slices.Contains(monitorKnownTables, name) {
 			continue
 		}
-		if strings.HasPrefix(name, "cdn_line_") || strings.HasPrefix(name, "cdn_monitor_") || strings.HasPrefix(name, "cdn_dns_") && !slices.Contains([]string{"cdn_dns_account", "cdn_dns_record_state", "cdn_dns_record_task"}, name) {
+		if strings.HasPrefix(name, "cdn_line_") || strings.HasPrefix(name, "cdn_monitor_") || strings.HasPrefix(name, "cdn_dns_") && !slices.Contains(dnsKnownTables, name) {
 			tables = append(tables, name)
 		}
 	}

@@ -6,7 +6,8 @@
 - 主控/授权中心重建并发布 0.8.4/0.8.5；两个门户域名随 IP 变化重新签发 Let's Encrypt 证书（一次成功，未重试）。
 - 节点 Agent 升级到 0.8.5，心跳正常；边缘配置发布到第 17 版。
 - 修复的真机缺陷（有自动化测试，`M702*`）：Agent `UMask=0077` 使日志目录 0700 导致 OpenResty 无法写日志；验证码题库与 ACME 令牌在 nginx 缓存目录内被缓存清理器反复 `unlink`。0.8.5 后节点 5 分钟内 `unlink`/`emerg` 为 0。
-- 修复管理端与用户端站点编辑页「WAF 防护」页签空白：文案 `||` 被 vue-i18n 当复数分隔符。新增 `packages/locales/src/message-syntax.test.ts`（旧文案上失败，新文案通过）。**该修复需重新构建门户后才能在测试机上生效。**
+- 修复管理端与用户端站点编辑页「WAF 防护」页签空白：文案 `||` 被 vue-i18n 当复数分隔符。新增 `packages/locales/src/message-syntax.test.ts`（旧文案上失败，新文案通过）。已重建部署，管理端 WAF 页签恢复正常。
+- 修复：在 DNS 核对页点一次「确认覆盖」后，`cdn_dns_reconcile_action` 有了数据，这张表不在节点引用检查的已知表里，导致线路分组列表与套餐保存一律返回 503（`NODE_LIFECYCLE_ADAPTER_UNAVAILABLE`）。已把它加入已知表（审批记录不含节点或线路引用），新增 `TestM702ReconcileActionRowDoesNotBlockReferenceGuards`（旧代码失败、新代码通过）。
 
 ## 通过项（节点本机请求）
 HTTPS/HTTP2、HTTP/1.1、TLS 1.2/1.3；HTTP→HTTPS 行为；缓存 MISS→HIT、`If-Modified-Since` 304、源站 404 透传；回源改到新 IP 生效。CC：JS、5 秒盾、简单点击、简单滑动四类挑战提交后放行且仅对本来源生效；错误答案、5 秒盾提前提交、令牌换来源均被拒；验证码/旋转/滑动/点击四类图片挑战页出图、验证码错误答案被拒；例外规则 ALLOW/BLOCK、白名单 IP、黑名单 IP；默认组「宽松」下同一路径第 61 次、总请求第 201 次触发挑战，不解题连续失败被拉黑。
