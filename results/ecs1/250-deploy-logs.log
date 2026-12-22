@@ -1,0 +1,12 @@
+40518ca1 M8-01: 项目所有者确认停用 GitHub 检查，验证在本机完成
+cbef741a M8-05: 两端访问日志、WAF 日志、端口访问日志页面，拉黑日志归入统计分析
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
+WorkingDirectory=/opt/cdn-go-s8/bin
+ExecStart=/opt/cdn-go-s8/bin/cdn-master api --conf /opt/cdn-go-s8/master-configs
+WorkingDirectory=/opt/cdn-go-s8/bin
+ExecStart=/opt/cdn-go-s8/bin/cdn-master task --conf /opt/cdn-go-s8/master-configs
