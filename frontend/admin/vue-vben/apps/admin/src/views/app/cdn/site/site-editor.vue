@@ -28,12 +28,15 @@ defineProps<{
   certificates: { label: string; value: string }[];
   creating: boolean;
   groups?: { label: string; value: string }[];
+  /** 管理端按账号名选择网站归属；未提供时手填编号。 */
+  owners?: { label: string; value: string }[];
   packages?: { label: string; value: string }[];
   /** 默认设置: edit a template without identity, origin servers or certificate. */
   template?: boolean;
   /** WAF 防护: the rule libraries the site's owner may select. */
   wafLibraries?: { label: string; value: string }[];
 }>();
+const emit = defineEmits<{ searchOwner: [keyword: string] }>();
 const model = defineModel<SiteFormValues>({ required: true });
 
 const protocols = [
@@ -87,7 +90,19 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
     <Tabs>
       <TabPane v-if="!template" key="basic" :tab="$t('site.tabBasic')">
         <FormItem v-if="admin" :label="$t('site.userId')" required>
+          <Select
+            v-if="owners"
+            :value="model.userId || undefined"
+            :disabled="!creating"
+            :options="owners"
+            :filter-option="false"
+            show-search
+            data-testid="site-user-id"
+            @search="emit('searchOwner', $event)"
+            @update:value="model.userId = String($event ?? '')"
+          />
           <Input
+            v-else
             v-model:value="model.userId"
             :disabled="!creating"
             data-testid="site-user-id"
@@ -100,9 +115,10 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
         >
           <Select
             v-if="packages"
-            v-model:value="model.userPackageId"
+            :value="model.userPackageId || undefined"
             :options="packages"
             data-testid="site-package"
+            @update:value="model.userPackageId = String($event ?? '')"
           />
           <Input
             v-else

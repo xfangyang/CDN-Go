@@ -5,10 +5,18 @@ import { reactive, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
-import { Form, FormItem, Input, RadioGroup, Textarea } from 'ant-design-vue';
+import {
+  Form,
+  FormItem,
+  Input,
+  RadioGroup,
+  Select,
+  Textarea,
+} from 'ant-design-vue';
 
 import { createCdnCacheTask } from '#/api';
 import { $t } from '#/locales';
+import { fetchOwnerOptions, type Option } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 // M6-08 / R-CACHE-01: submit purge or preload for one user's sites.
@@ -23,6 +31,11 @@ const values = reactive({
   userId: '',
 });
 const error = ref('');
+const owners = ref<Option[]>();
+
+async function loadOwners(keyword = '') {
+  owners.value = await fetchOwnerOptions(keyword);
+}
 
 const [Drawer, drawer] = useVbenDrawer({
   onConfirm: submit,
@@ -30,6 +43,7 @@ const [Drawer, drawer] = useVbenDrawer({
     if (open) {
       error.value = '';
       values.targets = '';
+      void loadOwners();
     }
   },
 });
@@ -72,7 +86,21 @@ async function submit() {
     />
     <Form layout="vertical">
       <FormItem :label="$t('cache.userId')" required>
-        <Input v-model:value="values.userId" data-testid="cache-task-user-id" />
+        <Select
+          v-if="owners"
+          :value="values.userId || undefined"
+          :options="owners"
+          :filter-option="false"
+          show-search
+          data-testid="cache-task-user-id"
+          @search="loadOwners"
+          @update:value="values.userId = String($event ?? '')"
+        />
+        <Input
+          v-else
+          v-model:value="values.userId"
+          data-testid="cache-task-user-id"
+        />
       </FormItem>
       <FormItem :label="$t('cache.type')">
         <RadioGroup

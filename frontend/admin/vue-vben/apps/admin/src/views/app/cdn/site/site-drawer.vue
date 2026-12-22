@@ -26,6 +26,11 @@ import {
   updateCdnSite,
 } from '#/api';
 import { $t } from '#/locales';
+import {
+  fetchOwnerOptions,
+  fetchPackageOptions,
+  type Option,
+} from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import SiteEditor from './site-editor.vue';
@@ -37,6 +42,8 @@ const acls = ref<{ label: string; value: string }[]>([]);
 const ccGroups = ref<{ label: string; value: string }[]>([]);
 const wafLibraries = ref<{ label: string; value: string }[]>([]);
 const error = ref('');
+const owners = ref<Option[]>();
+const packages = ref<Option[]>();
 const certificateOptions = computed(() =>
   certificates.value.map((row) => ({
     label: `${row.name || row.id} (${(row.domains ?? []).join(', ')})`,
@@ -71,10 +78,28 @@ async function loadAccessChoices(userId: string) {
   wafLibraries.value = choices.wafLibraries;
 }
 
+async function loadOwners(keyword = '') {
+  owners.value = await fetchOwnerOptions(keyword);
+}
+
+async function loadPackages(userId: string) {
+  const options = await fetchPackageOptions(userId);
+  if (values.value.userId !== userId) return;
+  packages.value = options;
+  // 换了归属用户后，原来选的套餐不再适用。 / Drop a package of the previous owner.
+  if (
+    !original.value &&
+    options &&
+    !options.some((item) => item.value === values.value.userPackageId)
+  )
+    values.value.userPackageId = '';
+}
+
 // Certificates, ACLs and rule groups follow the site owner, so the lists follow the owner field.
 watch(
   () => values.value.userId,
   (userId) => {
+    void loadPackages(userId);
     void loadCertificates(userId).catch((error_) =>
       console.error(safeCdnRequestError(error_)),
     );
@@ -106,6 +131,7 @@ watch(
 async function load(id?: string) {
   error.value = '';
   drawer.setState({ loading: true, showConfirmButton: false });
+  void loadOwners();
   try {
     original.value = id ? await fetchCdnSite(id) : undefined;
     values.value = original.value
@@ -172,6 +198,9 @@ async function save() {
       :waf-libraries="wafLibraries"
       :certificates="certificateOptions"
       :creating="!original"
+      :owners="owners"
+      :packages="packages"
+      @search-owner="loadOwners"
     />
   </Drawer>
 </template>
