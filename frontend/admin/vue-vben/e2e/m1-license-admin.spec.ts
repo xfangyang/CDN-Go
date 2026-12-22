@@ -85,7 +85,7 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
     .getByRole('button', { exact: true, name: /确\s*认/ })
     .click();
   await expect(
-    page.getByText('LICENSE_STATUS_REVOKED', { exact: true }),
+    page.getByRole('cell', { name: /^(已吊销|Revoked)$/ }),
   ).toBeVisible();
   await expect(action('resume')).toHaveCount(0);
   await expect(action('extend')).toHaveCount(0);

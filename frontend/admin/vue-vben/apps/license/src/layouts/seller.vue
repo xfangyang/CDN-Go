@@ -37,6 +37,7 @@ async function logout() {
           <RouterLink
             v-if="store.can(`cdn:license_${module}:read`)"
             :to="`/seller/${path}`"
+            active-class="font-semibold !text-primary underline underline-offset-8"
             :data-testid="`seller-nav-${path}`"
           >
             {{ $t(`seller.${path}`) }}

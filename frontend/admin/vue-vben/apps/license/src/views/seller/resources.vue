@@ -20,6 +20,8 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 
+import { formatCell } from './format';
+
 const props = defineProps<{ resource: string }>();
 const mode = ref(props.resource);
 const store = useSellerAuth();
@@ -147,6 +149,18 @@ const columns: Record<string, string[]> = {
     'revision',
   ],
 };
+function dataColumns(value: string) {
+  return (columns[value] || []).map((field) => ({
+    field,
+    title: $t(`seller.${field}`),
+    minWidth: 140,
+    formatter:
+      field.endsWith('At') || field === 'validFrom'
+        ? 'formatDateTime'
+        : ({ cellValue }: { cellValue: unknown }) =>
+            formatCell(field, cellValue),
+  }));
+}
 const [Grid, grid] = useVbenVxeGrid({
   formOptions: {
     schema: [
@@ -166,14 +180,7 @@ const [Grid, grid] = useVbenVxeGrid({
     pagerConfig: { pageSize: 10 },
     toolbarConfig: { refresh: true },
     columns: [
-      ...(columns[mode.value] || []).map((field) => ({
-        field,
-        title: $t(`seller.${field}`),
-        minWidth: 140,
-        ...(field.endsWith('At') || field === 'validFrom'
-          ? { formatter: 'formatDateTime' }
-          : {}),
-      })),
+      ...dataColumns(mode.value),
       {
         field: 'operations',
         title: $t('seller.actions'),
@@ -408,11 +415,7 @@ async function switchMode(value: string) {
   mode.value = value;
   await grid.setGridOptions({
     columns: [
-      ...(columns[value] || []).map((field) => ({
-        field,
-        title: $t(`seller.${field}`),
-        minWidth: 140,
-      })),
+      ...dataColumns(value),
       {
         field: 'operations',
         title: $t('seller.actions'),

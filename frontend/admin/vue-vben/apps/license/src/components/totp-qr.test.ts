@@ -9,7 +9,7 @@ vi.mock('#/locales', () => ({ $t: (key: string) => key }));
 const uri =
   'otpauth://totp/CDN-Go:admin?issuer=CDN-Go&secret=FAKEFAKEFAKEFAKE&digits=6';
 
-describe('TOTP enrollment code', () => {
+describe('totp enrollment code', () => {
   it('stays dark on light in any theme and offers the key for manual entry', () => {
     const wrapper = mount(TotpQr, {
       props: { uri },

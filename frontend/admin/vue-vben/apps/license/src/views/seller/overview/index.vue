@@ -25,13 +25,12 @@ const query = useSellerOverview();
           </a-button>
         </template>
       </a-alert>
-      <a-space
+      <div
         v-else
-        wrap
-        class="mt-6 gap-8"
+        class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3"
         data-testid="seller-overview-values"
       >
-        <a-statistic
+        <a-card
           v-for="field in [
             'customers',
             'licenses',
@@ -41,10 +40,15 @@ const query = useSellerOverview();
             'bound',
           ] as const"
           :key="field"
-          :title="$t(`seller.${field}`)"
-          :value="query.data.value?.[field] || '0'"
-        />
-      </a-space>
+          size="small"
+        >
+          <a-statistic
+            :title="$t(`seller.${field}`)"
+            :value="query.data.value?.[field] || '0'"
+            :value-style="{ fontSize: '2rem', fontWeight: 600 }"
+          />
+        </a-card>
+      </div>
     </a-card>
   </Page>
 </template>
