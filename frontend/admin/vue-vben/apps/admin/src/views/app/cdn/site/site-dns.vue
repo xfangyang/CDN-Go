@@ -20,6 +20,12 @@ const open = defineModel<boolean>('open', { required: true });
 const loading = ref(false);
 const error = ref('');
 const result = ref<Awaited<ReturnType<SiteDnsApi['checkDns']>>>();
+// 检测时间：接口返回 UTC 的 ISO 串（含纳秒），按本地时区显示。
+function formatCheckedAt(value?: string) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
 const colors: Record<string, string> = {
   SITE_DNS_STATUS_LOOKUP_FAILED: 'red',
   SITE_DNS_STATUS_NOT_READY: 'orange',
@@ -55,7 +61,7 @@ watch(open, async (value) => {
     <p v-if="result" class="mb-2">
       {{ $t('site.dnsExpected') }}: <code>{{ result.expected }}</code>
       <span class="ml-4 text-gray-500">
-        {{ $t('site.dnsCheckedAt') }}: {{ result.checkedAt }}
+        {{ $t('site.dnsCheckedAt') }}: {{ formatCheckedAt(result.checkedAt) }}
       </span>
     </p>
     <Table

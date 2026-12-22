@@ -23,6 +23,14 @@ import { checkoutSelection, dnsStatus, reportPackageError } from './display';
 
 const emit = defineEmits<{ saved: [result: PackagePurchaseResult] }>();
 
+// 金额按字符串处理（不转浮点）：至少保留 2 位小数，去掉多余的尾随 0，如 1.000000 → 1.00。
+function money(value?: string) {
+  if (!value) return '0.00';
+  const [whole = '0', fraction = ''] = value.split('.');
+  const trimmed = fraction.replace(/0+$/, '').padEnd(2, '0');
+  return `${whole}.${trimmed}`;
+}
+
 const dates = useUserDates();
 
 const target = shallowRef<CheckoutTarget>();
@@ -261,17 +269,19 @@ async function confirm() {
           {{ review.choice }}
         </a-descriptions-item>
         <a-descriptions-item :label="$t('packages.original')">
-          {{ review.quote.originalAmount }} {{ review.quote.currency }}
+          {{ money(review.quote.originalAmount) }} {{ review.quote.currency }}
         </a-descriptions-item>
         <a-descriptions-item :label="$t('packages.marketingDiscount')">
-          {{ review.quote.marketingDiscountAmount }} {{ review.quote.currency }}
+          {{ money(review.quote.marketingDiscountAmount) }}
+          {{ review.quote.currency }}
         </a-descriptions-item>
         <a-descriptions-item :label="$t('packages.couponDiscount')">
-          {{ review.quote.couponDiscountAmount }} {{ review.quote.currency }}
+          {{ money(review.quote.couponDiscountAmount) }}
+          {{ review.quote.currency }}
         </a-descriptions-item>
         <a-descriptions-item :label="$t('packages.payable')">
           <strong data-testid="user-purchase-payable">
-            {{ review.quote.payableAmount }} {{ review.quote.currency }}
+            {{ money(review.quote.payableAmount) }} {{ review.quote.currency }}
           </strong>
         </a-descriptions-item>
       </a-descriptions>

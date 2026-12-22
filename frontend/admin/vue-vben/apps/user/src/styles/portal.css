@@ -45,3 +45,10 @@
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;
 }
+
+/* vxe 表格无数据时 body 高度为 0，空状态图标和文字被裁掉；给一个最小高度。
+   Empty vxe grids collapse their body and crop the empty state; keep a minimum height. */
+.vxe-grid .vxe-table--body-wrapper,
+.vxe-table .vxe-table--body-wrapper {
+  min-height: 120px;
+}
