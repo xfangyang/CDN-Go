@@ -1,0 +1,7 @@
+6975a02d M7: 授权中心整体重新设计：深空风格官网，浅色后台与客户中心（§14.1）
+active
+/healthz 200
+/ 200
+/seller/login 200
+<title>CDN-Go 授权中心</title>
+DEPLOYLIC_DONE
