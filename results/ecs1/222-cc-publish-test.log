@@ -1,0 +1,6 @@
+aceb9a93 M7: 修复前端样式与格式检查失败
+ 2 files changed, 82 insertions(+), 1 deletion(-)
+app/admin/service/internal/data/cc_repo_integration_test.go:500:14: no new variables on left side of :=
+FAIL	cdn-go/app/admin/service/internal/data [build failed]
+FAIL
+WIP_END
