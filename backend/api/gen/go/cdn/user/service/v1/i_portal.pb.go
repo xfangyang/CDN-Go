@@ -27,7 +27,7 @@ var File_cdn_user_service_v1_i_portal_proto protoreflect.FileDescriptor
 
 const file_cdn_user_service_v1_i_portal_proto_rawDesc = "" +
 	"\n" +
-	"\"cdn/user/service/v1/i_portal.proto\x12\x13cdn.user.service.v1\x1a\x1dcdn/service/v1/overview.proto\x1a\x1fcdn/service/v1/statistics.proto\x1a\x1bcdn/service/v1/portal.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto2\xc3\b\n" +
+	"\"cdn/user/service/v1/i_portal.proto\x12\x13cdn.user.service.v1\x1a\x18cdn/service/v1/log.proto\x1a\x1dcdn/service/v1/overview.proto\x1a\x1bcdn/service/v1/portal.proto\x1a\x1fcdn/service/v1/statistics.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto2\xbb\r\n" +
 	"\x11UserPortalService\x12h\n" +
 	"\vGetOverview\x12\x16.google.protobuf.Empty\x1a\".cdn.service.v1.UserPortalOverview\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/user/v1/overview\x12u\n" +
 	"\rGetNavigation\x12\x16.google.protobuf.Empty\x1a$.cdn.service.v1.UserPortalNavigation\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/user/v1/portal/navigation\x12z\n" +
@@ -39,26 +39,41 @@ const file_cdn_user_service_v1_i_portal_proto_rawDesc = "" +
 	"\x10GetTrafficSeries\x12$.cdn.service.v1.TrafficSeriesRequest\x1a\x1d.cdn.service.v1.TrafficSeries\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/user/v1/statistics/traffic\x12z\n" +
 	"\x0eGetSiteRanking\x12\".cdn.service.v1.SiteRankingRequest\x1a\x1b.cdn.service.v1.SiteRanking\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/user/v1/statistics/ranking\x12u\n" +
 	"\rGetPortSeries\x12!.cdn.service.v1.PortSeriesRequest\x1a\x1a.cdn.service.v1.PortSeries\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/user/v1/statistics/ports\x12\x7f\n" +
-	"\x0eGetPortRanking\x12\".cdn.service.v1.PortRankingRequest\x1a\x1b.cdn.service.v1.PortRanking\",\x82\xd3\xe4\x93\x02&\x12$/api/user/v1/statistics/port-rankingB\xc7\x01\n" +
+	"\x0eGetPortRanking\x12\".cdn.service.v1.PortRankingRequest\x1a\x1b.cdn.service.v1.PortRanking\",\x82\xd3\xe4\x93\x02&\x12$/api/user/v1/statistics/port-ranking\x12d\n" +
+	"\bListLogs\x12\x1f.cdn.service.v1.ListLogsRequest\x1a\x17.cdn.service.v1.LogList\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/user/v1/site-logs\x12z\n" +
+	"\rGetWafSummary\x12!.cdn.service.v1.WafSummaryRequest\x1a\x1a.cdn.service.v1.WafSummary\"*\x82\xd3\xe4\x93\x02$\x12\"/api/user/v1/site-logs/waf-summary\x12\x80\x01\n" +
+	"\x10ListLogDownloads\x12'.cdn.service.v1.ListLogDownloadsRequest\x1a\x1f.cdn.service.v1.LogDownloadList\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/user/v1/log-downloads\x12\x81\x01\n" +
+	"\x11CreateLogDownload\x12(.cdn.service.v1.CreateLogDownloadRequest\x1a\x1b.cdn.service.v1.LogDownload\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/user/v1/log-downloads\x12\x8c\x01\n" +
+	"\x0fReadLogDownload\x12&.cdn.service.v1.ReadLogDownloadRequest\x1a .cdn.service.v1.LogDownloadPiece\"/\x82\xd3\xe4\x93\x02)\x12'/api/user/v1/log-downloads/{id}/contentB\xc7\x01\n" +
 	"\x17com.cdn.user.service.v1B\fIPortalProtoP\x01Z/cdn-go/api/gen/go/cdn/user/service/v1;servicev1\xa2\x02\x03CUS\xaa\x02\x13Cdn.User.Service.V1\xca\x02\x13Cdn\\User\\Service\\V1\xe2\x02\x1fCdn\\User\\Service\\V1\\GPBMetadata\xea\x02\x16Cdn::User::Service::V1b\x06proto3"
 
 var file_cdn_user_service_v1_i_portal_proto_goTypes = []any{
-	(*emptypb.Empty)(nil),           // 0: google.protobuf.Empty
-	(*v1.OverviewRangeRequest)(nil), // 1: cdn.service.v1.OverviewRangeRequest
-	(*v1.OverviewTopRequest)(nil),   // 2: cdn.service.v1.OverviewTopRequest
-	(*v1.TrafficSeriesRequest)(nil), // 3: cdn.service.v1.TrafficSeriesRequest
-	(*v1.SiteRankingRequest)(nil),   // 4: cdn.service.v1.SiteRankingRequest
-	(*v1.PortSeriesRequest)(nil),    // 5: cdn.service.v1.PortSeriesRequest
-	(*v1.PortRankingRequest)(nil),   // 6: cdn.service.v1.PortRankingRequest
-	(*v1.UserPortalOverview)(nil),   // 7: cdn.service.v1.UserPortalOverview
-	(*v1.UserPortalNavigation)(nil), // 8: cdn.service.v1.UserPortalNavigation
-	(*v1.OverviewNetwork)(nil),      // 9: cdn.service.v1.OverviewNetwork
-	(*v1.OverviewTop)(nil),          // 10: cdn.service.v1.OverviewTop
-	(*v1.OverviewSummary)(nil),      // 11: cdn.service.v1.OverviewSummary
-	(*v1.TrafficSeries)(nil),        // 12: cdn.service.v1.TrafficSeries
-	(*v1.SiteRanking)(nil),          // 13: cdn.service.v1.SiteRanking
-	(*v1.PortSeries)(nil),           // 14: cdn.service.v1.PortSeries
-	(*v1.PortRanking)(nil),          // 15: cdn.service.v1.PortRanking
+	(*emptypb.Empty)(nil),               // 0: google.protobuf.Empty
+	(*v1.OverviewRangeRequest)(nil),     // 1: cdn.service.v1.OverviewRangeRequest
+	(*v1.OverviewTopRequest)(nil),       // 2: cdn.service.v1.OverviewTopRequest
+	(*v1.TrafficSeriesRequest)(nil),     // 3: cdn.service.v1.TrafficSeriesRequest
+	(*v1.SiteRankingRequest)(nil),       // 4: cdn.service.v1.SiteRankingRequest
+	(*v1.PortSeriesRequest)(nil),        // 5: cdn.service.v1.PortSeriesRequest
+	(*v1.PortRankingRequest)(nil),       // 6: cdn.service.v1.PortRankingRequest
+	(*v1.ListLogsRequest)(nil),          // 7: cdn.service.v1.ListLogsRequest
+	(*v1.WafSummaryRequest)(nil),        // 8: cdn.service.v1.WafSummaryRequest
+	(*v1.ListLogDownloadsRequest)(nil),  // 9: cdn.service.v1.ListLogDownloadsRequest
+	(*v1.CreateLogDownloadRequest)(nil), // 10: cdn.service.v1.CreateLogDownloadRequest
+	(*v1.ReadLogDownloadRequest)(nil),   // 11: cdn.service.v1.ReadLogDownloadRequest
+	(*v1.UserPortalOverview)(nil),       // 12: cdn.service.v1.UserPortalOverview
+	(*v1.UserPortalNavigation)(nil),     // 13: cdn.service.v1.UserPortalNavigation
+	(*v1.OverviewNetwork)(nil),          // 14: cdn.service.v1.OverviewNetwork
+	(*v1.OverviewTop)(nil),              // 15: cdn.service.v1.OverviewTop
+	(*v1.OverviewSummary)(nil),          // 16: cdn.service.v1.OverviewSummary
+	(*v1.TrafficSeries)(nil),            // 17: cdn.service.v1.TrafficSeries
+	(*v1.SiteRanking)(nil),              // 18: cdn.service.v1.SiteRanking
+	(*v1.PortSeries)(nil),               // 19: cdn.service.v1.PortSeries
+	(*v1.PortRanking)(nil),              // 20: cdn.service.v1.PortRanking
+	(*v1.LogList)(nil),                  // 21: cdn.service.v1.LogList
+	(*v1.WafSummary)(nil),               // 22: cdn.service.v1.WafSummary
+	(*v1.LogDownloadList)(nil),          // 23: cdn.service.v1.LogDownloadList
+	(*v1.LogDownload)(nil),              // 24: cdn.service.v1.LogDownload
+	(*v1.LogDownloadPiece)(nil),         // 25: cdn.service.v1.LogDownloadPiece
 }
 var file_cdn_user_service_v1_i_portal_proto_depIdxs = []int32{
 	0,  // 0: cdn.user.service.v1.UserPortalService.GetOverview:input_type -> google.protobuf.Empty
@@ -70,17 +85,27 @@ var file_cdn_user_service_v1_i_portal_proto_depIdxs = []int32{
 	4,  // 6: cdn.user.service.v1.UserPortalService.GetSiteRanking:input_type -> cdn.service.v1.SiteRankingRequest
 	5,  // 7: cdn.user.service.v1.UserPortalService.GetPortSeries:input_type -> cdn.service.v1.PortSeriesRequest
 	6,  // 8: cdn.user.service.v1.UserPortalService.GetPortRanking:input_type -> cdn.service.v1.PortRankingRequest
-	7,  // 9: cdn.user.service.v1.UserPortalService.GetOverview:output_type -> cdn.service.v1.UserPortalOverview
-	8,  // 10: cdn.user.service.v1.UserPortalService.GetNavigation:output_type -> cdn.service.v1.UserPortalNavigation
-	9,  // 11: cdn.user.service.v1.UserPortalService.GetNetwork:output_type -> cdn.service.v1.OverviewNetwork
-	10, // 12: cdn.user.service.v1.UserPortalService.GetTop:output_type -> cdn.service.v1.OverviewTop
-	11, // 13: cdn.user.service.v1.UserPortalService.GetSummary:output_type -> cdn.service.v1.OverviewSummary
-	12, // 14: cdn.user.service.v1.UserPortalService.GetTrafficSeries:output_type -> cdn.service.v1.TrafficSeries
-	13, // 15: cdn.user.service.v1.UserPortalService.GetSiteRanking:output_type -> cdn.service.v1.SiteRanking
-	14, // 16: cdn.user.service.v1.UserPortalService.GetPortSeries:output_type -> cdn.service.v1.PortSeries
-	15, // 17: cdn.user.service.v1.UserPortalService.GetPortRanking:output_type -> cdn.service.v1.PortRanking
-	9,  // [9:18] is the sub-list for method output_type
-	0,  // [0:9] is the sub-list for method input_type
+	7,  // 9: cdn.user.service.v1.UserPortalService.ListLogs:input_type -> cdn.service.v1.ListLogsRequest
+	8,  // 10: cdn.user.service.v1.UserPortalService.GetWafSummary:input_type -> cdn.service.v1.WafSummaryRequest
+	9,  // 11: cdn.user.service.v1.UserPortalService.ListLogDownloads:input_type -> cdn.service.v1.ListLogDownloadsRequest
+	10, // 12: cdn.user.service.v1.UserPortalService.CreateLogDownload:input_type -> cdn.service.v1.CreateLogDownloadRequest
+	11, // 13: cdn.user.service.v1.UserPortalService.ReadLogDownload:input_type -> cdn.service.v1.ReadLogDownloadRequest
+	12, // 14: cdn.user.service.v1.UserPortalService.GetOverview:output_type -> cdn.service.v1.UserPortalOverview
+	13, // 15: cdn.user.service.v1.UserPortalService.GetNavigation:output_type -> cdn.service.v1.UserPortalNavigation
+	14, // 16: cdn.user.service.v1.UserPortalService.GetNetwork:output_type -> cdn.service.v1.OverviewNetwork
+	15, // 17: cdn.user.service.v1.UserPortalService.GetTop:output_type -> cdn.service.v1.OverviewTop
+	16, // 18: cdn.user.service.v1.UserPortalService.GetSummary:output_type -> cdn.service.v1.OverviewSummary
+	17, // 19: cdn.user.service.v1.UserPortalService.GetTrafficSeries:output_type -> cdn.service.v1.TrafficSeries
+	18, // 20: cdn.user.service.v1.UserPortalService.GetSiteRanking:output_type -> cdn.service.v1.SiteRanking
+	19, // 21: cdn.user.service.v1.UserPortalService.GetPortSeries:output_type -> cdn.service.v1.PortSeries
+	20, // 22: cdn.user.service.v1.UserPortalService.GetPortRanking:output_type -> cdn.service.v1.PortRanking
+	21, // 23: cdn.user.service.v1.UserPortalService.ListLogs:output_type -> cdn.service.v1.LogList
+	22, // 24: cdn.user.service.v1.UserPortalService.GetWafSummary:output_type -> cdn.service.v1.WafSummary
+	23, // 25: cdn.user.service.v1.UserPortalService.ListLogDownloads:output_type -> cdn.service.v1.LogDownloadList
+	24, // 26: cdn.user.service.v1.UserPortalService.CreateLogDownload:output_type -> cdn.service.v1.LogDownload
+	25, // 27: cdn.user.service.v1.UserPortalService.ReadLogDownload:output_type -> cdn.service.v1.LogDownloadPiece
+	14, // [14:28] is the sub-list for method output_type
+	0,  // [0:14] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

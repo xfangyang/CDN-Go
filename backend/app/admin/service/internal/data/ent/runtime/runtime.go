@@ -55,6 +55,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
 	"cdn-go/app/admin/service/internal/data/ent/linegroup"
 	"cdn-go/app/admin/service/internal/data/ent/linemember"
+	"cdn-go/app/admin/service/internal/data/ent/logdownload"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/marketingrule"
@@ -2495,6 +2496,63 @@ func init() {
 	linememberDescID := linememberMixinFields0[0].Descriptor()
 	// linemember.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	linemember.IDValidator = linememberDescID.Validators[0].(func(uint64) error)
+	logdownloadMixin := schema.LogDownload{}.Mixin()
+	logdownloadMixinFields0 := logdownloadMixin[0].Fields()
+	_ = logdownloadMixinFields0
+	logdownloadMixinFields1 := logdownloadMixin[1].Fields()
+	_ = logdownloadMixinFields1
+	logdownloadFields := schema.LogDownload{}.Fields()
+	_ = logdownloadFields
+	// logdownloadDescCreatedAt is the schema descriptor for created_at field.
+	logdownloadDescCreatedAt := logdownloadMixinFields1[0].Descriptor()
+	// logdownload.DefaultCreatedAt holds the default value on creation for the created_at field.
+	logdownload.DefaultCreatedAt = logdownloadDescCreatedAt.Default.(func() time.Time)
+	// logdownloadDescUpdatedAt is the schema descriptor for updated_at field.
+	logdownloadDescUpdatedAt := logdownloadMixinFields1[1].Descriptor()
+	// logdownload.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	logdownload.DefaultUpdatedAt = logdownloadDescUpdatedAt.Default.(func() time.Time)
+	// logdownload.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	logdownload.UpdateDefaultUpdatedAt = logdownloadDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// logdownloadDescRequesterID is the schema descriptor for requester_id field.
+	logdownloadDescRequesterID := logdownloadFields[1].Descriptor()
+	// logdownload.RequesterIDValidator is a validator for the "requester_id" field. It is called by the builders before save.
+	logdownload.RequesterIDValidator = logdownloadDescRequesterID.Validators[0].(func(uint64) error)
+	// logdownloadDescUserID is the schema descriptor for user_id field.
+	logdownloadDescUserID := logdownloadFields[2].Descriptor()
+	// logdownload.DefaultUserID holds the default value on creation for the user_id field.
+	logdownload.DefaultUserID = logdownloadDescUserID.Default.(uint64)
+	// logdownloadDescLineCount is the schema descriptor for line_count field.
+	logdownloadDescLineCount := logdownloadFields[8].Descriptor()
+	// logdownload.DefaultLineCount holds the default value on creation for the line_count field.
+	logdownload.DefaultLineCount = logdownloadDescLineCount.Default.(uint64)
+	// logdownloadDescFileSize is the schema descriptor for file_size field.
+	logdownloadDescFileSize := logdownloadFields[9].Descriptor()
+	// logdownload.DefaultFileSize holds the default value on creation for the file_size field.
+	logdownload.DefaultFileSize = logdownloadDescFileSize.Default.(uint64)
+	// logdownloadDescTruncated is the schema descriptor for truncated field.
+	logdownloadDescTruncated := logdownloadFields[10].Descriptor()
+	// logdownload.DefaultTruncated holds the default value on creation for the truncated field.
+	logdownload.DefaultTruncated = logdownloadDescTruncated.Default.(bool)
+	// logdownloadDescFileName is the schema descriptor for file_name field.
+	logdownloadDescFileName := logdownloadFields[11].Descriptor()
+	// logdownload.DefaultFileName holds the default value on creation for the file_name field.
+	logdownload.DefaultFileName = logdownloadDescFileName.Default.(string)
+	// logdownload.FileNameValidator is a validator for the "file_name" field. It is called by the builders before save.
+	logdownload.FileNameValidator = logdownloadDescFileName.Validators[0].(func(string) error)
+	// logdownloadDescErrorCode is the schema descriptor for error_code field.
+	logdownloadDescErrorCode := logdownloadFields[12].Descriptor()
+	// logdownload.DefaultErrorCode holds the default value on creation for the error_code field.
+	logdownload.DefaultErrorCode = logdownloadDescErrorCode.Default.(string)
+	// logdownload.ErrorCodeValidator is a validator for the "error_code" field. It is called by the builders before save.
+	logdownload.ErrorCodeValidator = logdownloadDescErrorCode.Validators[0].(func(string) error)
+	// logdownloadDescAttempts is the schema descriptor for attempts field.
+	logdownloadDescAttempts := logdownloadFields[13].Descriptor()
+	// logdownload.DefaultAttempts holds the default value on creation for the attempts field.
+	logdownload.DefaultAttempts = logdownloadDescAttempts.Default.(uint32)
+	// logdownloadDescID is the schema descriptor for id field.
+	logdownloadDescID := logdownloadMixinFields0[0].Descriptor()
+	// logdownload.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	logdownload.IDValidator = logdownloadDescID.Validators[0].(func(uint64) error)
 	loginauditlogMixin := schema.LoginAuditLog{}.Mixin()
 	loginauditlog.Policy = privacy.NewPolicies(loginauditlogMixin[2], schema.LoginAuditLog{})
 	loginauditlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {

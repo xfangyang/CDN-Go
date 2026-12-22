@@ -1311,6 +1311,30 @@ func (f LineMemberMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Muta
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.LineMemberMutation", m)
 }
 
+// The LogDownloadQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type LogDownloadQueryRuleFunc func(context.Context, *ent.LogDownloadQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f LogDownloadQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.LogDownloadQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.LogDownloadQuery", q)
+}
+
+// The LogDownloadMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type LogDownloadMutationRuleFunc func(context.Context, *ent.LogDownloadMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f LogDownloadMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.LogDownloadMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.LogDownloadMutation", m)
+}
+
 // The LoginAuditLogQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type LoginAuditLogQueryRuleFunc func(context.Context, *ent.LoginAuditLogQuery) error
@@ -3822,6 +3846,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.LineMemberQuery:
 		return q.Filter(), nil
+	case *ent.LogDownloadQuery:
+		return q.Filter(), nil
 	case *ent.LoginAuditLogQuery:
 		return q.Filter(), nil
 	case *ent.LoginPolicyQuery:
@@ -4126,6 +4152,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.LineGroupMutation:
 		return m.Filter(), nil
 	case *ent.LineMemberMutation:
+		return m.Filter(), nil
+	case *ent.LogDownloadMutation:
 		return m.Filter(), nil
 	case *ent.LoginAuditLogMutation:
 		return m.Filter(), nil

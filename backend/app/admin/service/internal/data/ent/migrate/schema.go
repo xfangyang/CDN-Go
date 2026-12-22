@@ -2049,6 +2049,47 @@ var (
 			},
 		},
 	}
+	// CdnLogDownloadColumns holds the columns for the "cdn_log_download" table.
+	CdnLogDownloadColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "portal", Type: field.TypeEnum, Enums: []string{"ADMIN", "USER"}},
+		{Name: "requester_id", Type: field.TypeUint64},
+		{Name: "user_id", Type: field.TypeUint64, Default: 0},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"ACCESS", "STREAM", "WAF"}},
+		{Name: "from_time", Type: field.TypeTime},
+		{Name: "to_time", Type: field.TypeTime},
+		{Name: "conditions", Type: field.TypeJSON},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "RUNNING", "DONE", "FAILED", "EXPIRED"}, Default: "PENDING"},
+		{Name: "line_count", Type: field.TypeUint64, Default: 0},
+		{Name: "file_size", Type: field.TypeUint64, Default: 0},
+		{Name: "truncated", Type: field.TypeBool, Default: false},
+		{Name: "file_name", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "error_code", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "attempts", Type: field.TypeUint32, Default: 0},
+		{Name: "lease_until", Type: field.TypeTime, Nullable: true},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
+		{Name: "expires_at", Type: field.TypeTime},
+	}
+	// CdnLogDownloadTable holds the schema information for the "cdn_log_download" table.
+	CdnLogDownloadTable = &schema.Table{
+		Name:       "cdn_log_download",
+		Columns:    CdnLogDownloadColumns,
+		PrimaryKey: []*schema.Column{CdnLogDownloadColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "logdownload_portal_requester_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnLogDownloadColumns[3], CdnLogDownloadColumns[4], CdnLogDownloadColumns[1]},
+			},
+			{
+				Name:    "logdownload_status_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{CdnLogDownloadColumns[10], CdnLogDownloadColumns[19]},
+			},
+		},
+	}
 	// SysLoginAuditLogsColumns holds the columns for the "sys_login_audit_logs" table.
 	SysLoginAuditLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint32, Increment: true, Comment: "id"},
@@ -6737,6 +6778,7 @@ var (
 		CdnLicenseRuntimeTable,
 		CdnLineGroupTable,
 		CdnLineMemberTable,
+		CdnLogDownloadTable,
 		SysLoginAuditLogsTable,
 		SysLoginPoliciesTable,
 		CdnMarketingRuleTable,
@@ -7115,6 +7157,9 @@ func init() {
 	CdnLineMemberTable.Annotation.Checks = map[string]string{
 		"cdn_line_member_revision_positive": "revision > 0",
 		"cdn_line_member_weight_range":      "weight >= 1 AND weight <= 100",
+	}
+	CdnLogDownloadTable.Annotation = &entsql.Annotation{
+		Table: "cdn_log_download",
 	}
 	SysLoginAuditLogsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_login_audit_logs",

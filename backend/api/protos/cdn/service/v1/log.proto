@@ -1,0 +1,199 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// M8-04/05 / §9.17: the access, port forwarding and WAF logs, and their downloads. The user
+// portal only ever sees its own account; user_id narrows the view in the admin portal. / R-ES-01
+
+// kind: ACCESS, STREAM or WAF. range: M30, H1, H6, H24, D7 or CUSTOM (with from and to). / R-STAT-07
+message ListLogsRequest {
+  string kind = 1;
+  string range = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  string host = 5;
+  // Contained anywhere in the request URI.
+  string uri = 6;
+  // An address or a CIDR range.
+  string client_ip = 7;
+  uint32 status = 8;
+  string cache_status = 9;
+  uint64 node_id = 10;
+  uint32 port = 11;
+  string attack_type = 12;
+  // WAF only: block or observe.
+  string action = 13;
+  string request_id = 14;
+  // One row of a ranking: the dimension and the object it showed.
+  string dimension = 15;
+  string value = 16;
+  uint64 user_id = 17;
+  uint32 page = 18;
+  uint32 page_size = 19;
+}
+
+// The fields of one line; each kind fills its own. / §11.2
+message LogEntry {
+  google.protobuf.Timestamp time = 1;
+  string request_id = 2;
+  string client_ip = 3;
+  string country = 4;
+  string province = 5;
+  string city = 6;
+  string isp = 7;
+  string host = 8;
+  string uri = 9;
+  // Admin portal only. / §9.1
+  uint64 user_id = 10;
+  uint64 node_id = 11;
+  string node_name = 12;
+  uint64 site_id = 13;
+  uint64 stream_id = 14;
+  uint32 server_port = 15;
+
+  string scheme = 20;
+  string method = 21;
+  string http_version = 22;
+  uint32 status = 23;
+  uint64 bytes_sent = 24;
+  uint64 request_length = 25;
+  double request_time = 26;
+  string cache_status = 27;
+  string user_agent = 28;
+  string referer = 29;
+  string upstream_addr = 30;
+  string upstream_status = 31;
+  string upstream_response_time = 32;
+  string tls_protocol = 33;
+  string tls_cipher = 34;
+  string tls_fingerprint = 35;
+  string http_fingerprint = 36;
+  // ACL, CC, WAF or empty.
+  string blocked_by = 37;
+  // JSON objects; present only when the site records them.
+  string req_headers = 38;
+  string resp_headers = 39;
+  string req_body = 40;
+
+  string protocol = 50;
+  uint64 bytes_received = 51;
+  double session_time = 52;
+
+  string action = 60;
+  string module = 61;
+  string library_id = 62;
+  string rule_id = 63;
+  string attack_type = 64;
+  string location = 65;
+  string snippet = 66;
+}
+
+message LogList {
+  // False when no log store is configured or it cannot be read.
+  bool available = 1;
+  repeated LogEntry items = 2;
+  // Lines that match; only the first 10000 can be paged through.
+  uint64 total = 3;
+  google.protobuf.Timestamp from = 4;
+  google.protobuf.Timestamp to = 5;
+}
+
+message WafSummaryRequest {
+  string range = 1;
+  google.protobuf.Timestamp from = 2;
+  google.protobuf.Timestamp to = 3;
+  string host = 4;
+  uint64 user_id = 5;
+}
+message WafTrendPoint {
+  google.protobuf.Timestamp time = 1;
+  uint64 blocked = 2;
+  uint64 observed = 3;
+}
+message WafAttackType {
+  string type = 1;
+  uint64 count = 2;
+}
+message WafSummary {
+  bool available = 1;
+  uint64 total = 2;
+  uint64 blocked = 3;
+  uint64 observed = 4;
+  // Clients the WAF banned in the range.
+  uint64 auto_bans = 5;
+  uint64 client_ips = 6;
+  repeated WafTrendPoint trend = 7;
+  repeated WafAttackType types = 8;
+  uint32 step_seconds = 9;
+  google.protobuf.Timestamp from = 10;
+  google.protobuf.Timestamp to = 11;
+}
+
+// The conditions are those of ListLogsRequest.
+message CreateLogDownloadRequest {
+  string kind = 1;
+  string range = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  string host = 5;
+  string uri = 6;
+  string client_ip = 7;
+  uint32 status = 8;
+  string cache_status = 9;
+  uint64 node_id = 10;
+  uint32 port = 11;
+  string attack_type = 12;
+  string action = 13;
+  uint64 user_id = 14;
+  // One row of a ranking, as in ListLogsRequest.
+  string dimension = 15;
+  string value = 16;
+}
+
+message LogDownload {
+  uint64 id = 1;
+  string kind = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  // What the lines were narrowed to, as shown to the user.
+  map<string, string> conditions = 5;
+  // PENDING, RUNNING, DONE, FAILED or EXPIRED.
+  string status = 6;
+  uint64 lines = 7;
+  uint64 size = 8;
+  // The file holds only the newest lines up to the limit.
+  bool truncated = 9;
+  string error_code = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp finished_at = 12;
+  google.protobuf.Timestamp expires_at = 13;
+  string file_name = 14;
+  // Admin portal only: whose logs (0 for all) and who asked.
+  uint64 user_id = 15;
+  uint64 requester_id = 16;
+  string requester_portal = 17;
+}
+
+message ListLogDownloadsRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+message LogDownloadList {
+  repeated LogDownload items = 1;
+  uint64 total = 2;
+  // Downloads a user may ask for each day, and asked today; 0 and 0 in the admin portal. / R-STAT-08
+  uint64 daily_limit = 3;
+  uint64 used_today = 4;
+}
+
+// The file is read in pieces from offset until size is reached.
+message ReadLogDownloadRequest {
+  uint64 id = 1;
+  uint64 offset = 2;
+}
+message LogDownloadPiece {
+  bytes content = 1;
+  uint64 size = 2;
+  string file_name = 3;
+}

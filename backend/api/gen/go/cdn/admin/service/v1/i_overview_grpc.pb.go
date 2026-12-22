@@ -21,15 +21,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CdnAdminPortalService_GetOverview_FullMethodName      = "/cdn.admin.service.v1.CdnAdminPortalService/GetOverview"
-	CdnAdminPortalService_GetNetwork_FullMethodName       = "/cdn.admin.service.v1.CdnAdminPortalService/GetNetwork"
-	CdnAdminPortalService_GetTop_FullMethodName           = "/cdn.admin.service.v1.CdnAdminPortalService/GetTop"
-	CdnAdminPortalService_GetSummary_FullMethodName       = "/cdn.admin.service.v1.CdnAdminPortalService/GetSummary"
-	CdnAdminPortalService_GetOperations_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetOperations"
-	CdnAdminPortalService_GetTrafficSeries_FullMethodName = "/cdn.admin.service.v1.CdnAdminPortalService/GetTrafficSeries"
-	CdnAdminPortalService_GetSiteRanking_FullMethodName   = "/cdn.admin.service.v1.CdnAdminPortalService/GetSiteRanking"
-	CdnAdminPortalService_GetPortSeries_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetPortSeries"
-	CdnAdminPortalService_GetPortRanking_FullMethodName   = "/cdn.admin.service.v1.CdnAdminPortalService/GetPortRanking"
+	CdnAdminPortalService_GetOverview_FullMethodName       = "/cdn.admin.service.v1.CdnAdminPortalService/GetOverview"
+	CdnAdminPortalService_GetNetwork_FullMethodName        = "/cdn.admin.service.v1.CdnAdminPortalService/GetNetwork"
+	CdnAdminPortalService_GetTop_FullMethodName            = "/cdn.admin.service.v1.CdnAdminPortalService/GetTop"
+	CdnAdminPortalService_GetSummary_FullMethodName        = "/cdn.admin.service.v1.CdnAdminPortalService/GetSummary"
+	CdnAdminPortalService_GetOperations_FullMethodName     = "/cdn.admin.service.v1.CdnAdminPortalService/GetOperations"
+	CdnAdminPortalService_GetTrafficSeries_FullMethodName  = "/cdn.admin.service.v1.CdnAdminPortalService/GetTrafficSeries"
+	CdnAdminPortalService_GetSiteRanking_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetSiteRanking"
+	CdnAdminPortalService_GetPortSeries_FullMethodName     = "/cdn.admin.service.v1.CdnAdminPortalService/GetPortSeries"
+	CdnAdminPortalService_GetPortRanking_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetPortRanking"
+	CdnAdminPortalService_ListLogs_FullMethodName          = "/cdn.admin.service.v1.CdnAdminPortalService/ListLogs"
+	CdnAdminPortalService_GetWafSummary_FullMethodName     = "/cdn.admin.service.v1.CdnAdminPortalService/GetWafSummary"
+	CdnAdminPortalService_ListLogDownloads_FullMethodName  = "/cdn.admin.service.v1.CdnAdminPortalService/ListLogDownloads"
+	CdnAdminPortalService_CreateLogDownload_FullMethodName = "/cdn.admin.service.v1.CdnAdminPortalService/CreateLogDownload"
+	CdnAdminPortalService_ReadLogDownload_FullMethodName   = "/cdn.admin.service.v1.CdnAdminPortalService/ReadLogDownload"
 )
 
 // CdnAdminPortalServiceClient is the client API for CdnAdminPortalService service.
@@ -45,6 +50,11 @@ type CdnAdminPortalServiceClient interface {
 	GetSiteRanking(ctx context.Context, in *v1.SiteRankingRequest, opts ...grpc.CallOption) (*v1.SiteRanking, error)
 	GetPortSeries(ctx context.Context, in *v1.PortSeriesRequest, opts ...grpc.CallOption) (*v1.PortSeries, error)
 	GetPortRanking(ctx context.Context, in *v1.PortRankingRequest, opts ...grpc.CallOption) (*v1.PortRanking, error)
+	ListLogs(ctx context.Context, in *v1.ListLogsRequest, opts ...grpc.CallOption) (*v1.LogList, error)
+	GetWafSummary(ctx context.Context, in *v1.WafSummaryRequest, opts ...grpc.CallOption) (*v1.WafSummary, error)
+	ListLogDownloads(ctx context.Context, in *v1.ListLogDownloadsRequest, opts ...grpc.CallOption) (*v1.LogDownloadList, error)
+	CreateLogDownload(ctx context.Context, in *v1.CreateLogDownloadRequest, opts ...grpc.CallOption) (*v1.LogDownload, error)
+	ReadLogDownload(ctx context.Context, in *v1.ReadLogDownloadRequest, opts ...grpc.CallOption) (*v1.LogDownloadPiece, error)
 }
 
 type cdnAdminPortalServiceClient struct {
@@ -145,6 +155,56 @@ func (c *cdnAdminPortalServiceClient) GetPortRanking(ctx context.Context, in *v1
 	return out, nil
 }
 
+func (c *cdnAdminPortalServiceClient) ListLogs(ctx context.Context, in *v1.ListLogsRequest, opts ...grpc.CallOption) (*v1.LogList, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.LogList)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_ListLogs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) GetWafSummary(ctx context.Context, in *v1.WafSummaryRequest, opts ...grpc.CallOption) (*v1.WafSummary, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.WafSummary)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetWafSummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) ListLogDownloads(ctx context.Context, in *v1.ListLogDownloadsRequest, opts ...grpc.CallOption) (*v1.LogDownloadList, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.LogDownloadList)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_ListLogDownloads_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) CreateLogDownload(ctx context.Context, in *v1.CreateLogDownloadRequest, opts ...grpc.CallOption) (*v1.LogDownload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.LogDownload)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_CreateLogDownload_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) ReadLogDownload(ctx context.Context, in *v1.ReadLogDownloadRequest, opts ...grpc.CallOption) (*v1.LogDownloadPiece, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.LogDownloadPiece)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_ReadLogDownload_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CdnAdminPortalServiceServer is the server API for CdnAdminPortalService service.
 // All implementations must embed UnimplementedCdnAdminPortalServiceServer
 // for forward compatibility.
@@ -158,6 +218,11 @@ type CdnAdminPortalServiceServer interface {
 	GetSiteRanking(context.Context, *v1.SiteRankingRequest) (*v1.SiteRanking, error)
 	GetPortSeries(context.Context, *v1.PortSeriesRequest) (*v1.PortSeries, error)
 	GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error)
+	ListLogs(context.Context, *v1.ListLogsRequest) (*v1.LogList, error)
+	GetWafSummary(context.Context, *v1.WafSummaryRequest) (*v1.WafSummary, error)
+	ListLogDownloads(context.Context, *v1.ListLogDownloadsRequest) (*v1.LogDownloadList, error)
+	CreateLogDownload(context.Context, *v1.CreateLogDownloadRequest) (*v1.LogDownload, error)
+	ReadLogDownload(context.Context, *v1.ReadLogDownloadRequest) (*v1.LogDownloadPiece, error)
 	mustEmbedUnimplementedCdnAdminPortalServiceServer()
 }
 
@@ -194,6 +259,21 @@ func (UnimplementedCdnAdminPortalServiceServer) GetPortSeries(context.Context, *
 }
 func (UnimplementedCdnAdminPortalServiceServer) GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPortRanking not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) ListLogs(context.Context, *v1.ListLogsRequest) (*v1.LogList, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListLogs not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetWafSummary(context.Context, *v1.WafSummaryRequest) (*v1.WafSummary, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetWafSummary not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) ListLogDownloads(context.Context, *v1.ListLogDownloadsRequest) (*v1.LogDownloadList, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListLogDownloads not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) CreateLogDownload(context.Context, *v1.CreateLogDownloadRequest) (*v1.LogDownload, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateLogDownload not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) ReadLogDownload(context.Context, *v1.ReadLogDownloadRequest) (*v1.LogDownloadPiece, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadLogDownload not implemented")
 }
 func (UnimplementedCdnAdminPortalServiceServer) mustEmbedUnimplementedCdnAdminPortalServiceServer() {}
 func (UnimplementedCdnAdminPortalServiceServer) testEmbeddedByValue()                               {}
@@ -378,6 +458,96 @@ func _CdnAdminPortalService_GetPortRanking_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CdnAdminPortalService_ListLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ListLogsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).ListLogs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_ListLogs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).ListLogs(ctx, req.(*v1.ListLogsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_GetWafSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.WafSummaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetWafSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetWafSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetWafSummary(ctx, req.(*v1.WafSummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_ListLogDownloads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ListLogDownloadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).ListLogDownloads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_ListLogDownloads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).ListLogDownloads(ctx, req.(*v1.ListLogDownloadsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_CreateLogDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.CreateLogDownloadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).CreateLogDownload(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_CreateLogDownload_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).CreateLogDownload(ctx, req.(*v1.CreateLogDownloadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_ReadLogDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ReadLogDownloadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).ReadLogDownload(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_ReadLogDownload_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).ReadLogDownload(ctx, req.(*v1.ReadLogDownloadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CdnAdminPortalService_ServiceDesc is the grpc.ServiceDesc for CdnAdminPortalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -420,6 +590,26 @@ var CdnAdminPortalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetPortRanking",
 			Handler:    _CdnAdminPortalService_GetPortRanking_Handler,
+		},
+		{
+			MethodName: "ListLogs",
+			Handler:    _CdnAdminPortalService_ListLogs_Handler,
+		},
+		{
+			MethodName: "GetWafSummary",
+			Handler:    _CdnAdminPortalService_GetWafSummary_Handler,
+		},
+		{
+			MethodName: "ListLogDownloads",
+			Handler:    _CdnAdminPortalService_ListLogDownloads_Handler,
+		},
+		{
+			MethodName: "CreateLogDownload",
+			Handler:    _CdnAdminPortalService_CreateLogDownload_Handler,
+		},
+		{
+			MethodName: "ReadLogDownload",
+			Handler:    _CdnAdminPortalService_ReadLogDownload_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -114,6 +114,8 @@ type Tx struct {
 	LineGroup *LineGroupClient
 	// LineMember is the client for interacting with the LineMember builders.
 	LineMember *LineMemberClient
+	// LogDownload is the client for interacting with the LogDownload builders.
+	LogDownload *LogDownloadClient
 	// LoginAuditLog is the client for interacting with the LoginAuditLog builders.
 	LoginAuditLog *LoginAuditLogClient
 	// LoginPolicy is the client for interacting with the LoginPolicy builders.
@@ -493,6 +495,7 @@ func (tx *Tx) init() {
 	tx.LicenseRuntime = NewLicenseRuntimeClient(tx.config)
 	tx.LineGroup = NewLineGroupClient(tx.config)
 	tx.LineMember = NewLineMemberClient(tx.config)
+	tx.LogDownload = NewLogDownloadClient(tx.config)
 	tx.LoginAuditLog = NewLoginAuditLogClient(tx.config)
 	tx.LoginPolicy = NewLoginPolicyClient(tx.config)
 	tx.MarketingRule = NewMarketingRuleClient(tx.config)

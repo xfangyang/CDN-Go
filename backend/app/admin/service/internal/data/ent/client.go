@@ -61,6 +61,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
 	"cdn-go/app/admin/service/internal/data/ent/linegroup"
 	"cdn-go/app/admin/service/internal/data/ent/linemember"
+	"cdn-go/app/admin/service/internal/data/ent/logdownload"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/marketingrule"
@@ -274,6 +275,8 @@ type Client struct {
 	LineGroup *LineGroupClient
 	// LineMember is the client for interacting with the LineMember builders.
 	LineMember *LineMemberClient
+	// LogDownload is the client for interacting with the LogDownload builders.
+	LogDownload *LogDownloadClient
 	// LoginAuditLog is the client for interacting with the LoginAuditLog builders.
 	LoginAuditLog *LoginAuditLogClient
 	// LoginPolicy is the client for interacting with the LoginPolicy builders.
@@ -533,6 +536,7 @@ func (c *Client) init() {
 	c.LicenseRuntime = NewLicenseRuntimeClient(c.config)
 	c.LineGroup = NewLineGroupClient(c.config)
 	c.LineMember = NewLineMemberClient(c.config)
+	c.LogDownload = NewLogDownloadClient(c.config)
 	c.LoginAuditLog = NewLoginAuditLogClient(c.config)
 	c.LoginPolicy = NewLoginPolicyClient(c.config)
 	c.MarketingRule = NewMarketingRuleClient(c.config)
@@ -774,6 +778,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		LicenseRuntime:           NewLicenseRuntimeClient(cfg),
 		LineGroup:                NewLineGroupClient(cfg),
 		LineMember:               NewLineMemberClient(cfg),
+		LogDownload:              NewLogDownloadClient(cfg),
 		LoginAuditLog:            NewLoginAuditLogClient(cfg),
 		LoginPolicy:              NewLoginPolicyClient(cfg),
 		MarketingRule:            NewMarketingRuleClient(cfg),
@@ -942,6 +947,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		LicenseRuntime:           NewLicenseRuntimeClient(cfg),
 		LineGroup:                NewLineGroupClient(cfg),
 		LineMember:               NewLineMemberClient(cfg),
+		LogDownload:              NewLogDownloadClient(cfg),
 		LoginAuditLog:            NewLoginAuditLogClient(cfg),
 		LoginPolicy:              NewLoginPolicyClient(cfg),
 		MarketingRule:            NewMarketingRuleClient(cfg),
@@ -1080,28 +1086,28 @@ func (c *Client) Use(hooks ...Hook) {
 		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
-		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
-		c.MarketingRule, c.Membership, c.MembershipOrgUnit, c.MembershipPosition,
-		c.MembershipRole, c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence,
-		c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup,
-		c.MonitorPolicy, c.MonitorResult, c.MonitorRound, c.MonitorSetting,
-		c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion,
-		c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity,
-		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
-		c.OrgUnit, c.Outbox, c.PackageChange, c.PackageGroup, c.PackagePlan,
-		c.PackagePlanAssignment, c.PackageUsageAdjustment, c.PackageUsageDirty,
-		c.PackageUsageQuota, c.PaymentWallet, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.Site, c.SiteDefault, c.SiteDomain, c.SiteGroup,
-		c.SiteWafLibrary, c.Stream, c.StreamDefault, c.StreamGroup, c.StreamListen,
-		c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant, c.TrafficPack,
-		c.UnblockTask, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
-		c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LogDownload, c.LoginAuditLog,
+		c.LoginPolicy, c.MarketingRule, c.Membership, c.MembershipOrgUnit,
+		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorBandwidthState,
+		c.MonitorDNSFence, c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint,
+		c.MonitorPointGroup, c.MonitorPolicy, c.MonitorResult, c.MonitorRound,
+		c.MonitorSetting, c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent,
+		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
+		c.NodePackageActivity, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.Order, c.OrgUnit, c.Outbox,
+		c.PackageChange, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
+		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
+		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
+		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Receivable, c.ResourceLimit,
+		c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.Site, c.SiteDefault,
+		c.SiteDomain, c.SiteGroup, c.SiteWafLibrary, c.Stream, c.StreamDefault,
+		c.StreamGroup, c.StreamListen, c.SysConfig, c.SystemTask, c.TelemetryDocument,
+		c.Tenant, c.TrafficPack, c.UnblockTask, c.UpgradeBatch, c.UpgradePack,
+		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI,
+		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
 		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack, c.WafLibrary,
 		c.WafRule,
 	} {
@@ -1123,28 +1129,28 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.EmailVerification, c.File, c.IdempotencyRecord, c.InstallToken,
 		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
 		c.L2Condition, c.L2Config, c.L2Member, c.Language, c.LicenseEvent,
-		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LoginAuditLog, c.LoginPolicy,
-		c.MarketingRule, c.Membership, c.MembershipOrgUnit, c.MembershipPosition,
-		c.MembershipRole, c.Menu, c.MonitorBandwidthState, c.MonitorDNSFence,
-		c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint, c.MonitorPointGroup,
-		c.MonitorPolicy, c.MonitorResult, c.MonitorRound, c.MonitorSetting,
-		c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent, c.NodeConfigVersion,
-		c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation, c.NodePackageActivity,
-		c.NodeTask, c.NotificationChannel, c.NotificationDelivery, c.NotificationRule,
-		c.NotificationSubscription, c.NotificationTask, c.OperationAuditLog, c.Order,
-		c.OrgUnit, c.Outbox, c.PackageChange, c.PackageGroup, c.PackagePlan,
-		c.PackagePlanAssignment, c.PackageUsageAdjustment, c.PackageUsageDirty,
-		c.PackageUsageQuota, c.PaymentWallet, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.Receivable, c.ResourceLimit, c.Role, c.RoleFieldPermission, c.RoleMetadata,
-		c.RoleOrgUnit, c.RolePermission, c.RootDomain, c.ScopedSetting,
-		c.SecretRotation, c.Site, c.SiteDefault, c.SiteDomain, c.SiteGroup,
-		c.SiteWafLibrary, c.Stream, c.StreamDefault, c.StreamGroup, c.StreamListen,
-		c.SysConfig, c.SystemTask, c.TelemetryDocument, c.Tenant, c.TrafficPack,
-		c.UnblockTask, c.UpgradeBatch, c.UpgradePack, c.UpgradeTarget,
-		c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI, c.UserGroup,
-		c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
+		c.LicenseRuntime, c.LineGroup, c.LineMember, c.LogDownload, c.LoginAuditLog,
+		c.LoginPolicy, c.MarketingRule, c.Membership, c.MembershipOrgUnit,
+		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorBandwidthState,
+		c.MonitorDNSFence, c.MonitorGroup, c.MonitorInstallToken, c.MonitorPoint,
+		c.MonitorPointGroup, c.MonitorPolicy, c.MonitorResult, c.MonitorRound,
+		c.MonitorSetting, c.MonitorSwitchLog, c.MonitorTarget, c.Node, c.NodeAgent,
+		c.NodeConfigVersion, c.NodeESKey, c.NodeIP, c.NodeLifecycleOperation,
+		c.NodePackageActivity, c.NodeTask, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationRule, c.NotificationSubscription,
+		c.NotificationTask, c.OperationAuditLog, c.Order, c.OrgUnit, c.Outbox,
+		c.PackageChange, c.PackageGroup, c.PackagePlan, c.PackagePlanAssignment,
+		c.PackageUsageAdjustment, c.PackageUsageDirty, c.PackageUsageQuota,
+		c.PaymentWallet, c.Permission, c.PermissionApi, c.PermissionAuditLog,
+		c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule,
+		c.PlanQuota, c.PolicyEvaluationLog, c.Position, c.Receivable, c.ResourceLimit,
+		c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.RootDomain, c.ScopedSetting, c.SecretRotation, c.Site, c.SiteDefault,
+		c.SiteDomain, c.SiteGroup, c.SiteWafLibrary, c.Stream, c.StreamDefault,
+		c.StreamGroup, c.StreamListen, c.SysConfig, c.SystemTask, c.TelemetryDocument,
+		c.Tenant, c.TrafficPack, c.UnblockTask, c.UpgradeBatch, c.UpgradePack,
+		c.UpgradeTarget, c.UsagePackageMinute, c.User, c.UserCredential, c.UserDNSAPI,
+		c.UserGroup, c.UserMfaFactor, c.UserOrgUnit, c.UserPackage, c.UserPackageTerm,
 		c.UserPosition, c.UserRole, c.UserTrafficPack, c.UserUpgradePack, c.WafLibrary,
 		c.WafRule,
 	} {
@@ -1255,6 +1261,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.LineGroup.mutate(ctx, m)
 	case *LineMemberMutation:
 		return c.LineMember.mutate(ctx, m)
+	case *LogDownloadMutation:
+		return c.LogDownload.mutate(ctx, m)
 	case *LoginAuditLogMutation:
 		return c.LoginAuditLog.mutate(ctx, m)
 	case *LoginPolicyMutation:
@@ -8499,6 +8507,139 @@ func (c *LineMemberClient) mutate(ctx context.Context, m *LineMemberMutation) (V
 		return (&LineMemberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown LineMember mutation op: %q", m.Op())
+	}
+}
+
+// LogDownloadClient is a client for the LogDownload schema.
+type LogDownloadClient struct {
+	config
+}
+
+// NewLogDownloadClient returns a client for the LogDownload from the given config.
+func NewLogDownloadClient(c config) *LogDownloadClient {
+	return &LogDownloadClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `logdownload.Hooks(f(g(h())))`.
+func (c *LogDownloadClient) Use(hooks ...Hook) {
+	c.hooks.LogDownload = append(c.hooks.LogDownload, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `logdownload.Intercept(f(g(h())))`.
+func (c *LogDownloadClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LogDownload = append(c.inters.LogDownload, interceptors...)
+}
+
+// Create returns a builder for creating a LogDownload entity.
+func (c *LogDownloadClient) Create() *LogDownloadCreate {
+	mutation := newLogDownloadMutation(c.config, OpCreate)
+	return &LogDownloadCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LogDownload entities.
+func (c *LogDownloadClient) CreateBulk(builders ...*LogDownloadCreate) *LogDownloadCreateBulk {
+	return &LogDownloadCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LogDownloadClient) MapCreateBulk(slice any, setFunc func(*LogDownloadCreate, int)) *LogDownloadCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LogDownloadCreateBulk{err: fmt.Errorf("calling to LogDownloadClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LogDownloadCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LogDownloadCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LogDownload.
+func (c *LogDownloadClient) Update() *LogDownloadUpdate {
+	mutation := newLogDownloadMutation(c.config, OpUpdate)
+	return &LogDownloadUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LogDownloadClient) UpdateOne(_m *LogDownload) *LogDownloadUpdateOne {
+	mutation := newLogDownloadMutation(c.config, OpUpdateOne, withLogDownload(_m))
+	return &LogDownloadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LogDownloadClient) UpdateOneID(id uint64) *LogDownloadUpdateOne {
+	mutation := newLogDownloadMutation(c.config, OpUpdateOne, withLogDownloadID(id))
+	return &LogDownloadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LogDownload.
+func (c *LogDownloadClient) Delete() *LogDownloadDelete {
+	mutation := newLogDownloadMutation(c.config, OpDelete)
+	return &LogDownloadDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LogDownloadClient) DeleteOne(_m *LogDownload) *LogDownloadDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LogDownloadClient) DeleteOneID(id uint64) *LogDownloadDeleteOne {
+	builder := c.Delete().Where(logdownload.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LogDownloadDeleteOne{builder}
+}
+
+// Query returns a query builder for LogDownload.
+func (c *LogDownloadClient) Query() *LogDownloadQuery {
+	return &LogDownloadQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLogDownload},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LogDownload entity by its id.
+func (c *LogDownloadClient) Get(ctx context.Context, id uint64) (*LogDownload, error) {
+	return c.Query().Where(logdownload.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LogDownloadClient) GetX(ctx context.Context, id uint64) *LogDownload {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *LogDownloadClient) Hooks() []Hook {
+	return c.hooks.LogDownload
+}
+
+// Interceptors returns the client interceptors.
+func (c *LogDownloadClient) Interceptors() []Interceptor {
+	return c.inters.LogDownload
+}
+
+func (c *LogDownloadClient) mutate(ctx context.Context, m *LogDownloadMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LogDownloadCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LogDownloadUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LogDownloadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LogDownloadDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LogDownload mutation op: %q", m.Op())
 	}
 }
 
@@ -22487,8 +22628,8 @@ type (
 		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
 		InternalMessage, InternalMessageCategory, InternalMessageRecipient,
 		L2Condition, L2Config, L2Member, Language, LicenseEvent, LicenseRuntime,
-		LineGroup, LineMember, LoginAuditLog, LoginPolicy, MarketingRule, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
+		LineGroup, LineMember, LogDownload, LoginAuditLog, LoginPolicy, MarketingRule,
+		Membership, MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
 		MonitorBandwidthState, MonitorDNSFence, MonitorGroup, MonitorInstallToken,
 		MonitorPoint, MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound,
 		MonitorSetting, MonitorSwitchLog, MonitorTarget, Node, NodeAgent,
@@ -22519,8 +22660,8 @@ type (
 		DictType, EmailVerification, File, IdempotencyRecord, InstallToken,
 		InternalMessage, InternalMessageCategory, InternalMessageRecipient,
 		L2Condition, L2Config, L2Member, Language, LicenseEvent, LicenseRuntime,
-		LineGroup, LineMember, LoginAuditLog, LoginPolicy, MarketingRule, Membership,
-		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
+		LineGroup, LineMember, LogDownload, LoginAuditLog, LoginPolicy, MarketingRule,
+		Membership, MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
 		MonitorBandwidthState, MonitorDNSFence, MonitorGroup, MonitorInstallToken,
 		MonitorPoint, MonitorPointGroup, MonitorPolicy, MonitorResult, MonitorRound,
 		MonitorSetting, MonitorSwitchLog, MonitorTarget, Node, NodeAgent,

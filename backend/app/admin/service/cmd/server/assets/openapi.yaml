@@ -4922,6 +4922,68 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/LineConfiguration'
+    /api/admin/v1/log-downloads:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_ListLogDownloads
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LogDownloadList'
+        post:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_CreateLogDownload
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateLogDownloadRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LogDownload'
+    /api/admin/v1/log-downloads/{id}/content:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_ReadLogDownload
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: offset
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LogDownloadPiece'
     /api/admin/v1/login:
         post:
             tags:
@@ -10912,6 +10974,140 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/admin/v1/site-logs:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_ListLogs
+            parameters:
+                - name: kind
+                  in: query
+                  schema:
+                    type: string
+                - name: range
+                  in: query
+                  schema:
+                    type: string
+                - name: from
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: to
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: host
+                  in: query
+                  schema:
+                    type: string
+                - name: uri
+                  in: query
+                  description: Contained anywhere in the request URI.
+                  schema:
+                    type: string
+                - name: clientIp
+                  in: query
+                  description: An address or a CIDR range.
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: cacheStatus
+                  in: query
+                  schema:
+                    type: string
+                - name: nodeId
+                  in: query
+                  schema:
+                    type: string
+                - name: port
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: attackType
+                  in: query
+                  schema:
+                    type: string
+                - name: action
+                  in: query
+                  description: 'WAF only: block or observe.'
+                  schema:
+                    type: string
+                - name: requestId
+                  in: query
+                  schema:
+                    type: string
+                - name: dimension
+                  in: query
+                  description: 'One row of a ranking: the dimension and the object it showed.'
+                  schema:
+                    type: string
+                - name: value
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LogList'
+    /api/admin/v1/site-logs/waf-summary:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_GetWafSummary
+            parameters:
+                - name: range
+                  in: query
+                  schema:
+                    type: string
+                - name: from
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: to
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: host
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafSummary'
     /api/admin/v1/sites:
         get:
             tags:
@@ -14842,6 +15038,68 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/MasterLicenseMode'
+    /api/user/v1/log-downloads:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_ListLogDownloads
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LogDownloadList'
+        post:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_CreateLogDownload
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateLogDownloadRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LogDownload'
+    /api/user/v1/log-downloads/{id}/content:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_ReadLogDownload
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: offset
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LogDownloadPiece'
     /api/user/v1/login:
         post:
             tags:
@@ -16063,6 +16321,140 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /api/user/v1/site-logs:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_ListLogs
+            parameters:
+                - name: kind
+                  in: query
+                  schema:
+                    type: string
+                - name: range
+                  in: query
+                  schema:
+                    type: string
+                - name: from
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: to
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: host
+                  in: query
+                  schema:
+                    type: string
+                - name: uri
+                  in: query
+                  description: Contained anywhere in the request URI.
+                  schema:
+                    type: string
+                - name: clientIp
+                  in: query
+                  description: An address or a CIDR range.
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: cacheStatus
+                  in: query
+                  schema:
+                    type: string
+                - name: nodeId
+                  in: query
+                  schema:
+                    type: string
+                - name: port
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: attackType
+                  in: query
+                  schema:
+                    type: string
+                - name: action
+                  in: query
+                  description: 'WAF only: block or observe.'
+                  schema:
+                    type: string
+                - name: requestId
+                  in: query
+                  schema:
+                    type: string
+                - name: dimension
+                  in: query
+                  description: 'One row of a ranking: the dimension and the object it showed.'
+                  schema:
+                    type: string
+                - name: value
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LogList'
+    /api/user/v1/site-logs/waf-summary:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_GetWafSummary
+            parameters:
+                - name: range
+                  in: query
+                  schema:
+                    type: string
+                - name: from
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: to
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: host
+                  in: query
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/WafSummary'
     /api/user/v1/sites:
         get:
             tags:
@@ -19568,6 +19960,47 @@ components:
             properties:
                 data:
                     $ref: '#/components/schemas/LineGroup'
+        CreateLogDownloadRequest:
+            type: object
+            properties:
+                kind:
+                    type: string
+                range:
+                    type: string
+                from:
+                    type: string
+                    format: date-time
+                to:
+                    type: string
+                    format: date-time
+                host:
+                    type: string
+                uri:
+                    type: string
+                clientIp:
+                    type: string
+                status:
+                    type: integer
+                    format: uint32
+                cacheStatus:
+                    type: string
+                nodeId:
+                    type: string
+                port:
+                    type: integer
+                    format: uint32
+                attackType:
+                    type: string
+                action:
+                    type: string
+                userId:
+                    type: string
+                dimension:
+                    type: string
+                    description: One row of a ranking, as in ListLogsRequest.
+                value:
+                    type: string
+            description: The conditions are those of ListLogsRequest.
         CreateLoginPolicyRequest:
             type: object
             properties:
@@ -22440,6 +22873,201 @@ components:
                     type: string
                 subscriptionRuleLimit:
                     type: string
+        LogDownload:
+            type: object
+            properties:
+                id:
+                    type: string
+                kind:
+                    type: string
+                from:
+                    type: string
+                    format: date-time
+                to:
+                    type: string
+                    format: date-time
+                conditions:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: What the lines were narrowed to, as shown to the user.
+                status:
+                    type: string
+                    description: PENDING, RUNNING, DONE, FAILED or EXPIRED.
+                lines:
+                    type: string
+                size:
+                    type: string
+                truncated:
+                    type: boolean
+                    description: The file holds only the newest lines up to the limit.
+                errorCode:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                finishedAt:
+                    type: string
+                    format: date-time
+                expiresAt:
+                    type: string
+                    format: date-time
+                fileName:
+                    type: string
+                userId:
+                    type: string
+                    description: 'Admin portal only: whose logs (0 for all) and who asked.'
+                requesterId:
+                    type: string
+                requesterPortal:
+                    type: string
+        LogDownloadList:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LogDownload'
+                total:
+                    type: string
+                dailyLimit:
+                    type: string
+                    description: Downloads a user may ask for each day, and asked today; 0 and 0 in the admin portal. / R-STAT-08
+                usedToday:
+                    type: string
+        LogDownloadPiece:
+            type: object
+            properties:
+                content:
+                    type: string
+                    format: bytes
+                size:
+                    type: string
+                fileName:
+                    type: string
+        LogEntry:
+            type: object
+            properties:
+                time:
+                    type: string
+                    format: date-time
+                requestId:
+                    type: string
+                clientIp:
+                    type: string
+                country:
+                    type: string
+                province:
+                    type: string
+                city:
+                    type: string
+                isp:
+                    type: string
+                host:
+                    type: string
+                uri:
+                    type: string
+                userId:
+                    type: string
+                    description: Admin portal only. / §9.1
+                nodeId:
+                    type: string
+                nodeName:
+                    type: string
+                siteId:
+                    type: string
+                streamId:
+                    type: string
+                serverPort:
+                    type: integer
+                    format: uint32
+                scheme:
+                    type: string
+                method:
+                    type: string
+                httpVersion:
+                    type: string
+                status:
+                    type: integer
+                    format: uint32
+                bytesSent:
+                    type: string
+                requestLength:
+                    type: string
+                requestTime:
+                    type: number
+                    format: double
+                cacheStatus:
+                    type: string
+                userAgent:
+                    type: string
+                referer:
+                    type: string
+                upstreamAddr:
+                    type: string
+                upstreamStatus:
+                    type: string
+                upstreamResponseTime:
+                    type: string
+                tlsProtocol:
+                    type: string
+                tlsCipher:
+                    type: string
+                tlsFingerprint:
+                    type: string
+                httpFingerprint:
+                    type: string
+                blockedBy:
+                    type: string
+                    description: ACL, CC, WAF or empty.
+                reqHeaders:
+                    type: string
+                    description: JSON objects; present only when the site records them.
+                respHeaders:
+                    type: string
+                reqBody:
+                    type: string
+                protocol:
+                    type: string
+                bytesReceived:
+                    type: string
+                sessionTime:
+                    type: number
+                    format: double
+                action:
+                    type: string
+                module:
+                    type: string
+                libraryId:
+                    type: string
+                ruleId:
+                    type: string
+                attackType:
+                    type: string
+                location:
+                    type: string
+                snippet:
+                    type: string
+            description: The fields of one line; each kind fills its own. / §11.2
+        LogList:
+            type: object
+            properties:
+                available:
+                    type: boolean
+                    description: False when no log store is configured or it cannot be read.
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LogEntry'
+                total:
+                    type: string
+                    description: Lines that match; only the first 10000 can be paged through.
+                from:
+                    type: string
+                    format: date-time
+                to:
+                    type: string
+                    format: date-time
         LoginAuditLog:
             type: object
             properties:
@@ -28949,6 +29577,13 @@ components:
                 location:
                     type: string
                     description: Required for 301, 302 and 307.
+        WafAttackType:
+            type: object
+            properties:
+                type:
+                    type: string
+                count:
+                    type: string
         WafCondition:
             type: object
             properties:
@@ -29053,6 +29688,49 @@ components:
                 source:
                     type: string
                     description: MANUAL or SUBSCRIPTION.
+        WafSummary:
+            type: object
+            properties:
+                available:
+                    type: boolean
+                total:
+                    type: string
+                blocked:
+                    type: string
+                observed:
+                    type: string
+                autoBans:
+                    type: string
+                    description: Clients the WAF banned in the range.
+                clientIps:
+                    type: string
+                trend:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/WafTrendPoint'
+                types:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/WafAttackType'
+                stepSeconds:
+                    type: integer
+                    format: uint32
+                from:
+                    type: string
+                    format: date-time
+                to:
+                    type: string
+                    format: date-time
+        WafTrendPoint:
+            type: object
+            properties:
+                time:
+                    type: string
+                    format: date-time
+                blocked:
+                    type: string
+                observed:
+                    type: string
         WebAuthnAssertion:
             type: object
             properties:

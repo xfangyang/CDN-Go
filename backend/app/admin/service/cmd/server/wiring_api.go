@@ -362,12 +362,18 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	if esClient != nil {
 		portalRepo.Logs, statisticsRepo.Logs = esClient, esClient
 	}
+	logRepo := data.NewLogRepo(customerRepo, data.LogDownloadDir(ctx))
+	if esClient != nil {
+		logRepo.Store = esClient
+	}
 	adminOverview := service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo)
 	adminOverview.Overview = biz.OverviewUsecase{Repository: portalRepo}
 	adminOverview.Statistics = biz.StatisticsUsecase{Repository: statisticsRepo}
+	adminOverview.SiteLogs = biz.LogUsecase{Repository: logRepo}
 	userOverview := service.NewUserPortalService(userRepo, roleRepo, portalRepo)
 	userOverview.Overview = biz.OverviewUsecase{Repository: portalRepo}
 	userOverview.Statistics = biz.StatisticsUsecase{Repository: statisticsRepo}
+	userOverview.SiteLogs = biz.LogUsecase{Repository: logRepo}
 	systemServices := server.SystemServices{
 		Tasks: service.NewCdnSystemTaskService(systemRepo), Logs: service.NewUserLogService(systemRepo),
 		Announcements: service.NewCdnAnnouncementService(systemRepo), Messages: service.NewCdnMessageService(systemRepo), Notifications: service.NewCdnNotificationService(systemRepo),

@@ -21,6 +21,7 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationUserPortalServiceCreateLogDownload = "/cdn.user.service.v1.UserPortalService/CreateLogDownload"
 const OperationUserPortalServiceGetNavigation = "/cdn.user.service.v1.UserPortalService/GetNavigation"
 const OperationUserPortalServiceGetNetwork = "/cdn.user.service.v1.UserPortalService/GetNetwork"
 const OperationUserPortalServiceGetOverview = "/cdn.user.service.v1.UserPortalService/GetOverview"
@@ -30,8 +31,13 @@ const OperationUserPortalServiceGetSiteRanking = "/cdn.user.service.v1.UserPorta
 const OperationUserPortalServiceGetSummary = "/cdn.user.service.v1.UserPortalService/GetSummary"
 const OperationUserPortalServiceGetTop = "/cdn.user.service.v1.UserPortalService/GetTop"
 const OperationUserPortalServiceGetTrafficSeries = "/cdn.user.service.v1.UserPortalService/GetTrafficSeries"
+const OperationUserPortalServiceGetWafSummary = "/cdn.user.service.v1.UserPortalService/GetWafSummary"
+const OperationUserPortalServiceListLogDownloads = "/cdn.user.service.v1.UserPortalService/ListLogDownloads"
+const OperationUserPortalServiceListLogs = "/cdn.user.service.v1.UserPortalService/ListLogs"
+const OperationUserPortalServiceReadLogDownload = "/cdn.user.service.v1.UserPortalService/ReadLogDownload"
 
 type UserPortalServiceHTTPServer interface {
+	CreateLogDownload(context.Context, *v1.CreateLogDownloadRequest) (*v1.LogDownload, error)
 	GetNavigation(context.Context, *emptypb.Empty) (*v1.UserPortalNavigation, error)
 	GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error)
 	GetOverview(context.Context, *emptypb.Empty) (*v1.UserPortalOverview, error)
@@ -41,6 +47,10 @@ type UserPortalServiceHTTPServer interface {
 	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
 	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
 	GetTrafficSeries(context.Context, *v1.TrafficSeriesRequest) (*v1.TrafficSeries, error)
+	GetWafSummary(context.Context, *v1.WafSummaryRequest) (*v1.WafSummary, error)
+	ListLogDownloads(context.Context, *v1.ListLogDownloadsRequest) (*v1.LogDownloadList, error)
+	ListLogs(context.Context, *v1.ListLogsRequest) (*v1.LogList, error)
+	ReadLogDownload(context.Context, *v1.ReadLogDownloadRequest) (*v1.LogDownloadPiece, error)
 }
 
 func RegisterUserPortalServiceHTTPServer(s *http.Server, srv UserPortalServiceHTTPServer) {
@@ -54,6 +64,11 @@ func RegisterUserPortalServiceHTTPServer(s *http.Server, srv UserPortalServiceHT
 	r.GET("/api/user/v1/statistics/ranking", _UserPortalService_GetSiteRanking0_HTTP_Handler(srv))
 	r.GET("/api/user/v1/statistics/ports", _UserPortalService_GetPortSeries0_HTTP_Handler(srv))
 	r.GET("/api/user/v1/statistics/port-ranking", _UserPortalService_GetPortRanking0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/site-logs", _UserPortalService_ListLogs0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/site-logs/waf-summary", _UserPortalService_GetWafSummary0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/log-downloads", _UserPortalService_ListLogDownloads0_HTTP_Handler(srv))
+	r.POST("/api/user/v1/log-downloads", _UserPortalService_CreateLogDownload0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/log-downloads/{id}/content", _UserPortalService_ReadLogDownload0_HTTP_Handler(srv))
 }
 
 func _UserPortalService_GetOverview0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
@@ -227,7 +242,109 @@ func _UserPortalService_GetPortRanking0_HTTP_Handler(srv UserPortalServiceHTTPSe
 	}
 }
 
+func _UserPortalService_ListLogs0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListLogsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceListLogs)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListLogs(ctx, req.(*v1.ListLogsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.LogList)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_GetWafSummary0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.WafSummaryRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceGetWafSummary)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetWafSummary(ctx, req.(*v1.WafSummaryRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.WafSummary)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_ListLogDownloads0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ListLogDownloadsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceListLogDownloads)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListLogDownloads(ctx, req.(*v1.ListLogDownloadsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.LogDownloadList)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_CreateLogDownload0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.CreateLogDownloadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceCreateLogDownload)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateLogDownload(ctx, req.(*v1.CreateLogDownloadRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.LogDownload)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_ReadLogDownload0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ReadLogDownloadRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceReadLogDownload)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ReadLogDownload(ctx, req.(*v1.ReadLogDownloadRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.LogDownloadPiece)
+		return ctx.Result(200, reply)
+	}
+}
+
 type UserPortalServiceHTTPClient interface {
+	CreateLogDownload(ctx context.Context, req *v1.CreateLogDownloadRequest, opts ...http.CallOption) (rsp *v1.LogDownload, err error)
 	GetNavigation(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.UserPortalNavigation, err error)
 	GetNetwork(ctx context.Context, req *v1.OverviewRangeRequest, opts ...http.CallOption) (rsp *v1.OverviewNetwork, err error)
 	GetOverview(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.UserPortalOverview, err error)
@@ -237,6 +354,10 @@ type UserPortalServiceHTTPClient interface {
 	GetSummary(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.OverviewSummary, err error)
 	GetTop(ctx context.Context, req *v1.OverviewTopRequest, opts ...http.CallOption) (rsp *v1.OverviewTop, err error)
 	GetTrafficSeries(ctx context.Context, req *v1.TrafficSeriesRequest, opts ...http.CallOption) (rsp *v1.TrafficSeries, err error)
+	GetWafSummary(ctx context.Context, req *v1.WafSummaryRequest, opts ...http.CallOption) (rsp *v1.WafSummary, err error)
+	ListLogDownloads(ctx context.Context, req *v1.ListLogDownloadsRequest, opts ...http.CallOption) (rsp *v1.LogDownloadList, err error)
+	ListLogs(ctx context.Context, req *v1.ListLogsRequest, opts ...http.CallOption) (rsp *v1.LogList, err error)
+	ReadLogDownload(ctx context.Context, req *v1.ReadLogDownloadRequest, opts ...http.CallOption) (rsp *v1.LogDownloadPiece, err error)
 }
 
 type UserPortalServiceHTTPClientImpl struct {
@@ -245,6 +366,19 @@ type UserPortalServiceHTTPClientImpl struct {
 
 func NewUserPortalServiceHTTPClient(client *http.Client) UserPortalServiceHTTPClient {
 	return &UserPortalServiceHTTPClientImpl{client}
+}
+
+func (c *UserPortalServiceHTTPClientImpl) CreateLogDownload(ctx context.Context, in *v1.CreateLogDownloadRequest, opts ...http.CallOption) (*v1.LogDownload, error) {
+	var out v1.LogDownload
+	pattern := "/api/user/v1/log-downloads"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationUserPortalServiceCreateLogDownload))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func (c *UserPortalServiceHTTPClientImpl) GetNavigation(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.UserPortalNavigation, error) {
@@ -356,6 +490,58 @@ func (c *UserPortalServiceHTTPClientImpl) GetTrafficSeries(ctx context.Context, 
 	pattern := "/api/user/v1/statistics/traffic"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationUserPortalServiceGetTrafficSeries))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) GetWafSummary(ctx context.Context, in *v1.WafSummaryRequest, opts ...http.CallOption) (*v1.WafSummary, error) {
+	var out v1.WafSummary
+	pattern := "/api/user/v1/site-logs/waf-summary"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceGetWafSummary))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) ListLogDownloads(ctx context.Context, in *v1.ListLogDownloadsRequest, opts ...http.CallOption) (*v1.LogDownloadList, error) {
+	var out v1.LogDownloadList
+	pattern := "/api/user/v1/log-downloads"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceListLogDownloads))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) ListLogs(ctx context.Context, in *v1.ListLogsRequest, opts ...http.CallOption) (*v1.LogList, error) {
+	var out v1.LogList
+	pattern := "/api/user/v1/site-logs"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceListLogs))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) ReadLogDownload(ctx context.Context, in *v1.ReadLogDownloadRequest, opts ...http.CallOption) (*v1.LogDownloadPiece, error) {
+	var out v1.LogDownloadPiece
+	pattern := "/api/user/v1/log-downloads/{id}/content"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceReadLogDownload))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

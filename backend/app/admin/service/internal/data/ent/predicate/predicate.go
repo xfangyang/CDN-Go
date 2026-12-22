@@ -156,6 +156,9 @@ type LineGroup func(*sql.Selector)
 // LineMember is the predicate function for linemember builders.
 type LineMember func(*sql.Selector)
 
+// LogDownload is the predicate function for logdownload builders.
+type LogDownload func(*sql.Selector)
+
 // LoginAuditLog is the predicate function for loginauditlog builders.
 type LoginAuditLog func(*sql.Selector)
 

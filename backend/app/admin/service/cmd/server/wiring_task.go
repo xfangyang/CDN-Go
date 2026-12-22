@@ -176,6 +176,11 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	mailTasks.PackageUsage = masterTask.NewPackageUsageTask(dnsRepo.PackageDNS)
 	mailTasks.WafSync = masterTask.NewWafSyncTask(data.NewWafRepo(nodes))
 	mailTasks.Arrears = masterTask.NewArrearsTask(systemRepo.Arrears)
+	logDownloads := data.NewLogRepo(customerRepo, data.LogDownloadDir(ctx))
+	if esClient != nil {
+		logDownloads.Store = esClient
+	}
+	mailTasks.LogDownload = masterTask.NewLogDownloadTask(logDownloads)
 	mailTasks.SystemDispatch = dispatch
 	mailTasks.UnifiedDispatch = dispatch
 	worker, err := server.NewAsynqServer(ctx, systemTasks, messages, notifications, mailTasks)

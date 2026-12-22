@@ -57,6 +57,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
 	"cdn-go/app/admin/service/internal/data/ent/linegroup"
 	"cdn-go/app/admin/service/internal/data/ent/linemember"
+	"cdn-go/app/admin/service/internal/data/ent/logdownload"
 	"cdn-go/app/admin/service/internal/data/ent/loginauditlog"
 	"cdn-go/app/admin/service/internal/data/ent/loginpolicy"
 	"cdn-go/app/admin/service/internal/data/ent/marketingrule"
@@ -230,6 +231,7 @@ const (
 	TypeLicenseRuntime           = "LicenseRuntime"
 	TypeLineGroup                = "LineGroup"
 	TypeLineMember               = "LineMember"
+	TypeLogDownload              = "LogDownload"
 	TypeLoginAuditLog            = "LoginAuditLog"
 	TypeLoginPolicy              = "LoginPolicy"
 	TypeMarketingRule            = "MarketingRule"
@@ -54286,6 +54288,1519 @@ func (m *LineMemberMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown LineMember edge %s", name)
+}
+
+// LogDownloadMutation represents an operation that mutates the LogDownload nodes in the graph.
+type LogDownloadMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *uint64
+	created_at      *time.Time
+	updated_at      *time.Time
+	portal          *logdownload.Portal
+	requester_id    *uint64
+	addrequester_id *int64
+	user_id         *uint64
+	adduser_id      *int64
+	kind            *logdownload.Kind
+	from_time       *time.Time
+	to_time         *time.Time
+	conditions      *map[string]string
+	status          *logdownload.Status
+	line_count      *uint64
+	addline_count   *int64
+	file_size       *uint64
+	addfile_size    *int64
+	truncated       *bool
+	file_name       *string
+	error_code      *string
+	attempts        *uint32
+	addattempts     *int32
+	lease_until     *time.Time
+	finished_at     *time.Time
+	expires_at      *time.Time
+	clearedFields   map[string]struct{}
+	done            bool
+	oldValue        func(context.Context) (*LogDownload, error)
+	predicates      []predicate.LogDownload
+}
+
+var _ ent.Mutation = (*LogDownloadMutation)(nil)
+
+// logdownloadOption allows management of the mutation configuration using functional options.
+type logdownloadOption func(*LogDownloadMutation)
+
+// newLogDownloadMutation creates new mutation for the LogDownload entity.
+func newLogDownloadMutation(c config, op Op, opts ...logdownloadOption) *LogDownloadMutation {
+	m := &LogDownloadMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLogDownload,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLogDownloadID sets the ID field of the mutation.
+func withLogDownloadID(id uint64) logdownloadOption {
+	return func(m *LogDownloadMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LogDownload
+		)
+		m.oldValue = func(ctx context.Context) (*LogDownload, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LogDownload.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLogDownload sets the old LogDownload of the mutation.
+func withLogDownload(node *LogDownload) logdownloadOption {
+	return func(m *LogDownloadMutation) {
+		m.oldValue = func(context.Context) (*LogDownload, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LogDownloadMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LogDownloadMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LogDownload entities.
+func (m *LogDownloadMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LogDownloadMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LogDownloadMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LogDownload.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LogDownloadMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LogDownloadMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LogDownloadMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *LogDownloadMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *LogDownloadMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *LogDownloadMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetPortal sets the "portal" field.
+func (m *LogDownloadMutation) SetPortal(l logdownload.Portal) {
+	m.portal = &l
+}
+
+// Portal returns the value of the "portal" field in the mutation.
+func (m *LogDownloadMutation) Portal() (r logdownload.Portal, exists bool) {
+	v := m.portal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPortal returns the old "portal" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldPortal(ctx context.Context) (v logdownload.Portal, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPortal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPortal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPortal: %w", err)
+	}
+	return oldValue.Portal, nil
+}
+
+// ResetPortal resets all changes to the "portal" field.
+func (m *LogDownloadMutation) ResetPortal() {
+	m.portal = nil
+}
+
+// SetRequesterID sets the "requester_id" field.
+func (m *LogDownloadMutation) SetRequesterID(u uint64) {
+	m.requester_id = &u
+	m.addrequester_id = nil
+}
+
+// RequesterID returns the value of the "requester_id" field in the mutation.
+func (m *LogDownloadMutation) RequesterID() (r uint64, exists bool) {
+	v := m.requester_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequesterID returns the old "requester_id" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldRequesterID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequesterID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequesterID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequesterID: %w", err)
+	}
+	return oldValue.RequesterID, nil
+}
+
+// AddRequesterID adds u to the "requester_id" field.
+func (m *LogDownloadMutation) AddRequesterID(u int64) {
+	if m.addrequester_id != nil {
+		*m.addrequester_id += u
+	} else {
+		m.addrequester_id = &u
+	}
+}
+
+// AddedRequesterID returns the value that was added to the "requester_id" field in this mutation.
+func (m *LogDownloadMutation) AddedRequesterID() (r int64, exists bool) {
+	v := m.addrequester_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRequesterID resets all changes to the "requester_id" field.
+func (m *LogDownloadMutation) ResetRequesterID() {
+	m.requester_id = nil
+	m.addrequester_id = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *LogDownloadMutation) SetUserID(u uint64) {
+	m.user_id = &u
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *LogDownloadMutation) UserID() (r uint64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldUserID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds u to the "user_id" field.
+func (m *LogDownloadMutation) AddUserID(u int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += u
+	} else {
+		m.adduser_id = &u
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *LogDownloadMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *LogDownloadMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *LogDownloadMutation) SetKind(l logdownload.Kind) {
+	m.kind = &l
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *LogDownloadMutation) Kind() (r logdownload.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldKind(ctx context.Context) (v logdownload.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *LogDownloadMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetFromTime sets the "from_time" field.
+func (m *LogDownloadMutation) SetFromTime(t time.Time) {
+	m.from_time = &t
+}
+
+// FromTime returns the value of the "from_time" field in the mutation.
+func (m *LogDownloadMutation) FromTime() (r time.Time, exists bool) {
+	v := m.from_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFromTime returns the old "from_time" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldFromTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFromTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFromTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFromTime: %w", err)
+	}
+	return oldValue.FromTime, nil
+}
+
+// ResetFromTime resets all changes to the "from_time" field.
+func (m *LogDownloadMutation) ResetFromTime() {
+	m.from_time = nil
+}
+
+// SetToTime sets the "to_time" field.
+func (m *LogDownloadMutation) SetToTime(t time.Time) {
+	m.to_time = &t
+}
+
+// ToTime returns the value of the "to_time" field in the mutation.
+func (m *LogDownloadMutation) ToTime() (r time.Time, exists bool) {
+	v := m.to_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldToTime returns the old "to_time" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldToTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldToTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldToTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldToTime: %w", err)
+	}
+	return oldValue.ToTime, nil
+}
+
+// ResetToTime resets all changes to the "to_time" field.
+func (m *LogDownloadMutation) ResetToTime() {
+	m.to_time = nil
+}
+
+// SetConditions sets the "conditions" field.
+func (m *LogDownloadMutation) SetConditions(value map[string]string) {
+	m.conditions = &value
+}
+
+// Conditions returns the value of the "conditions" field in the mutation.
+func (m *LogDownloadMutation) Conditions() (r map[string]string, exists bool) {
+	v := m.conditions
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConditions returns the old "conditions" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldConditions(ctx context.Context) (v map[string]string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConditions is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConditions requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConditions: %w", err)
+	}
+	return oldValue.Conditions, nil
+}
+
+// ResetConditions resets all changes to the "conditions" field.
+func (m *LogDownloadMutation) ResetConditions() {
+	m.conditions = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *LogDownloadMutation) SetStatus(l logdownload.Status) {
+	m.status = &l
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *LogDownloadMutation) Status() (r logdownload.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldStatus(ctx context.Context) (v logdownload.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *LogDownloadMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetLineCount sets the "line_count" field.
+func (m *LogDownloadMutation) SetLineCount(u uint64) {
+	m.line_count = &u
+	m.addline_count = nil
+}
+
+// LineCount returns the value of the "line_count" field in the mutation.
+func (m *LogDownloadMutation) LineCount() (r uint64, exists bool) {
+	v := m.line_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLineCount returns the old "line_count" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldLineCount(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLineCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLineCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLineCount: %w", err)
+	}
+	return oldValue.LineCount, nil
+}
+
+// AddLineCount adds u to the "line_count" field.
+func (m *LogDownloadMutation) AddLineCount(u int64) {
+	if m.addline_count != nil {
+		*m.addline_count += u
+	} else {
+		m.addline_count = &u
+	}
+}
+
+// AddedLineCount returns the value that was added to the "line_count" field in this mutation.
+func (m *LogDownloadMutation) AddedLineCount() (r int64, exists bool) {
+	v := m.addline_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLineCount resets all changes to the "line_count" field.
+func (m *LogDownloadMutation) ResetLineCount() {
+	m.line_count = nil
+	m.addline_count = nil
+}
+
+// SetFileSize sets the "file_size" field.
+func (m *LogDownloadMutation) SetFileSize(u uint64) {
+	m.file_size = &u
+	m.addfile_size = nil
+}
+
+// FileSize returns the value of the "file_size" field in the mutation.
+func (m *LogDownloadMutation) FileSize() (r uint64, exists bool) {
+	v := m.file_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFileSize returns the old "file_size" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldFileSize(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFileSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFileSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFileSize: %w", err)
+	}
+	return oldValue.FileSize, nil
+}
+
+// AddFileSize adds u to the "file_size" field.
+func (m *LogDownloadMutation) AddFileSize(u int64) {
+	if m.addfile_size != nil {
+		*m.addfile_size += u
+	} else {
+		m.addfile_size = &u
+	}
+}
+
+// AddedFileSize returns the value that was added to the "file_size" field in this mutation.
+func (m *LogDownloadMutation) AddedFileSize() (r int64, exists bool) {
+	v := m.addfile_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFileSize resets all changes to the "file_size" field.
+func (m *LogDownloadMutation) ResetFileSize() {
+	m.file_size = nil
+	m.addfile_size = nil
+}
+
+// SetTruncated sets the "truncated" field.
+func (m *LogDownloadMutation) SetTruncated(b bool) {
+	m.truncated = &b
+}
+
+// Truncated returns the value of the "truncated" field in the mutation.
+func (m *LogDownloadMutation) Truncated() (r bool, exists bool) {
+	v := m.truncated
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTruncated returns the old "truncated" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldTruncated(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTruncated is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTruncated requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTruncated: %w", err)
+	}
+	return oldValue.Truncated, nil
+}
+
+// ResetTruncated resets all changes to the "truncated" field.
+func (m *LogDownloadMutation) ResetTruncated() {
+	m.truncated = nil
+}
+
+// SetFileName sets the "file_name" field.
+func (m *LogDownloadMutation) SetFileName(s string) {
+	m.file_name = &s
+}
+
+// FileName returns the value of the "file_name" field in the mutation.
+func (m *LogDownloadMutation) FileName() (r string, exists bool) {
+	v := m.file_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFileName returns the old "file_name" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldFileName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFileName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFileName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFileName: %w", err)
+	}
+	return oldValue.FileName, nil
+}
+
+// ResetFileName resets all changes to the "file_name" field.
+func (m *LogDownloadMutation) ResetFileName() {
+	m.file_name = nil
+}
+
+// SetErrorCode sets the "error_code" field.
+func (m *LogDownloadMutation) SetErrorCode(s string) {
+	m.error_code = &s
+}
+
+// ErrorCode returns the value of the "error_code" field in the mutation.
+func (m *LogDownloadMutation) ErrorCode() (r string, exists bool) {
+	v := m.error_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldErrorCode returns the old "error_code" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldErrorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldErrorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldErrorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErrorCode: %w", err)
+	}
+	return oldValue.ErrorCode, nil
+}
+
+// ResetErrorCode resets all changes to the "error_code" field.
+func (m *LogDownloadMutation) ResetErrorCode() {
+	m.error_code = nil
+}
+
+// SetAttempts sets the "attempts" field.
+func (m *LogDownloadMutation) SetAttempts(u uint32) {
+	m.attempts = &u
+	m.addattempts = nil
+}
+
+// Attempts returns the value of the "attempts" field in the mutation.
+func (m *LogDownloadMutation) Attempts() (r uint32, exists bool) {
+	v := m.attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttempts returns the old "attempts" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldAttempts(ctx context.Context) (v uint32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttempts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttempts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttempts: %w", err)
+	}
+	return oldValue.Attempts, nil
+}
+
+// AddAttempts adds u to the "attempts" field.
+func (m *LogDownloadMutation) AddAttempts(u int32) {
+	if m.addattempts != nil {
+		*m.addattempts += u
+	} else {
+		m.addattempts = &u
+	}
+}
+
+// AddedAttempts returns the value that was added to the "attempts" field in this mutation.
+func (m *LogDownloadMutation) AddedAttempts() (r int32, exists bool) {
+	v := m.addattempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAttempts resets all changes to the "attempts" field.
+func (m *LogDownloadMutation) ResetAttempts() {
+	m.attempts = nil
+	m.addattempts = nil
+}
+
+// SetLeaseUntil sets the "lease_until" field.
+func (m *LogDownloadMutation) SetLeaseUntil(t time.Time) {
+	m.lease_until = &t
+}
+
+// LeaseUntil returns the value of the "lease_until" field in the mutation.
+func (m *LogDownloadMutation) LeaseUntil() (r time.Time, exists bool) {
+	v := m.lease_until
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLeaseUntil returns the old "lease_until" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldLeaseUntil(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLeaseUntil is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLeaseUntil requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLeaseUntil: %w", err)
+	}
+	return oldValue.LeaseUntil, nil
+}
+
+// ClearLeaseUntil clears the value of the "lease_until" field.
+func (m *LogDownloadMutation) ClearLeaseUntil() {
+	m.lease_until = nil
+	m.clearedFields[logdownload.FieldLeaseUntil] = struct{}{}
+}
+
+// LeaseUntilCleared returns if the "lease_until" field was cleared in this mutation.
+func (m *LogDownloadMutation) LeaseUntilCleared() bool {
+	_, ok := m.clearedFields[logdownload.FieldLeaseUntil]
+	return ok
+}
+
+// ResetLeaseUntil resets all changes to the "lease_until" field.
+func (m *LogDownloadMutation) ResetLeaseUntil() {
+	m.lease_until = nil
+	delete(m.clearedFields, logdownload.FieldLeaseUntil)
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (m *LogDownloadMutation) SetFinishedAt(t time.Time) {
+	m.finished_at = &t
+}
+
+// FinishedAt returns the value of the "finished_at" field in the mutation.
+func (m *LogDownloadMutation) FinishedAt() (r time.Time, exists bool) {
+	v := m.finished_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFinishedAt returns the old "finished_at" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldFinishedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFinishedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFinishedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFinishedAt: %w", err)
+	}
+	return oldValue.FinishedAt, nil
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (m *LogDownloadMutation) ClearFinishedAt() {
+	m.finished_at = nil
+	m.clearedFields[logdownload.FieldFinishedAt] = struct{}{}
+}
+
+// FinishedAtCleared returns if the "finished_at" field was cleared in this mutation.
+func (m *LogDownloadMutation) FinishedAtCleared() bool {
+	_, ok := m.clearedFields[logdownload.FieldFinishedAt]
+	return ok
+}
+
+// ResetFinishedAt resets all changes to the "finished_at" field.
+func (m *LogDownloadMutation) ResetFinishedAt() {
+	m.finished_at = nil
+	delete(m.clearedFields, logdownload.FieldFinishedAt)
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *LogDownloadMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *LogDownloadMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the LogDownload entity.
+// If the LogDownload object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogDownloadMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *LogDownloadMutation) ResetExpiresAt() {
+	m.expires_at = nil
+}
+
+// Where appends a list predicates to the LogDownloadMutation builder.
+func (m *LogDownloadMutation) Where(ps ...predicate.LogDownload) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LogDownloadMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LogDownloadMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LogDownload, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LogDownloadMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LogDownloadMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LogDownload).
+func (m *LogDownloadMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LogDownloadMutation) Fields() []string {
+	fields := make([]string, 0, 19)
+	if m.created_at != nil {
+		fields = append(fields, logdownload.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, logdownload.FieldUpdatedAt)
+	}
+	if m.portal != nil {
+		fields = append(fields, logdownload.FieldPortal)
+	}
+	if m.requester_id != nil {
+		fields = append(fields, logdownload.FieldRequesterID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, logdownload.FieldUserID)
+	}
+	if m.kind != nil {
+		fields = append(fields, logdownload.FieldKind)
+	}
+	if m.from_time != nil {
+		fields = append(fields, logdownload.FieldFromTime)
+	}
+	if m.to_time != nil {
+		fields = append(fields, logdownload.FieldToTime)
+	}
+	if m.conditions != nil {
+		fields = append(fields, logdownload.FieldConditions)
+	}
+	if m.status != nil {
+		fields = append(fields, logdownload.FieldStatus)
+	}
+	if m.line_count != nil {
+		fields = append(fields, logdownload.FieldLineCount)
+	}
+	if m.file_size != nil {
+		fields = append(fields, logdownload.FieldFileSize)
+	}
+	if m.truncated != nil {
+		fields = append(fields, logdownload.FieldTruncated)
+	}
+	if m.file_name != nil {
+		fields = append(fields, logdownload.FieldFileName)
+	}
+	if m.error_code != nil {
+		fields = append(fields, logdownload.FieldErrorCode)
+	}
+	if m.attempts != nil {
+		fields = append(fields, logdownload.FieldAttempts)
+	}
+	if m.lease_until != nil {
+		fields = append(fields, logdownload.FieldLeaseUntil)
+	}
+	if m.finished_at != nil {
+		fields = append(fields, logdownload.FieldFinishedAt)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, logdownload.FieldExpiresAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LogDownloadMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case logdownload.FieldCreatedAt:
+		return m.CreatedAt()
+	case logdownload.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case logdownload.FieldPortal:
+		return m.Portal()
+	case logdownload.FieldRequesterID:
+		return m.RequesterID()
+	case logdownload.FieldUserID:
+		return m.UserID()
+	case logdownload.FieldKind:
+		return m.Kind()
+	case logdownload.FieldFromTime:
+		return m.FromTime()
+	case logdownload.FieldToTime:
+		return m.ToTime()
+	case logdownload.FieldConditions:
+		return m.Conditions()
+	case logdownload.FieldStatus:
+		return m.Status()
+	case logdownload.FieldLineCount:
+		return m.LineCount()
+	case logdownload.FieldFileSize:
+		return m.FileSize()
+	case logdownload.FieldTruncated:
+		return m.Truncated()
+	case logdownload.FieldFileName:
+		return m.FileName()
+	case logdownload.FieldErrorCode:
+		return m.ErrorCode()
+	case logdownload.FieldAttempts:
+		return m.Attempts()
+	case logdownload.FieldLeaseUntil:
+		return m.LeaseUntil()
+	case logdownload.FieldFinishedAt:
+		return m.FinishedAt()
+	case logdownload.FieldExpiresAt:
+		return m.ExpiresAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LogDownloadMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case logdownload.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case logdownload.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case logdownload.FieldPortal:
+		return m.OldPortal(ctx)
+	case logdownload.FieldRequesterID:
+		return m.OldRequesterID(ctx)
+	case logdownload.FieldUserID:
+		return m.OldUserID(ctx)
+	case logdownload.FieldKind:
+		return m.OldKind(ctx)
+	case logdownload.FieldFromTime:
+		return m.OldFromTime(ctx)
+	case logdownload.FieldToTime:
+		return m.OldToTime(ctx)
+	case logdownload.FieldConditions:
+		return m.OldConditions(ctx)
+	case logdownload.FieldStatus:
+		return m.OldStatus(ctx)
+	case logdownload.FieldLineCount:
+		return m.OldLineCount(ctx)
+	case logdownload.FieldFileSize:
+		return m.OldFileSize(ctx)
+	case logdownload.FieldTruncated:
+		return m.OldTruncated(ctx)
+	case logdownload.FieldFileName:
+		return m.OldFileName(ctx)
+	case logdownload.FieldErrorCode:
+		return m.OldErrorCode(ctx)
+	case logdownload.FieldAttempts:
+		return m.OldAttempts(ctx)
+	case logdownload.FieldLeaseUntil:
+		return m.OldLeaseUntil(ctx)
+	case logdownload.FieldFinishedAt:
+		return m.OldFinishedAt(ctx)
+	case logdownload.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown LogDownload field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LogDownloadMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case logdownload.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case logdownload.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case logdownload.FieldPortal:
+		v, ok := value.(logdownload.Portal)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPortal(v)
+		return nil
+	case logdownload.FieldRequesterID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequesterID(v)
+		return nil
+	case logdownload.FieldUserID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case logdownload.FieldKind:
+		v, ok := value.(logdownload.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case logdownload.FieldFromTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFromTime(v)
+		return nil
+	case logdownload.FieldToTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetToTime(v)
+		return nil
+	case logdownload.FieldConditions:
+		v, ok := value.(map[string]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConditions(v)
+		return nil
+	case logdownload.FieldStatus:
+		v, ok := value.(logdownload.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case logdownload.FieldLineCount:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLineCount(v)
+		return nil
+	case logdownload.FieldFileSize:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFileSize(v)
+		return nil
+	case logdownload.FieldTruncated:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTruncated(v)
+		return nil
+	case logdownload.FieldFileName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFileName(v)
+		return nil
+	case logdownload.FieldErrorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetErrorCode(v)
+		return nil
+	case logdownload.FieldAttempts:
+		v, ok := value.(uint32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttempts(v)
+		return nil
+	case logdownload.FieldLeaseUntil:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeaseUntil(v)
+		return nil
+	case logdownload.FieldFinishedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFinishedAt(v)
+		return nil
+	case logdownload.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LogDownload field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LogDownloadMutation) AddedFields() []string {
+	var fields []string
+	if m.addrequester_id != nil {
+		fields = append(fields, logdownload.FieldRequesterID)
+	}
+	if m.adduser_id != nil {
+		fields = append(fields, logdownload.FieldUserID)
+	}
+	if m.addline_count != nil {
+		fields = append(fields, logdownload.FieldLineCount)
+	}
+	if m.addfile_size != nil {
+		fields = append(fields, logdownload.FieldFileSize)
+	}
+	if m.addattempts != nil {
+		fields = append(fields, logdownload.FieldAttempts)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LogDownloadMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case logdownload.FieldRequesterID:
+		return m.AddedRequesterID()
+	case logdownload.FieldUserID:
+		return m.AddedUserID()
+	case logdownload.FieldLineCount:
+		return m.AddedLineCount()
+	case logdownload.FieldFileSize:
+		return m.AddedFileSize()
+	case logdownload.FieldAttempts:
+		return m.AddedAttempts()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LogDownloadMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case logdownload.FieldRequesterID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequesterID(v)
+		return nil
+	case logdownload.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case logdownload.FieldLineCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLineCount(v)
+		return nil
+	case logdownload.FieldFileSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFileSize(v)
+		return nil
+	case logdownload.FieldAttempts:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAttempts(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LogDownload numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LogDownloadMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(logdownload.FieldLeaseUntil) {
+		fields = append(fields, logdownload.FieldLeaseUntil)
+	}
+	if m.FieldCleared(logdownload.FieldFinishedAt) {
+		fields = append(fields, logdownload.FieldFinishedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LogDownloadMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LogDownloadMutation) ClearField(name string) error {
+	switch name {
+	case logdownload.FieldLeaseUntil:
+		m.ClearLeaseUntil()
+		return nil
+	case logdownload.FieldFinishedAt:
+		m.ClearFinishedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown LogDownload nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LogDownloadMutation) ResetField(name string) error {
+	switch name {
+	case logdownload.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case logdownload.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case logdownload.FieldPortal:
+		m.ResetPortal()
+		return nil
+	case logdownload.FieldRequesterID:
+		m.ResetRequesterID()
+		return nil
+	case logdownload.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case logdownload.FieldKind:
+		m.ResetKind()
+		return nil
+	case logdownload.FieldFromTime:
+		m.ResetFromTime()
+		return nil
+	case logdownload.FieldToTime:
+		m.ResetToTime()
+		return nil
+	case logdownload.FieldConditions:
+		m.ResetConditions()
+		return nil
+	case logdownload.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case logdownload.FieldLineCount:
+		m.ResetLineCount()
+		return nil
+	case logdownload.FieldFileSize:
+		m.ResetFileSize()
+		return nil
+	case logdownload.FieldTruncated:
+		m.ResetTruncated()
+		return nil
+	case logdownload.FieldFileName:
+		m.ResetFileName()
+		return nil
+	case logdownload.FieldErrorCode:
+		m.ResetErrorCode()
+		return nil
+	case logdownload.FieldAttempts:
+		m.ResetAttempts()
+		return nil
+	case logdownload.FieldLeaseUntil:
+		m.ResetLeaseUntil()
+		return nil
+	case logdownload.FieldFinishedAt:
+		m.ResetFinishedAt()
+		return nil
+	case logdownload.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	}
+	return fmt.Errorf("unknown LogDownload field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LogDownloadMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LogDownloadMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LogDownloadMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LogDownloadMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LogDownloadMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LogDownloadMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LogDownloadMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown LogDownload unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LogDownloadMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown LogDownload edge %s", name)
 }
 
 // LoginAuditLogMutation represents an operation that mutates the LoginAuditLog nodes in the graph.

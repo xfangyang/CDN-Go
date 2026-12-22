@@ -20,6 +20,7 @@ type MailTasks struct {
 	PackageExpiry   func(context.Context, string, *struct{}) error
 	PackageUsage    func(context.Context, string, *struct{}) error
 	WafSync         func(context.Context, string, *struct{}) error
+	LogDownload     func(context.Context, string, *struct{}) error
 }
 
 func NewMailTasks(repo biz.MasterMailRepository) *MailTasks {

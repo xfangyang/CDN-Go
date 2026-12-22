@@ -1,8 +1,10 @@
 syntax = "proto3";
 package cdn.user.service.v1;
+
+import "cdn/service/v1/log.proto";
 import "cdn/service/v1/overview.proto";
-import "cdn/service/v1/statistics.proto";
 import "cdn/service/v1/portal.proto";
+import "cdn/service/v1/statistics.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 service UserPortalService {
@@ -32,5 +34,23 @@ service UserPortalService {
   }
   rpc GetPortRanking(cdn.service.v1.PortRankingRequest) returns (cdn.service.v1.PortRanking) {
     option (google.api.http) = {get: "/api/user/v1/statistics/port-ranking"};
+  }
+  rpc ListLogs(cdn.service.v1.ListLogsRequest) returns (cdn.service.v1.LogList) {
+    option (google.api.http) = {get: "/api/user/v1/site-logs"};
+  }
+  rpc GetWafSummary(cdn.service.v1.WafSummaryRequest) returns (cdn.service.v1.WafSummary) {
+    option (google.api.http) = {get: "/api/user/v1/site-logs/waf-summary"};
+  }
+  rpc ListLogDownloads(cdn.service.v1.ListLogDownloadsRequest) returns (cdn.service.v1.LogDownloadList) {
+    option (google.api.http) = {get: "/api/user/v1/log-downloads"};
+  }
+  rpc CreateLogDownload(cdn.service.v1.CreateLogDownloadRequest) returns (cdn.service.v1.LogDownload) {
+    option (google.api.http) = {
+      post: "/api/user/v1/log-downloads"
+      body: "*"
+    };
+  }
+  rpc ReadLogDownload(cdn.service.v1.ReadLogDownloadRequest) returns (cdn.service.v1.LogDownloadPiece) {
+    option (google.api.http) = {get: "/api/user/v1/log-downloads/{id}/content"};
   }
 }

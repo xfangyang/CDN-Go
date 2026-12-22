@@ -114,6 +114,15 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.SystemTaskServi
 				return nil, err
 			}
 		}
+		if export := mailTasks[0].LogDownload; export != nil {
+			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.LogDownloadType, export); err != nil {
+				return nil, err
+			}
+			// Shorter than the row lease, so a file is never built twice at once.
+			if _, err = srv.NewPeriodicTask("@every 5s", masterTask.LogDownloadType, &struct{}{}, asynq.Unique(5*time.Second), asynq.Timeout(14*time.Minute), asynq.MaxRetry(0)); err != nil {
+				return nil, err
+			}
+		}
 		if mailTasks[0].SystemDispatch != nil {
 			if err = asynqServer.RegisterSubscriberWithCtx(srv, masterTask.SystemDispatchType, mailTasks[0].SystemDispatch); err != nil {
 				return nil, err

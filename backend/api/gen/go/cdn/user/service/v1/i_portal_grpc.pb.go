@@ -21,15 +21,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserPortalService_GetOverview_FullMethodName      = "/cdn.user.service.v1.UserPortalService/GetOverview"
-	UserPortalService_GetNavigation_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetNavigation"
-	UserPortalService_GetNetwork_FullMethodName       = "/cdn.user.service.v1.UserPortalService/GetNetwork"
-	UserPortalService_GetTop_FullMethodName           = "/cdn.user.service.v1.UserPortalService/GetTop"
-	UserPortalService_GetSummary_FullMethodName       = "/cdn.user.service.v1.UserPortalService/GetSummary"
-	UserPortalService_GetTrafficSeries_FullMethodName = "/cdn.user.service.v1.UserPortalService/GetTrafficSeries"
-	UserPortalService_GetSiteRanking_FullMethodName   = "/cdn.user.service.v1.UserPortalService/GetSiteRanking"
-	UserPortalService_GetPortSeries_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetPortSeries"
-	UserPortalService_GetPortRanking_FullMethodName   = "/cdn.user.service.v1.UserPortalService/GetPortRanking"
+	UserPortalService_GetOverview_FullMethodName       = "/cdn.user.service.v1.UserPortalService/GetOverview"
+	UserPortalService_GetNavigation_FullMethodName     = "/cdn.user.service.v1.UserPortalService/GetNavigation"
+	UserPortalService_GetNetwork_FullMethodName        = "/cdn.user.service.v1.UserPortalService/GetNetwork"
+	UserPortalService_GetTop_FullMethodName            = "/cdn.user.service.v1.UserPortalService/GetTop"
+	UserPortalService_GetSummary_FullMethodName        = "/cdn.user.service.v1.UserPortalService/GetSummary"
+	UserPortalService_GetTrafficSeries_FullMethodName  = "/cdn.user.service.v1.UserPortalService/GetTrafficSeries"
+	UserPortalService_GetSiteRanking_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetSiteRanking"
+	UserPortalService_GetPortSeries_FullMethodName     = "/cdn.user.service.v1.UserPortalService/GetPortSeries"
+	UserPortalService_GetPortRanking_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetPortRanking"
+	UserPortalService_ListLogs_FullMethodName          = "/cdn.user.service.v1.UserPortalService/ListLogs"
+	UserPortalService_GetWafSummary_FullMethodName     = "/cdn.user.service.v1.UserPortalService/GetWafSummary"
+	UserPortalService_ListLogDownloads_FullMethodName  = "/cdn.user.service.v1.UserPortalService/ListLogDownloads"
+	UserPortalService_CreateLogDownload_FullMethodName = "/cdn.user.service.v1.UserPortalService/CreateLogDownload"
+	UserPortalService_ReadLogDownload_FullMethodName   = "/cdn.user.service.v1.UserPortalService/ReadLogDownload"
 )
 
 // UserPortalServiceClient is the client API for UserPortalService service.
@@ -45,6 +50,11 @@ type UserPortalServiceClient interface {
 	GetSiteRanking(ctx context.Context, in *v1.SiteRankingRequest, opts ...grpc.CallOption) (*v1.SiteRanking, error)
 	GetPortSeries(ctx context.Context, in *v1.PortSeriesRequest, opts ...grpc.CallOption) (*v1.PortSeries, error)
 	GetPortRanking(ctx context.Context, in *v1.PortRankingRequest, opts ...grpc.CallOption) (*v1.PortRanking, error)
+	ListLogs(ctx context.Context, in *v1.ListLogsRequest, opts ...grpc.CallOption) (*v1.LogList, error)
+	GetWafSummary(ctx context.Context, in *v1.WafSummaryRequest, opts ...grpc.CallOption) (*v1.WafSummary, error)
+	ListLogDownloads(ctx context.Context, in *v1.ListLogDownloadsRequest, opts ...grpc.CallOption) (*v1.LogDownloadList, error)
+	CreateLogDownload(ctx context.Context, in *v1.CreateLogDownloadRequest, opts ...grpc.CallOption) (*v1.LogDownload, error)
+	ReadLogDownload(ctx context.Context, in *v1.ReadLogDownloadRequest, opts ...grpc.CallOption) (*v1.LogDownloadPiece, error)
 }
 
 type userPortalServiceClient struct {
@@ -145,6 +155,56 @@ func (c *userPortalServiceClient) GetPortRanking(ctx context.Context, in *v1.Por
 	return out, nil
 }
 
+func (c *userPortalServiceClient) ListLogs(ctx context.Context, in *v1.ListLogsRequest, opts ...grpc.CallOption) (*v1.LogList, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.LogList)
+	err := c.cc.Invoke(ctx, UserPortalService_ListLogs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) GetWafSummary(ctx context.Context, in *v1.WafSummaryRequest, opts ...grpc.CallOption) (*v1.WafSummary, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.WafSummary)
+	err := c.cc.Invoke(ctx, UserPortalService_GetWafSummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) ListLogDownloads(ctx context.Context, in *v1.ListLogDownloadsRequest, opts ...grpc.CallOption) (*v1.LogDownloadList, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.LogDownloadList)
+	err := c.cc.Invoke(ctx, UserPortalService_ListLogDownloads_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) CreateLogDownload(ctx context.Context, in *v1.CreateLogDownloadRequest, opts ...grpc.CallOption) (*v1.LogDownload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.LogDownload)
+	err := c.cc.Invoke(ctx, UserPortalService_CreateLogDownload_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) ReadLogDownload(ctx context.Context, in *v1.ReadLogDownloadRequest, opts ...grpc.CallOption) (*v1.LogDownloadPiece, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.LogDownloadPiece)
+	err := c.cc.Invoke(ctx, UserPortalService_ReadLogDownload_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserPortalServiceServer is the server API for UserPortalService service.
 // All implementations must embed UnimplementedUserPortalServiceServer
 // for forward compatibility.
@@ -158,6 +218,11 @@ type UserPortalServiceServer interface {
 	GetSiteRanking(context.Context, *v1.SiteRankingRequest) (*v1.SiteRanking, error)
 	GetPortSeries(context.Context, *v1.PortSeriesRequest) (*v1.PortSeries, error)
 	GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error)
+	ListLogs(context.Context, *v1.ListLogsRequest) (*v1.LogList, error)
+	GetWafSummary(context.Context, *v1.WafSummaryRequest) (*v1.WafSummary, error)
+	ListLogDownloads(context.Context, *v1.ListLogDownloadsRequest) (*v1.LogDownloadList, error)
+	CreateLogDownload(context.Context, *v1.CreateLogDownloadRequest) (*v1.LogDownload, error)
+	ReadLogDownload(context.Context, *v1.ReadLogDownloadRequest) (*v1.LogDownloadPiece, error)
 	mustEmbedUnimplementedUserPortalServiceServer()
 }
 
@@ -194,6 +259,21 @@ func (UnimplementedUserPortalServiceServer) GetPortSeries(context.Context, *v1.P
 }
 func (UnimplementedUserPortalServiceServer) GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPortRanking not implemented")
+}
+func (UnimplementedUserPortalServiceServer) ListLogs(context.Context, *v1.ListLogsRequest) (*v1.LogList, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListLogs not implemented")
+}
+func (UnimplementedUserPortalServiceServer) GetWafSummary(context.Context, *v1.WafSummaryRequest) (*v1.WafSummary, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetWafSummary not implemented")
+}
+func (UnimplementedUserPortalServiceServer) ListLogDownloads(context.Context, *v1.ListLogDownloadsRequest) (*v1.LogDownloadList, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListLogDownloads not implemented")
+}
+func (UnimplementedUserPortalServiceServer) CreateLogDownload(context.Context, *v1.CreateLogDownloadRequest) (*v1.LogDownload, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateLogDownload not implemented")
+}
+func (UnimplementedUserPortalServiceServer) ReadLogDownload(context.Context, *v1.ReadLogDownloadRequest) (*v1.LogDownloadPiece, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadLogDownload not implemented")
 }
 func (UnimplementedUserPortalServiceServer) mustEmbedUnimplementedUserPortalServiceServer() {}
 func (UnimplementedUserPortalServiceServer) testEmbeddedByValue()                           {}
@@ -378,6 +458,96 @@ func _UserPortalService_GetPortRanking_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserPortalService_ListLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ListLogsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).ListLogs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_ListLogs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).ListLogs(ctx, req.(*v1.ListLogsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_GetWafSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.WafSummaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).GetWafSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_GetWafSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).GetWafSummary(ctx, req.(*v1.WafSummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_ListLogDownloads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ListLogDownloadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).ListLogDownloads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_ListLogDownloads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).ListLogDownloads(ctx, req.(*v1.ListLogDownloadsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_CreateLogDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.CreateLogDownloadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).CreateLogDownload(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_CreateLogDownload_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).CreateLogDownload(ctx, req.(*v1.CreateLogDownloadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_ReadLogDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ReadLogDownloadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).ReadLogDownload(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_ReadLogDownload_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).ReadLogDownload(ctx, req.(*v1.ReadLogDownloadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserPortalService_ServiceDesc is the grpc.ServiceDesc for UserPortalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -420,6 +590,26 @@ var UserPortalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetPortRanking",
 			Handler:    _UserPortalService_GetPortRanking_Handler,
+		},
+		{
+			MethodName: "ListLogs",
+			Handler:    _UserPortalService_ListLogs_Handler,
+		},
+		{
+			MethodName: "GetWafSummary",
+			Handler:    _UserPortalService_GetWafSummary_Handler,
+		},
+		{
+			MethodName: "ListLogDownloads",
+			Handler:    _UserPortalService_ListLogDownloads_Handler,
+		},
+		{
+			MethodName: "CreateLogDownload",
+			Handler:    _UserPortalService_CreateLogDownload_Handler,
+		},
+		{
+			MethodName: "ReadLogDownload",
+			Handler:    _UserPortalService_ReadLogDownload_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

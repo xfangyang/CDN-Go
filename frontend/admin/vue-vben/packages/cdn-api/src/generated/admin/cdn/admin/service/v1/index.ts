@@ -6451,6 +6451,21 @@ export interface CdnAdminPortalService {
   GetPortRanking(
     request: cdnservicev1_PortRankingRequest,
   ): Promise<cdnservicev1_PortRanking>;
+  ListLogs(
+    request: cdnservicev1_ListLogsRequest,
+  ): Promise<cdnservicev1_LogList>;
+  GetWafSummary(
+    request: cdnservicev1_WafSummaryRequest,
+  ): Promise<cdnservicev1_WafSummary>;
+  ListLogDownloads(
+    request: cdnservicev1_ListLogDownloadsRequest,
+  ): Promise<cdnservicev1_LogDownloadList>;
+  CreateLogDownload(
+    request: cdnservicev1_CreateLogDownloadRequest,
+  ): Promise<cdnservicev1_LogDownload>;
+  ReadLogDownload(
+    request: cdnservicev1_ReadLogDownloadRequest,
+  ): Promise<cdnservicev1_LogDownloadPiece>;
 }
 
 export function createCdnAdminPortalServiceClient(
@@ -6698,6 +6713,204 @@ export function createCdnAdminPortalServiceClient(
         service: 'CdnAdminPortalService',
         method: 'GetPortRanking',
       }) as Promise<cdnservicev1_PortRanking>;
+    },
+    ListLogs(request) {
+      const path = `/api/admin/v1/site-logs`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.kind) {
+        queryParams.push(
+          `kind=${encodeURIComponent(request.kind.toString())}`,
+        );
+      }
+      if (request.range) {
+        queryParams.push(
+          `range=${encodeURIComponent(request.range.toString())}`,
+        );
+      }
+      if (request.from) {
+        queryParams.push(
+          `from=${encodeURIComponent(request.from.toString())}`,
+        );
+      }
+      if (request.to) {
+        queryParams.push(
+          `to=${encodeURIComponent(request.to.toString())}`,
+        );
+      }
+      if (request.host) {
+        queryParams.push(
+          `host=${encodeURIComponent(request.host.toString())}`,
+        );
+      }
+      if (request.uri) {
+        queryParams.push(
+          `uri=${encodeURIComponent(request.uri.toString())}`,
+        );
+      }
+      if (request.clientIp) {
+        queryParams.push(
+          `clientIp=${encodeURIComponent(request.clientIp.toString())}`,
+        );
+      }
+      if (request.status) {
+        queryParams.push(
+          `status=${encodeURIComponent(request.status.toString())}`,
+        );
+      }
+      if (request.cacheStatus) {
+        queryParams.push(
+          `cacheStatus=${encodeURIComponent(request.cacheStatus.toString())}`,
+        );
+      }
+      if (request.nodeId) {
+        queryParams.push(
+          `nodeId=${encodeURIComponent(request.nodeId.toString())}`,
+        );
+      }
+      if (request.port) {
+        queryParams.push(
+          `port=${encodeURIComponent(request.port.toString())}`,
+        );
+      }
+      if (request.attackType) {
+        queryParams.push(
+          `attackType=${encodeURIComponent(request.attackType.toString())}`,
+        );
+      }
+      if (request.action) {
+        queryParams.push(
+          `action=${encodeURIComponent(request.action.toString())}`,
+        );
+      }
+      if (request.requestId) {
+        queryParams.push(
+          `requestId=${encodeURIComponent(request.requestId.toString())}`,
+        );
+      }
+      if (request.dimension) {
+        queryParams.push(
+          `dimension=${encodeURIComponent(request.dimension.toString())}`,
+        );
+      }
+      if (request.value) {
+        queryParams.push(
+          `value=${encodeURIComponent(request.value.toString())}`,
+        );
+      }
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'ListLogs',
+      }) as Promise<cdnservicev1_LogList>;
+    },
+    GetWafSummary(request) {
+      const path = `/api/admin/v1/site-logs/waf-summary`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.range) {
+        queryParams.push(
+          `range=${encodeURIComponent(request.range.toString())}`,
+        );
+      }
+      if (request.from) {
+        queryParams.push(
+          `from=${encodeURIComponent(request.from.toString())}`,
+        );
+      }
+      if (request.to) {
+        queryParams.push(
+          `to=${encodeURIComponent(request.to.toString())}`,
+        );
+      }
+      if (request.host) {
+        queryParams.push(
+          `host=${encodeURIComponent(request.host.toString())}`,
+        );
+      }
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetWafSummary',
+      }) as Promise<cdnservicev1_WafSummary>;
+    },
+    ListLogDownloads(request) {
+      const path = `/api/admin/v1/log-downloads`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'ListLogDownloads',
+      }) as Promise<cdnservicev1_LogDownloadList>;
+    },
+    CreateLogDownload(request) {
+      const path = `/api/admin/v1/log-downloads`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'CdnAdminPortalService',
+        method: 'CreateLogDownload',
+      }) as Promise<cdnservicev1_LogDownload>;
+    },
+    ReadLogDownload(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/api/admin/v1/log-downloads/${request.id}/content`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'ReadLogDownload',
+      }) as Promise<cdnservicev1_LogDownloadPiece>;
     },
   };
 }
@@ -6962,6 +7175,200 @@ export type cdnservicev1_PortRankingItem = {
   port: number | undefined;
   protocol: string | undefined;
   userId: string | undefined;
+};
+
+// kind: ACCESS, STREAM or WAF. range: M30, H1, H6, H24, D7 or CUSTOM (with from and to). / R-STAT-07
+export type cdnservicev1_ListLogsRequest = {
+  // WAF only: block or observe.
+  action: string | undefined;
+  attackType: string | undefined;
+  cacheStatus: string | undefined;
+  // An address or a CIDR range.
+  clientIp: string | undefined;
+  // One row of a ranking: the dimension and the object it showed.
+  dimension: string | undefined;
+  from: undefined | wellKnownTimestamp;
+  host: string | undefined;
+  kind: string | undefined;
+  nodeId: string | undefined;
+  page: number | undefined;
+  pageSize: number | undefined;
+  port: number | undefined;
+  range: string | undefined;
+  requestId: string | undefined;
+  status: number | undefined;
+  to: undefined | wellKnownTimestamp;
+  // Contained anywhere in the request URI.
+  uri: string | undefined;
+  userId: string | undefined;
+  value: string | undefined;
+};
+
+export type cdnservicev1_LogList = {
+  // False when no log store is configured or it cannot be read.
+  available: boolean | undefined;
+  from: undefined | wellKnownTimestamp;
+  items: cdnservicev1_LogEntry[] | undefined;
+  to: undefined | wellKnownTimestamp;
+  // Lines that match; only the first 10000 can be paged through.
+  total: string | undefined;
+};
+
+// The fields of one line; each kind fills its own. / §11.2
+export type cdnservicev1_LogEntry = {
+  action: string | undefined;
+  attackType: string | undefined;
+  // ACL, CC, WAF or empty.
+  blockedBy: string | undefined;
+  bytesReceived: string | undefined;
+  bytesSent: string | undefined;
+  cacheStatus: string | undefined;
+  city: string | undefined;
+  clientIp: string | undefined;
+  country: string | undefined;
+  host: string | undefined;
+  httpFingerprint: string | undefined;
+  httpVersion: string | undefined;
+  isp: string | undefined;
+  libraryId: string | undefined;
+  location: string | undefined;
+  method: string | undefined;
+  module: string | undefined;
+  nodeId: string | undefined;
+  nodeName: string | undefined;
+  protocol: string | undefined;
+  province: string | undefined;
+  referer: string | undefined;
+  reqBody: string | undefined;
+  // JSON objects; present only when the site records them.
+  reqHeaders: string | undefined;
+  requestId: string | undefined;
+  requestLength: string | undefined;
+  requestTime: number | undefined;
+  respHeaders: string | undefined;
+  ruleId: string | undefined;
+  scheme: string | undefined;
+  serverPort: number | undefined;
+  sessionTime: number | undefined;
+  siteId: string | undefined;
+  snippet: string | undefined;
+  status: number | undefined;
+  streamId: string | undefined;
+  time: undefined | wellKnownTimestamp;
+  tlsCipher: string | undefined;
+  tlsFingerprint: string | undefined;
+  tlsProtocol: string | undefined;
+  upstreamAddr: string | undefined;
+  upstreamResponseTime: string | undefined;
+  upstreamStatus: string | undefined;
+  uri: string | undefined;
+  userAgent: string | undefined;
+  // Admin portal only. / §9.1
+  userId: string | undefined;
+};
+
+export type cdnservicev1_WafSummaryRequest = {
+  from: undefined | wellKnownTimestamp;
+  host: string | undefined;
+  range: string | undefined;
+  to: undefined | wellKnownTimestamp;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_WafSummary = {
+  // Clients the WAF banned in the range.
+  autoBans: string | undefined;
+  available: boolean | undefined;
+  blocked: string | undefined;
+  clientIps: string | undefined;
+  from: undefined | wellKnownTimestamp;
+  observed: string | undefined;
+  stepSeconds: number | undefined;
+  to: undefined | wellKnownTimestamp;
+  total: string | undefined;
+  trend: cdnservicev1_WafTrendPoint[] | undefined;
+  types: cdnservicev1_WafAttackType[] | undefined;
+};
+
+export type cdnservicev1_WafTrendPoint = {
+  blocked: string | undefined;
+  observed: string | undefined;
+  time: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_WafAttackType = {
+  count: string | undefined;
+  type: string | undefined;
+};
+
+export type cdnservicev1_ListLogDownloadsRequest = {
+  page: number | undefined;
+  pageSize: number | undefined;
+};
+
+export type cdnservicev1_LogDownloadList = {
+  // Downloads a user may ask for each day, and asked today; 0 and 0 in the admin portal. / R-STAT-08
+  dailyLimit: string | undefined;
+  items: cdnservicev1_LogDownload[] | undefined;
+  total: string | undefined;
+  usedToday: string | undefined;
+};
+
+export type cdnservicev1_LogDownload = {
+  // What the lines were narrowed to, as shown to the user.
+  conditions: { [key: string]: string } | undefined;
+  createdAt: undefined | wellKnownTimestamp;
+  errorCode: string | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  fileName: string | undefined;
+  finishedAt: undefined | wellKnownTimestamp;
+  from: undefined | wellKnownTimestamp;
+  id: string | undefined;
+  kind: string | undefined;
+  lines: string | undefined;
+  requesterId: string | undefined;
+  requesterPortal: string | undefined;
+  size: string | undefined;
+  // PENDING, RUNNING, DONE, FAILED or EXPIRED.
+  status: string | undefined;
+  to: undefined | wellKnownTimestamp;
+  // The file holds only the newest lines up to the limit.
+  truncated: boolean | undefined;
+  // Admin portal only: whose logs (0 for all) and who asked.
+  userId: string | undefined;
+};
+
+// The conditions are those of ListLogsRequest.
+export type cdnservicev1_CreateLogDownloadRequest = {
+  action: string | undefined;
+  attackType: string | undefined;
+  cacheStatus: string | undefined;
+  clientIp: string | undefined;
+  // One row of a ranking, as in ListLogsRequest.
+  dimension: string | undefined;
+  from: undefined | wellKnownTimestamp;
+  host: string | undefined;
+  kind: string | undefined;
+  nodeId: string | undefined;
+  port: number | undefined;
+  range: string | undefined;
+  status: number | undefined;
+  to: undefined | wellKnownTimestamp;
+  uri: string | undefined;
+  userId: string | undefined;
+  value: string | undefined;
+};
+
+// The file is read in pieces from offset until size is reached.
+export type cdnservicev1_ReadLogDownloadRequest = {
+  id: string | undefined;
+  offset: string | undefined;
+};
+
+export type cdnservicev1_LogDownloadPiece = {
+  content: string | undefined;
+  fileName: string | undefined;
+  size: string | undefined;
 };
 
 export interface PackageChangeService {

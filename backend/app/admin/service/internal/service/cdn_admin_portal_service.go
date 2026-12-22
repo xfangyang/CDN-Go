@@ -44,6 +44,7 @@ type CdnAdminPortalService struct {
 	// Overview reads the service overview's figures. / M8-06
 	Overview   biz.OverviewUsecase
 	Statistics biz.StatisticsUsecase
+	SiteLogs   biz.LogUsecase
 }
 
 func NewCdnAdminPortalService(users data.UserRepo, roles *data.RoleRepo, repo biz.PortalRepository) *CdnAdminPortalService {
