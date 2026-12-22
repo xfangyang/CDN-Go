@@ -20,25 +20,38 @@ export function useAdminOverview() {
 // ---- 服务概览的运营指标 / Operations metrics on the overview ----
 // 各项独立查询：某一项失败只让该卡片显示“—”，不会被当成 0 误导运营者。
 // Each metric is its own query: a failure shows "—" for that card, never a misleading 0.
-function metricPage() {
-  return new PaginationQuery({ paging: { page: 1, pageSize: 200 } });
-}
-
-function toCount(total: string | undefined, fallback: number) {
-  const value = Number(total ?? fallback);
-  return Number.isFinite(value) ? value : fallback;
+// 后端单页上限 100（listquery.MaxPageSize），超过会返回 400；这里逐页取完，最多 20 页。
+// Backend caps a page at 100; fetch page by page (at most 20 pages) so counts stay exact.
+async function fetchAllPages<T>(
+  list: (params: ReturnType<PaginationQuery['toRawParams']>) => Promise<{
+    items?: T[];
+    total?: string;
+  }>,
+) {
+  const items: T[] = [];
+  let total = 0;
+  for (let page = 1; page <= 20; page++) {
+    const result = await list(
+      new PaginationQuery({ paging: { page, pageSize: 100 } }).toRawParams(),
+    );
+    const batch = result.items ?? [];
+    items.push(...batch);
+    total = Number(result.total ?? items.length) || items.length;
+    if (batch.length < 100 || items.length >= total) break;
+  }
+  return { items, total };
 }
 
 export function useOverviewNodes() {
   return useQuery({
     queryKey: ['overviewNodes'],
     queryFn: async () => {
-      const result = await cdnApiClient.nodeService.List(
-        metricPage().toRawParams(),
+      const result = await fetchAllPages((params) =>
+        cdnApiClient.nodeService.List(params),
       );
-      const items = result.items ?? [];
+      const items = result.items;
       return {
-        total: toCount(result.total, items.length),
+        total: result.total,
         enabled: items.filter((n) => n.status === 'NODE_STATUS_ENABLED').length,
         online: items.filter(
           (n) => n.status === 'NODE_STATUS_ENABLED' && n.online,
@@ -58,12 +71,12 @@ export function useOverviewSites() {
   return useQuery({
     queryKey: ['overviewSites'],
     queryFn: async () => {
-      const result = await cdnApiClient.siteService.List(
-        metricPage().toRawParams(),
+      const result = await fetchAllPages((params) =>
+        cdnApiClient.siteService.List(params),
       );
-      const items = result.items ?? [];
+      const items = result.items;
       return {
-        total: toCount(result.total, items.length),
+        total: result.total,
         enabled: items.filter((s) => s.status === 'SITE_STATUS_ENABLED').length,
       };
     },
@@ -76,12 +89,12 @@ export function useOverviewCertificates() {
   return useQuery({
     queryKey: ['overviewCertificates'],
     queryFn: async () => {
-      const result = await cdnApiClient.certificateService.List(
-        metricPage().toRawParams(),
+      const result = await fetchAllPages((params) =>
+        cdnApiClient.certificateService.List(params),
       );
-      const items = result.items ?? [];
+      const items = result.items;
       return {
-        total: toCount(result.total, items.length),
+        total: result.total,
         expiring: items.filter(
           (c) =>
             c.status === 'CERTIFICATE_STATUS_EXPIRING' ||
@@ -100,12 +113,12 @@ export function useOverviewUserPackages() {
   return useQuery({
     queryKey: ['overviewUserPackages'],
     queryFn: async () => {
-      const result = await cdnApiClient.userPackageService.List(
-        metricPage().toRawParams(),
+      const result = await fetchAllPages((params) =>
+        cdnApiClient.userPackageService.List(params),
       );
-      const items = result.items ?? [];
+      const items = result.items;
       return {
-        total: toCount(result.total, items.length),
+        total: result.total,
         active: items.filter((p) => p.package?.status === 'USER_PACKAGE_STATUS_ACTIVE')
           .length,
         disabled: items.filter(
