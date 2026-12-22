@@ -24,15 +24,23 @@ const _ = http.SupportPackageIsVersion1
 const OperationCdnAdminPortalServiceGetNetwork = "/cdn.admin.service.v1.CdnAdminPortalService/GetNetwork"
 const OperationCdnAdminPortalServiceGetOperations = "/cdn.admin.service.v1.CdnAdminPortalService/GetOperations"
 const OperationCdnAdminPortalServiceGetOverview = "/cdn.admin.service.v1.CdnAdminPortalService/GetOverview"
+const OperationCdnAdminPortalServiceGetPortRanking = "/cdn.admin.service.v1.CdnAdminPortalService/GetPortRanking"
+const OperationCdnAdminPortalServiceGetPortSeries = "/cdn.admin.service.v1.CdnAdminPortalService/GetPortSeries"
+const OperationCdnAdminPortalServiceGetSiteRanking = "/cdn.admin.service.v1.CdnAdminPortalService/GetSiteRanking"
 const OperationCdnAdminPortalServiceGetSummary = "/cdn.admin.service.v1.CdnAdminPortalService/GetSummary"
 const OperationCdnAdminPortalServiceGetTop = "/cdn.admin.service.v1.CdnAdminPortalService/GetTop"
+const OperationCdnAdminPortalServiceGetTrafficSeries = "/cdn.admin.service.v1.CdnAdminPortalService/GetTrafficSeries"
 
 type CdnAdminPortalServiceHTTPServer interface {
 	GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error)
 	GetOperations(context.Context, *v1.OverviewOperationsRequest) (*v1.OverviewOperations, error)
 	GetOverview(context.Context, *emptypb.Empty) (*v1.AdminPortalOverview, error)
+	GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error)
+	GetPortSeries(context.Context, *v1.PortSeriesRequest) (*v1.PortSeries, error)
+	GetSiteRanking(context.Context, *v1.SiteRankingRequest) (*v1.SiteRanking, error)
 	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
 	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
+	GetTrafficSeries(context.Context, *v1.TrafficSeriesRequest) (*v1.TrafficSeries, error)
 }
 
 func RegisterCdnAdminPortalServiceHTTPServer(s *http.Server, srv CdnAdminPortalServiceHTTPServer) {
@@ -42,6 +50,10 @@ func RegisterCdnAdminPortalServiceHTTPServer(s *http.Server, srv CdnAdminPortalS
 	r.GET("/api/admin/v1/overview/top", _CdnAdminPortalService_GetTop0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/overview/summary", _CdnAdminPortalService_GetSummary0_HTTP_Handler(srv))
 	r.GET("/api/admin/v1/overview/operations", _CdnAdminPortalService_GetOperations0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/statistics/traffic", _CdnAdminPortalService_GetTrafficSeries0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/statistics/ranking", _CdnAdminPortalService_GetSiteRanking0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/statistics/ports", _CdnAdminPortalService_GetPortSeries0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/statistics/port-ranking", _CdnAdminPortalService_GetPortRanking0_HTTP_Handler(srv))
 }
 
 func _CdnAdminPortalService_GetOverview0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
@@ -139,12 +151,92 @@ func _CdnAdminPortalService_GetOperations0_HTTP_Handler(srv CdnAdminPortalServic
 	}
 }
 
+func _CdnAdminPortalService_GetTrafficSeries0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.TrafficSeriesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCdnAdminPortalServiceGetTrafficSeries)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetTrafficSeries(ctx, req.(*v1.TrafficSeriesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.TrafficSeries)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CdnAdminPortalService_GetSiteRanking0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.SiteRankingRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCdnAdminPortalServiceGetSiteRanking)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetSiteRanking(ctx, req.(*v1.SiteRankingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SiteRanking)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CdnAdminPortalService_GetPortSeries0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.PortSeriesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCdnAdminPortalServiceGetPortSeries)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetPortSeries(ctx, req.(*v1.PortSeriesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.PortSeries)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CdnAdminPortalService_GetPortRanking0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.PortRankingRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCdnAdminPortalServiceGetPortRanking)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetPortRanking(ctx, req.(*v1.PortRankingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.PortRanking)
+		return ctx.Result(200, reply)
+	}
+}
+
 type CdnAdminPortalServiceHTTPClient interface {
 	GetNetwork(ctx context.Context, req *v1.OverviewRangeRequest, opts ...http.CallOption) (rsp *v1.OverviewNetwork, err error)
 	GetOperations(ctx context.Context, req *v1.OverviewOperationsRequest, opts ...http.CallOption) (rsp *v1.OverviewOperations, err error)
 	GetOverview(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.AdminPortalOverview, err error)
+	GetPortRanking(ctx context.Context, req *v1.PortRankingRequest, opts ...http.CallOption) (rsp *v1.PortRanking, err error)
+	GetPortSeries(ctx context.Context, req *v1.PortSeriesRequest, opts ...http.CallOption) (rsp *v1.PortSeries, err error)
+	GetSiteRanking(ctx context.Context, req *v1.SiteRankingRequest, opts ...http.CallOption) (rsp *v1.SiteRanking, err error)
 	GetSummary(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.OverviewSummary, err error)
 	GetTop(ctx context.Context, req *v1.OverviewTopRequest, opts ...http.CallOption) (rsp *v1.OverviewTop, err error)
+	GetTrafficSeries(ctx context.Context, req *v1.TrafficSeriesRequest, opts ...http.CallOption) (rsp *v1.TrafficSeries, err error)
 }
 
 type CdnAdminPortalServiceHTTPClientImpl struct {
@@ -194,6 +286,45 @@ func (c *CdnAdminPortalServiceHTTPClientImpl) GetOverview(ctx context.Context, i
 	return &out, nil
 }
 
+func (c *CdnAdminPortalServiceHTTPClientImpl) GetPortRanking(ctx context.Context, in *v1.PortRankingRequest, opts ...http.CallOption) (*v1.PortRanking, error) {
+	var out v1.PortRanking
+	pattern := "/api/admin/v1/statistics/port-ranking"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetPortRanking))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *CdnAdminPortalServiceHTTPClientImpl) GetPortSeries(ctx context.Context, in *v1.PortSeriesRequest, opts ...http.CallOption) (*v1.PortSeries, error) {
+	var out v1.PortSeries
+	pattern := "/api/admin/v1/statistics/ports"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetPortSeries))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *CdnAdminPortalServiceHTTPClientImpl) GetSiteRanking(ctx context.Context, in *v1.SiteRankingRequest, opts ...http.CallOption) (*v1.SiteRanking, error) {
+	var out v1.SiteRanking
+	pattern := "/api/admin/v1/statistics/ranking"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetSiteRanking))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *CdnAdminPortalServiceHTTPClientImpl) GetSummary(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.OverviewSummary, error) {
 	var out v1.OverviewSummary
 	pattern := "/api/admin/v1/overview/summary"
@@ -212,6 +343,19 @@ func (c *CdnAdminPortalServiceHTTPClientImpl) GetTop(ctx context.Context, in *v1
 	pattern := "/api/admin/v1/overview/top"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetTop))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *CdnAdminPortalServiceHTTPClientImpl) GetTrafficSeries(ctx context.Context, in *v1.TrafficSeriesRequest, opts ...http.CallOption) (*v1.TrafficSeries, error) {
+	var out v1.TrafficSeries
+	pattern := "/api/admin/v1/statistics/traffic"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetTrafficSeries))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

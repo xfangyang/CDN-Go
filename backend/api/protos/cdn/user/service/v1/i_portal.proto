@@ -1,6 +1,7 @@
 syntax = "proto3";
 package cdn.user.service.v1;
 import "cdn/service/v1/overview.proto";
+import "cdn/service/v1/statistics.proto";
 import "cdn/service/v1/portal.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
@@ -19,5 +20,17 @@ service UserPortalService {
   }
   rpc GetSummary(google.protobuf.Empty) returns (cdn.service.v1.OverviewSummary) {
     option (google.api.http) = {get: "/api/user/v1/overview/summary"};
+  }
+  rpc GetTrafficSeries(cdn.service.v1.TrafficSeriesRequest) returns (cdn.service.v1.TrafficSeries) {
+    option (google.api.http) = {get: "/api/user/v1/statistics/traffic"};
+  }
+  rpc GetSiteRanking(cdn.service.v1.SiteRankingRequest) returns (cdn.service.v1.SiteRanking) {
+    option (google.api.http) = {get: "/api/user/v1/statistics/ranking"};
+  }
+  rpc GetPortSeries(cdn.service.v1.PortSeriesRequest) returns (cdn.service.v1.PortSeries) {
+    option (google.api.http) = {get: "/api/user/v1/statistics/ports"};
+  }
+  rpc GetPortRanking(cdn.service.v1.PortRankingRequest) returns (cdn.service.v1.PortRanking) {
+    option (google.api.http) = {get: "/api/user/v1/statistics/port-ranking"};
   }
 }

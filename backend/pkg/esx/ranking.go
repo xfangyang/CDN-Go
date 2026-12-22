@@ -3,20 +3,48 @@ package esx
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/netip"
 	"strconv"
+	"strings"
 	"time"
 )
 
 // M8-06 / §9.1, §11.3: rankings over the access logs.
 
-// Ranking dimensions.
+// Ranking dimensions. / §9.17
 const (
-	RankDomain  = "DOMAIN"
-	RankURL     = "URL"
-	RankIP      = "IP"
-	RankCountry = "COUNTRY"
+	RankDomain          = "DOMAIN"
+	RankURL             = "URL"
+	RankIP              = "IP"
+	RankCountry         = "COUNTRY"
+	RankProvince        = "PROVINCE"
+	RankISP             = "ISP"
+	RankTLSFingerprint  = "TLS_FINGERPRINT"
+	RankHTTPFingerprint = "HTTP_FINGERPRINT"
+	RankUserAgent       = "USER_AGENT"
+	RankReferer         = "REFERER"
 )
+
+// rankedFields are the log fields a dimension is grouped by. An empty value means the request
+// had none (no TLS, no Referer) and is left out; regions say 未知 instead. / R-STAT-06
+var rankedFields = map[string]struct {
+	fields        []string
+	skipEmpty     bool
+	unknownRegion bool
+}{
+	RankDomain:          {fields: []string{"host"}},
+	RankURL:             {fields: []string{"host", "uri_path"}},
+	RankIP:              {fields: []string{"client_ip"}},
+	RankCountry:         {fields: []string{"country"}, unknownRegion: true},
+	RankProvince:        {fields: []string{"province"}, unknownRegion: true},
+	RankISP:             {fields: []string{"isp"}, unknownRegion: true},
+	RankTLSFingerprint:  {fields: []string{"tls_fingerprint"}, skipEmpty: true},
+	RankHTTPFingerprint: {fields: []string{"http_fingerprint"}, skipEmpty: true},
+	RankUserAgent:       {fields: []string{"user_agent"}, skipEmpty: true},
+	RankReferer:         {fields: []string{"referer"}, skipEmpty: true},
+}
 
 // UnknownRegion is what the node writes for a place it cannot tell. / R-STAT-06
 const UnknownRegion = "未知"
@@ -29,53 +57,113 @@ type RankingQuery struct {
 	From, To  time.Time
 	Dimension string
 	Size      int
+	// Keyword narrows the ranked objects before they are counted. / R-STAT-04
+	Keyword string
 }
 
 // RankingRow is one ranked object. For RankDomain a row without Key holds the requests no site
 // matched on Port. UserID is the owner, zero when unmatched. / R-STAT-02
 type RankingRow struct {
-	Key      string
-	Port     uint32
-	UserID   uint64
-	Requests uint64
-	Bytes    uint64
+	Key         string
+	Port        uint32
+	UserID      uint64
+	Requests    uint64
+	Bytes       uint64
+	OriginBytes uint64
 }
 
-// rankingBody builds the search; it is the only place the user filter is written. / R-ES-01
-func rankingBody(q RankingQuery) (map[string]any, error) {
-	if q.AllUsers == (q.UserID != 0) {
+// scopeFilters restrict a search to the window and to whose logs may be read; this is the only
+// place the user filter is written. / R-ES-01
+func scopeFilters(userID uint64, allUsers bool, from, to time.Time) ([]any, error) {
+	if allUsers == (userID != 0) {
 		return nil, fmt.Errorf("ES_SCOPE_INVALID")
 	}
-	if !q.From.Before(q.To) || q.Size <= 0 || q.Size > 100 {
+	if !from.Before(to) {
 		return nil, fmt.Errorf("ES_QUERY_INVALID")
 	}
 	filters := []any{map[string]any{"range": map[string]any{"@timestamp": map[string]any{
-		"gte": q.From.UTC().Format(time.RFC3339), "lt": q.To.UTC().Format(time.RFC3339)}}}}
-	if !q.AllUsers {
-		filters = append(filters, map[string]any{"term": map[string]any{"user_id": q.UserID}})
+		"gte": from.UTC().Format(time.RFC3339), "lt": to.UTC().Format(time.RFC3339)}}}}
+	if !allUsers {
+		filters = append(filters, map[string]any{"term": map[string]any{"user_id": userID}})
+	}
+	return filters, nil
+}
+
+// clientFacing leaves out the second layer's records of requests the first layer already logged.
+func clientFacing() any {
+	return map[string]any{"bool": map[string]any{"must_not": map[string]any{"term": map[string]any{"layer": "L2"}}}}
+}
+
+// wildcard matches a keyword anywhere in a field, taking its characters literally.
+func wildcard(field, keyword string) any {
+	escaped := strings.NewReplacer(`\`, `\\`, `*`, `\*`, `?`, `\?`).Replace(keyword)
+	return map[string]any{"wildcard": map[string]any{field: map[string]any{"value": "*" + escaped + "*", "case_insensitive": true}}}
+}
+
+// keywordFilter matches the keyword against what the dimension ranks. A client address takes an
+// address or a CIDR range; ok is false when nothing can match.
+func keywordFilter(fields []string, keyword string) (filter any, ok bool) {
+	if fields[0] == "client_ip" {
+		if _, err := netip.ParsePrefix(keyword); err != nil {
+			if _, err = netip.ParseAddr(keyword); err != nil {
+				return nil, false
+			}
+		}
+		return map[string]any{"term": map[string]any{"client_ip": keyword}}, true
+	}
+	matches := []any{}
+	for _, field := range fields {
+		matches = append(matches, wildcard(field, keyword))
+	}
+	return map[string]any{"bool": map[string]any{"should": matches, "minimum_should_match": 1}}, true
+}
+
+// errNothingMatches marks a keyword no record can match.
+var errNothingMatches = fmt.Errorf("ES_KEYWORD_MATCHES_NOTHING")
+
+// keywordLimit bounds what a wildcard search is given.
+const keywordLimit = 200
+
+// rankingBody builds the search.
+func rankingBody(q RankingQuery) (map[string]any, error) {
+	filters, err := scopeFilters(q.UserID, q.AllUsers, q.From, q.To)
+	if err != nil {
+		return nil, err
+	}
+	dimension, known := rankedFields[q.Dimension]
+	if !known || q.Size <= 0 || q.Size > 100 || len(q.Keyword) > keywordLimit {
+		return nil, fmt.Errorf("ES_QUERY_INVALID")
+	}
+	filters = append(filters, clientFacing())
+	if q.Keyword != "" {
+		filter, ok := keywordFilter(dimension.fields, q.Keyword)
+		if !ok {
+			return nil, errNothingMatches
+		}
+		filters = append(filters, filter)
+	}
+	if dimension.skipEmpty {
+		filters = append(filters, map[string]any{"bool": map[string]any{"filter": map[string]any{"exists": map[string]any{"field": dimension.fields[0]}},
+			"must_not": map[string]any{"term": map[string]any{dimension.fields[0]: ""}}}})
 	}
 	// Ranked by owner and object, so the same name under two accounts stays two rows. / R-STAT-02
 	terms := []any{map[string]any{"field": "user_id", "missing": 0}}
-	switch q.Dimension {
-	case RankDomain:
-		terms = append(terms, map[string]any{"field": "host"})
-	case RankURL:
-		terms = append(terms, map[string]any{"field": "host"}, map[string]any{"field": "uri_path"})
-	case RankIP:
-		terms = append(terms, map[string]any{"field": "client_ip"})
-	case RankCountry:
-		terms = append(terms, map[string]any{"field": "country", "missing": UnknownRegion})
-	default:
-		return nil, fmt.Errorf("ES_QUERY_INVALID")
+	for _, field := range dimension.fields {
+		term := map[string]any{"field": field}
+		if dimension.unknownRegion {
+			term["missing"] = UnknownRegion
+		}
+		terms = append(terms, term)
 	}
-	traffic := map[string]any{"bytes": map[string]any{"sum": map[string]any{"field": "bytes_sent"}}}
+	traffic := map[string]any{"bytes": map[string]any{"sum": map[string]any{"field": "bytes_sent"}},
+		"origin": map[string]any{"sum": map[string]any{"field": "origin_bytes"}}}
 	top := map[string]any{"multi_terms": map[string]any{"terms": terms, "size": q.Size}, "aggs": traffic}
 	aggs := map[string]any{"ranked": map[string]any{"filter": map[string]any{"match_all": map[string]any{}}, "aggs": map[string]any{"top": top}}}
 	if q.Dimension == RankDomain {
 		// Requests no site matched are one row per port, not one per made-up Host header.
 		matched := map[string]any{"exists": map[string]any{"field": "site_id"}}
 		aggs["ranked"].(map[string]any)["filter"] = matched
-		if q.AllUsers {
+		if q.AllUsers && q.Keyword == "" {
 			aggs["unmatched"] = map[string]any{
 				"filter": map[string]any{"bool": map[string]any{"must_not": matched}},
 				"aggs":   map[string]any{"top": map[string]any{"terms": map[string]any{"field": "server_port", "size": q.Size}, "aggs": traffic}},
@@ -86,11 +174,14 @@ func rankingBody(q RankingQuery) (map[string]any, error) {
 }
 
 type rankingBucket struct {
-	Key   json.RawMessage `json:"key"`
-	Count uint64          `json:"doc_count"`
-	Bytes struct {
-		Value float64 `json:"value"`
-	} `json:"bytes"`
+	Key    json.RawMessage `json:"key"`
+	Count  uint64          `json:"doc_count"`
+	Bytes  sumValue        `json:"bytes"`
+	Origin sumValue        `json:"origin"`
+}
+
+type sumValue struct {
+	Value float64 `json:"value"`
 }
 
 type rankingResult struct {
@@ -105,6 +196,9 @@ type rankingResult struct {
 // A missing log stream means no logs yet, not a failure.
 func (c *Client) Ranking(ctx context.Context, q RankingQuery) ([]RankingRow, error) {
 	body, err := rankingBody(q)
+	if errors.Is(err, errNothingMatches) {
+		return []RankingRow{}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -137,14 +231,14 @@ func rankingRows(dimension string, result rankingResult) ([]RankingRow, error) {
 			}
 			name += rankingText(key[2])
 		}
-		rows = append(rows, RankingRow{Key: name, UserID: owner, Requests: bucket.Count, Bytes: uint64(bucket.Bytes.Value)})
+		rows = append(rows, RankingRow{Key: name, UserID: owner, Requests: bucket.Count, Bytes: uint64(bucket.Bytes.Value), OriginBytes: uint64(bucket.Origin.Value)})
 	}
 	for _, bucket := range result.Aggregations["unmatched"].Top.Buckets {
 		var port uint32
 		if err := json.Unmarshal(bucket.Key, &port); err != nil {
 			return nil, fmt.Errorf("ES_RESPONSE_INVALID")
 		}
-		rows = append(rows, RankingRow{Port: port, Requests: bucket.Count, Bytes: uint64(bucket.Bytes.Value)})
+		rows = append(rows, RankingRow{Port: port, Requests: bucket.Count, Bytes: uint64(bucket.Bytes.Value), OriginBytes: uint64(bucket.Origin.Value)})
 	}
 	return rows, nil
 }

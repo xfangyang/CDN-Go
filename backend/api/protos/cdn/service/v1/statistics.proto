@@ -1,0 +1,119 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// M8-02..04 / §9.17: website and port forwarding statistics from the access logs. The user
+// portal only ever sees its own account; user_id narrows the view in the admin portal. / R-ES-01
+
+// range: H1, H6, H12 or CUSTOM (with from and to). / R-STAT-07
+message TrafficSeriesRequest {
+  string range = 1;
+  google.protobuf.Timestamp from = 2;
+  google.protobuf.Timestamp to = 3;
+  string host = 4;
+  uint32 port = 5;
+}
+message TrafficPoint {
+  google.protobuf.Timestamp time = 1;
+  // Peak of the per-minute bandwidth in the step, bytes times 8 over 60. / R-STAT-09
+  uint64 bandwidth_bps = 2;
+  uint64 requests = 3;
+  uint64 bytes = 4;
+  uint64 hits = 5;
+  uint64 hit_bytes = 6;
+  uint64 status_4xx = 7;
+  uint64 status_5xx = 8;
+  uint64 origin_bandwidth_bps = 9;
+  uint64 origin_bytes = 10;
+  // Requests that reached an origin and the sum of the time they waited for it.
+  uint64 origin_requests = 11;
+  double origin_seconds = 12;
+}
+message TrafficSeries {
+  // False when no log store is configured or it cannot be read.
+  bool available = 1;
+  repeated TrafficPoint points = 2;
+  // Sums over the range; the bandwidths are the peaks. / R-STAT-03
+  TrafficPoint total = 3;
+  uint32 step_seconds = 4;
+  google.protobuf.Timestamp from = 5;
+  google.protobuf.Timestamp to = 6;
+  google.protobuf.Timestamp data_time = 7;
+}
+
+// dimension: DOMAIN, URL, TLS_FINGERPRINT, HTTP_FINGERPRINT, USER_AGENT, IP, COUNTRY,
+// PROVINCE, ISP or REFERER. range: M5, M10, M30, H1 or CUSTOM. / §9.17
+message SiteRankingRequest {
+  string dimension = 1;
+  string range = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  string keyword = 5;
+  uint64 user_id = 6;
+}
+message SiteRankingItem {
+  // Empty with port set for requests no site matched. IPv4 addresses are masked. / R-STAT-05
+  string key = 1;
+  uint32 port = 2;
+  uint64 user_id = 3;
+  uint64 requests = 4;
+  uint64 bytes = 5;
+  uint64 origin_bytes = 6;
+}
+message SiteRanking {
+  bool available = 1;
+  repeated SiteRankingItem items = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+}
+
+message PortSeriesRequest {
+  string range = 1;
+  google.protobuf.Timestamp from = 2;
+  google.protobuf.Timestamp to = 3;
+  uint32 port = 4;
+}
+// A connection is one TCP connection or UDP session, counted when it ends.
+message PortPoint {
+  google.protobuf.Timestamp time = 1;
+  uint64 bandwidth_bps = 2;
+  uint64 connections = 3;
+  uint64 bytes_out = 4;
+  uint64 bytes_in = 5;
+}
+message PortSeries {
+  bool available = 1;
+  repeated PortPoint points = 2;
+  PortPoint total = 3;
+  uint32 step_seconds = 4;
+  google.protobuf.Timestamp from = 5;
+  google.protobuf.Timestamp to = 6;
+  google.protobuf.Timestamp data_time = 7;
+}
+
+// dimension: PORT, IP, COUNTRY, PROVINCE, CITY or ISP.
+message PortRankingRequest {
+  string dimension = 1;
+  string range = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+  string keyword = 5;
+  uint64 user_id = 6;
+  uint32 port = 7;
+}
+message PortRankingItem {
+  string key = 1;
+  uint32 port = 2;
+  string protocol = 3;
+  uint64 user_id = 4;
+  uint64 connections = 5;
+  uint64 bytes_out = 6;
+  uint64 bytes_in = 7;
+}
+message PortRanking {
+  bool available = 1;
+  repeated PortRankingItem items = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp to = 4;
+}

@@ -21,11 +21,15 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	UserPortalService_GetOverview_FullMethodName   = "/cdn.user.service.v1.UserPortalService/GetOverview"
-	UserPortalService_GetNavigation_FullMethodName = "/cdn.user.service.v1.UserPortalService/GetNavigation"
-	UserPortalService_GetNetwork_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetNetwork"
-	UserPortalService_GetTop_FullMethodName        = "/cdn.user.service.v1.UserPortalService/GetTop"
-	UserPortalService_GetSummary_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetSummary"
+	UserPortalService_GetOverview_FullMethodName      = "/cdn.user.service.v1.UserPortalService/GetOverview"
+	UserPortalService_GetNavigation_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetNavigation"
+	UserPortalService_GetNetwork_FullMethodName       = "/cdn.user.service.v1.UserPortalService/GetNetwork"
+	UserPortalService_GetTop_FullMethodName           = "/cdn.user.service.v1.UserPortalService/GetTop"
+	UserPortalService_GetSummary_FullMethodName       = "/cdn.user.service.v1.UserPortalService/GetSummary"
+	UserPortalService_GetTrafficSeries_FullMethodName = "/cdn.user.service.v1.UserPortalService/GetTrafficSeries"
+	UserPortalService_GetSiteRanking_FullMethodName   = "/cdn.user.service.v1.UserPortalService/GetSiteRanking"
+	UserPortalService_GetPortSeries_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetPortSeries"
+	UserPortalService_GetPortRanking_FullMethodName   = "/cdn.user.service.v1.UserPortalService/GetPortRanking"
 )
 
 // UserPortalServiceClient is the client API for UserPortalService service.
@@ -37,6 +41,10 @@ type UserPortalServiceClient interface {
 	GetNetwork(ctx context.Context, in *v1.OverviewRangeRequest, opts ...grpc.CallOption) (*v1.OverviewNetwork, error)
 	GetTop(ctx context.Context, in *v1.OverviewTopRequest, opts ...grpc.CallOption) (*v1.OverviewTop, error)
 	GetSummary(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.OverviewSummary, error)
+	GetTrafficSeries(ctx context.Context, in *v1.TrafficSeriesRequest, opts ...grpc.CallOption) (*v1.TrafficSeries, error)
+	GetSiteRanking(ctx context.Context, in *v1.SiteRankingRequest, opts ...grpc.CallOption) (*v1.SiteRanking, error)
+	GetPortSeries(ctx context.Context, in *v1.PortSeriesRequest, opts ...grpc.CallOption) (*v1.PortSeries, error)
+	GetPortRanking(ctx context.Context, in *v1.PortRankingRequest, opts ...grpc.CallOption) (*v1.PortRanking, error)
 }
 
 type userPortalServiceClient struct {
@@ -97,6 +105,46 @@ func (c *userPortalServiceClient) GetSummary(ctx context.Context, in *emptypb.Em
 	return out, nil
 }
 
+func (c *userPortalServiceClient) GetTrafficSeries(ctx context.Context, in *v1.TrafficSeriesRequest, opts ...grpc.CallOption) (*v1.TrafficSeries, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.TrafficSeries)
+	err := c.cc.Invoke(ctx, UserPortalService_GetTrafficSeries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) GetSiteRanking(ctx context.Context, in *v1.SiteRankingRequest, opts ...grpc.CallOption) (*v1.SiteRanking, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SiteRanking)
+	err := c.cc.Invoke(ctx, UserPortalService_GetSiteRanking_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) GetPortSeries(ctx context.Context, in *v1.PortSeriesRequest, opts ...grpc.CallOption) (*v1.PortSeries, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.PortSeries)
+	err := c.cc.Invoke(ctx, UserPortalService_GetPortSeries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) GetPortRanking(ctx context.Context, in *v1.PortRankingRequest, opts ...grpc.CallOption) (*v1.PortRanking, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.PortRanking)
+	err := c.cc.Invoke(ctx, UserPortalService_GetPortRanking_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserPortalServiceServer is the server API for UserPortalService service.
 // All implementations must embed UnimplementedUserPortalServiceServer
 // for forward compatibility.
@@ -106,6 +154,10 @@ type UserPortalServiceServer interface {
 	GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error)
 	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
 	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
+	GetTrafficSeries(context.Context, *v1.TrafficSeriesRequest) (*v1.TrafficSeries, error)
+	GetSiteRanking(context.Context, *v1.SiteRankingRequest) (*v1.SiteRanking, error)
+	GetPortSeries(context.Context, *v1.PortSeriesRequest) (*v1.PortSeries, error)
+	GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error)
 	mustEmbedUnimplementedUserPortalServiceServer()
 }
 
@@ -130,6 +182,18 @@ func (UnimplementedUserPortalServiceServer) GetTop(context.Context, *v1.Overview
 }
 func (UnimplementedUserPortalServiceServer) GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetSummary not implemented")
+}
+func (UnimplementedUserPortalServiceServer) GetTrafficSeries(context.Context, *v1.TrafficSeriesRequest) (*v1.TrafficSeries, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTrafficSeries not implemented")
+}
+func (UnimplementedUserPortalServiceServer) GetSiteRanking(context.Context, *v1.SiteRankingRequest) (*v1.SiteRanking, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSiteRanking not implemented")
+}
+func (UnimplementedUserPortalServiceServer) GetPortSeries(context.Context, *v1.PortSeriesRequest) (*v1.PortSeries, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPortSeries not implemented")
+}
+func (UnimplementedUserPortalServiceServer) GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPortRanking not implemented")
 }
 func (UnimplementedUserPortalServiceServer) mustEmbedUnimplementedUserPortalServiceServer() {}
 func (UnimplementedUserPortalServiceServer) testEmbeddedByValue()                           {}
@@ -242,6 +306,78 @@ func _UserPortalService_GetSummary_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserPortalService_GetTrafficSeries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.TrafficSeriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).GetTrafficSeries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_GetTrafficSeries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).GetTrafficSeries(ctx, req.(*v1.TrafficSeriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_GetSiteRanking_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.SiteRankingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).GetSiteRanking(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_GetSiteRanking_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).GetSiteRanking(ctx, req.(*v1.SiteRankingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_GetPortSeries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.PortSeriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).GetPortSeries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_GetPortSeries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).GetPortSeries(ctx, req.(*v1.PortSeriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_GetPortRanking_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.PortRankingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).GetPortRanking(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_GetPortRanking_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).GetPortRanking(ctx, req.(*v1.PortRankingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserPortalService_ServiceDesc is the grpc.ServiceDesc for UserPortalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -268,6 +404,22 @@ var UserPortalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetSummary",
 			Handler:    _UserPortalService_GetSummary_Handler,
+		},
+		{
+			MethodName: "GetTrafficSeries",
+			Handler:    _UserPortalService_GetTrafficSeries_Handler,
+		},
+		{
+			MethodName: "GetSiteRanking",
+			Handler:    _UserPortalService_GetSiteRanking_Handler,
+		},
+		{
+			MethodName: "GetPortSeries",
+			Handler:    _UserPortalService_GetPortSeries_Handler,
+		},
+		{
+			MethodName: "GetPortRanking",
+			Handler:    _UserPortalService_GetPortRanking_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -6439,6 +6439,18 @@ export interface CdnAdminPortalService {
   GetOperations(
     request: cdnservicev1_OverviewOperationsRequest,
   ): Promise<cdnservicev1_OverviewOperations>;
+  GetTrafficSeries(
+    request: cdnservicev1_TrafficSeriesRequest,
+  ): Promise<cdnservicev1_TrafficSeries>;
+  GetSiteRanking(
+    request: cdnservicev1_SiteRankingRequest,
+  ): Promise<cdnservicev1_SiteRanking>;
+  GetPortSeries(
+    request: cdnservicev1_PortSeriesRequest,
+  ): Promise<cdnservicev1_PortSeries>;
+  GetPortRanking(
+    request: cdnservicev1_PortRankingRequest,
+  ): Promise<cdnservicev1_PortRanking>;
 }
 
 export function createCdnAdminPortalServiceClient(
@@ -6524,6 +6536,168 @@ export function createCdnAdminPortalServiceClient(
         service: 'CdnAdminPortalService',
         method: 'GetOperations',
       }) as Promise<cdnservicev1_OverviewOperations>;
+    },
+    GetTrafficSeries(request) {
+      const path = `/api/admin/v1/statistics/traffic`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.range) {
+        queryParams.push(
+          `range=${encodeURIComponent(request.range.toString())}`,
+        );
+      }
+      if (request.from) {
+        queryParams.push(
+          `from=${encodeURIComponent(request.from.toString())}`,
+        );
+      }
+      if (request.to) {
+        queryParams.push(
+          `to=${encodeURIComponent(request.to.toString())}`,
+        );
+      }
+      if (request.host) {
+        queryParams.push(
+          `host=${encodeURIComponent(request.host.toString())}`,
+        );
+      }
+      if (request.port) {
+        queryParams.push(
+          `port=${encodeURIComponent(request.port.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetTrafficSeries',
+      }) as Promise<cdnservicev1_TrafficSeries>;
+    },
+    GetSiteRanking(request) {
+      const path = `/api/admin/v1/statistics/ranking`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.dimension) {
+        queryParams.push(
+          `dimension=${encodeURIComponent(request.dimension.toString())}`,
+        );
+      }
+      if (request.range) {
+        queryParams.push(
+          `range=${encodeURIComponent(request.range.toString())}`,
+        );
+      }
+      if (request.from) {
+        queryParams.push(
+          `from=${encodeURIComponent(request.from.toString())}`,
+        );
+      }
+      if (request.to) {
+        queryParams.push(
+          `to=${encodeURIComponent(request.to.toString())}`,
+        );
+      }
+      if (request.keyword) {
+        queryParams.push(
+          `keyword=${encodeURIComponent(request.keyword.toString())}`,
+        );
+      }
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetSiteRanking',
+      }) as Promise<cdnservicev1_SiteRanking>;
+    },
+    GetPortSeries(request) {
+      const path = `/api/admin/v1/statistics/ports`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.range) {
+        queryParams.push(
+          `range=${encodeURIComponent(request.range.toString())}`,
+        );
+      }
+      if (request.from) {
+        queryParams.push(
+          `from=${encodeURIComponent(request.from.toString())}`,
+        );
+      }
+      if (request.to) {
+        queryParams.push(
+          `to=${encodeURIComponent(request.to.toString())}`,
+        );
+      }
+      if (request.port) {
+        queryParams.push(
+          `port=${encodeURIComponent(request.port.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetPortSeries',
+      }) as Promise<cdnservicev1_PortSeries>;
+    },
+    GetPortRanking(request) {
+      const path = `/api/admin/v1/statistics/port-ranking`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.dimension) {
+        queryParams.push(
+          `dimension=${encodeURIComponent(request.dimension.toString())}`,
+        );
+      }
+      if (request.range) {
+        queryParams.push(
+          `range=${encodeURIComponent(request.range.toString())}`,
+        );
+      }
+      if (request.from) {
+        queryParams.push(
+          `from=${encodeURIComponent(request.from.toString())}`,
+        );
+      }
+      if (request.to) {
+        queryParams.push(
+          `to=${encodeURIComponent(request.to.toString())}`,
+        );
+      }
+      if (request.keyword) {
+        queryParams.push(
+          `keyword=${encodeURIComponent(request.keyword.toString())}`,
+        );
+      }
+      if (request.userId) {
+        queryParams.push(
+          `userId=${encodeURIComponent(request.userId.toString())}`,
+        );
+      }
+      if (request.port) {
+        queryParams.push(
+          `port=${encodeURIComponent(request.port.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetPortRanking',
+      }) as Promise<cdnservicev1_PortRanking>;
     },
   };
 }
@@ -6661,6 +6835,126 @@ export type cdnservicev1_OverviewDay = {
   // Decimal amount of user top-ups and manual credits.
   recharge?: string;
   registrations?: string;
+};
+
+// range: H1, H6, H12 or CUSTOM (with from and to). / R-STAT-07
+export type cdnservicev1_TrafficSeriesRequest = {
+  from: undefined | wellKnownTimestamp;
+  host: string | undefined;
+  port: number | undefined;
+  range: string | undefined;
+  to: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_TrafficSeries = {
+  // False when no log store is configured or it cannot be read.
+  available: boolean | undefined;
+  dataTime: undefined | wellKnownTimestamp;
+  from: undefined | wellKnownTimestamp;
+  points: cdnservicev1_TrafficPoint[] | undefined;
+  stepSeconds: number | undefined;
+  to: undefined | wellKnownTimestamp;
+  // Sums over the range; the bandwidths are the peaks. / R-STAT-03
+  total: cdnservicev1_TrafficPoint | undefined;
+};
+
+export type cdnservicev1_TrafficPoint = {
+  // Peak of the per-minute bandwidth in the step, bytes times 8 over 60. / R-STAT-09
+  bandwidthBps: string | undefined;
+  bytes: string | undefined;
+  hitBytes: string | undefined;
+  hits: string | undefined;
+  originBandwidthBps: string | undefined;
+  originBytes: string | undefined;
+  // Requests that reached an origin and the sum of the time they waited for it.
+  originRequests: string | undefined;
+  originSeconds: number | undefined;
+  requests: string | undefined;
+  status4xx: string | undefined;
+  status5xx: string | undefined;
+  time: undefined | wellKnownTimestamp;
+};
+
+// dimension: DOMAIN, URL, TLS_FINGERPRINT, HTTP_FINGERPRINT, USER_AGENT, IP, COUNTRY,
+// PROVINCE, ISP or REFERER. range: M5, M10, M30, H1 or CUSTOM. / §9.17
+export type cdnservicev1_SiteRankingRequest = {
+  dimension: string | undefined;
+  from: undefined | wellKnownTimestamp;
+  keyword: string | undefined;
+  range: string | undefined;
+  to: undefined | wellKnownTimestamp;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_SiteRanking = {
+  available: boolean | undefined;
+  from: undefined | wellKnownTimestamp;
+  items: cdnservicev1_SiteRankingItem[] | undefined;
+  to: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_SiteRankingItem = {
+  bytes: string | undefined;
+  // Empty with port set for requests no site matched. IPv4 addresses are masked. / R-STAT-05
+  key: string | undefined;
+  originBytes: string | undefined;
+  port: number | undefined;
+  requests: string | undefined;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_PortSeriesRequest = {
+  from: undefined | wellKnownTimestamp;
+  port: number | undefined;
+  range: string | undefined;
+  to: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_PortSeries = {
+  available: boolean | undefined;
+  dataTime: undefined | wellKnownTimestamp;
+  from: undefined | wellKnownTimestamp;
+  points: cdnservicev1_PortPoint[] | undefined;
+  stepSeconds: number | undefined;
+  to: undefined | wellKnownTimestamp;
+  total: cdnservicev1_PortPoint | undefined;
+};
+
+// A connection is one TCP connection or UDP session, counted when it ends.
+export type cdnservicev1_PortPoint = {
+  bandwidthBps: string | undefined;
+  bytesIn: string | undefined;
+  bytesOut: string | undefined;
+  connections: string | undefined;
+  time: undefined | wellKnownTimestamp;
+};
+
+// dimension: PORT, IP, COUNTRY, PROVINCE, CITY or ISP.
+export type cdnservicev1_PortRankingRequest = {
+  dimension: string | undefined;
+  from: undefined | wellKnownTimestamp;
+  keyword: string | undefined;
+  port: number | undefined;
+  range: string | undefined;
+  to: undefined | wellKnownTimestamp;
+  userId: string | undefined;
+};
+
+export type cdnservicev1_PortRanking = {
+  available: boolean | undefined;
+  from: undefined | wellKnownTimestamp;
+  items: cdnservicev1_PortRankingItem[] | undefined;
+  to: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_PortRankingItem = {
+  bytesIn: string | undefined;
+  bytesOut: string | undefined;
+  connections: string | undefined;
+  key: string | undefined;
+  port: number | undefined;
+  protocol: string | undefined;
+  userId: string | undefined;
 };
 
 export interface PackageChangeService {

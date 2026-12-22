@@ -24,6 +24,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 			"mfa:view", "mfa:create", "mfa:delete", "route:view", "perm-code:view", "initial-context:view", "dict:view",
 		},
 		PermissionBusinessRead: {
+			"cdn:statistics:view",
 			"cdn:dns:view", "cdn:monitor:view",
 			"cdn:line:view", "cdn:l2:view", "cdn:package:view", "cdn:user-package:view", "cdn:site:view", "cdn:stream:view", "cdn:cc:view", "cdn:acl:view", "cdn:waf:view", "cdn:certificate:view", "cdn:cache-task:view", "cdn:ban:view",
 			"cdn:area:view", "cdn:node:view", "cdn:config:view",
@@ -64,7 +65,7 @@ func MasterPermissionClasses() map[string]PermissionClass {
 		PermissionFinanceWrite:   {"cdn:finance:manage", "cdn:finance:adjust"},
 		PermissionFinanceApprove: {"cdn:finance:approve"},
 		PermissionCustomer: {
-			"cdn:portal:view", "cdn:my-log:view", "cdn:account:view", "cdn:account:security",
+			"cdn:portal:view", "cdn:my-statistics:view", "cdn:my-log:view", "cdn:account:view", "cdn:account:security",
 			"cdn:my-announcement:view", "cdn:my-message:view", "cdn:my-message:read",
 			"cdn:my-subscription:view", "cdn:my-subscription:manage", "cdn:my-package-catalog:view",
 			"cdn:my-user-package:view", "cdn:my-user-package:manage", "cdn:my-user-package:purchase", "cdn:my-finance:view", "cdn:my-finance:manage",

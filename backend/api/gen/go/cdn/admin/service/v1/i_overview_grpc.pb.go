@@ -21,11 +21,15 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CdnAdminPortalService_GetOverview_FullMethodName   = "/cdn.admin.service.v1.CdnAdminPortalService/GetOverview"
-	CdnAdminPortalService_GetNetwork_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetNetwork"
-	CdnAdminPortalService_GetTop_FullMethodName        = "/cdn.admin.service.v1.CdnAdminPortalService/GetTop"
-	CdnAdminPortalService_GetSummary_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetSummary"
-	CdnAdminPortalService_GetOperations_FullMethodName = "/cdn.admin.service.v1.CdnAdminPortalService/GetOperations"
+	CdnAdminPortalService_GetOverview_FullMethodName      = "/cdn.admin.service.v1.CdnAdminPortalService/GetOverview"
+	CdnAdminPortalService_GetNetwork_FullMethodName       = "/cdn.admin.service.v1.CdnAdminPortalService/GetNetwork"
+	CdnAdminPortalService_GetTop_FullMethodName           = "/cdn.admin.service.v1.CdnAdminPortalService/GetTop"
+	CdnAdminPortalService_GetSummary_FullMethodName       = "/cdn.admin.service.v1.CdnAdminPortalService/GetSummary"
+	CdnAdminPortalService_GetOperations_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetOperations"
+	CdnAdminPortalService_GetTrafficSeries_FullMethodName = "/cdn.admin.service.v1.CdnAdminPortalService/GetTrafficSeries"
+	CdnAdminPortalService_GetSiteRanking_FullMethodName   = "/cdn.admin.service.v1.CdnAdminPortalService/GetSiteRanking"
+	CdnAdminPortalService_GetPortSeries_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetPortSeries"
+	CdnAdminPortalService_GetPortRanking_FullMethodName   = "/cdn.admin.service.v1.CdnAdminPortalService/GetPortRanking"
 )
 
 // CdnAdminPortalServiceClient is the client API for CdnAdminPortalService service.
@@ -37,6 +41,10 @@ type CdnAdminPortalServiceClient interface {
 	GetTop(ctx context.Context, in *v1.OverviewTopRequest, opts ...grpc.CallOption) (*v1.OverviewTop, error)
 	GetSummary(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.OverviewSummary, error)
 	GetOperations(ctx context.Context, in *v1.OverviewOperationsRequest, opts ...grpc.CallOption) (*v1.OverviewOperations, error)
+	GetTrafficSeries(ctx context.Context, in *v1.TrafficSeriesRequest, opts ...grpc.CallOption) (*v1.TrafficSeries, error)
+	GetSiteRanking(ctx context.Context, in *v1.SiteRankingRequest, opts ...grpc.CallOption) (*v1.SiteRanking, error)
+	GetPortSeries(ctx context.Context, in *v1.PortSeriesRequest, opts ...grpc.CallOption) (*v1.PortSeries, error)
+	GetPortRanking(ctx context.Context, in *v1.PortRankingRequest, opts ...grpc.CallOption) (*v1.PortRanking, error)
 }
 
 type cdnAdminPortalServiceClient struct {
@@ -97,6 +105,46 @@ func (c *cdnAdminPortalServiceClient) GetOperations(ctx context.Context, in *v1.
 	return out, nil
 }
 
+func (c *cdnAdminPortalServiceClient) GetTrafficSeries(ctx context.Context, in *v1.TrafficSeriesRequest, opts ...grpc.CallOption) (*v1.TrafficSeries, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.TrafficSeries)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetTrafficSeries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) GetSiteRanking(ctx context.Context, in *v1.SiteRankingRequest, opts ...grpc.CallOption) (*v1.SiteRanking, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.SiteRanking)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetSiteRanking_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) GetPortSeries(ctx context.Context, in *v1.PortSeriesRequest, opts ...grpc.CallOption) (*v1.PortSeries, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.PortSeries)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetPortSeries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) GetPortRanking(ctx context.Context, in *v1.PortRankingRequest, opts ...grpc.CallOption) (*v1.PortRanking, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.PortRanking)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetPortRanking_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CdnAdminPortalServiceServer is the server API for CdnAdminPortalService service.
 // All implementations must embed UnimplementedCdnAdminPortalServiceServer
 // for forward compatibility.
@@ -106,6 +154,10 @@ type CdnAdminPortalServiceServer interface {
 	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
 	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
 	GetOperations(context.Context, *v1.OverviewOperationsRequest) (*v1.OverviewOperations, error)
+	GetTrafficSeries(context.Context, *v1.TrafficSeriesRequest) (*v1.TrafficSeries, error)
+	GetSiteRanking(context.Context, *v1.SiteRankingRequest) (*v1.SiteRanking, error)
+	GetPortSeries(context.Context, *v1.PortSeriesRequest) (*v1.PortSeries, error)
+	GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error)
 	mustEmbedUnimplementedCdnAdminPortalServiceServer()
 }
 
@@ -130,6 +182,18 @@ func (UnimplementedCdnAdminPortalServiceServer) GetSummary(context.Context, *emp
 }
 func (UnimplementedCdnAdminPortalServiceServer) GetOperations(context.Context, *v1.OverviewOperationsRequest) (*v1.OverviewOperations, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetOperations not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetTrafficSeries(context.Context, *v1.TrafficSeriesRequest) (*v1.TrafficSeries, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTrafficSeries not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetSiteRanking(context.Context, *v1.SiteRankingRequest) (*v1.SiteRanking, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSiteRanking not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetPortSeries(context.Context, *v1.PortSeriesRequest) (*v1.PortSeries, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPortSeries not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPortRanking not implemented")
 }
 func (UnimplementedCdnAdminPortalServiceServer) mustEmbedUnimplementedCdnAdminPortalServiceServer() {}
 func (UnimplementedCdnAdminPortalServiceServer) testEmbeddedByValue()                               {}
@@ -242,6 +306,78 @@ func _CdnAdminPortalService_GetOperations_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CdnAdminPortalService_GetTrafficSeries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.TrafficSeriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetTrafficSeries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetTrafficSeries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetTrafficSeries(ctx, req.(*v1.TrafficSeriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_GetSiteRanking_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.SiteRankingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetSiteRanking(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetSiteRanking_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetSiteRanking(ctx, req.(*v1.SiteRankingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_GetPortSeries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.PortSeriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetPortSeries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetPortSeries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetPortSeries(ctx, req.(*v1.PortSeriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_GetPortRanking_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.PortRankingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetPortRanking(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetPortRanking_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetPortRanking(ctx, req.(*v1.PortRankingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CdnAdminPortalService_ServiceDesc is the grpc.ServiceDesc for CdnAdminPortalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -268,6 +404,22 @@ var CdnAdminPortalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetOperations",
 			Handler:    _CdnAdminPortalService_GetOperations_Handler,
+		},
+		{
+			MethodName: "GetTrafficSeries",
+			Handler:    _CdnAdminPortalService_GetTrafficSeries_Handler,
+		},
+		{
+			MethodName: "GetSiteRanking",
+			Handler:    _CdnAdminPortalService_GetSiteRanking_Handler,
+		},
+		{
+			MethodName: "GetPortSeries",
+			Handler:    _CdnAdminPortalService_GetPortSeries_Handler,
+		},
+		{
+			MethodName: "GetPortRanking",
+			Handler:    _CdnAdminPortalService_GetPortRanking_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

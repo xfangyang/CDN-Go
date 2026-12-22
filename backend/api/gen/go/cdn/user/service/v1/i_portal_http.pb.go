@@ -24,15 +24,23 @@ const _ = http.SupportPackageIsVersion1
 const OperationUserPortalServiceGetNavigation = "/cdn.user.service.v1.UserPortalService/GetNavigation"
 const OperationUserPortalServiceGetNetwork = "/cdn.user.service.v1.UserPortalService/GetNetwork"
 const OperationUserPortalServiceGetOverview = "/cdn.user.service.v1.UserPortalService/GetOverview"
+const OperationUserPortalServiceGetPortRanking = "/cdn.user.service.v1.UserPortalService/GetPortRanking"
+const OperationUserPortalServiceGetPortSeries = "/cdn.user.service.v1.UserPortalService/GetPortSeries"
+const OperationUserPortalServiceGetSiteRanking = "/cdn.user.service.v1.UserPortalService/GetSiteRanking"
 const OperationUserPortalServiceGetSummary = "/cdn.user.service.v1.UserPortalService/GetSummary"
 const OperationUserPortalServiceGetTop = "/cdn.user.service.v1.UserPortalService/GetTop"
+const OperationUserPortalServiceGetTrafficSeries = "/cdn.user.service.v1.UserPortalService/GetTrafficSeries"
 
 type UserPortalServiceHTTPServer interface {
 	GetNavigation(context.Context, *emptypb.Empty) (*v1.UserPortalNavigation, error)
 	GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error)
 	GetOverview(context.Context, *emptypb.Empty) (*v1.UserPortalOverview, error)
+	GetPortRanking(context.Context, *v1.PortRankingRequest) (*v1.PortRanking, error)
+	GetPortSeries(context.Context, *v1.PortSeriesRequest) (*v1.PortSeries, error)
+	GetSiteRanking(context.Context, *v1.SiteRankingRequest) (*v1.SiteRanking, error)
 	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
 	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
+	GetTrafficSeries(context.Context, *v1.TrafficSeriesRequest) (*v1.TrafficSeries, error)
 }
 
 func RegisterUserPortalServiceHTTPServer(s *http.Server, srv UserPortalServiceHTTPServer) {
@@ -42,6 +50,10 @@ func RegisterUserPortalServiceHTTPServer(s *http.Server, srv UserPortalServiceHT
 	r.GET("/api/user/v1/overview/network", _UserPortalService_GetNetwork0_HTTP_Handler(srv))
 	r.GET("/api/user/v1/overview/top", _UserPortalService_GetTop0_HTTP_Handler(srv))
 	r.GET("/api/user/v1/overview/summary", _UserPortalService_GetSummary0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/statistics/traffic", _UserPortalService_GetTrafficSeries0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/statistics/ranking", _UserPortalService_GetSiteRanking0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/statistics/ports", _UserPortalService_GetPortSeries0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/statistics/port-ranking", _UserPortalService_GetPortRanking0_HTTP_Handler(srv))
 }
 
 func _UserPortalService_GetOverview0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
@@ -139,12 +151,92 @@ func _UserPortalService_GetSummary0_HTTP_Handler(srv UserPortalServiceHTTPServer
 	}
 }
 
+func _UserPortalService_GetTrafficSeries0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.TrafficSeriesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceGetTrafficSeries)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetTrafficSeries(ctx, req.(*v1.TrafficSeriesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.TrafficSeries)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_GetSiteRanking0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.SiteRankingRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceGetSiteRanking)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetSiteRanking(ctx, req.(*v1.SiteRankingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.SiteRanking)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_GetPortSeries0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.PortSeriesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceGetPortSeries)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetPortSeries(ctx, req.(*v1.PortSeriesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.PortSeries)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_GetPortRanking0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.PortRankingRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceGetPortRanking)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetPortRanking(ctx, req.(*v1.PortRankingRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.PortRanking)
+		return ctx.Result(200, reply)
+	}
+}
+
 type UserPortalServiceHTTPClient interface {
 	GetNavigation(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.UserPortalNavigation, err error)
 	GetNetwork(ctx context.Context, req *v1.OverviewRangeRequest, opts ...http.CallOption) (rsp *v1.OverviewNetwork, err error)
 	GetOverview(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.UserPortalOverview, err error)
+	GetPortRanking(ctx context.Context, req *v1.PortRankingRequest, opts ...http.CallOption) (rsp *v1.PortRanking, err error)
+	GetPortSeries(ctx context.Context, req *v1.PortSeriesRequest, opts ...http.CallOption) (rsp *v1.PortSeries, err error)
+	GetSiteRanking(ctx context.Context, req *v1.SiteRankingRequest, opts ...http.CallOption) (rsp *v1.SiteRanking, err error)
 	GetSummary(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.OverviewSummary, err error)
 	GetTop(ctx context.Context, req *v1.OverviewTopRequest, opts ...http.CallOption) (rsp *v1.OverviewTop, err error)
+	GetTrafficSeries(ctx context.Context, req *v1.TrafficSeriesRequest, opts ...http.CallOption) (rsp *v1.TrafficSeries, err error)
 }
 
 type UserPortalServiceHTTPClientImpl struct {
@@ -194,6 +286,45 @@ func (c *UserPortalServiceHTTPClientImpl) GetOverview(ctx context.Context, in *e
 	return &out, nil
 }
 
+func (c *UserPortalServiceHTTPClientImpl) GetPortRanking(ctx context.Context, in *v1.PortRankingRequest, opts ...http.CallOption) (*v1.PortRanking, error) {
+	var out v1.PortRanking
+	pattern := "/api/user/v1/statistics/port-ranking"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceGetPortRanking))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) GetPortSeries(ctx context.Context, in *v1.PortSeriesRequest, opts ...http.CallOption) (*v1.PortSeries, error) {
+	var out v1.PortSeries
+	pattern := "/api/user/v1/statistics/ports"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceGetPortSeries))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) GetSiteRanking(ctx context.Context, in *v1.SiteRankingRequest, opts ...http.CallOption) (*v1.SiteRanking, error) {
+	var out v1.SiteRanking
+	pattern := "/api/user/v1/statistics/ranking"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceGetSiteRanking))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *UserPortalServiceHTTPClientImpl) GetSummary(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.OverviewSummary, error) {
 	var out v1.OverviewSummary
 	pattern := "/api/user/v1/overview/summary"
@@ -212,6 +343,19 @@ func (c *UserPortalServiceHTTPClientImpl) GetTop(ctx context.Context, in *v1.Ove
 	pattern := "/api/user/v1/overview/top"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationUserPortalServiceGetTop))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) GetTrafficSeries(ctx context.Context, in *v1.TrafficSeriesRequest, opts ...http.CallOption) (*v1.TrafficSeries, error) {
+	var out v1.TrafficSeries
+	pattern := "/api/user/v1/statistics/traffic"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceGetTrafficSeries))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

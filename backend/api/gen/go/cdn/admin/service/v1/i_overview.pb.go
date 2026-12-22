@@ -27,7 +27,7 @@ var File_cdn_admin_service_v1_i_overview_proto protoreflect.FileDescriptor
 
 const file_cdn_admin_service_v1_i_overview_proto_rawDesc = "" +
 	"\n" +
-	"%cdn/admin/service/v1/i_overview.proto\x12\x14cdn.admin.service.v1\x1a\x1dcdn/service/v1/overview.proto\x1a\x1bcdn/service/v1/portal.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto2\xea\x04\n" +
+	"%cdn/admin/service/v1/i_overview.proto\x12\x14cdn.admin.service.v1\x1a\x1dcdn/service/v1/overview.proto\x1a\x1fcdn/service/v1/statistics.proto\x1a\x1bcdn/service/v1/portal.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto2\xe6\b\n" +
 	"\x15CdnAdminPortalService\x12j\n" +
 	"\vGetOverview\x12\x16.google.protobuf.Empty\x1a#.cdn.service.v1.AdminPortalOverview\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/admin/v1/overview\x12{\n" +
 	"\n" +
@@ -35,7 +35,11 @@ const file_cdn_admin_service_v1_i_overview_proto_rawDesc = "" +
 	"\x06GetTop\x12\".cdn.service.v1.OverviewTopRequest\x1a\x1b.cdn.service.v1.OverviewTop\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/admin/v1/overview/top\x12m\n" +
 	"\n" +
 	"GetSummary\x12\x16.google.protobuf.Empty\x1a\x1f.cdn.service.v1.OverviewSummary\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/admin/v1/overview/summary\x12\x89\x01\n" +
-	"\rGetOperations\x12).cdn.service.v1.OverviewOperationsRequest\x1a\".cdn.service.v1.OverviewOperations\")\x82\xd3\xe4\x93\x02#\x12!/api/admin/v1/overview/operationsB\xcf\x01\n" +
+	"\rGetOperations\x12).cdn.service.v1.OverviewOperationsRequest\x1a\".cdn.service.v1.OverviewOperations\")\x82\xd3\xe4\x93\x02#\x12!/api/admin/v1/overview/operations\x12\x81\x01\n" +
+	"\x10GetTrafficSeries\x12$.cdn.service.v1.TrafficSeriesRequest\x1a\x1d.cdn.service.v1.TrafficSeries\"(\x82\xd3\xe4\x93\x02\"\x12 /api/admin/v1/statistics/traffic\x12{\n" +
+	"\x0eGetSiteRanking\x12\".cdn.service.v1.SiteRankingRequest\x1a\x1b.cdn.service.v1.SiteRanking\"(\x82\xd3\xe4\x93\x02\"\x12 /api/admin/v1/statistics/ranking\x12v\n" +
+	"\rGetPortSeries\x12!.cdn.service.v1.PortSeriesRequest\x1a\x1a.cdn.service.v1.PortSeries\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/admin/v1/statistics/ports\x12\x80\x01\n" +
+	"\x0eGetPortRanking\x12\".cdn.service.v1.PortRankingRequest\x1a\x1b.cdn.service.v1.PortRanking\"-\x82\xd3\xe4\x93\x02'\x12%/api/admin/v1/statistics/port-rankingB\xcf\x01\n" +
 	"\x18com.cdn.admin.service.v1B\x0eIOverviewProtoP\x01Z0cdn-go/api/gen/go/cdn/admin/service/v1;servicev1\xa2\x02\x03CAS\xaa\x02\x14Cdn.Admin.Service.V1\xca\x02\x14Cdn\\Admin\\Service\\V1\xe2\x02 Cdn\\Admin\\Service\\V1\\GPBMetadata\xea\x02\x17Cdn::Admin::Service::V1b\x06proto3"
 
 var file_cdn_admin_service_v1_i_overview_proto_goTypes = []any{
@@ -43,28 +47,44 @@ var file_cdn_admin_service_v1_i_overview_proto_goTypes = []any{
 	(*v1.OverviewRangeRequest)(nil),      // 1: cdn.service.v1.OverviewRangeRequest
 	(*v1.OverviewTopRequest)(nil),        // 2: cdn.service.v1.OverviewTopRequest
 	(*v1.OverviewOperationsRequest)(nil), // 3: cdn.service.v1.OverviewOperationsRequest
-	(*v1.AdminPortalOverview)(nil),       // 4: cdn.service.v1.AdminPortalOverview
-	(*v1.OverviewNetwork)(nil),           // 5: cdn.service.v1.OverviewNetwork
-	(*v1.OverviewTop)(nil),               // 6: cdn.service.v1.OverviewTop
-	(*v1.OverviewSummary)(nil),           // 7: cdn.service.v1.OverviewSummary
-	(*v1.OverviewOperations)(nil),        // 8: cdn.service.v1.OverviewOperations
+	(*v1.TrafficSeriesRequest)(nil),      // 4: cdn.service.v1.TrafficSeriesRequest
+	(*v1.SiteRankingRequest)(nil),        // 5: cdn.service.v1.SiteRankingRequest
+	(*v1.PortSeriesRequest)(nil),         // 6: cdn.service.v1.PortSeriesRequest
+	(*v1.PortRankingRequest)(nil),        // 7: cdn.service.v1.PortRankingRequest
+	(*v1.AdminPortalOverview)(nil),       // 8: cdn.service.v1.AdminPortalOverview
+	(*v1.OverviewNetwork)(nil),           // 9: cdn.service.v1.OverviewNetwork
+	(*v1.OverviewTop)(nil),               // 10: cdn.service.v1.OverviewTop
+	(*v1.OverviewSummary)(nil),           // 11: cdn.service.v1.OverviewSummary
+	(*v1.OverviewOperations)(nil),        // 12: cdn.service.v1.OverviewOperations
+	(*v1.TrafficSeries)(nil),             // 13: cdn.service.v1.TrafficSeries
+	(*v1.SiteRanking)(nil),               // 14: cdn.service.v1.SiteRanking
+	(*v1.PortSeries)(nil),                // 15: cdn.service.v1.PortSeries
+	(*v1.PortRanking)(nil),               // 16: cdn.service.v1.PortRanking
 }
 var file_cdn_admin_service_v1_i_overview_proto_depIdxs = []int32{
-	0, // 0: cdn.admin.service.v1.CdnAdminPortalService.GetOverview:input_type -> google.protobuf.Empty
-	1, // 1: cdn.admin.service.v1.CdnAdminPortalService.GetNetwork:input_type -> cdn.service.v1.OverviewRangeRequest
-	2, // 2: cdn.admin.service.v1.CdnAdminPortalService.GetTop:input_type -> cdn.service.v1.OverviewTopRequest
-	0, // 3: cdn.admin.service.v1.CdnAdminPortalService.GetSummary:input_type -> google.protobuf.Empty
-	3, // 4: cdn.admin.service.v1.CdnAdminPortalService.GetOperations:input_type -> cdn.service.v1.OverviewOperationsRequest
-	4, // 5: cdn.admin.service.v1.CdnAdminPortalService.GetOverview:output_type -> cdn.service.v1.AdminPortalOverview
-	5, // 6: cdn.admin.service.v1.CdnAdminPortalService.GetNetwork:output_type -> cdn.service.v1.OverviewNetwork
-	6, // 7: cdn.admin.service.v1.CdnAdminPortalService.GetTop:output_type -> cdn.service.v1.OverviewTop
-	7, // 8: cdn.admin.service.v1.CdnAdminPortalService.GetSummary:output_type -> cdn.service.v1.OverviewSummary
-	8, // 9: cdn.admin.service.v1.CdnAdminPortalService.GetOperations:output_type -> cdn.service.v1.OverviewOperations
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: cdn.admin.service.v1.CdnAdminPortalService.GetOverview:input_type -> google.protobuf.Empty
+	1,  // 1: cdn.admin.service.v1.CdnAdminPortalService.GetNetwork:input_type -> cdn.service.v1.OverviewRangeRequest
+	2,  // 2: cdn.admin.service.v1.CdnAdminPortalService.GetTop:input_type -> cdn.service.v1.OverviewTopRequest
+	0,  // 3: cdn.admin.service.v1.CdnAdminPortalService.GetSummary:input_type -> google.protobuf.Empty
+	3,  // 4: cdn.admin.service.v1.CdnAdminPortalService.GetOperations:input_type -> cdn.service.v1.OverviewOperationsRequest
+	4,  // 5: cdn.admin.service.v1.CdnAdminPortalService.GetTrafficSeries:input_type -> cdn.service.v1.TrafficSeriesRequest
+	5,  // 6: cdn.admin.service.v1.CdnAdminPortalService.GetSiteRanking:input_type -> cdn.service.v1.SiteRankingRequest
+	6,  // 7: cdn.admin.service.v1.CdnAdminPortalService.GetPortSeries:input_type -> cdn.service.v1.PortSeriesRequest
+	7,  // 8: cdn.admin.service.v1.CdnAdminPortalService.GetPortRanking:input_type -> cdn.service.v1.PortRankingRequest
+	8,  // 9: cdn.admin.service.v1.CdnAdminPortalService.GetOverview:output_type -> cdn.service.v1.AdminPortalOverview
+	9,  // 10: cdn.admin.service.v1.CdnAdminPortalService.GetNetwork:output_type -> cdn.service.v1.OverviewNetwork
+	10, // 11: cdn.admin.service.v1.CdnAdminPortalService.GetTop:output_type -> cdn.service.v1.OverviewTop
+	11, // 12: cdn.admin.service.v1.CdnAdminPortalService.GetSummary:output_type -> cdn.service.v1.OverviewSummary
+	12, // 13: cdn.admin.service.v1.CdnAdminPortalService.GetOperations:output_type -> cdn.service.v1.OverviewOperations
+	13, // 14: cdn.admin.service.v1.CdnAdminPortalService.GetTrafficSeries:output_type -> cdn.service.v1.TrafficSeries
+	14, // 15: cdn.admin.service.v1.CdnAdminPortalService.GetSiteRanking:output_type -> cdn.service.v1.SiteRanking
+	15, // 16: cdn.admin.service.v1.CdnAdminPortalService.GetPortSeries:output_type -> cdn.service.v1.PortSeries
+	16, // 17: cdn.admin.service.v1.CdnAdminPortalService.GetPortRanking:output_type -> cdn.service.v1.PortRanking
+	9,  // [9:18] is the sub-list for method output_type
+	0,  // [0:9] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_cdn_admin_service_v1_i_overview_proto_init() }

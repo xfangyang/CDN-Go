@@ -358,13 +358,16 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	nodeUpgradeService.SetLicenseGuard(licenseRepo)
 	settingService := service.NewCDNSettingService(systemRepo)
 	portalRepo := &data.PortalRepo{System: systemRepo, License: licenseRepo, Version: version}
+	statisticsRepo := &data.StatisticsRepo{}
 	if esClient != nil {
-		portalRepo.Logs = esClient
+		portalRepo.Logs, statisticsRepo.Logs = esClient, esClient
 	}
 	adminOverview := service.NewCdnAdminPortalService(userRepo, roleRepo, portalRepo)
 	adminOverview.Overview = biz.OverviewUsecase{Repository: portalRepo}
+	adminOverview.Statistics = biz.StatisticsUsecase{Repository: statisticsRepo}
 	userOverview := service.NewUserPortalService(userRepo, roleRepo, portalRepo)
 	userOverview.Overview = biz.OverviewUsecase{Repository: portalRepo}
+	userOverview.Statistics = biz.StatisticsUsecase{Repository: statisticsRepo}
 	systemServices := server.SystemServices{
 		Tasks: service.NewCdnSystemTaskService(systemRepo), Logs: service.NewUserLogService(systemRepo),
 		Announcements: service.NewCdnAnnouncementService(systemRepo), Messages: service.NewCdnMessageService(systemRepo), Notifications: service.NewCdnNotificationService(systemRepo),
