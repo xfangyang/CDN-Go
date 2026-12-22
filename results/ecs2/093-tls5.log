@@ -1,0 +1,7 @@
+1
+PASS 低于限制：5 次握手放行 | ['404', '404', '404', '404', '404']
+60 handshakes in 0.91s: completed=20 dropped(000)=40
+PASS 超过限制：握手被丢弃
+PASS 每秒完成数不超过限制 | completed=20
+PASS 其他来源不受影响
+PASS 下一秒同来源恢复握手
