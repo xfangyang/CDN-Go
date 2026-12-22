@@ -1,0 +1,7 @@
+2026-12-21T22:29 aliyun weight switch not on: want=0wqt0dgqosq6.pulsehighspeedcdn.com/A/default total=0 rows=0" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckj9
+2026-12-21T22:29 dns provider failure: dnsprovider aliyun UpsertRecord: PRECONDITION_FAILED (WEIGHT_GROUP_DISABLED)" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@
+2026-12-21T23:21 aliyun weight switch not on: want=0wqt0dgqosq6.pulsehighspeedcdn.com/A/default total=0 rows=0" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckk6
+2026-12-21T23:21 aliyun weight switch not on: want=0wqt0dgqosq6.pulsehighspeedcdn.com/A/default total=0 rows=0" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@dckk6
+2026-12-21T23:21 dns provider failure: dnsprovider aliyun UpsertRecord: PRECONDITION_FAILED (WEIGHT_GROUP_DISABLED)" service.id=admin-service service.instance=cdn-go-admin-service-1.0.0@iZt4nii02z9tkgqhtnibclZ@
+RETRY | 26 | 2026-12-22 02:22:31 | 2026-12-22 01:52:31 | DNS_RECORD_FAILED
+2026-12-22T02:18:59Z
