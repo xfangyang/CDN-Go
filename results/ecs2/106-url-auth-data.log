@@ -1,0 +1,8 @@
+/opt/cdn-go/agent/bundles/33/runtime/policy/config.json
+--- now 2026/12/22 12:42:27
+module-load errors in ssl stage: total 72
+2026/12/22 08:38:54 [error] 232605#232605: *136221 [lua] tls_guard.lua:38: hello(): TLSDBG fw=table: 0x7863deec6d10 limit=10 enabled=true, context: ssl_client_hello_by_lua*, client: 127.0.11.2, server: 0.0.0.0:443
+2026/12/22 08:38:54 [error] 232606#232606: *136223 [lua] tls_guard.lua:38: hello(): TLSDBG fw=table: 0x7863deec6d10 limit=10 enabled=true, context: ssl_client_hello_by_lua*, client: 127.0.11.2, server: 0.0.0.0:443
+2026/12/22 08:39:32 [error] 232846#232846: *136360 [lua] tls_guard.lua:38: hello(): TLSDBG fw=table: 0x7863dab8de80 limit=10 enabled=true, context: ssl_client_hello_by_lua*, client: 127.0.11.3, server: 0.0.0.0:443
+2026/12/22 08:39:32 [error] 232846#232846: *136360 [lua] tls_guard.lua:41: hello(): TLSDBG require=false module 'ngx.ssl' not found:
+--- errors since 11:00 by first words:
