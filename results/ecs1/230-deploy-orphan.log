@@ -1,0 +1,8 @@
+2d8c14a1 M7: 升级目标有结论后结束它发给节点的任务，不再反复派发挡住新的升级（R-NODE-07）
+de553de9 M7: 用户端表格高度按内容展开，下拉内容不再截断，增加浅色模式
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
