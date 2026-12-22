@@ -279,6 +279,8 @@ func (m *PortalTaskCounts) validate(all bool) error {
 
 	// no validation rules for Failed
 
+	// no validation rules for FailedRecent
+
 	if len(errors) > 0 {
 		return PortalTaskCountsMultiError(errors)
 	}

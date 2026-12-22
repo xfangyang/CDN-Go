@@ -6554,6 +6554,8 @@ export type cdnservicev1_PortalAccountCounts = {
 
 export type cdnservicev1_PortalTaskCounts = {
   failed: string | undefined;
+  // 最近 24 小时内失败的任务数，首页提醒用；failed 仍是累计数。
+  failedRecent: string | undefined;
   pending: string | undefined;
   retry: string | undefined;
   running: string | undefined;

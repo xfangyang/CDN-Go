@@ -26,6 +26,8 @@ message PortalTaskCounts {
   uint64 running = 2;
   uint64 retry = 3;
   uint64 failed = 4;
+  // 最近 24 小时内失败的任务数，首页提醒用；failed 仍是累计数。
+  uint64 failed_recent = 5;
 }
 message AdminPortalOverview {
   MasterAccount account = 1;

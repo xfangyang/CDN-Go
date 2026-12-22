@@ -91,3 +91,11 @@ func TestOverviewScopeAndRanking(t *testing.T) {
 	require.Equal(t, "2001:db8::1", MaskRankedIP("2001:db8::1"))
 	require.EqualValues(t, 8, OverviewBandwidth(60))
 }
+
+// M8-06：后台任务失败提醒只看最近 24 小时。
+func TestOverviewRecentFailureWindow(t *testing.T) {
+	now := time.Date(2026, 12, 22, 9, 30, 0, 0, time.UTC)
+	if got, want := RecentFailureSince(now), time.Date(2026, 12, 21, 9, 30, 0, 0, time.UTC); !got.Equal(want) {
+		t.Fatalf("RecentFailureSince = %s, want %s", got, want)
+	}
+}

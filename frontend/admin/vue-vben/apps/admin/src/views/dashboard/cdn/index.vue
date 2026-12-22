@@ -48,7 +48,8 @@ const taskCounts = computed(() => {
   const raw = data.value?.tasks;
   if (!raw) return undefined;
   const num = (v: unknown) => Number(v ?? 0) || 0;
-  return { failed: num(raw.failed), retry: num(raw.retry) };
+  // 只提醒最近 24 小时内失败的任务；历史失败在后台任务页查看。
+  return { failed: num(raw.failedRecent), retry: num(raw.retry) };
 });
 
 // 需要关注：只列真实存在的问题，并给出跳转。

@@ -25176,6 +25176,9 @@ components:
                     type: string
                 failed:
                     type: string
+                failedRecent:
+                    type: string
+                    description: 最近 24 小时内失败的任务数，首页提醒用；failed 仍是累计数。
         Position:
             type: object
             properties:

@@ -217,3 +217,8 @@ func (v OverviewViewer) May(permission string) bool {
 	}
 	return v.Access.Allows(permission)
 }
+
+// RecentFailureSince is where "recently failed" background tasks start: the overview
+// only asks for attention to failures of the last 24 hours (owner, 2026-12-22).
+// 首页只提醒最近 24 小时内失败的后台任务；历史记录仍在后台任务页。
+func RecentFailureSince(now time.Time) time.Time { return now.Add(-24 * time.Hour) }

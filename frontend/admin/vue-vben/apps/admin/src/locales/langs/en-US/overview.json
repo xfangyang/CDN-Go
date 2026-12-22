@@ -26,7 +26,7 @@
   "elasticsearch": "Logs and statistics",
   "attention": "Needs attention",
   "attOffline": "{n} enabled node(s) offline",
-  "attFailedTasks": "{n} background task(s) failed",
+  "attFailedTasks": "{n} background tasks failed in the last 24 hours",
   "attRetryTasks": "{n} background task(s) retrying",
   "attCertExpiring": "{n} certificate(s) expiring or expired",
   "attCertFailed": "{n} certificate(s) failed to issue",
@@ -121,5 +121,5 @@
     "customers": "Customers"
   },
   "tasks": "Background tasks",
-  "taskState": "{failed} failed · {retry} retrying"
+  "taskState": "{failed} failed in 24h · {retry} retrying"
 }

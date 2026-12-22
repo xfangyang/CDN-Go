@@ -136,11 +136,13 @@ func (x *PortalAccountCounts) GetAdministrators() uint64 {
 }
 
 type PortalTaskCounts struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Pending       uint64                 `protobuf:"varint,1,opt,name=pending,proto3" json:"pending,omitempty"`
-	Running       uint64                 `protobuf:"varint,2,opt,name=running,proto3" json:"running,omitempty"`
-	Retry         uint64                 `protobuf:"varint,3,opt,name=retry,proto3" json:"retry,omitempty"`
-	Failed        uint64                 `protobuf:"varint,4,opt,name=failed,proto3" json:"failed,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Pending uint64                 `protobuf:"varint,1,opt,name=pending,proto3" json:"pending,omitempty"`
+	Running uint64                 `protobuf:"varint,2,opt,name=running,proto3" json:"running,omitempty"`
+	Retry   uint64                 `protobuf:"varint,3,opt,name=retry,proto3" json:"retry,omitempty"`
+	Failed  uint64                 `protobuf:"varint,4,opt,name=failed,proto3" json:"failed,omitempty"`
+	// 最近 24 小时内失败的任务数，首页提醒用；failed 仍是累计数。
+	FailedRecent  uint64 `protobuf:"varint,5,opt,name=failed_recent,json=failedRecent,proto3" json:"failed_recent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -199,6 +201,13 @@ func (x *PortalTaskCounts) GetRetry() uint64 {
 func (x *PortalTaskCounts) GetFailed() uint64 {
 	if x != nil {
 		return x.Failed
+	}
+	return 0
+}
+
+func (x *PortalTaskCounts) GetFailedRecent() uint64 {
+	if x != nil {
+		return x.FailedRecent
 	}
 	return 0
 }
@@ -515,12 +524,13 @@ const file_cdn_service_v1_portal_proto_rawDesc = "" +
 	"\x13PortalAccountCounts\x12\x1c\n" +
 	"\tcustomers\x18\x01 \x01(\x04R\tcustomers\x12+\n" +
 	"\x0eadministrators\x18\x02 \x01(\x04H\x00R\x0eadministrators\x88\x01\x01B\x11\n" +
-	"\x0f_administrators\"t\n" +
+	"\x0f_administrators\"\x99\x01\n" +
 	"\x10PortalTaskCounts\x12\x18\n" +
 	"\apending\x18\x01 \x01(\x04R\apending\x12\x18\n" +
 	"\arunning\x18\x02 \x01(\x04R\arunning\x12\x14\n" +
 	"\x05retry\x18\x03 \x01(\x04R\x05retry\x12\x16\n" +
-	"\x06failed\x18\x04 \x01(\x04R\x06failed\"\x89\x03\n" +
+	"\x06failed\x18\x04 \x01(\x04R\x06failed\x12#\n" +
+	"\rfailed_recent\x18\x05 \x01(\x04R\ffailedRecent\"\x89\x03\n" +
 	"\x13AdminPortalOverview\x127\n" +
 	"\aaccount\x18\x01 \x01(\v2\x1d.cdn.service.v1.MasterAccountR\aaccount\x12?\n" +
 	"\baccounts\x18\x02 \x01(\v2#.cdn.service.v1.PortalAccountCountsR\baccounts\x126\n" +

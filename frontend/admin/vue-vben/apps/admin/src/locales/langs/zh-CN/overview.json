@@ -26,7 +26,7 @@
   "elasticsearch": "日志与统计服务",
   "attention": "需要关注",
   "attOffline": "{n} 个已启用节点离线",
-  "attFailedTasks": "{n} 个后台任务失败",
+  "attFailedTasks": "最近 24 小时有 {n} 个后台任务失败",
   "attRetryTasks": "{n} 个后台任务正在重试",
   "attCertExpiring": "{n} 张证书即将到期或已过期",
   "attCertFailed": "{n} 张证书签发失败",
@@ -121,5 +121,5 @@
     "customers": "终端用户"
   },
   "tasks": "后台任务",
-  "taskState": "失败 {failed} · 重试 {retry}"
+  "taskState": "24 小时内失败 {failed} · 重试 {retry}"
 }

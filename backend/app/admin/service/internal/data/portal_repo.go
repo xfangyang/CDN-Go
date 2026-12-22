@@ -56,6 +56,12 @@ func (r *PortalRepo) AdminOverview(ctx context.Context, a biz.PortalAccess) (*pb
 			}
 			*target = uint64(count)
 		}
+		// 失败任务终态后不再更新，updated_at 即失败时间。
+		recent, err := r.System.client.Outbox.Query().Where(outbox.StatusEQ(outbox.StatusFAILED), outbox.UpdatedAtGTE(biz.RecentFailureSince(r.now()))).Count(ctx)
+		if err != nil {
+			return nil, err
+		}
+		result.Tasks.FailedRecent = uint64(recent)
 	}
 	if a.Allows("cdn:license:view") {
 		status, err := r.License.Status(ctx)
