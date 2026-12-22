@@ -1,0 +1,8 @@
+== port sessions, all time
+{"hits":{"total":{"value":0}},"aggregations":{"first":{"value":null},"last":{"value":null}}}
+== port forwards
+cdn_stream_default
+cdn_stream_group
+cdn_stream
+cdn_stream_listen
+END
