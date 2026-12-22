@@ -696,6 +696,9 @@ func (r *NodeUpgradeRepo) Report(ctx context.Context, nodeID uint64, q *agent.Up
 				if e = tx.UpgradeTarget.UpdateOne(t).SetHealthyAt(now).SetStatus("HEALTHY").SetReportedAt(now).Exec(ctx); e != nil {
 					return e
 				}
+				if e = rebuildAfterAgentChange(ctx, tx, nodeID, "AGENT_UPGRADED", now); e != nil {
+					return e
+				}
 				t.HealthyAt = &now
 			}
 		}
@@ -714,6 +717,12 @@ func (r *NodeUpgradeRepo) Report(ctx context.Context, nodeID uint64, q *agent.Up
 }
 
 // Artifact grants only the bound Agent component for one active target; initial install bindings remain unchanged.
+// rebuildAfterAgentChange gives the node a new configuration version. The edge scripts
+// ship inside the agent but take effect only when a configuration is applied. / R-NODE-07
+func rebuildAfterAgentChange(ctx context.Context, tx *ent.Tx, nodeID uint64, reason string, now time.Time) error {
+	return RecordConfigChangeTx(ctx, tx, "node", nodeID, reason, []uint64{nodeID}, now)
+}
+
 func (r *NodeUpgradeRepo) Artifact(ctx context.Context, nodeID uint64, name string) (*nodeartifacts.Download, error) {
 	ctx = appViewer.NewSystemViewerContext(ctx)
 	ts, e := r.Nodes.client.UpgradeTarget.Query().Where(upgradetarget.NodeIDEQ(nodeID), upgradetarget.StatusIn("QUEUED", "RUNNING")).All(ctx)

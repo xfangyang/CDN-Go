@@ -98,9 +98,15 @@ func (f *m308Fixture) healthy(t *testing.T, id uint64) *api.UpgradeStatusRequest
 	q.Stage = "HEALTHY"
 	q.Version = "1.10.0"
 	q.LocalHealthy = true
+	before := f.c.ChangeOutbox.Query().CountX(t.Context())
 	resp, e = f.r.Report(t.Context(), id, q)
 	require.NoError(t, e)
 	require.Equal(t, "WAIT", resp.Action, "health confirmation alone cannot finish the rolling plan")
+	// R-NODE-07: the upgraded node gets its configuration again, once, so the new edge scripts run.
+	require.Equal(t, before+1, f.c.ChangeOutbox.Query().CountX(t.Context()))
+	_, e = f.r.Report(t.Context(), id, q)
+	require.NoError(t, e)
+	require.Equal(t, before+1, f.c.ChangeOutbox.Query().CountX(t.Context()))
 	return q
 }
 
