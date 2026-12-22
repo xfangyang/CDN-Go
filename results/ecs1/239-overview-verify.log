@@ -1,0 +1,15 @@
+== now
+2026-12-22T08:55:06Z
+== usage minutes 08:49-08:53 by resource
+08:49 | site | 1 | 6 | 2506
+08:49 | site | 2 | 1 | 290
+08:50 | site | 1 | 30 | 14200
+08:51 | site | 1 | 28 | 13244
+== today (Asia/Shanghai day) total requests / bytes_out / peak bps
+1295 | 1698692 | 199187.866666666667
+== path /m806-check
+{"hits":{"total":{"value":60,"relation":"eq"}},"aggregations":{"site":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":1,"doc_count":60}]},"host":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":"awm.pulsescdn.com","doc_count":60}]},"user":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":2,"doc_count":60}]},"bytes":{"value":28400.0}}}
+== last 30 min top hosts
+{"hits":{"total":{"value":68,"relation":"eq"}},"aggregations":{"host":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":"awm.pulsescdn.com","doc_count":64,"bytes":{"value":29950.0}},{"key":"47.84.77.145","doc_count":3,"bytes":{"value":1237.0}},{"key":"t2.pulsescdn.com","doc_count":1,"bytes":{"value":290.0}}]}}}
+== master errors since deploy mentioning overview
+END
