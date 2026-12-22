@@ -1,0 +1,8 @@
+ns=vip7.alidns.com.
+== 0wqt0dgqosq6
+0wqt0dgqosq6.pulsehighspeedcdn.com. 60 A 47.84.77.145
+== 84a82q70l2qf
+84a82q70l2qf.pulsehighspeedcdn.com. 60 CNAME 0wqt0dgqosq6.pulsehighspeedcdn.com.
+== b0szchviv4uf
+== program's last confirmed vs wanted (ttl, ip)
+0wqt0dgqosq6.pulsehighspeedcdn.com | applied | 60 | 47.236.205.175 | want | 60 | 47.84.77.145
