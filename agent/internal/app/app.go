@@ -433,7 +433,8 @@ func (a *App) upgradeTask(ctx context.Context, store *state.Store, c *client.Cli
 		return nil
 	}
 	a.report(e)
-	if e = store.SaveResult(&pb.TaskResultRequest{Id: t.Id, LeaseRevision: t.LeaseRevision, ErrorCode: "UPGRADE_PREPARE_FAILED"}); e != nil {
+	// The master records any failed upgrade task as UPGRADE_PREPARE_FAILED; the code sent must be one the protocol accepts. / R-NODE-07
+	if e = store.SaveResult(&pb.TaskResultRequest{Id: t.Id, LeaseRevision: t.LeaseRevision, ErrorCode: "TASK_EXECUTION_FAILED"}); e != nil {
 		return e
 	}
 	return tasks.Flush(ctx, store, c)

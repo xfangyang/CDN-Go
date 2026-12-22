@@ -198,3 +198,38 @@ func TestM308JournalAndAtomicReplacementRejectEscapes(t *testing.T) {
 		t.Fatal("journal encoding failed")
 	}
 }
+
+type refusingReporter struct{ reason string }
+
+func (r refusingReporter) UpgradeStatus(context.Context, *pb.UpgradeStatusRequest) (*pb.UpgradeStatusResponse, error) {
+	return nil, client.HTTPFailure(http.StatusConflict, []byte(`{"reason":"`+r.reason+`"}`))
+}
+
+// R-NODE-07: an attempt the master no longer accepts is dropped before anything is
+// replaced, so it cannot block the next upgrade. A passing refusal is kept for retry.
+func TestM308RefusedAttemptDoesNotBlockLaterUpgrades(t *testing.T) {
+	for reason, dropped := range map[string]bool{
+		"NODE_UPGRADE_LEASE_LOST": true, "NODE_UPGRADE_VERSION_CHANGED": true, "NODE_UPGRADE_OFFLINE": false,
+	} {
+		t.Run(reason, func(t *testing.T) {
+			root := t.TempDir()
+			cfg := config.Config{Root: root, MainIP: "192.0.2.8", MasterURL: "http://localhost:1", OpenRestyBinary: "/TEST-ONLY/openresty"}
+			must(t, state.PrivateDirectory(directory(cfg)))
+			digest := strings.Repeat("a", 64)
+			p := agentupgrade.Payload{BatchID: 1, TargetID: 2, Source: "1.9.0", Version: "1.10.0", Minimum: "1.9.0", ManifestSHA256: digest, Name: "TEST-ONLY-agent", SHA256: digest, Size: 1}
+			must(t, save(cfg, Journal{Schema: 1, Payload: p, NodeID: 7, TaskID: 3, Revision: 1, ConfigPath: filepath.Join(root, "config"), Binary: filepath.Join(root, "bin/cdn-agent"), SourceSHA256: digest, Phase: "PREPARED"}))
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+			c := &client.Client{NodeID: 7, Credential: []byte(strings.Repeat("T", 32)), Now: time.Now}
+			e := (&Runner{Config: cfg, Client: c, Reporter: refusingReporter{reason}, Runtime: &testRuntime{}, Interval: time.Millisecond, Report: func(e error) { t.Log(e) }}).Run(ctx)
+			stored, loadErr := load(cfg)
+			must(t, loadErr)
+			if dropped && (e != nil || stored.Phase != "DONE") {
+				t.Fatal(e, stored.Phase)
+			}
+			if !dropped && (e == nil || stored.Phase != "PREPARED") {
+				t.Fatal(e, stored.Phase)
+			}
+		})
+	}
+}

@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"syscall"
 	"time"
@@ -42,6 +43,13 @@ func (r *Runner) request(ctx context.Context, j Journal, stage string) (*pb.Upgr
 	defer cancel()
 	return r.Reporter.UpgradeStatus(ctx, &pb.UpgradeStatusRequest{TargetId: j.Payload.TargetID, TaskId: j.TaskID, LeaseRevision: j.Revision, Stage: stage, Version: v, LocalHealthy: stage == "HEALTHY"})
 }
+
+// refusedForGood tells a refusal that no retry will change from one that may pass later.
+func refusedForGood(err error) bool {
+	var f *client.Failure
+	return errors.As(err, &f) && slices.Contains([]string{"NODE_UPGRADE_LEASE_LOST", "NODE_UPGRADE_VERSION_CHANGED", "NODE_UPGRADE_NOT_FOUND"}, f.Code)
+}
+
 func (r *Runner) wait(ctx context.Context) error {
 	t := time.NewTimer(r.Interval)
 	defer t.Stop()
@@ -109,6 +117,13 @@ func (r *Runner) Run(ctx context.Context) (err error) {
 	}
 	if j.Phase == "PREPARED" {
 		response, e := r.request(ctx, *j, "STARTED")
+		if refusedForGood(e) {
+			// Nothing has been replaced yet. An attempt the master will never accept is
+			// dropped; left in place it would refuse every later upgrade. / R-NODE-07
+			r.report(e)
+			j.Phase = "DONE"
+			return save(r.Config, *j)
+		}
 		if e != nil {
 			return e
 		}
