@@ -26,6 +26,7 @@ const changePassword = ref(false);
 const busy = ref(false);
 const error = ref('');
 const [LoginForm, loginForm] = useVbenForm({
+  commonConfig: { labelWidth: 170 },
   showDefaultActions: false,
   schema: [
     {
@@ -182,21 +183,27 @@ onMounted(captcha);
           data-testid="captcha-error"
         />
         <LoginForm />
-        <a-button
-          :loading="captchaLoading"
-          data-testid="captcha-refresh"
-          @click="captcha"
-        >
-          {{ $t('seller.refreshCaptcha') }}
+        <!-- 验证码单独成行：放在按钮里会被按钮高度裁到卡片外。 -->
+        <div class="mb-4 flex flex-wrap items-center justify-center gap-3">
           <img
             v-if="image"
+            class="border-border h-14 max-w-full cursor-pointer rounded border"
             :src="image"
             :alt="$t('seller.captcha')"
             data-testid="seller-captcha"
+            @click="captcha"
           />
-        </a-button>
+          <a-button
+            :loading="captchaLoading"
+            data-testid="captcha-refresh"
+            @click="captcha"
+          >
+            {{ $t('seller.refreshCaptcha') }}
+          </a-button>
+        </div>
       </template>
       <a-button
+        block
         type="primary"
         :loading="busy"
         :disabled="!ticket && (!captchaId || captchaLoading)"

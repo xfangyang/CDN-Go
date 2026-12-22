@@ -127,6 +127,7 @@ async function submit() {
           v-for="item in ['login', 'register', 'reset']"
           :key="item"
           :data-testid="`store-mode-${item}`"
+          :type="mode === item ? 'primary' : 'default'"
           @click="change(item)"
         >
           {{ $t(`store.${item}`) }}
