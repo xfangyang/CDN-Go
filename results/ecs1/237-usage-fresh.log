@@ -1,0 +1,35 @@
+== now
+2026-12-22T08:09:40Z
+== tables
+cdn_active_ban
+cdn_cache_quota_usage
+cdn_coupon_usage
+cdn_monitor_bandwidth
+cdn_order
+cdn_package_usage_adjustment
+cdn_package_usage_dirty
+cdn_package_usage_quota
+cdn_usage_minute
+cdn_usage_package_minute
+cdn_user_package
+cdn_user_package_term
+sys_api_audit_logs
+sys_data_access_audit_logs
+sys_login_audit_logs
+sys_operation_audit_logs
+sys_permission_audit_logs
+== usage minute: rows, first, last
+147 | 2026-12-16 14:04:00+00 | 2026-12-22 06:39:00+00
+== usage last 10
+2026-12-22 06:39:00+00 | site | 2 | 4 | 1599
+2026-12-22 06:02:00+00 | site | 2 | 7 | 3039
+2026-12-22 05:45:00+00 | site | 2 | 9 | 4302
+2026-12-22 05:23:00+00 | site | 2 | 6 | 2754
+2026-12-22 05:13:00+00 | site | 2 | 7 | 3372
+2026-12-22 05:00:00+00 | site | 2 | 8 | 3662
+2026-12-22 04:52:00+00 | site | 2 | 12 | 5418
+2026-12-22 04:51:00+00 | site | 2 | 3 | 1314
+2026-12-22 04:42:00+00 | site | 2 | 5 | 2121
+2026-12-22 04:41:00+00 | site | 2 | 2 | 748
+== access logs since 06:40Z by site_id (empty = no site matched)
+{"hits":{"total":{"value":44,"relation":"eq"}},"aggregations":{"site":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":0,"doc_count":44}]},"status":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":404,"doc_count":40},{"key":400,"doc_count":4}]}}}
