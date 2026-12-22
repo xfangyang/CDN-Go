@@ -17,7 +17,7 @@ test('M1-08 safe deep links, permission navigation, same-origin sessions and 401
   await page.goto('/seller/licenses');
   await expect(page.getByTestId('seller-access-denied')).toBeVisible();
   const sellerToken = await page.evaluate(
-    () => sessionStorage.getItem('cdn-license:seller:session:v1') || '',
+    () => localStorage.getItem('cdn-license:seller:session:v1') || '',
   );
   const sellerHeader = { Authorization: `Bearer ${sellerToken}` };
   expect(!!sellerToken).toBe(true);
@@ -30,7 +30,7 @@ test('M1-08 safe deep links, permission navigation, same-origin sessions and 401
   await expect(page).toHaveURL(/\/account\/login\?redirect=/);
   expect(
     await page.evaluate(
-      () => !!sessionStorage.getItem('cdn-license:seller:session:v1'),
+      () => !!localStorage.getItem('cdn-license:seller:session:v1'),
     ),
   ).toBe(true);
   expect(new URL(page.url()).searchParams.get('redirect')).toBe(
@@ -59,13 +59,13 @@ test('M1-08 safe deep links, permission navigation, same-origin sessions and 401
   const bothPresent = () =>
     page.evaluate(
       () =>
-        !!sessionStorage.getItem('cdn-license:seller:session:v1') &&
-        !!sessionStorage.getItem('cdn-license:store:session:v1'),
+        !!localStorage.getItem('cdn-license:seller:session:v1') &&
+        !!localStorage.getItem('cdn-license:store:session:v1'),
     );
   expect(
     await page.evaluate(() => ({
-      seller: !!sessionStorage.getItem('cdn-license:seller:session:v1'),
-      store: !!sessionStorage.getItem('cdn-license:store:session:v1'),
+      seller: !!localStorage.getItem('cdn-license:seller:session:v1'),
+      store: !!localStorage.getItem('cdn-license:store:session:v1'),
     })),
   ).toEqual({ seller: true, store: true });
   for (const [path, headers] of [
@@ -152,8 +152,8 @@ test('M1-08 safe deep links, permission navigation, same-origin sessions and 401
   expect(
     await page.evaluate(
       () =>
-        !sessionStorage.getItem('cdn-license:store:session:v1') &&
-        !!sessionStorage.getItem('cdn-license:seller:session:v1'),
+        !localStorage.getItem('cdn-license:store:session:v1') &&
+        !!localStorage.getItem('cdn-license:seller:session:v1'),
     ),
   ).toBe(true);
   await signInStore(/\/account\/licenses$/, 'store-licenses');
@@ -167,8 +167,8 @@ test('M1-08 safe deep links, permission navigation, same-origin sessions and 401
   await expect(page.getByTestId('seller-login')).toBeVisible();
   expect(
     await page.evaluate(() => ({
-      seller: !!sessionStorage.getItem('cdn-license:seller:session:v1'),
-      store: !!sessionStorage.getItem('cdn-license:store:session:v1'),
+      seller: !!localStorage.getItem('cdn-license:seller:session:v1'),
+      store: !!localStorage.getItem('cdn-license:store:session:v1'),
     })),
   ).toEqual({ seller: false, store: true });
   await page.goto('/account/security');

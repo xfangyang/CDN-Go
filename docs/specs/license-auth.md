@@ -12,7 +12,7 @@ API 在迁移检查、数据密钥和签名私钥加载后，以事务及咨询�
 
 密码沿用 `pkg/password` 的默认复杂度（至少 8 位、四类中至少三类），不能保留初始密码；bcrypt 接受的密码上限为 72 字节。密码和 TOTP 登录失败按 IP/账号累计，五次失败锁定十五分钟；生成图形验证码按来源 IP 每分钟最多三十次。Redis 错误关闭，不降级跳过验证。
 
-正式 JWT 使用独立随机会话密钥、HS256、issuer `cdn-license`、唯一 audience `cdn-license:seller`，subject 为 bigint 十进制字符串，会话一小时。每次请求同时核对 Redis 会话和数据库账号 revision、SELLER 类别、enabled、已改密及 TOTP 已设置。退出删除对应会话；修改账号状态/角色推进 revision，旧会话失效。主控令牌、商店身份及初始化票据均不能作为销售方正式身份。前端销售方会话独立存储；退出或 401 清理销售方身份及其查询缓存。
+正式 JWT 使用独立随机会话密钥、HS256、issuer `cdn-license`、唯一 audience `cdn-license:seller`，subject 为 bigint 十进制字符串，会话一小时。每次请求同时核对 Redis 会话和数据库账号 revision、SELLER 类别、enabled、已改密及 TOTP 已设置。退出删除对应会话；修改账号状态/角色推进 revision，旧会话失效。主控令牌、商店身份及初始化票据均不能作为销售方正式身份。前端销售方会话独立存储在 localStorage（2026-12-22 所有者要求：关闭标签页或应用后，会话有效期内不重新登录）；退出或 401 清理销售方身份及其查询缓存，且只删本页持有的那份令牌。
 
 ## HTTP 与权限
 

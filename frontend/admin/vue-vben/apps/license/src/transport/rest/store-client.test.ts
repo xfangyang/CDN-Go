@@ -9,7 +9,7 @@ import { storeTransport } from './store-client';
 
 describe('m1-05 independent store transport and exact decimal presentation', () => {
   beforeEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     setActivePinia(createPinia());
   });
   afterEach(() => vi.unstubAllGlobals());

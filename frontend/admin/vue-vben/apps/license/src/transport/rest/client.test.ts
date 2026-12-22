@@ -7,7 +7,7 @@ import { sellerTransport } from './client';
 
 describe('m1-04 independent seller transport', () => {
   beforeEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     setActivePinia(createPinia());
   });
   afterEach(() => vi.unstubAllGlobals());

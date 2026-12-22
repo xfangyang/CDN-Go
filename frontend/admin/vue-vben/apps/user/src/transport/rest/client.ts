@@ -1,5 +1,7 @@
 import type { ClientTransport } from '@cdn/api/user';
 
+import { withTabLock } from '@vben/utils';
+
 import { useUserAuth } from '#/stores/auth';
 
 let refreshPending: null | Promise<string> = null;
@@ -14,13 +16,16 @@ export async function refreshUserToken(): Promise<string> {
   const store = useUserAuth();
   const version = store.sessionVersion;
   refreshPending = (async () => {
-    const response = await fetch('/api/user/v1/refresh-token', {
-      method: 'POST',
-      credentials: 'include',
-      cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ grant_type: 'refresh_token' }),
-    });
+    // 刷新令牌用一次就作废，多个标签页轮流续期。
+    const response = await withTabLock('cdn-refresh:user', () =>
+      fetch('/api/user/v1/refresh-token', {
+        method: 'POST',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ grant_type: 'refresh_token' }),
+      }),
+    );
     const data = await response.json();
     if (!response.ok || !data.access_token) {
       if (store.sessionVersion === version) store.clear();

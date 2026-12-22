@@ -19,7 +19,7 @@ test('M1-04 viewer can read but cannot create or change licenses', async ({
   await expect(page.getByTestId('seller-customers')).toBeVisible();
   await expect(page.getByTestId('seller-create')).toHaveCount(0);
   const token = await page.evaluate(() =>
-    sessionStorage.getItem('cdn-license:seller:session:v1'),
+    localStorage.getItem('cdn-license:seller:session:v1'),
   );
   const response = await page.request.post('/license/admin/v1/licenses', {
     data: { data: { customerId: '1', templateId: '1' } },

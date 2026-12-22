@@ -13,7 +13,7 @@ export async function confirmAction(page: Page, title: RegExp) {
 }
 export async function storeHeaders(page: Page) {
   return page.evaluate(() => ({
-    Authorization: `Bearer ${sessionStorage.getItem('cdn-license:store:session:v1')}`,
+    Authorization: `Bearer ${localStorage.getItem('cdn-license:store:session:v1')}`,
   }));
 }
 export async function loginStore(page: Page, email: string) {

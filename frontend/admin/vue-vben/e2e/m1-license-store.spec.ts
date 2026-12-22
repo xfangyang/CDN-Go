@@ -52,7 +52,7 @@ async function order(page: Page) {
 }
 async function header(page: Page) {
   return page.evaluate(() => ({
-    Authorization: `Bearer ${sessionStorage.getItem('cdn-license:store:session:v1')}`,
+    Authorization: `Bearer ${localStorage.getItem('cdn-license:store:session:v1')}`,
   }));
 }
 

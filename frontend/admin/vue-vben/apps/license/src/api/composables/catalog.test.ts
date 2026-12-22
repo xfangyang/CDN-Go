@@ -14,7 +14,7 @@ describe('m1-08 §14.1 real public catalog transport', () => {
     vi.stubGlobal('fetch', vi.fn());
   });
   afterEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     vi.unstubAllGlobals();
   });
   it('uses the generated public endpoint with neither session and keeps only public fields', async () => {

@@ -13,7 +13,7 @@ import {
 
 describe('m1-07 release transport and install command', () => {
   beforeEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     setActivePinia(createPinia());
     vi.stubGlobal('fetch', vi.fn());
   });

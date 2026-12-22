@@ -5,6 +5,7 @@ import { ref } from 'vue';
 import { DEFAULT_HOME_PATH, LOGIN_PATH } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
+import { withTabLock } from '@vben/utils';
 
 import { notification } from 'ant-design-vue';
 import { defineStore } from 'pinia';
@@ -294,7 +295,10 @@ export const useAuthStore = defineStore('auth', () => {
    */
   async function refreshToken(): Promise<string> {
     try {
-      const resp = await refreshTokenMutation.execute(undefined);
+      // 刷新令牌用一次就作废，多个标签页轮流续期。
+      const resp = await withTabLock('cdn-refresh:admin', () =>
+        refreshTokenMutation.execute(undefined),
+      );
 
       const newAccessToken = (resp as any).access_token;
 
