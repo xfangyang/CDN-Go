@@ -163,7 +163,7 @@
     "frontend/admin/vue-vben/packages/@core/ui-kit/popup-ui/package.json": "606ef879f9a38e63920ed8b483774d8e1932aeb35e719e7fb5ffb2b5cce64f12",
     "frontend/admin/vue-vben/packages/@core/ui-kit/shadcn-ui/package.json": "c0cb401f7d1888c96659ecba31854426f44885e9431857108a9838d20f429c6d",
     "frontend/admin/vue-vben/packages/@core/ui-kit/tabs-ui/package.json": "7c0a23ac0ac93be774d2e40527a9bd6bf933c0eb8f5e1ae81c709ab99a985cf5",
-    "frontend/admin/vue-vben/packages/cdn-api/package.json": "36f3292ab8cf1900f1de3f419bdb540fe9eb4cffa676338fa9b1a75f0316e87e",
+    "frontend/admin/vue-vben/packages/cdn-api/package.json": "72842101b002c621a7ebbce808eb4a54fe6c4d80a562700787e00b5d04428474",
     "frontend/admin/vue-vben/packages/constants/package.json": "a9e4cbe206743dadd469c9aa2020d5fc73aa7d9efc98d002e795011bdca1ca1e",
     "frontend/admin/vue-vben/packages/effects/access/package.json": "e02e07b7a776edb08be008f660a93c9dc59c713f9c56e6b4feccd02ee71af84d",
     "frontend/admin/vue-vben/packages/effects/common-ui/package.json": "14bf6b5da657b8af928534a86569f716ad2c4da75248b21ef0e75ede5390000b",
