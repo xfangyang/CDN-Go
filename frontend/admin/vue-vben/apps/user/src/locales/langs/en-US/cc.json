@@ -11,6 +11,7 @@
   "editFilter": "Edit filter",
   "limitHint": "Up to {rules} rules in total, {perGroup} per group",
   "countHint": "Limit {limit}",
+  "perGroupHint": "Up to {perGroup} rules per group",
   "name": "Name",
   "scope": "Scope",
   "conditions": "Conditions",

@@ -384,12 +384,15 @@ const groupColumns = [
           <Button type="primary" @click="editGroup()">
             {{ $t('cc.createGroup') }}
           </Button>
+          <!-- 系统级规则组没有总数上限，只限制单组条数。 -->
           <span class="text-gray-500">
             {{
-              $t('cc.limitHint', {
-                rules: limits.rules,
-                perGroup: limits.groupRules,
-              })
+              props.admin
+                ? $t('cc.perGroupHint', { perGroup: limits.groupRules })
+                : $t('cc.limitHint', {
+                    rules: limits.rules,
+                    perGroup: limits.groupRules,
+                  })
             }}
           </span>
         </Space>
@@ -449,7 +452,7 @@ const groupColumns = [
           <Button type="primary" @click="editMatcher()">
             {{ $t('cc.createMatcher') }}
           </Button>
-          <span class="text-gray-500">{{
+          <span v-if="!props.admin" class="text-gray-500">{{
             $t('cc.countHint', { limit: limits.matchers })
           }}</span>
         </Space>
@@ -505,7 +508,7 @@ const groupColumns = [
           <Button type="primary" @click="editFilter()">
             {{ $t('cc.createFilter') }}
           </Button>
-          <span class="text-gray-500">{{
+          <span v-if="!props.admin" class="text-gray-500">{{
             $t('cc.countHint', { limit: limits.filters })
           }}</span>
         </Space>

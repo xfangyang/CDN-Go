@@ -11,6 +11,7 @@
   "editFilter": "编辑过滤器",
   "limitHint": "规则总数上限 {rules}，单个规则组最多 {perGroup} 条",
   "countHint": "数量上限 {limit}",
+  "perGroupHint": "单个规则组最多 {perGroup} 条",
   "name": "名称",
   "scope": "范围",
   "conditions": "条件",

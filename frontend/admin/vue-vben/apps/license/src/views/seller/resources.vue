@@ -305,6 +305,7 @@ async function edit(row?: Record<string, unknown>) {
     return;
   }
   form.setState({ schema: schema.value });
+  drawer.setState({ title: $t(row ? 'seller.edit' : 'seller.create') });
   drawer.open();
   await form.resetForm();
   let defaults: Record<string, unknown> = {
