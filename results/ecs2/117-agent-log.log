@@ -1,0 +1,26 @@
+service: active since Tue 2026-12-22 13:29:15 CST restarts 7
+--- upgrade related
+      1 14:01:29  2026/12/22 14:01:29 Agent operation failed: ***
+      1 14:02:08  2026/12/22 14:02:08 Agent operation failed: ***
+      1 14:02:29  2026/12/22 14:02:29 Agent operation failed: ***
+      1 14:03:08  2026/12/22 14:03:08 Agent operation failed: ***
+      1 14:03:29  2026/12/22 14:03:29 Agent operation failed: ***
+      1 14:04:08  2026/12/22 14:04:08 Agent operation failed: ***
+      1 14:04:29  2026/12/22 14:04:29 Agent operation failed: ***
+      1 14:05:08  2026/12/22 14:05:08 Agent operation failed: ***
+      1 14:05:29  2026/12/22 14:05:29 Agent operation failed: ***
+      1 14:06:08  2026/12/22 14:06:08 Agent operation failed: ***
+      1 14:06:29  2026/12/22 14:06:29 Agent operation failed: ***
+      1 14:07:29  2026/12/22 14:07:29 Agent operation failed: ***
+      1 14:08:30  2026/12/22 14:08:30 Agent operation failed: ***
+      1 14:09:30  2026/12/22 14:09:30 Agent operation failed: ***
+--- errors
+      2 2026/12/22 13:44:18 Agent operation failed: Post "https://172.31.192.1:***": dial tcp 172.31.192.1:18443: connect: connection refused
+      1 2026/12/22 14:09:30 Agent operation failed: AGENT_RESULT_INVALID
+      1 2026/12/22 14:09:30 Agent operation failed: ***
+      1 2026/12/22 14:08:34 Agent operation failed: Get "http://127.0.0.1:80/": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+      1 2026/12/22 14:08:30 Agent operation failed: AGENT_RESULT_INVALID
+      1 2026/12/22 14:08:30 Agent operation failed: ***
+--- state files
+14:09 state
+14:09 upgrades
