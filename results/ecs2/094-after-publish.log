@@ -1,0 +1,9 @@
+bundles: 30 29 28 
+ngx.ssl preload lines in live init.lua: 2
+TLSDBG lines in live tls_guard.lua: 0
+agent: active edge: active
+https status: 503
+26
+	no file './ngx.so'
+	no file '/usr/local/lib/lua/5.1/ngx.so'
+	no file '/usr/local/lib/lua/5.1/loadall.so', context: ssl_client_hello_by_lua*, client: 127.0.11.3, server: 0.0.0.0:443
