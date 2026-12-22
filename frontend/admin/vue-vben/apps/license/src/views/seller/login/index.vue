@@ -4,13 +4,12 @@ import type { VbenFormSchema } from '#/adapter/form';
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
-
 import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { sellerApi, useSellerAuth } from '#/api';
 import TotpQr from '#/components/totp-qr.vue';
+import AuthFrame from '#/components/ui/auth-frame.vue';
 import { $t } from '#/locales';
 import { afterLoginPath } from '#/router/navigation';
 
@@ -27,7 +26,7 @@ const changePassword = ref(false);
 const busy = ref(false);
 const error = ref('');
 const [LoginForm, loginForm] = useVbenForm({
-  commonConfig: { labelWidth: 170 },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
@@ -78,6 +77,7 @@ function verificationSchema(mustChange: boolean): VbenFormSchema[] {
   return fields;
 }
 const [VerifyForm, verifyForm] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: verificationSchema(false),
 });
@@ -146,12 +146,9 @@ async function submit() {
 onMounted(captcha);
 </script>
 <template>
-  <Page auto-content-height>
-    <a-card
-      class="mx-auto mt-12 max-w-lg"
-      :title="$t('seller.login')"
-      data-testid="seller-login"
-    >
+  <AuthFrame :title="$t('seller.brand')" :note="$t('portal.sellerNote')">
+    <div data-testid="seller-login">
+      <h2 class="lc-serif lc-form-title">{{ $t('seller.login') }}</h2>
       <a-alert
         v-if="error"
         type="error"
@@ -181,20 +178,22 @@ onMounted(captcha);
           v-if="captchaFailed"
           type="error"
           :message="$t('seller.failed')"
+          class="mb-4"
           data-testid="captcha-error"
         />
         <LoginForm />
         <!-- 验证码单独成行：放在按钮里会被按钮高度裁到卡片外。 -->
-        <div class="mb-4 flex flex-wrap items-center justify-center gap-3">
+        <div class="mb-6 flex flex-wrap items-center gap-3">
           <img
             v-if="image"
-            class="border-border h-14 max-w-full cursor-pointer rounded border"
+            class="border-border h-14 max-w-full cursor-pointer rounded border bg-white"
             :src="image"
             :alt="$t('seller.captcha')"
             data-testid="seller-captcha"
             @click="captcha"
           />
           <a-button
+            type="link"
             :loading="captchaLoading"
             data-testid="captcha-refresh"
             @click="captcha"
@@ -205,6 +204,7 @@ onMounted(captcha);
       </template>
       <a-button
         block
+        size="large"
         type="primary"
         :loading="busy"
         :disabled="!ticket && (!captchaId || captchaLoading)"
@@ -213,6 +213,12 @@ onMounted(captcha);
       >
         {{ $t(ticket ? 'seller.verify' : 'seller.login') }}
       </a-button>
-    </a-card>
-  </Page>
+    </div>
+  </AuthFrame>
 </template>
+<style scoped>
+.lc-form-title {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+</style>

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { Page } from '@vben/common-ui';
-
 import { usePublicSite } from '#/api';
 import { $t } from '#/locales';
 
@@ -8,8 +6,9 @@ const site = usePublicSite();
 </script>
 
 <template>
-  <Page auto-content-height :title="$t('portal.installGuide')">
-    <a-card data-testid="install-guide">
+  <main class="lc-doc">
+    <h1>{{ $t('portal.installGuide') }}</h1>
+    <article class="lc-sheet" data-testid="install-guide">
       <a-alert
         type="info"
         show-icon
@@ -38,26 +37,48 @@ const site = usePublicSite();
         :description="$t('portal.guideEmpty')"
         data-testid="guide-empty"
       />
-      <p v-else class="whitespace-pre-wrap" data-testid="store-install-guide">
+      <p
+        v-else
+        class="lc-prose whitespace-pre-wrap"
+        data-testid="store-install-guide"
+      >
         {{ site.data.value.installationGuide }}
       </p>
-      <a-descriptions :column="1" bordered class="my-6">
-        <a-descriptions-item :label="$t('portal.requirements')">
-          {{ $t('portal.requirementsDetail') }}
-        </a-descriptions-item>
-        <a-descriptions-item :label="$t('portal.downloadAccess')">
-          {{ $t('portal.downloadAccessDetail') }}
-        </a-descriptions-item>
-        <a-descriptions-item :label="$t('portal.verifyDownload')">
-          {{ $t('portal.verifyDownloadDetail') }}
-        </a-descriptions-item>
-      </a-descriptions>
-      <a-space wrap>
-        <RouterLink to="/account/downloads" data-testid="guide-downloads">
-          {{ $t('store.downloads') }}
-        </RouterLink>
-        <RouterLink to="/account/orders">{{ $t('store.orders') }}</RouterLink>
-      </a-space>
-    </a-card>
-  </Page>
+      <dl class="lc-facts mt-6">
+        <template
+          v-for="item in ['requirements', 'downloadAccess', 'verifyDownload']"
+          :key="item"
+        >
+          <dt>{{ $t(`portal.${item}`) }}</dt>
+          <dd>{{ $t(`portal.${item}Detail`) }}</dd>
+        </template>
+      </dl>
+    </article>
+    <div class="lc-doc-links">
+      <RouterLink to="/account/downloads" data-testid="guide-downloads">
+        {{ $t('store.downloads') }}
+      </RouterLink>
+      <RouterLink to="/account/orders">{{ $t('store.orders') }}</RouterLink>
+    </div>
+  </main>
 </template>
+<style scoped>
+.lc-doc {
+  max-width: 820px;
+  padding: 28px 20px 56px;
+  margin: 0 auto;
+}
+
+.lc-doc h1 {
+  margin: 0 0 18px;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.lc-doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 20px;
+}
+</style>

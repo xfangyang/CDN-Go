@@ -22,6 +22,7 @@ import {
   uploadRelease,
   useSellerAuth,
 } from '#/api';
+import PageHeader from '#/components/ui/page-header.vue';
 import { $t } from '#/locales';
 
 import { actionColumn, columnWidth } from './columns';
@@ -85,7 +86,7 @@ const [Grid, grid] = useVbenVxeGrid({
         minWidth: columnWidth(field),
         ...(field === 'publishedAt' ? { formatter: 'formatDateTime' } : {}),
       })),
-      { ...actionColumn(110), field: 'actions' },
+      { ...actionColumn(150), field: 'actions' },
     ],
     proxyConfig: {
       ajax: {
@@ -218,21 +219,21 @@ async function copy() {
 </script>
 <template>
   <Page auto-content-height>
-    <a-card
-      :title="$t(seller ? 'release.manage' : 'release.downloads')"
-      data-testid="release-page"
-    >
-      <a-alert
-        type="warning"
-        :message="$t('release.trialWarning')"
-        class="mb-4"
-      />
-      <a-card
-        v-if="seller && sellerIdentity.can('cdn:license_release:upload')"
-        :title="$t('release.upload')"
-        class="mb-4"
+    <div data-testid="release-page">
+      <PageHeader
+        :title="$t(seller ? 'release.manage' : 'release.downloads')"
+        :note="$t('release.trialWarning')"
       >
-        <a-alert type="info" :message="$t('release.uploadHelp')" class="mb-4" />
+        <a-button data-testid="release-refresh" @click="grid.reload()">
+          {{ $t('seller.refresh') }}
+        </a-button>
+      </PageHeader>
+      <section
+        v-if="seller && sellerIdentity.can('cdn:license_release:upload')"
+        class="lc-sheet mb-4"
+      >
+        <h2 class="lc-sheet-title">{{ $t('release.upload') }}</h2>
+        <p class="lc-sheet-note">{{ $t('release.uploadHelp') }}</p>
         <ManifestForm />
         <a-upload
           class="mb-4 block"
@@ -254,46 +255,42 @@ async function copy() {
         >
           {{ $t('release.upload') }}
         </a-button>
-      </a-card>
-      <a-button
-        class="mb-4"
-        data-testid="release-refresh"
-        @click="grid.reload()"
-      >
-        {{ $t('seller.refresh') }}
-      </a-button>
-      <a-spin v-if="loading" data-testid="release-loading" />
-      <a-alert
-        v-if="failed"
-        type="error"
-        :message="$t('seller.failed')"
-        data-testid="release-error"
-      >
-        <template #action>
-          <a-button @click="grid.reload()">
-            {{ $t('seller.retry') }}
-          </a-button>
-        </template>
-      </a-alert>
-      <Grid>
-        <template #empty>
-          <a-empty
-            v-if="empty && !failed && !loading"
-            :description="$t('seller.empty')"
-            data-testid="release-empty"
-          />
-        </template>
-        <template #actions="{ row }">
-          <a-button
-            size="small"
-            :data-testid="`release-details-${row.id}`"
-            @click="detail(row)"
-          >
-            {{ $t('release.details') }}
-          </a-button>
-        </template>
-      </Grid>
-    </a-card>
+      </section>
+      <div class="lc-sheet">
+        <a-spin v-if="loading" data-testid="release-loading" />
+        <a-alert
+          v-if="failed"
+          type="error"
+          :message="$t('seller.failed')"
+          data-testid="release-error"
+        >
+          <template #action>
+            <a-button @click="grid.reload()">
+              {{ $t('seller.retry') }}
+            </a-button>
+          </template>
+        </a-alert>
+        <Grid>
+          <template #empty>
+            <a-empty
+              v-if="empty && !failed && !loading"
+              :description="$t('seller.empty')"
+              data-testid="release-empty"
+            />
+          </template>
+          <template #actions="{ row }">
+            <a-button
+              class="lc-row-action"
+              size="small"
+              :data-testid="`release-details-${row.id}`"
+              @click="detail(row)"
+            >
+              {{ $t('release.details') }}
+            </a-button>
+          </template>
+        </Grid>
+      </div>
+    </div>
     <Drawer>
       <template v-if="selected">
         <a-descriptions :column="1" bordered>

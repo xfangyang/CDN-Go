@@ -115,5 +115,12 @@
   "kind_RENEWAL": "续费",
   "smtpTls_SSL": "SSL/TLS",
   "smtpTls_START_TLS": "STARTTLS",
-  "smtpTls_NONE": "不加密"
+  "smtpTls_NONE": "不加密",
+  "note_licenses": "你名下的授权。绑定、换机和续费都在这里。",
+  "note_orders": "订单付款后提交交易哈希，审核通过即可领取激活码。",
+  "howTitle": "购买流程",
+  "how1": "选择套餐和收款钱包，创建订单。",
+  "how2": "按订单里的精确金额向收款地址转账。",
+  "how3": "在订单中提交 64 位交易哈希，等待人工审核。",
+  "how4": "审核通过后领取一次性激活码，在主控上使用。"
 }

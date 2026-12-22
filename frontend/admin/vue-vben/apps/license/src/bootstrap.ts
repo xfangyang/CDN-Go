@@ -14,6 +14,8 @@ import { sellerQueryClient } from './plugins/vue-query';
 import { registerGlobComp } from './registerGlobComp';
 import { router } from './router';
 
+import './styles/license.css';
+
 export async function bootstrap(namespace: string) {
   const app = createApp(App);
   registerGlobComp(app);

@@ -9,6 +9,7 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { storeApi, useStoreAuth } from '#/api';
 import TotpQr from '#/components/totp-qr.vue';
+import PageHeader from '#/components/ui/page-header.vue';
 import { $t } from '#/locales';
 
 const auth = useStoreAuth();
@@ -76,8 +77,9 @@ async function save(enabled: boolean) {
 </script>
 <template>
   <Page auto-content-height>
-    <a-card :title="$t('store.security')" data-testid="store-security">
-      <div class="max-w-lg">
+    <div data-testid="store-security">
+      <PageHeader :title="$t('store.security')" :note="$t('store.totpInfo')" />
+      <div class="lc-sheet max-w-xl">
         <a-alert
           v-if="error"
           type="error"
@@ -85,7 +87,6 @@ async function save(enabled: boolean) {
           data-testid="security-error"
           class="mb-4"
         />
-        <a-alert type="info" :message="$t('store.totpInfo')" class="mb-4" />
         <a-spin v-if="busy" :spinning="true" data-testid="security-loading" />
         <a-button
           v-if="!auth.profile?.totpEnabled && !uri"
@@ -119,6 +120,6 @@ async function save(enabled: boolean) {
           </a-button>
         </a-popconfirm>
       </div>
-    </a-card>
+    </div>
   </Page>
 </template>

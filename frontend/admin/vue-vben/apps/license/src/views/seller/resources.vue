@@ -18,9 +18,12 @@ import {
   sellerApi,
   useSellerAuth,
 } from '#/api';
+import PageHeader from '#/components/ui/page-header.vue';
+import StatusChip from '#/components/ui/status-chip.vue';
+import ValidityTrack from '#/components/ui/validity-track.vue';
 import { $t } from '#/locales';
 
-import { actionColumn, columnWidth } from '../columns';
+import { actionColumn, columnWidth, type GridColumn } from '../columns';
 import { formatCell, formatIds } from './format';
 
 const props = defineProps<{ resource: string }>();
@@ -152,8 +155,8 @@ const columns: Record<string, string[]> = {
     'revision',
   ],
 };
-function dataColumns(value: string) {
-  return (columns[value] || []).map((field) => {
+function dataColumns(value: string): GridColumn[] {
+  return (columns[value] || []).flatMap((field): GridColumn | GridColumn[] => {
     const column = {
       field,
       title: $t(`seller.${field}`),
@@ -171,11 +174,27 @@ function dataColumns(value: string) {
           formatIds(cellValue, idNames.value),
       };
     }
-    return {
+    const text = {
       ...column,
       formatter: ({ cellValue }: { cellValue: unknown }) =>
         formatCell(field, cellValue),
     };
+    if (field === 'status' || field === 'result') {
+      const chip = { ...text, slots: { default: field } };
+      // 授权列表在状态后面加有效期进度。 / The term sits next to the status.
+      return value === 'licenses'
+        ? [
+            chip,
+            {
+              field: 'validity',
+              title: $t('seller.validity'),
+              minWidth: 200,
+              slots: { default: 'validity' },
+            },
+          ]
+        : chip;
+    }
+    return text;
   });
 }
 function gridColumns(value: string) {
@@ -183,7 +202,7 @@ function gridColumns(value: string) {
   const operations: Record<string, number> = {
     accounts: 100,
     customers: 100,
-    licenses: 380,
+    licenses: 330,
     'payment-wallets': 100,
     roles: 100,
     'store-packages': 100,
@@ -211,6 +230,7 @@ function searchLabel(value: string) {
 }
 const [Grid, grid] = useVbenVxeGrid({
   formOptions: {
+    showCollapseButton: false,
     schema: [
       {
         fieldName: ['change-logs', 'check-events', 'licenses'].includes(
@@ -308,7 +328,7 @@ const schema = computed<VbenFormSchema[]>(() =>
     .map((field) => fieldSchema(field)),
 );
 const [Form, form] = useVbenForm({
-  commonConfig: { labelWidth: 140 },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: schema.value,
 });
@@ -398,7 +418,7 @@ function actionSchema(name: string): VbenFormSchema[] {
   return fields;
 }
 const [ActionForm, actionForm] = useVbenForm({
-  commonConfig: { labelWidth: 140 },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: actionSchema(''),
 });
@@ -475,34 +495,12 @@ onMounted(() => form.setState({ schema: schema.value }));
 </script>
 <template>
   <Page auto-content-height>
-    <a-card :title="$t(`seller.${mode}`)" :data-testid="`seller-${mode}`">
-      <a-space class="mb-4" wrap>
-        <a-button
-          v-if="
-            (writable && store.can(`cdn:license_${module}:create`)) ||
-            (['roles', 'accounts'].includes(mode) &&
-              store.can('cdn:license_permission:manage'))
-          "
-          type="primary"
-          data-testid="seller-create"
-          @click="edit()"
-        >
-          {{ $t('seller.create') }}
-        </a-button>
-        <a-button data-testid="seller-refresh" @click="grid.reload()">
-          {{ $t('seller.refresh') }}
-        </a-button>
+    <div :data-testid="`seller-${mode}`">
+      <PageHeader
+        :title="$t(`seller.${mode}`)"
+        :note="$t(`seller.note_${resource}`)"
+      >
         <template v-if="resource === 'permissions'">
-          <a-button
-            v-for="tab in ['permissions', 'roles', 'accounts']"
-            :key="tab"
-            :data-testid="`seller-tab-${tab}`"
-            :type="mode === tab ? 'primary' : 'default'"
-            :ghost="mode === tab"
-            @click="switchMode(tab)"
-          >
-            {{ $t(`seller.${tab}`) }}
-          </a-button>
           <a-button
             v-if="store.can('cdn:license_permission:manage')"
             @click="sync('apis')"
@@ -516,66 +514,115 @@ onMounted(() => form.setState({ schema: schema.value }));
             {{ $t('seller.syncMenus') }}
           </a-button>
         </template>
-      </a-space>
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="$t('seller.failed')"
-        data-testid="seller-error"
-      >
-        <template #action>
-          <a-button @click="grid.reload()">
-            {{ $t('seller.retry') }}
-          </a-button>
-        </template>
-      </a-alert>
-      <Grid data-testid="seller-grid">
-        <template #empty>
-          <a-empty
-            v-if="empty && !error"
-            :description="$t('seller.empty')"
-            data-testid="seller-empty"
-          />
-        </template>
-        <template #actions="{ row }">
+        <a-button data-testid="seller-refresh" @click="grid.reload()">
+          {{ $t('seller.refresh') }}
+        </a-button>
+        <a-button
+          v-if="
+            (writable && store.can(`cdn:license_${module}:create`)) ||
+            (['roles', 'accounts'].includes(mode) &&
+              store.can('cdn:license_permission:manage'))
+          "
+          type="primary"
+          data-testid="seller-create"
+          @click="edit()"
+        >
+          {{ $t('seller.create') }}
+        </a-button>
+      </PageHeader>
+      <div class="lc-sheet">
+        <div v-if="resource === 'permissions'" class="lc-toolbar">
           <a-button
-            size="small"
-            v-if="
-              ([
-                'customers',
-                'templates',
-                'payment-wallets',
-                'store-packages',
-              ].includes(mode) &&
-                store.can(`cdn:license_${module}:update`)) ||
-              (['roles', 'accounts'].includes(mode) &&
-                store.can('cdn:license_permission:manage'))
-            "
-            @click="edit(row)"
+            v-for="tab in ['permissions', 'roles', 'accounts']"
+            :key="tab"
+            :data-testid="`seller-tab-${tab}`"
+            :type="mode === tab ? 'primary' : 'default'"
+            :ghost="mode === tab"
+            @click="switchMode(tab)"
           >
-            {{ $t('seller.edit') }}
+            {{ $t(`seller.${tab}`) }}
           </a-button>
-          <a-popconfirm
-            v-for="name in mode === 'licenses' ? actions(row) : []"
-            :key="name"
-            :title="$t('seller.actionWarning')"
-            :ok-text="$t('seller.confirm')"
-            :cancel-text="$t('seller.cancel')"
-            @confirm="openAction(name, row)"
-          >
-            <a-button
-              class="mx-0.5"
-              size="small"
-              :danger="name === 'revoke'"
-              :data-testid="`license-${name}`"
-              :data-license-id="row.id"
-            >
-              {{ $t(`seller.${name}`) }}
+        </div>
+        <a-alert
+          v-if="error"
+          type="error"
+          :message="$t('seller.failed')"
+          data-testid="seller-error"
+        >
+          <template #action>
+            <a-button @click="grid.reload()">
+              {{ $t('seller.retry') }}
             </a-button>
-          </a-popconfirm>
-        </template>
-      </Grid>
-    </a-card>
+          </template>
+        </a-alert>
+        <Grid data-testid="seller-grid">
+          <template #empty>
+            <a-empty
+              v-if="empty && !error"
+              :description="$t('seller.empty')"
+              data-testid="seller-empty"
+            />
+          </template>
+          <template #status="{ row }">
+            <StatusChip
+              :value="String(row.status)"
+              :label="formatCell('status', row.status)"
+            />
+          </template>
+          <template #result="{ row }">
+            <StatusChip
+              :value="String(row.result)"
+              :label="formatCell('result', row.result)"
+            />
+          </template>
+          <template #validity="{ row }">
+            <ValidityTrack
+              :from="row.validFrom"
+              :to="row.expiresAt"
+              :status="row.status"
+            />
+          </template>
+          <template #actions="{ row }">
+            <a-button
+              class="lc-row-action"
+              size="small"
+              v-if="
+                ([
+                  'customers',
+                  'templates',
+                  'payment-wallets',
+                  'store-packages',
+                ].includes(mode) &&
+                  store.can(`cdn:license_${module}:update`)) ||
+                (['roles', 'accounts'].includes(mode) &&
+                  store.can('cdn:license_permission:manage'))
+              "
+              @click="edit(row)"
+            >
+              {{ $t('seller.edit') }}
+            </a-button>
+            <a-popconfirm
+              v-for="name in mode === 'licenses' ? actions(row) : []"
+              :key="name"
+              :title="$t('seller.actionWarning')"
+              :ok-text="$t('seller.confirm')"
+              :cancel-text="$t('seller.cancel')"
+              @confirm="openAction(name, row)"
+            >
+              <a-button
+                class="lc-row-action"
+                size="small"
+                :danger="name === 'revoke'"
+                :data-testid="`license-${name}`"
+                :data-license-id="row.id"
+              >
+                {{ $t(`seller.${name}`) }}
+              </a-button>
+            </a-popconfirm>
+          </template>
+        </Grid>
+      </div>
+    </div>
     <Drawer>
       <Form />
     </Drawer>

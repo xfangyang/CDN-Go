@@ -24,7 +24,7 @@ setupVbenVxeTable({
     });
     ui.setConfig({
       grid: {
-        minHeight: 260,
+        minHeight: 180,
         formConfig: { enabled: false },
         proxyConfig: {
           autoLoad: true,

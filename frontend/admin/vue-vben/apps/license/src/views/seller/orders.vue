@@ -10,6 +10,8 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { PaginationQuery, sellerApi, useSellerAuth } from '#/api';
+import PageHeader from '#/components/ui/page-header.vue';
+import StatusChip from '#/components/ui/status-chip.vue';
 import { $t } from '#/locales';
 
 import { actionColumn, columnWidth } from '../columns';
@@ -32,6 +34,7 @@ const fields = [
 ];
 const [Grid, grid] = useVbenVxeGrid({
   formOptions: {
+    showCollapseButton: false,
     schema: [
       {
         fieldName: 'customerId',
@@ -63,6 +66,7 @@ const [Grid, grid] = useVbenVxeGrid({
           ? 'formatDateTime'
           : ({ cellValue }: { cellValue: unknown }) =>
               formatCell(field, cellValue),
+        ...(field === 'status' ? { slots: { default: 'status' } } : {}),
       })),
       actionColumn(120),
     ],
@@ -94,7 +98,7 @@ const [Grid, grid] = useVbenVxeGrid({
   },
 });
 const [Form, form] = useVbenForm({
-  commonConfig: { labelWidth: 140 },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     { fieldName: 'approve', component: 'Switch', label: $t('store.approve') },
@@ -159,60 +163,70 @@ async function review(row: StoreOrder) {
 </script>
 <template>
   <Page auto-content-height>
-    <a-card :title="$t('seller.orders')" data-testid="seller-orders">
-      <a-button
-        class="mb-4"
-        data-testid="seller-refresh"
-        @click="grid.reload()"
-      >
-        {{ $t('seller.refresh') }}
-      </a-button>
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="$t('seller.failed')"
-        data-testid="seller-error"
-      >
-        <template #action>
-          <a-button @click="grid.reload()">
-            {{ $t('seller.retry') }}
-          </a-button>
-        </template>
-      </a-alert>
-      <Grid>
-        <template #empty>
-          <a-empty
-            v-if="empty && !error"
-            :description="$t('seller.empty')"
-            data-testid="seller-empty"
-          />
-        </template>
-        <template #actions="{ row }">
-          <a-popconfirm
-            :ok-text="$t('seller.confirm')"
-            :cancel-text="$t('seller.cancel')"
-            v-if="
-              row.status === 'PENDING_REVIEW' &&
-              auth.can('cdn:license_order:review')
-            "
-            :title="$t('store.reviewWarning')"
-            @confirm="review(row)"
-          >
-            <a-button size="small" :data-testid="`review-order-${row.id}`">
-              {{ $t('store.review') }}
+    <div data-testid="seller-orders">
+      <PageHeader :title="$t('seller.orders')" :note="$t('seller.note_orders')">
+        <a-button data-testid="seller-refresh" @click="grid.reload()">
+          {{ $t('seller.refresh') }}
+        </a-button>
+      </PageHeader>
+      <div class="lc-sheet">
+        <a-alert
+          v-if="error"
+          type="error"
+          :message="$t('seller.failed')"
+          data-testid="seller-error"
+        >
+          <template #action>
+            <a-button @click="grid.reload()">
+              {{ $t('seller.retry') }}
             </a-button>
-          </a-popconfirm>
-        </template>
-      </Grid>
-    </a-card>
+          </template>
+        </a-alert>
+        <Grid>
+          <template #empty>
+            <a-empty
+              v-if="empty && !error"
+              :description="$t('seller.empty')"
+              data-testid="seller-empty"
+            />
+          </template>
+          <template #status="{ row }">
+            <StatusChip
+              :value="row.status"
+              :label="formatCell('status', row.status)"
+            />
+          </template>
+          <template #actions="{ row }">
+            <a-popconfirm
+              :ok-text="$t('seller.confirm')"
+              :cancel-text="$t('seller.cancel')"
+              v-if="
+                row.status === 'PENDING_REVIEW' &&
+                auth.can('cdn:license_order:review')
+              "
+              :title="$t('store.reviewWarning')"
+              @confirm="review(row)"
+            >
+              <a-button
+                class="lc-row-action"
+                size="small"
+                :data-testid="`review-order-${row.id}`"
+              >
+                {{ $t('store.review') }}
+              </a-button>
+            </a-popconfirm>
+          </template>
+        </Grid>
+      </div>
+    </div>
     <Drawer>
       <a-alert
         type="warning"
         :message="$t('store.reviewWarning')"
         class="mb-4"
       />
-      <a-descriptions :column="1" bordered class="mb-4 break-all">
-        <a-descriptions-item
+      <dl class="lc-facts">
+        <template
           v-for="field in [
             'number',
             'customerId',
@@ -227,11 +241,13 @@ async function review(row: StoreOrder) {
             'transactionHash',
           ]"
           :key="field"
-          :label="$t(`store.${field}`)"
         >
-          {{ formatCell(field, selected?.[field as keyof StoreOrder]) }}
-        </a-descriptions-item>
-      </a-descriptions>
+          <dt>{{ $t(`store.${field}`) }}</dt>
+          <dd>
+            {{ formatCell(field, selected?.[field as keyof StoreOrder]) }}
+          </dd>
+        </template>
+      </dl>
       <Form />
     </Drawer>
   </Page>

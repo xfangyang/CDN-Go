@@ -4,12 +4,11 @@ import type { VbenFormSchema } from '#/adapter/form';
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
-
 import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { storeApi, useStoreAuth } from '#/api';
+import AuthFrame from '#/components/ui/auth-frame.vue';
 import { $t } from '#/locales';
 import { afterLoginPath } from '#/router/navigation';
 
@@ -40,6 +39,7 @@ function schema(): VbenFormSchema[] {
   }));
 }
 const [Form, form] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: schema(),
 });
@@ -116,23 +116,22 @@ async function submit() {
 }
 </script>
 <template>
-  <Page auto-content-height>
-    <a-card
-      class="mx-auto mt-12 max-w-lg"
-      :title="$t(`store.${mode}`)"
-      data-testid="store-login"
-    >
-      <a-space class="mb-4">
-        <a-button
+  <AuthFrame :title="$t('portal.title')" :note="$t('portal.storeNote')">
+    <div data-testid="store-login">
+      <div class="lc-modes">
+        <button
           v-for="item in ['login', 'register', 'reset']"
           :key="item"
+          type="button"
+          class="lc-serif"
+          :class="[{ 'is-current': mode === item }]"
           :data-testid="`store-mode-${item}`"
-          :type="mode === item ? 'primary' : 'default'"
+          :aria-pressed="mode === item"
           @click="change(item)"
         >
           {{ $t(`store.${item}`) }}
-        </a-button>
-      </a-space>
+        </button>
+      </div>
       <a-alert
         v-if="error"
         type="error"
@@ -153,9 +152,11 @@ async function submit() {
         class="mb-4"
       />
       <Form />
-      <a-space>
+      <div class="lc-actions">
         <a-button
           v-if="mode !== 'login'"
+          size="large"
+          block
           :loading="busy"
           data-testid="store-send-code"
           @click="code"
@@ -164,16 +165,51 @@ async function submit() {
         </a-button>
         <a-button
           type="primary"
+          size="large"
+          block
           :loading="busy"
           data-testid="store-submit"
           @click="submit"
         >
           {{ $t('seller.confirm') }}
         </a-button>
-        <RouterLink to="/">
-          {{ $t('portal.home') }}
-        </RouterLink>
-      </a-space>
-    </a-card>
-  </Page>
+      </div>
+      <p class="lc-back">
+        <RouterLink to="/">{{ $t('portal.home') }}</RouterLink>
+      </p>
+    </div>
+  </AuthFrame>
 </template>
+<style scoped>
+.lc-modes {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--lc-rule);
+}
+
+.lc-modes button {
+  padding: 0 0 10px;
+  font-size: 17px;
+  color: var(--lc-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.lc-modes button.is-current {
+  color: var(--lc-text);
+  border-bottom-color: var(--lc-engrave);
+}
+
+.lc-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.lc-back {
+  margin: 20px 0 0;
+  text-align: center;
+}
+</style>

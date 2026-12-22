@@ -10,6 +10,8 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { PaginationQuery, sellerApi, useSellerAuth } from '#/api';
+import PageHeader from '#/components/ui/page-header.vue';
+import StatusChip from '#/components/ui/status-chip.vue';
 import { $t } from '#/locales';
 
 import { columnWidth } from '../columns';
@@ -49,8 +51,11 @@ const [Form, form] = useVbenForm({
   // 标签放在控件上方，长标签不再挤成三行。 / Long labels sit above the control.
   layout: 'vertical',
   showDefaultActions: false,
+  // 商店内容占整行，SMTP 各项两两并排。 / Text spans the row, SMTP pairs up.
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 gap-x-4',
   schema: names.map((field) => ({
     fieldName: field,
+    formItemClass: field.startsWith('smtp') ? '' : 'md:col-span-2',
     component: componentFor(field),
     label: $t(`store.${field}`),
     rules: field === 'title' ? 'required' : undefined,
@@ -100,6 +105,7 @@ const [Grid, grid] = useVbenVxeGrid({
         ? 'formatDateTime'
         : ({ cellValue }: { cellValue: unknown }) =>
             formatCell(field, cellValue),
+      ...(field === 'status' ? { slots: { default: 'status' } } : {}),
     })),
     proxyConfig: {
       ajax: {
@@ -182,32 +188,11 @@ onMounted(load);
 </script>
 <template>
   <Page auto-content-height>
-    <a-card
-      :title="$t('seller.store-settings')"
-      data-testid="seller-store-settings"
-    >
-      <a-spin v-if="busy" :spinning="true" data-testid="settings-loading" />
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="$t('seller.failed')"
-        data-testid="settings-error"
+    <div data-testid="seller-store-settings">
+      <PageHeader
+        :title="$t('seller.store-settings')"
+        :note="$t('seller.note_store-settings')"
       >
-        <template #action>
-          <a-button @click="load">
-            {{ $t('seller.retry') }}
-          </a-button>
-        </template>
-      </a-alert>
-      <div class="max-w-3xl">
-        <a-alert
-          :message="
-            $t(passwordSet ? 'store.passwordStored' : 'store.passwordMissing')
-          "
-          type="info"
-          class="mb-4"
-        />
-        <Form v-show="!busy && !error" />
         <a-button
           v-if="auth.can('cdn:license_store_setting:update')"
           :loading="busy"
@@ -218,42 +203,96 @@ onMounted(load);
         >
           {{ $t('seller.save') }}
         </a-button>
-        <a-divider />
-        <TestForm />
-        <a-button
-          v-if="auth.can('cdn:license_store_setting:update')"
-          :loading="busy"
-          data-testid="smtp-test-send"
-          @click="testMail"
-        >
-          {{ $t('store.testMail') }}
-        </a-button>
-      </div>
-      <a-divider> {{ $t('store.mailDeliveries') }} </a-divider>
-      <a-button class="mb-4" data-testid="mail-refresh" @click="grid.reload()">
-        {{ $t('seller.refresh') }}
-      </a-button>
+      </PageHeader>
+      <a-spin v-if="busy" :spinning="true" data-testid="settings-loading" />
       <a-alert
-        v-if="mailError"
+        v-if="error"
         type="error"
+        class="mb-4"
         :message="$t('seller.failed')"
-        data-testid="mail-error"
+        data-testid="settings-error"
       >
         <template #action>
-          <a-button @click="grid.reload()">
+          <a-button @click="load">
             {{ $t('seller.retry') }}
           </a-button>
         </template>
       </a-alert>
-      <Grid>
-        <template #empty>
-          <a-empty
-            v-if="mailEmpty && !mailError"
-            :description="$t('seller.empty')"
-            data-testid="mail-empty"
-          />
-        </template>
-      </Grid>
-    </a-card>
+      <div class="lc-settings">
+        <section class="lc-sheet">
+          <p class="lc-sheet-note">
+            {{
+              $t(passwordSet ? 'store.passwordStored' : 'store.passwordMissing')
+            }}
+          </p>
+          <Form v-show="!busy && !error" />
+        </section>
+        <section class="lc-sheet">
+          <h2 class="lc-sheet-title">{{ $t('store.testMail') }}</h2>
+          <TestForm />
+          <a-button
+            v-if="auth.can('cdn:license_store_setting:update')"
+            :loading="busy"
+            data-testid="smtp-test-send"
+            @click="testMail"
+          >
+            {{ $t('store.testMail') }}
+          </a-button>
+        </section>
+      </div>
+      <section class="lc-sheet mt-4">
+        <div class="lc-toolbar justify-between">
+          <h2 class="lc-sheet-title">{{ $t('store.mailDeliveries') }}</h2>
+          <a-button data-testid="mail-refresh" @click="grid.reload()">
+            {{ $t('seller.refresh') }}
+          </a-button>
+        </div>
+        <a-alert
+          v-if="mailError"
+          type="error"
+          :message="$t('seller.failed')"
+          data-testid="mail-error"
+        >
+          <template #action>
+            <a-button @click="grid.reload()">
+              {{ $t('seller.retry') }}
+            </a-button>
+          </template>
+        </a-alert>
+        <Grid>
+          <template #status="{ row }">
+            <StatusChip
+              :value="row.status"
+              :label="formatCell('status', row.status)"
+            />
+          </template>
+          <template #empty>
+            <a-empty
+              v-if="mailEmpty && !mailError"
+              :description="$t('seller.empty')"
+              data-testid="mail-empty"
+            />
+          </template>
+        </Grid>
+      </section>
+    </div>
   </Page>
 </template>
+<style scoped>
+.lc-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lc-settings .lc-sheet {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  html .lc-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

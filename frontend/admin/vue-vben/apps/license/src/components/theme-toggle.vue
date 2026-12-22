@@ -10,7 +10,7 @@ function toggle() {
 }
 </script>
 <template>
-  <a-button data-testid="toggle-theme" @click="toggle">
+  <a-button type="text" data-testid="toggle-theme" @click="toggle">
     {{ $t(isDark ? 'portal.lightMode' : 'portal.darkMode') }}
   </a-button>
 </template>

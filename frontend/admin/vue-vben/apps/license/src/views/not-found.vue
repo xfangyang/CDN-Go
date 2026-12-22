@@ -5,7 +5,10 @@ import { $t } from '#/locales';
 </script>
 
 <template>
-  <Page auto-content-height :title="$t('portal.notFound')">
-    <a-empty :description="$t('portal.notFound')" />
+  <Page auto-content-height>
+    <div class="lc-sheet">
+      <h1 class="lc-serif text-xl">{{ $t('portal.notFound') }}</h1>
+      <RouterLink to="/">{{ $t('portal.home') }}</RouterLink>
+    </div>
   </Page>
 </template>

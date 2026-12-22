@@ -1,0 +1,272 @@
+/*
+ * 授权中心的视觉规范：后台与客户中心为浅色蓝（“晴空”），官网与登录侧栏为深空蓝。
+ * The licence centre look: a light blue console, and a deep-space public site.
+ */
+html:root {
+  --lc-blue: #1664ff;
+  --lc-blue-hover: #3d7dff;
+  --lc-cyan: #12c2ff;
+  --lc-violet: #5b6cff;
+  --lc-bg: #f4f7fd;
+  --lc-panel: #fff;
+  --lc-wash: #eef3fd;
+  --lc-line: #e3ebfa;
+  --lc-text: #0a1a3a;
+  --lc-muted: #5f7092;
+  --lc-ok: #0b8a60;
+  --lc-warn: #a8660a;
+  --lc-bad: #d13438;
+  --lc-shadow: 0 10px 30px -22px rgb(22 70 170 / 45%);
+
+  /* 深空配色：官网与登录页左侧，两种主题下一致 / deep space, same in both themes */
+  --lc-space: #050915;
+  --lc-space-text: #eaf0ff;
+  --lc-space-muted: #93a0c4;
+  --lc-space-line: rgb(122 156 255 / 18%);
+  --lc-sans:
+    -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI',
+    'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif;
+  --lc-mono:
+    ui-monospace, 'SF Mono', menlo, consolas, 'Noto Sans Mono CJK SC', monospace;
+
+  /* 组件库变量 / variables used by the component library */
+  --font-family: var(--lc-sans);
+  --primary: 220 100% 54% !important;
+  --primary-foreground: 0 0% 100%;
+  --background: 0 0% 100%;
+  --background-deep: 220 69% 97%;
+  --card: 0 0% 100%;
+  --popover: 0 0% 100%;
+  --foreground: 220 70% 13%;
+  --card-foreground: 220 70% 13%;
+  --popover-foreground: 220 70% 13%;
+  --muted-foreground: 220 21% 47%;
+  --border: 219 68% 93%;
+  --input: 219 50% 88%;
+  --accent: 220 70% 96%;
+  --accent-hover: 220 70% 94%;
+  --accent-foreground: 220 70% 13%;
+  --heavy: 219 45% 84%;
+  --ring: 220 100% 54%;
+}
+
+/* 后台深色模式，以及官网这类固定深色的区域 / dark console, and the public site */
+html.dark,
+html .lc-space {
+  --lc-blue: #4a83ff;
+  --lc-blue-hover: #6d9cff;
+  --lc-cyan: #2ee6ff;
+  --lc-violet: #7a5cff;
+  --lc-bg: #060a17;
+  --lc-panel: #0d1530;
+  --lc-wash: #131e40;
+  --lc-line: rgb(122 156 255 / 16%);
+  --lc-text: #e8eeff;
+  --lc-muted: #8f9cc2;
+  --lc-ok: #2fd6a0;
+  --lc-warn: #ffb648;
+  --lc-bad: #ff7b88;
+  --lc-shadow: none;
+  --primary: 221 100% 64% !important;
+  --primary-foreground: 0 0% 100%;
+  --background: 224 57% 12%;
+  --background-deep: 228 59% 6%;
+  --card: 224 57% 12%;
+  --popover: 224 52% 15%;
+  --foreground: 224 100% 95%;
+  --card-foreground: 224 100% 95%;
+  --popover-foreground: 224 100% 95%;
+  --muted-foreground: 224 30% 66%;
+  --border: 224 40% 22%;
+  --input: 224 40% 26%;
+  --accent: 224 50% 16%;
+  --accent-hover: 224 50% 20%;
+  --accent-foreground: 224 100% 95%;
+  --heavy: 224 35% 32%;
+  --ring: 221 100% 64%;
+}
+
+/* 官网页面整页都是深色，包括滚动条与回弹区域 / the whole document, scrollbar included */
+html:has(.lc-public) {
+  /* 滚动条滑块取自边框色 / the scrollbar thumb uses the border colour */
+  --border: 224 40% 22%;
+}
+
+html:has(.lc-public),
+html:has(.lc-public) body {
+  color-scheme: dark;
+  background: var(--lc-space);
+}
+
+html .lc-space {
+  --lc-bg: var(--lc-space);
+
+  color: var(--lc-text);
+  color-scheme: dark;
+  background: var(--lc-bg);
+}
+
+body {
+  font-family: var(--lc-sans);
+  color: var(--lc-text);
+  background: var(--lc-bg);
+}
+
+a {
+  color: var(--lc-blue);
+}
+
+a:hover {
+  color: var(--lc-blue-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lc-blue);
+  outline-offset: 2px;
+}
+
+.lc-strong {
+  font-weight: 700;
+}
+
+.lc-mono {
+  font-family: var(--lc-mono);
+  font-size: 0.92em;
+}
+
+/* 面板：列表、表单所在的卡片 / the card holding a list or a form */
+.lc-sheet {
+  padding: 20px;
+  background: var(--lc-panel);
+  border: 1px solid var(--lc-line);
+  border-radius: 14px;
+  box-shadow: var(--lc-shadow);
+}
+
+.lc-sheet + .lc-sheet {
+  margin-top: 16px;
+}
+
+.lc-sheet-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.lc-sheet-note {
+  max-width: 68ch;
+  margin: 0 0 16px;
+  color: var(--lc-muted);
+}
+
+.lc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* 表格 / tables */
+.vben-vxe-grid.bg-card {
+  background: transparent;
+}
+
+.vben-vxe-grid .vxe-grid.p-2 {
+  padding: 0;
+}
+
+/* 本应用的表格不用工具条，空工具条只会占出一截空白 / no grid here has a toolbar */
+.vben-vxe-grid .vxe-grid--toolbar-wrapper {
+  display: none;
+}
+
+/* 查询区紧贴表格 / the search row sits close to its table */
+.vxe-grid--form-wrapper > div.rounded {
+  padding: 0 0 2px;
+}
+
+.vxe-grid--form-wrapper .pb-6 {
+  padding-bottom: 10px;
+}
+
+/* 查询区与表格之间不要灰条 / no grey band under the search row */
+.vxe-grid .bg-background-deep.h-2 {
+  display: none;
+}
+
+.vben-vxe-grid .vxe-table--header .vxe-header--column {
+  font-weight: 600;
+  color: var(--lc-muted);
+  background: var(--lc-wash);
+}
+
+.vben-vxe-grid .vxe-table--render-default .vxe-body--column,
+.vben-vxe-grid .vxe-table--render-default .vxe-header--column {
+  height: 46px;
+}
+
+.vben-vxe-grid .vxe-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.vben-vxe-grid .vxe-pager {
+  padding-top: 10px;
+}
+
+/* 表格随内容长高，外层不需要自己的滚动条（差一像素就会冒出一条）。
+   The grid grows with its rows; its wrapper must not scroll by a stray pixel. */
+.vben-vxe-grid .vxe-grid--layout-body-content-wrapper {
+  overflow-y: hidden;
+}
+
+/* 行内操作用文字按钮 / row actions read as links */
+.lc-row-action.ant-btn {
+  padding: 0 7px;
+  color: var(--lc-blue);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.lc-row-action.ant-btn:hover {
+  background: var(--lc-wash);
+}
+
+.lc-row-action.ant-btn-dangerous {
+  color: var(--lc-bad);
+}
+
+/* 抽屉里的只读明细 / read-only details inside drawers */
+.lc-facts {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) 1fr;
+  gap: 10px 16px;
+}
+
+/* 零权重：页面上的间距类可以覆盖它。 / Zero specificity so spacing utilities win. */
+:where(.lc-facts) {
+  margin: 0 0 20px;
+}
+
+.lc-facts dt {
+  color: var(--lc-muted);
+}
+
+.lc-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 说明性长文 / long reading text */
+.lc-prose {
+  max-width: 70ch;
+  line-height: 1.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

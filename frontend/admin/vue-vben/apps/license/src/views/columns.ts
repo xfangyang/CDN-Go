@@ -1,4 +1,8 @@
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import { $t } from '#/locales';
+
+export type GridColumn = NonNullable<VxeGridProps['columns']>[number];
 
 // 各字段的最小列宽；没列出的用默认值。 / Minimum column widths by field.
 const widths: Record<string, number> = {
@@ -43,12 +47,15 @@ export function columnWidth(field: string) {
   return widths[field] ?? 140;
 }
 
-/** 操作列固定在右侧，横向滚动时不会跑出屏幕。 / Actions stay on screen. */
+/**
+ * 操作列固定在右侧，横向滚动时不会跑出屏幕。手机上固定列会盖住整张表，所以不固定。
+ * Actions stay on screen, except on phones where a fixed column covers the table.
+ */
 export function actionColumn(width: number) {
   return {
     field: 'operations',
     title: $t('seller.actions'),
-    fixed: 'right' as const,
+    fixed: window.innerWidth < 760 ? undefined : ('right' as const),
     width,
     slots: { default: 'actions' },
   };

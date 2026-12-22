@@ -19,15 +19,17 @@ function retry() {
 </script>
 <template>
   <Page auto-content-height>
-    <a-alert
-      type="error"
-      show-icon
-      :message="$t('portal.sessionError')"
-      data-testid="session-error"
-    >
-      <template #action>
-        <a-button @click="retry">{{ $t('portal.retry') }}</a-button>
-      </template>
-    </a-alert>
+    <div class="lc-sheet">
+      <a-alert
+        type="error"
+        show-icon
+        :message="$t('portal.sessionError')"
+        data-testid="session-error"
+      >
+        <template #action>
+          <a-button @click="retry">{{ $t('portal.retry') }}</a-button>
+        </template>
+      </a-alert>
+    </div>
   </Page>
 </template>

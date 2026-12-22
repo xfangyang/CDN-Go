@@ -19,9 +19,12 @@ import {
   proofStoreOrder,
   storeApi,
 } from '#/api';
+import PageHeader from '#/components/ui/page-header.vue';
+import StatusChip from '#/components/ui/status-chip.vue';
+import ValidityTrack from '#/components/ui/validity-track.vue';
 import { $t } from '#/locales';
 
-import { actionColumn, columnWidth } from '../columns';
+import { actionColumn, columnWidth, type GridColumn } from '../columns';
 import { formatCell } from '../seller/format';
 import BindingDrawer from './binding-drawer.vue';
 
@@ -74,16 +77,32 @@ const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
     pagerConfig: { pageSize: 10 },
     columns: [
-      ...fields.map((field) => ({
-        field,
-        title: $t(`store.${field}`),
-        minWidth: columnWidth(field),
-        formatter:
-          field.endsWith('At') || field === 'validFrom'
-            ? 'formatDateTime'
-            : ({ cellValue }: { cellValue: unknown }) =>
-                formatCell(field, cellValue),
-      })),
+      ...fields.flatMap((field): GridColumn | GridColumn[] => {
+        const column = {
+          field,
+          title: $t(`store.${field}`),
+          minWidth: columnWidth(field),
+          formatter:
+            field.endsWith('At') || field === 'validFrom'
+              ? 'formatDateTime'
+              : ({ cellValue }: { cellValue: unknown }) =>
+                  formatCell(field, cellValue),
+        };
+        if (field !== 'status') return column;
+        const chip = { ...column, slots: { default: 'status' } };
+        // 授权列表在状态后面加有效期进度。 / The term sits next to the status.
+        return props.resource === 'licenses'
+          ? [
+              chip,
+              {
+                field: 'validity',
+                title: $t('seller.validity'),
+                minWidth: 200,
+                slots: { default: 'validity' },
+              },
+            ]
+          : chip;
+      }),
       actionColumn(props.resource === 'orders' ? 100 : 200),
     ],
     proxyConfig: {
@@ -198,73 +217,92 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
 </script>
 <template>
   <Page auto-content-height>
-    <a-card :title="$t(`store.${resource}`)" :data-testid="`store-${resource}`">
-      <a-space class="mb-4">
-        <RouterLink to="/account/purchase">
-          {{ $t('store.purchase') }}
-        </RouterLink>
+    <div :data-testid="`store-${resource}`">
+      <PageHeader
+        :title="$t(`store.${resource}`)"
+        :note="$t(`store.note_${resource}`)"
+      >
         <a-button data-testid="store-refresh" @click="grid.reload()">
           {{ $t('seller.refresh') }}
         </a-button>
-      </a-space>
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="$t('seller.failed')"
-        data-testid="store-list-error"
-      >
-        <template #action>
-          <a-button @click="grid.reload()">
-            {{ $t('seller.retry') }}
-          </a-button>
-        </template>
-      </a-alert>
-      <Grid>
-        <template #empty>
-          <a-empty
-            v-if="empty && !error"
-            :description="$t('seller.empty')"
-            data-testid="store-list-empty"
-          />
-        </template>
-        <template #actions="{ row }">
-          <a-button
-            v-if="resource === 'licenses'"
-            class="mx-0.5"
-            size="small"
-            :data-testid="`store-binding-${row.id}`"
-            @click="bindingManagement?.open(row.id)"
-          >
-            {{ $t('store.binding.title') }}
-          </a-button>
-          <a-button
-            v-if="resource === 'orders'"
-            size="small"
-            :data-testid="`store-order-${row.id}`"
-            @click="detail(row.id)"
-          >
-            {{ $t('store.details') }}
-          </a-button>
-          <a-button
-            v-else-if="row.status !== 'LICENSE_STATUS_REVOKED'"
-            class="mx-0.5"
-            size="small"
-            @click="
-              router.push({
-                path: '/account/purchase',
-                query: { license: row.id },
-              })
-            "
-          >
-            {{ $t('store.renew') }}
-          </a-button>
-        </template>
-      </Grid>
-    </a-card>
+        <RouterLink to="/account/purchase">
+          <a-button type="primary">{{ $t('store.purchase') }}</a-button>
+        </RouterLink>
+      </PageHeader>
+      <div class="lc-sheet">
+        <a-alert
+          v-if="error"
+          type="error"
+          :message="$t('seller.failed')"
+          data-testid="store-list-error"
+        >
+          <template #action>
+            <a-button @click="grid.reload()">
+              {{ $t('seller.retry') }}
+            </a-button>
+          </template>
+        </a-alert>
+        <Grid>
+          <template #empty>
+            <a-empty
+              v-if="empty && !error"
+              :description="$t('seller.empty')"
+              data-testid="store-list-empty"
+            />
+          </template>
+          <template #status="{ row }">
+            <StatusChip
+              :value="row.status"
+              :label="formatCell('status', row.status)"
+            />
+          </template>
+          <template #validity="{ row }">
+            <ValidityTrack
+              :from="row.validFrom"
+              :to="row.expiresAt"
+              :status="row.status"
+            />
+          </template>
+          <template #actions="{ row }">
+            <a-button
+              v-if="resource === 'licenses'"
+              class="lc-row-action"
+              size="small"
+              :data-testid="`store-binding-${row.id}`"
+              @click="bindingManagement?.open(row.id)"
+            >
+              {{ $t('store.binding.title') }}
+            </a-button>
+            <a-button
+              v-if="resource === 'orders'"
+              class="lc-row-action"
+              size="small"
+              :data-testid="`store-order-${row.id}`"
+              @click="detail(row.id)"
+            >
+              {{ $t('store.details') }}
+            </a-button>
+            <a-button
+              v-else-if="row.status !== 'LICENSE_STATUS_REVOKED'"
+              class="lc-row-action"
+              size="small"
+              @click="
+                router.push({
+                  path: '/account/purchase',
+                  query: { license: row.id },
+                })
+              "
+            >
+              {{ $t('store.renew') }}
+            </a-button>
+          </template>
+        </Grid>
+      </div>
+    </div>
     <Drawer>
       <template v-if="selected">
-        <a-descriptions :column="1" bordered class="mb-4 break-all">
-          <a-descriptions-item
+        <dl class="lc-facts">
+          <template
             v-for="field in [
               'number',
               'kind',
@@ -282,11 +320,13 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
               'licenseId',
             ]"
             :key="field"
-            :label="$t(`store.${field}`)"
           >
-            {{ formatCell(field, selected[field as keyof StoreOrder]) }}
-          </a-descriptions-item>
-        </a-descriptions>
+            <dt>{{ $t(`store.${field}`) }}</dt>
+            <dd>
+              {{ formatCell(field, selected[field as keyof StoreOrder]) }}
+            </dd>
+          </template>
+        </dl>
         <template v-if="selected.status === 'AWAITING_TRANSFER'">
           <ProofForm />
           <a-popconfirm

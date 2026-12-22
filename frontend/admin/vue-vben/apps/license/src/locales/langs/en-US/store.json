@@ -115,5 +115,12 @@
   "kind_RENEWAL": "Renewal",
   "smtpTls_SSL": "SSL/TLS",
   "smtpTls_START_TLS": "STARTTLS",
-  "smtpTls_NONE": "None (unencrypted)"
+  "smtpTls_NONE": "None (unencrypted)",
+  "note_licenses": "Your licences. Bind, move and renew them here.",
+  "note_orders": "Pay the order, submit the transaction hash, then claim the activation code after review.",
+  "howTitle": "How buying works",
+  "how1": "Choose a package and a receiving wallet, then create the order.",
+  "how2": "Transfer the exact amount shown on the order.",
+  "how3": "Submit the 64-character transaction hash and wait for review.",
+  "how4": "Claim the one-time activation code and use it on your controller."
 }

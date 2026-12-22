@@ -5,11 +5,13 @@ import { $t } from '#/locales';
 </script>
 <template>
   <Page auto-content-height>
-    <a-alert
-      type="error"
-      show-icon
-      :message="$t('portal.accessDenied')"
-      data-testid="seller-access-denied"
-    />
+    <div class="lc-sheet">
+      <a-alert
+        type="error"
+        show-icon
+        :message="$t('portal.accessDenied')"
+        data-testid="seller-access-denied"
+      />
+    </div>
   </Page>
 </template>

@@ -1,35 +1,49 @@
 <script setup lang="ts">
-import { Page } from '@vben/common-ui';
-
 import { $t } from '#/locales';
 </script>
 
 <template>
-  <Page auto-content-height :title="$t('portal.product')">
-    <a-card data-testid="portal-about">
-      <p>{{ $t('portal.scope') }}</p>
-      <a-descriptions :column="1" bordered class="my-6">
-        <a-descriptions-item
+  <main class="lc-doc">
+    <h1>{{ $t('portal.product') }}</h1>
+    <article class="lc-sheet" data-testid="portal-about">
+      <p class="lc-prose">{{ $t('portal.scope') }}</p>
+      <dl class="lc-facts mt-6">
+        <template
           v-for="item in ['controller', 'edge', 'licensing']"
           :key="item"
-          :label="$t(`portal.${item}`)"
         >
-          {{ $t(`portal.${item}Description`) }}
-        </a-descriptions-item>
-      </a-descriptions>
-      <a-alert
-        type="info"
-        show-icon
-        :message="$t('portal.releaseNotice')"
-        class="mb-6"
-      />
-      <a-space wrap>
-        <RouterLink to="/">{{ $t('store.packages') }}</RouterLink>
-        <RouterLink to="/install-guide">
-          {{ $t('portal.installGuide') }}
-        </RouterLink>
-        <RouterLink to="/account">{{ $t('store.brand') }}</RouterLink>
-      </a-space>
-    </a-card>
-  </Page>
+          <dt>{{ $t(`portal.${item}`) }}</dt>
+          <dd>{{ $t(`portal.${item}Description`) }}</dd>
+        </template>
+      </dl>
+      <a-alert type="info" show-icon :message="$t('portal.releaseNotice')" />
+    </article>
+    <div class="lc-doc-links">
+      <RouterLink to="/">{{ $t('store.packages') }}</RouterLink>
+      <RouterLink to="/install-guide">
+        {{ $t('portal.installGuide') }}
+      </RouterLink>
+      <RouterLink to="/account">{{ $t('store.brand') }}</RouterLink>
+    </div>
+  </main>
 </template>
+<style scoped>
+.lc-doc {
+  max-width: 820px;
+  padding: 28px 20px 56px;
+  margin: 0 auto;
+}
+
+.lc-doc h1 {
+  margin: 0 0 18px;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.lc-doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 20px;
+}
+</style>

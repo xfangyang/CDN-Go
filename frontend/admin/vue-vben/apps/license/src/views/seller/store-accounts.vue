@@ -8,6 +8,7 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { PaginationQuery, sellerApi, useSellerAuth } from '#/api';
+import PageHeader from '#/components/ui/page-header.vue';
 import { $t } from '#/locales';
 
 import { actionColumn, columnWidth } from '../columns';
@@ -60,6 +61,7 @@ const [Grid, grid] = useVbenVxeGrid({
   },
 });
 const [Form, form] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
@@ -102,52 +104,52 @@ async function link(account: string) {
 </script>
 <template>
   <Page auto-content-height>
-    <a-card
-      :title="$t('seller.store-accounts')"
-      data-testid="seller-store-accounts"
-    >
-      <a-button
-        class="mb-4"
-        data-testid="seller-refresh"
-        @click="grid.reload()"
+    <div data-testid="seller-store-accounts">
+      <PageHeader
+        :title="$t('seller.store-accounts')"
+        :note="$t('seller.note_store-accounts')"
       >
-        {{ $t('seller.refresh') }}
-      </a-button>
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="$t('seller.failed')"
-        data-testid="seller-error"
-      >
-        <template #action>
-          <a-button @click="grid.reload()">
-            {{ $t('seller.retry') }}
-          </a-button>
-        </template>
-      </a-alert>
-      <Grid>
-        <template #empty>
-          <a-empty
-            v-if="empty && !error"
-            :description="$t('seller.empty')"
-            data-testid="seller-empty"
-          />
-        </template>
-        <template #actions="{ row }">
-          <a-popconfirm
-            :ok-text="$t('seller.confirm')"
-            :cancel-text="$t('seller.cancel')"
-            v-if="auth.can('cdn:license_store_account:update')"
-            :title="$t('store.linkWarning')"
-            @confirm="link(row.id)"
-          >
-            <a-button size="small">
-              {{ $t('store.linkCustomer') }}
+        <a-button data-testid="seller-refresh" @click="grid.reload()">
+          {{ $t('seller.refresh') }}
+        </a-button>
+      </PageHeader>
+      <div class="lc-sheet">
+        <a-alert
+          v-if="error"
+          type="error"
+          :message="$t('seller.failed')"
+          data-testid="seller-error"
+        >
+          <template #action>
+            <a-button @click="grid.reload()">
+              {{ $t('seller.retry') }}
             </a-button>
-          </a-popconfirm>
-        </template>
-      </Grid>
-    </a-card>
+          </template>
+        </a-alert>
+        <Grid>
+          <template #empty>
+            <a-empty
+              v-if="empty && !error"
+              :description="$t('seller.empty')"
+              data-testid="seller-empty"
+            />
+          </template>
+          <template #actions="{ row }">
+            <a-popconfirm
+              :ok-text="$t('seller.confirm')"
+              :cancel-text="$t('seller.cancel')"
+              v-if="auth.can('cdn:license_store_account:update')"
+              :title="$t('store.linkWarning')"
+              @confirm="link(row.id)"
+            >
+              <a-button class="lc-row-action" size="small">
+                {{ $t('store.linkCustomer') }}
+              </a-button>
+            </a-popconfirm>
+          </template>
+        </Grid>
+      </div>
+    </div>
     <Drawer>
       <a-alert type="warning" :message="$t('store.linkWarning')" class="mb-4" />
       <Form />

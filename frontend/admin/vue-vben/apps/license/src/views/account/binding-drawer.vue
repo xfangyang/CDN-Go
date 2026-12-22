@@ -92,27 +92,22 @@ async function change(action: 'ip' | 'machine') {
         data-testid="binding-error"
       />
       <template v-else-if="data">
-        <a-descriptions :column="1" bordered data-testid="binding-details">
-          <a-descriptions-item :label="$t('store.binding.boundIp')">
-            {{ data.boundIp || $t('store.binding.unbound') }}
-          </a-descriptions-item>
-          <a-descriptions-item :label="$t('store.binding.pendingIp')">
-            {{ data.pendingIp || $t('store.binding.none') }}
-          </a-descriptions-item>
-          <a-descriptions-item :label="$t('store.binding.generation')">
-            {{ data.generation || '0' }}
-          </a-descriptions-item>
-          <a-descriptions-item :label="$t('store.binding.ipRemaining')">
-            <p data-testid="binding-ip-remaining">
-              {{ data.ipChangesRemaining ?? 0 }}
-            </p>
-          </a-descriptions-item>
-          <a-descriptions-item :label="$t('store.binding.machineRemaining')">
-            <p data-testid="binding-machine-remaining">
-              {{ data.machineResetsRemaining ?? 0 }}
-            </p>
-          </a-descriptions-item>
-        </a-descriptions>
+        <dl class="lc-facts" data-testid="binding-details">
+          <dt>{{ $t('store.binding.boundIp') }}</dt>
+          <dd>{{ data.boundIp || $t('store.binding.unbound') }}</dd>
+          <dt>{{ $t('store.binding.pendingIp') }}</dt>
+          <dd>{{ data.pendingIp || $t('store.binding.none') }}</dd>
+          <dt>{{ $t('store.binding.generation') }}</dt>
+          <dd>{{ data.generation || '0' }}</dd>
+          <dt>{{ $t('store.binding.ipRemaining') }}</dt>
+          <dd data-testid="binding-ip-remaining">
+            {{ data.ipChangesRemaining ?? 0 }}
+          </dd>
+          <dt>{{ $t('store.binding.machineRemaining') }}</dt>
+          <dd data-testid="binding-machine-remaining">
+            {{ data.machineResetsRemaining ?? 0 }}
+          </dd>
+        </dl>
         <a-alert
           v-if="!data.bound"
           type="info"

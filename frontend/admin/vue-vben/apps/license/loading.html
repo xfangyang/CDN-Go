@@ -1,0 +1,50 @@
+<style data-app-loading="inject-css">
+  .loading {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: #f4f7fd;
+    color: #0a1a3a;
+    font:
+      600 15px/1.4 'PingFang SC',
+      'Microsoft YaHei',
+      sans-serif;
+    transition: opacity 0.3s ease;
+  }
+  .dark .loading {
+    background: #060a17;
+    color: #e8eeff;
+  }
+  .loading.hidden {
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .loading-ring {
+    width: 34px;
+    height: 34px;
+    border: 2px solid rgb(22 100 255 / 25%);
+    border-top-color: #1664ff;
+    border-radius: 50%;
+    animation: loading-turn 0.9s linear infinite;
+  }
+  @keyframes loading-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loading-ring {
+      animation: none;
+    }
+  }
+</style>
+<div class="loading" id="__app-loading__">
+  <div class="loading-ring"></div>
+  <div><%= VITE_APP_TITLE %></div>
+</div>

@@ -8,6 +8,7 @@ import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createStoreOrder, storeApi } from '#/api';
+import PageHeader from '#/components/ui/page-header.vue';
 import { $t } from '#/locales';
 
 const busy = ref(true);
@@ -112,44 +113,87 @@ onMounted(load);
 </script>
 <template>
   <Page auto-content-height>
-    <a-card :title="$t('store.purchase')" data-testid="store-purchase">
-      <a-alert type="info" :message="$t('store.paymentRule')" class="mb-4" />
-      <a-spin v-if="busy" :spinning="true" data-testid="purchase-loading" />
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="$t('seller.failed')"
-        data-testid="purchase-error"
-      >
-        <template #action>
-          <a-button @click="load">
-            {{ $t('seller.retry') }}
-          </a-button>
-        </template>
-      </a-alert>
-      <a-empty
-        v-if="empty && !busy"
-        :description="$t('store.unavailable')"
-        data-testid="store-unavailable"
+    <div data-testid="store-purchase">
+      <PageHeader
+        :title="$t('store.purchase')"
+        :note="$t('store.paymentRule')"
       />
-      <div class="max-w-3xl">
-        <Form v-show="ready && !empty && !busy" />
+      <div class="lc-buy">
+        <div class="lc-sheet">
+          <a-spin v-if="busy" :spinning="true" data-testid="purchase-loading" />
+          <a-alert
+            v-if="error"
+            type="error"
+            :message="$t('seller.failed')"
+            data-testid="purchase-error"
+          >
+            <template #action>
+              <a-button @click="load">
+                {{ $t('seller.retry') }}
+              </a-button>
+            </template>
+          </a-alert>
+          <a-empty
+            v-if="empty && !busy"
+            :description="$t('store.unavailable')"
+            data-testid="store-unavailable"
+          />
+          <Form v-show="ready && !empty && !busy" />
+          <a-popconfirm
+            :ok-text="$t('seller.confirm')"
+            :cancel-text="$t('seller.cancel')"
+            :title="$t('store.confirmOrder')"
+            @confirm="submit"
+          >
+            <a-button
+              type="primary"
+              :loading="busy"
+              :disabled="empty || !ready"
+              data-testid="store-create-order"
+            >
+              {{ $t('store.createOrder') }}
+            </a-button>
+          </a-popconfirm>
+        </div>
+        <aside class="lc-sheet">
+          <h2 class="lc-sheet-title">{{ $t('store.howTitle') }}</h2>
+          <!-- 这四步有先后顺序，编号是有意义的。 -->
+          <ol class="lc-steps">
+            <li v-for="step in [1, 2, 3, 4]" :key="step">
+              {{ $t(`store.how${step}`) }}
+            </li>
+          </ol>
+        </aside>
       </div>
-      <a-popconfirm
-        :ok-text="$t('seller.confirm')"
-        :cancel-text="$t('seller.cancel')"
-        :title="$t('store.confirmOrder')"
-        @confirm="submit"
-      >
-        <a-button
-          type="primary"
-          :loading="busy"
-          :disabled="empty || !ready"
-          data-testid="store-create-order"
-        >
-          {{ $t('store.createOrder') }}
-        </a-button>
-      </a-popconfirm>
-    </a-card>
+    </div>
   </Page>
 </template>
+<style scoped>
+.lc-buy {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lc-buy .lc-sheet {
+  margin: 0;
+}
+
+.lc-steps {
+  padding-left: 1.3em;
+  margin: 12px 0 0;
+  line-height: 1.8;
+  list-style: decimal;
+}
+
+.lc-steps li + li {
+  margin-top: 8px;
+}
+
+@media (max-width: 860px) {
+  html .lc-buy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>
