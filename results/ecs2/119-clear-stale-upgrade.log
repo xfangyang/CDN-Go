@@ -1,0 +1,6 @@
+agent 0.8.9 journal phase PREPARED target 9
+● loaded failed
+Invalid unit name "●" escaped as "\xe2\x97\x8f" (maybe you should use systemd-escape?).
+Failed to stop \xe2\x97\x8f.service: Unit \xe2\x97\x8f.service not loaded.
+journal set aside
+services: active active 
