@@ -1,0 +1,8 @@
+f7adb996 M7: 记录解析、授权后台、登录保持与 WAF 订阅的验收结果
+7591fc74 M7: 授权后台新建抽屉标题正确；系统级 CC 页不再显示无意义的上限 0
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
