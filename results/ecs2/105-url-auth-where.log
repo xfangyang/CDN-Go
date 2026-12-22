@@ -1,0 +1,26 @@
+/ -> 200
+/auth-test/file.txt unsigned -> 403
+/opt/cdn-go/agent/bundles/29/runtime/lua/cdn/cc/schema.lua
+/opt/cdn-go/agent/bundles/29/runtime/lua/cdn/cc/handlers.lua
+/opt/cdn-go/agent/bundles/29/runtime/lua/cdn/cc/url_auth.lua
+/opt/cdn-go/agent/bundles/29/runtime/lua/cdn/cc/engine.lua
+/opt/cdn-go/agent/bundles/29/runtime/lua/cdn/cc/access.lua
+/opt/cdn-go/agent/bundles/32/runtime/lua/cdn/cc/schema.lua
+/opt/cdn-go/agent/bundles/32/runtime/lua/cdn/cc/handlers.lua
+/opt/cdn-go/agent/bundles/32/runtime/lua/cdn/cc/url_auth.lua
+--- files changed in the last hour:
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/package_monitor.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/redact.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/fingerprint.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/metering.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/site_rules.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/firewall_rpc.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/init.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/cc/crawler.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/cc/window.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/cc/image_challenge.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/cc/schema.lua
+/opt/cdn-go/agent/bundles/33/runtime/lua/cdn/cc/handlers.lua
+	no file './ngx.so'
+	no file '/usr/local/lib/lua/5.1/ngx.so'
+	no file '/usr/local/lib/lua/5.1/loadall.so', context: ssl_client_hello_by_lua*, client: 127.0.11.3, server: 0.0.0.0:443
