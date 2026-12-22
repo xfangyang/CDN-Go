@@ -9,6 +9,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { dnsStateName, fetchDNSRecords, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueColumn } from '#/utils/value-label';
 
 import OwnershipDrawer from '../ownership-drawer.vue';
 
@@ -23,8 +24,18 @@ const [Grid, grid] = useVbenVxeGrid({
       { field: 'id', title: $t('cdn.id'), width: 90 },
       { field: 'fqdn', title: $t('dns.fqdn'), minWidth: 240 },
       { field: 'provider', title: $t('dns.provider'), minWidth: 110 },
-      { field: 'kind', title: $t('dns.kind'), minWidth: 120 },
-      { field: 'operation', title: $t('dns.operation'), width: 90 },
+      {
+        field: 'kind',
+        title: $t('dns.kind'),
+        formatter: valueColumn('dnsKind'),
+        minWidth: 120,
+      },
+      {
+        field: 'operation',
+        title: $t('dns.operation'),
+        formatter: valueColumn('dnsOperation'),
+        width: 90,
+      },
       { field: 'desiredGeneration', title: $t('dns.desired'), width: 100 },
       { field: 'writtenGeneration', title: $t('dns.written'), width: 100 },
       { field: 'readbackGeneration', title: $t('dns.readback'), width: 100 },
@@ -34,7 +45,12 @@ const [Grid, grid] = useVbenVxeGrid({
         slots: { default: 'state' },
         minWidth: 170,
       },
-      { field: 'taskStatus', title: $t('dns.task'), minWidth: 120 },
+      {
+        field: 'taskStatus',
+        title: $t('dns.task'),
+        formatter: valueColumn('status'),
+        minWidth: 120,
+      },
       { field: 'lastError', title: $t('dns.lastError'), minWidth: 190 },
       {
         field: 'updatedAt',

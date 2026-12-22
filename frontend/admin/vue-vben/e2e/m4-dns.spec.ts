@@ -450,7 +450,7 @@ test('M4-02 retained UI reuse keeps all original readback generations and native
   await expect(gridRows(page)).toHaveCount(1);
   const row = gridRows(page).and(page.locator(`[rowid="${recovered.id}"]`));
   await expect(row).toContainText('已回读确认');
-  await expect(row).toContainText('SUCCEEDED');
+  await expect(row).toContainText(/成功|Succeeded/);
   await expect(rowAction(page, recovered.id, 'dns-ownership-open')).toHaveCount(
     0,
   );

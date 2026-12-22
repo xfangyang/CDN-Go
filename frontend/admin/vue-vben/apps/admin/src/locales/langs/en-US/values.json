@@ -1,0 +1,58 @@
+{
+  "status": {
+    "PENDING": "Pending",
+    "RUNNING": "Running",
+    "RETRY": "Waiting to retry",
+    "SUCCEEDED": "Succeeded",
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled",
+    "SENDING": "Sending",
+    "SENT": "Sent",
+    "SKIPPED": "Skipped"
+  },
+  "task": {
+    "ACME_HTTP_TOKEN": "Certificate challenge delivery",
+    "CERT_ISSUE": "Certificate issue",
+    "CONFIG_BUILD": "Node config build",
+    "DNS_RECORD": "DNS record write",
+    "ES_FIREWALL_SYNC": "Firewall log sync",
+    "ES_PROJECT": "Statistics write",
+    "MONITOR_CONVERGE": "Monitor failover",
+    "MONITOR_NOTICE": "Monitor notice",
+    "MONITOR_PROJECT": "Monitor data write",
+    "NODE_LIFECYCLE": "Node enable or disable",
+    "NODE_TASK": "Node task",
+    "NODE_UPGRADE": "Node upgrade",
+    "PACKAGE_DNS": "Plan domain DNS"
+  },
+  "dnsKind": {
+    "LINE_A": "Line record",
+    "PACKAGE_CNAME": "Plan CNAME"
+  },
+  "dnsOperation": {
+    "UPSERT": "Write",
+    "DELETE": "Delete"
+  },
+  "channel": {
+    "EMAIL": "Email",
+    "SMS": "SMS",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "In-app message"
+  },
+  "messageType": {
+    "PACKAGE_EXPIRY": "Plan expiry",
+    "TRAFFIC_EXHAUSTED": "Traffic used up",
+    "PROTECTION_SWITCH": "Protection switched",
+    "BANDWIDTH_EXCEEDED": "Bandwidth exceeded",
+    "CONNECTION_EXCEEDED": "Connections exceeded",
+    "CERT_EXPIRY": "Certificate expiry",
+    "SMTP_TEST": "Email test",
+    "SMS_TEST": "SMS test"
+  },
+  "source": {
+    "DEFAULT": "Default",
+    "GLOBAL": "Global",
+    "AREA": "Area",
+    "NODE": "Node"
+  }
+}

@@ -13,6 +13,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueLabel } from '#/utils/value-label';
 
 const record = ref<CdnMessage | CdnNotificationTask>();
 const content = ref('');
@@ -33,6 +34,15 @@ const [Drawer, drawer] = useVbenDrawer({
     else generation++;
   },
 });
+const valueGroups: Record<string, string> = {
+  channel: 'channel',
+  messageType: 'messageType',
+  status: 'status',
+  type: 'messageType',
+};
+function display(key: string, value: unknown) {
+  return valueGroups[key] ? valueLabel(valueGroups[key], value) : value;
+}
 async function load() {
   const version = ++generation;
   record.value = undefined;
@@ -78,7 +88,11 @@ async function load() {
         :key="key"
         :label="$t(`system.fields.${key}`)"
       >
-        {{ value ?? $t('system.unconfigured') }}
+        {{
+          value === undefined || value === null
+            ? $t('system.unconfigured')
+            : display(String(key), value)
+        }}
       </a-descriptions-item>
     </a-descriptions>
     <MessageContent v-if="content" />

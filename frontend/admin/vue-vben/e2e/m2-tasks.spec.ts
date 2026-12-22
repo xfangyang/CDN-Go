@@ -104,7 +104,9 @@ test('M2-05 cancel is confirmed and persisted; terminal states and customer/view
     ),
   ).toBeVisible();
   await page.getByRole('button', { name: /确\s*定/ }).click();
-  await expect(page.getByTestId('system-task-grid')).toContainText('CANCELLED');
+  await expect(page.getByTestId('system-task-grid')).toContainText(
+    /已取消|Cancelled/,
+  );
   await expect(page.getByTestId('task-cancel')).toHaveCount(0);
   const result = await page.request.get(
     '/api/admin/v1/system-tasks?page=1&pageSize=100',

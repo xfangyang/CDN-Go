@@ -1,0 +1,58 @@
+{
+  "status": {
+    "PENDING": "待执行",
+    "RUNNING": "执行中",
+    "RETRY": "等待重试",
+    "SUCCEEDED": "成功",
+    "FAILED": "失败",
+    "CANCELLED": "已取消",
+    "SENDING": "发送中",
+    "SENT": "已发送",
+    "SKIPPED": "已跳过"
+  },
+  "task": {
+    "ACME_HTTP_TOKEN": "证书验证文件下发",
+    "CERT_ISSUE": "证书签发",
+    "CONFIG_BUILD": "生成节点配置",
+    "DNS_RECORD": "解析记录写入",
+    "ES_FIREWALL_SYNC": "防火墙日志同步",
+    "ES_PROJECT": "统计数据写入",
+    "MONITOR_CONVERGE": "监控切换",
+    "MONITOR_NOTICE": "监控通知",
+    "MONITOR_PROJECT": "监控数据写入",
+    "NODE_LIFECYCLE": "节点启停",
+    "NODE_TASK": "节点任务",
+    "NODE_UPGRADE": "节点升级",
+    "PACKAGE_DNS": "套餐域名解析"
+  },
+  "dnsKind": {
+    "LINE_A": "线路记录",
+    "PACKAGE_CNAME": "套餐接入记录"
+  },
+  "dnsOperation": {
+    "UPSERT": "写入",
+    "DELETE": "删除"
+  },
+  "channel": {
+    "EMAIL": "邮件",
+    "SMS": "短信",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "站内信"
+  },
+  "messageType": {
+    "PACKAGE_EXPIRY": "套餐到期",
+    "TRAFFIC_EXHAUSTED": "流量用尽",
+    "PROTECTION_SWITCH": "防护切换",
+    "BANDWIDTH_EXCEEDED": "带宽超限",
+    "CONNECTION_EXCEEDED": "连接数超限",
+    "CERT_EXPIRY": "证书到期",
+    "SMTP_TEST": "邮件测试",
+    "SMS_TEST": "短信测试"
+  },
+  "source": {
+    "DEFAULT": "默认值",
+    "GLOBAL": "全局",
+    "AREA": "区域",
+    "NODE": "节点"
+  }
+}

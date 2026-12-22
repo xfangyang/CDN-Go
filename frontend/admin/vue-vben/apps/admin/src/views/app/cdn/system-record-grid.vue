@@ -14,6 +14,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueColumn } from '#/utils/value-label';
 
 import DetailDrawer from './system-detail-drawer.vue';
 
@@ -53,13 +54,25 @@ const gridOptions: VxeGridProps<CdnMessage | CdnNotificationTask> = {
     { field: 'title', title: $t('system.fields.title'), minWidth: 160 },
     ...(props.kind === 'message'
       ? [
-          { field: 'type', title: $t('system.fields.type') },
+          {
+            field: 'type',
+            title: $t('system.fields.type'),
+            formatter: valueColumn('messageType'),
+          },
           { field: 'userPackageId', title: $t('system.fields.userPackageId') },
           { field: 'siteId', title: $t('system.fields.siteId') },
         ]
       : [
-          { field: 'channel', title: $t('system.fields.channel') },
-          { field: 'status', title: $t('system.fields.status') },
+          {
+            field: 'channel',
+            title: $t('system.fields.channel'),
+            formatter: valueColumn('channel'),
+          },
+          {
+            field: 'status',
+            title: $t('system.fields.status'),
+            formatter: valueColumn('status'),
+          },
           { field: 'attempts', title: $t('system.fields.attempts') },
         ]),
     {

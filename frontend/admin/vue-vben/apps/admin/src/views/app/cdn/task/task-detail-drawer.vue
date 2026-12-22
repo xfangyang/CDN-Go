@@ -8,6 +8,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { fetchSystemTask } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueLabel } from '#/utils/value-label';
 
 const row = ref<CdnSystemTask>();
 const error = ref('');
@@ -42,6 +43,12 @@ const [Drawer, drawer] = useVbenDrawer({
     else generation++;
   },
 });
+function display(field: (typeof fields)[number], value: unknown) {
+  if (field === 'status') return valueLabel('status', value);
+  return field === 'type' || field === 'name' || field === 'resourceType'
+    ? valueLabel('task', value)
+    : value;
+}
 async function load() {
   const version = ++generation;
   row.value = undefined;
@@ -81,7 +88,11 @@ async function load() {
         :key="field"
         :label="$t(`tasks.fields.${field}`)"
       >
-        {{ row[field] ?? $t('system.unconfigured') }}
+        {{
+          row[field] === undefined
+            ? $t('system.unconfigured')
+            : display(field, row[field])
+        }}
       </a-descriptions-item>
     </a-descriptions>
   </Drawer>

@@ -18,6 +18,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueColumn, valueLabel } from '#/utils/value-label';
 
 import Detail from './task-detail-drawer.vue';
 
@@ -72,6 +73,10 @@ const gridOptions: VxeGridProps<CdnSystemTask> = {
       field,
       title: $t(`tasks.fields.${field}`),
       minWidth: 110,
+      ...(field === 'status' ? { formatter: valueColumn('status') } : {}),
+      ...(['name', 'resourceType', 'type'].includes(field)
+        ? { formatter: valueColumn('task') }
+        : {}),
     })),
     {
       field: 'startedAt',
@@ -105,7 +110,10 @@ const [Grid, grid] = useVbenVxeGrid({
         label: $t('tasks.fields.status'),
         componentProps: {
           allowClear: true,
-          options: states.map((value) => ({ value, label: value })),
+          options: states.map((value) => ({
+            value,
+            label: valueLabel('status', value),
+          })),
         },
       },
     ],

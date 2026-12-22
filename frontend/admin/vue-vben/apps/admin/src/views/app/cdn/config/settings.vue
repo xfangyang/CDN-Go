@@ -24,6 +24,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueLabel } from '#/utils/value-label';
 
 const props = defineProps<{ category: string }>();
 const target = ref<SettingTarget>({
@@ -95,6 +96,12 @@ const [ScopeForm] = useVbenForm({
     },
   ],
 });
+// 来源形如 DEFAULT、GLOBAL:0、AREA:3。
+function sourceName(source: string) {
+  const [scope = '', id] = String(source ?? '').split(':');
+  const name = valueLabel('source', scope);
+  return id && id !== '0' ? `${name} #${id}` : name;
+}
 interface Row extends SettingField {
   value: unknown;
   source: string;
@@ -112,7 +119,13 @@ const [Grid, grid] = useVbenVxeGrid({
         minWidth: 200,
         slots: { default: 'value' },
       },
-      { field: 'source', title: $t('scoped.source'), width: 150 },
+      {
+        field: 'source',
+        title: $t('scoped.source'),
+        formatter: ({ cellValue }: { cellValue: string }) =>
+          sourceName(cellValue),
+        width: 150,
+      },
       {
         field: 'actions',
         title: $t('scoped.actions'),

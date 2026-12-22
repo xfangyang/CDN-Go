@@ -123,5 +123,7 @@ export function successToNameWithStatusCode(
 ) {
   return success
     ? $t('enum.successStatus.success')
-    : ` ${$t('enum.successStatus.failed')} (${statusCode})`;
+    : [$t('enum.successStatus.failed'), statusCode && `(${statusCode})`]
+        .filter(Boolean)
+        .join(' ');
 }
