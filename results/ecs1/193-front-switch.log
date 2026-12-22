@@ -1,0 +1,14 @@
+    DNS:admin.47-236-66-47.sslip.io, DNS:license.47-236-66-47.sslip.io, DNS:user.47-236-66-47.sslip.io
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-front.service → /etc/systemd/system/cdn-s8-front.service.
+admin=200/0 user=200/0 license=200/0 store=200/0 admin-api-unauth=401/0
+active
+active
+active
+active
+127.0.0.1:7855
+172.31.192.1:443
+127.0.0.1:443
+127.0.0.2:443
+*:18443
+*:80
+FRONT_DONE
