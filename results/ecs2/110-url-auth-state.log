@@ -1,0 +1,9 @@
+now 13:00:20
+home from loopback -> 200
+services: active active 
+set cdn_ban: 0 entries
+set cdn_black: 0 entries
+set cdn_ban6: 0 entries
+set cdn_black6: 0 entries
+-A INPUT -m set --match-set cdn_black src -j DROP
+-A INPUT -m set --match-set cdn_ban src -j DROP
