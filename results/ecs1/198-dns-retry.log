@@ -1,0 +1,5 @@
+== the retrying record task
+0wqt0dgqosq6.pulsehighspeedcdn.com | LINE_A | UPSERT | RETRY | 26 | 2026-12-22 02:22:31
+== ES projections since the last failure
+SUCCEEDED | 3015 | 2026-12-22 02:12:45
+== master-task log, last 3h, dns errors (masked)
