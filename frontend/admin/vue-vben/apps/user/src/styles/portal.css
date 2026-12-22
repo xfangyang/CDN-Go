@@ -3,23 +3,25 @@
 
 /* 默认按钮：边框清晰可见，悬停时高亮，不再与卡片底色融成一片 */
 .ant-btn-default:not(.ant-btn-dangerous, :disabled) {
+  background-color: hsl(var(--accent) / 50%);
   border-color: hsl(var(--border));
-  background-color: hsl(var(--accent) / 0.5);
 }
+
 .ant-btn-default:not(.ant-btn-dangerous, :disabled):hover {
-  border-color: hsl(var(--primary));
   color: hsl(var(--primary));
-  background-color: hsl(var(--primary) / 0.08);
+  background-color: hsl(var(--primary) / 8%);
+  border-color: hsl(var(--primary));
 }
 
 /* 表格表头：用柔和的强调色代替纯黑，行内文字不换行拥挤 */
 .ant-table-wrapper .ant-table-thead > tr > th {
-  background-color: hsl(var(--accent) / 0.6);
   font-weight: 600;
   white-space: nowrap;
+  background-color: hsl(var(--accent) / 60%);
 }
+
 .ant-table-wrapper .ant-table-tbody > tr:hover > td {
-  background-color: hsl(var(--accent) / 0.35);
+  background-color: hsl(var(--accent) / 35%);
 }
 
 /* 链接按钮（表格操作列）：收紧左右间距，避免一行操作被撑得过宽 */

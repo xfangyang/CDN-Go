@@ -122,8 +122,9 @@ export function useOverviewUserPackages() {
       const items = result.items;
       return {
         total: result.total,
-        active: items.filter((p) => p.package?.status === 'USER_PACKAGE_STATUS_ACTIVE')
-          .length,
+        active: items.filter(
+          (p) => p.package?.status === 'USER_PACKAGE_STATUS_ACTIVE',
+        ).length,
         disabled: items.filter(
           (p) => p.package?.status === 'USER_PACKAGE_STATUS_DISABLED',
         ).length,
