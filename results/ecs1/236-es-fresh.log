@@ -1,0 +1,16 @@
+== now
+2026-12-22T08:08:29Z
+== health
+
+== indices (name, docs, size)
+{"error":"Incorrect HTTP method for uri [/_cat/indices/.ds-cdn-*?h=index,docs.count,store.size&s=index] and method [POST], allowed: [GET]","status":405}
+== cdn-access count and last @timestamp
+{"hits":{"total":{"value":4637,"relation":"eq"}},"aggregations":{"last":{"value":1.797926804E12,"value_as_string":"2026-12-22T08:06:44.000Z"}}}
+== cdn-stream-access count and last @timestamp
+{"hits":{"total":{"value":0,"relation":"eq"}},"aggregations":{"last":{"value":null}}}
+== cdn-waf count and last @timestamp
+{"hits":{"total":{"value":0,"relation":"eq"}},"aggregations":{"last":{"value":null}}}
+== cdn-stat-minute count and last @timestamp
+{"hits":{"total":{"value":139,"relation":"eq"}},"aggregations":{"last":{"value":1.79792154E12,"value_as_string":"2026-12-22T06:39:00.000Z"}}}
+== disk
+/dev/vda3       100G   45G   51G  47% /
