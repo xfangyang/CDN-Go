@@ -64,5 +64,6 @@
   "sendTest": "Send test email",
   "mailQueued": "Test email queued. Check the recipient's inbox.",
   "mailNotConfigured": "Mail configuration is incomplete; verification mail cannot be sent.",
-  "configured": "Mail configuration saved"
+  "configured": "Mail configuration saved",
+  "accountUserId": "User ID (for finance)"
 }

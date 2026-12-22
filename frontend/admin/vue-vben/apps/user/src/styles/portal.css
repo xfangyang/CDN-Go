@@ -32,10 +32,11 @@
   border-color: hsl(var(--border));
 }
 
-/* 工具栏里的按钮组：保持间距一致，窄屏自动换行 */
-.ant-space-compact-block,
-.ant-card > .ant-card-body > .ant-space {
-  row-gap: 8px;
+/* 工具栏按钮组：a-space 开启换行时 antd 会写入 margin-bottom:-8px，覆盖了 Tailwind 的 mb-4，
+   导致按钮贴着表头。这里恢复 16px 的下边距。
+   a-space with wrap sets margin-bottom:-8px inline, which defeats mb-4 and glues the toolbar to the table. */
+.ant-space.mb-4 {
+  margin-bottom: 16px !important;
 }
 
 /* 页面标题条：收紧上下留白 */

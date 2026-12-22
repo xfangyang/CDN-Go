@@ -49,6 +49,7 @@ const gridOptions: VxeGridProps<CdnCustomer> = {
   },
   columns: [
     { field: 'id', title: $t('cdn.id'), width: 90 },
+    { field: 'userId', title: $t('cdn.accountUserId'), width: 130 },
     { field: 'username', title: $t('cdn.username'), minWidth: 150 },
     { field: 'nickname', title: $t('cdn.nickname'), minWidth: 120 },
     { field: 'email', title: $t('cdn.email'), minWidth: 220 },

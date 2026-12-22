@@ -64,5 +64,6 @@
   "sendTest": "发送测试邮件",
   "mailQueued": "测试邮件已排队，请检查收件邮箱。",
   "mailNotConfigured": "发信配置尚未完成，暂不能发送验证码。",
-  "configured": "发信配置已设置"
+  "configured": "发信配置已设置",
+  "accountUserId": "用户编号（财务用）"
 }
