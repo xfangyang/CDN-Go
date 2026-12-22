@@ -244,12 +244,8 @@ local function run_cc(site, request)
         block(site, nil, fw)
         return true
     end
-    local signed = url_auth.names(cc)
-    if #signed > 0 then
-        -- The signature parameters are read for URL_AUTH and kept out of the logs, matched or not. / §9.12
-        facts.args = ngx.req.get_uri_args(100)
-        ngx.ctx.cdn_redact_params = signed
-    end
+    -- The signature parameters are read for URL_AUTH; cdn.logger keeps them out of the logs. / §9.12
+    if #url_auth.names(cc) > 0 then facts.args = ngx.req.get_uri_args(100) end
     local decision = engine.evaluate(env, effective(site, cc, env), facts)
     if #decision.logs > 0 then ngx.ctx.cdn_cc_logs = decision.logs end
     if decision.kind == 'deny' then

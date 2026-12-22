@@ -234,3 +234,43 @@ describe('URL authentication in the logs', function()
         assert.equals('/x?sign=abc&token=[REDACTED]', redact.url('/x?sign=abc&token=zzz'))
     end)
 end)
+
+describe('§9.12 signatures in the access log', function()
+    local previous_ngx, previous_policy, logger
+    before_each(function()
+        previous_ngx, previous_policy = _G.ngx, package.loaded['cdn.policy']
+        package.loaded['cdn.policy'] = { version = '1', value = { node = { id = '1' } } }
+        package.loaded['cdn.logger'] = nil
+        _G.ngx = { config = { subsystem = 'http' }, ctx = {}, resp = { get_headers = function() return {} end },
+            unescape_uri = function(value) return value end,
+            var = { request_uri = '/v.mp4?sign=0123&t=1800000000&id=7', args = 'sign=0123&t=1800000000&id=7',
+                http_referer = 'http://www.example.com/p?sign=4567', http_user_agent = 'test' } }
+        logger = require('cdn.logger')
+    end)
+    after_each(function()
+        _G.ngx, package.loaded['cdn.policy'], package.loaded['cdn.logger'] = previous_ngx, previous_policy, nil
+    end)
+    local function group(filter1)
+        return { rules = { { filter1 = filter1 } } }
+    end
+    -- No CC rule runs here: the request may have been refused by a ban or let through by a whitelist.
+    local function logged(cc)
+        _G.ngx.ctx.cdn_resource = { id = '7', cc = cc }
+        logger.headers()
+        return _G.ngx.var.cdn_uri, _G.ngx.var.cdn_args, _G.ngx.var.cdn_referer
+    end
+    it('are left out even when the request never reached the CC rules', function()
+        local uri, args, referer = logged({ group = group(filter()) })
+        assert.equals('/v.mp4?sign=[REDACTED]&t=[REDACTED]&id=7', uri)
+        assert.equals('sign=[REDACTED]&t=[REDACTED]&id=7', args)
+        assert.equals('http://www.example.com/p?sign=[REDACTED]', referer)
+    end)
+    it('are left out for the group the site may switch to', function()
+        local uri = logged({ group = group({ type = 'JS' }), switch = { qps = 100, group = group(filter()) } })
+        assert.equals('/v.mp4?sign=[REDACTED]&t=[REDACTED]&id=7', uri)
+    end)
+    it('stay as they are on a site without URL authentication', function()
+        local uri = logged({ group = group({ type = 'JS' }) })
+        assert.equals('/v.mp4?sign=0123&t=1800000000&id=7', uri)
+    end)
+end)

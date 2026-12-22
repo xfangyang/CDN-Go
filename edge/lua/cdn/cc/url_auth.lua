@@ -70,20 +70,25 @@ function M.handle(env, _, req, filter)
     return 'deny', reason
 end
 
--- names lists the query parameters that carry signatures in a site's CC group, so the logs
--- can leave them out. The answer is kept on the policy table. / "日志中不记录密钥和带签名的查询串"
+-- names lists the query parameters that carry signatures in any group a site can be under
+-- (its own and the one it switches to), for reading them and for leaving them out of the
+-- logs. The answer is kept on the policy table. / "日志中不记录密钥和带签名的查询串"
 function M.names(cc)
     if cc.url_auth_names then return cc.url_auth_names end
     local names, seen = {}, {}
-    for _, rule in ipairs(cc.group and cc.group.rules or {}) do
-        for _, filter in ipairs({ rule.filter1, rule.filter2 or false }) do
-            if filter and filter.type == 'URL_AUTH' then
-                for _, name in ipairs({ filter.params.sign_param or 'sign', filter.params.time_param or false }) do
-                    if name and not seen[name] then seen[name] = true; names[#names + 1] = name end
+    local function add(group)
+        for _, rule in ipairs(group and group.rules or {}) do
+            for _, filter in ipairs({ rule.filter1, rule.filter2 or false }) do
+                if filter and filter.type == 'URL_AUTH' then
+                    for _, name in ipairs({ filter.params.sign_param or 'sign', filter.params.time_param or false }) do
+                        if name and not seen[name] then seen[name] = true; names[#names + 1] = name end
+                    end
                 end
             end
         end
     end
+    add(cc.group)
+    add(cc.switch and cc.switch.group)
     cc.url_auth_names = names
     return names
 end

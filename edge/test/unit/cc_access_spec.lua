@@ -164,12 +164,19 @@ describe('CC access', function()
             secret = 'test-only-secret', sign_param = 'sign', time_param = 't', max_skew_seconds = 300 } }
         return value
     end
-    it('M7-03 refuses an unsigned URL with a 403 and marks the signature parameters for log redaction', function()
+    it('M7-03 refuses an unsigned URL with a 403', function()
         install(vars({ uri = '/video/movie.mp4' }), { now = 1800000000 })
         assert.is_true(access.run(site({ cc = signed_cc() }), { ip = '203.0.113.9' }))
         assert.are.equal('403', out.page)
         assert.are.equal('CC', ngx.ctx.cdn_blocked_by)
-        assert.same({ 'sign', 't' }, ngx.ctx.cdn_redact_params)
+    end)
+    it('§9.12 checks the signature of the group a site switched to', function()
+        local value = js_cc()
+        value.switch = { qps = 0, group = signed_cc().group }
+        install(vars({ uri = '/video/movie.mp4' }), { now = 1800000000,
+            args = { sign = 'b9fefdea780d2a0f825e1c0b95d785d8', t = '1800000000' } })
+        assert.is_false(access.run(site({ cc = value }), { ip = '203.0.113.9' }))
+        assert.is_nil(out.page)
     end)
     it('M7-03 lets a correctly signed URL through', function()
         install(vars({ uri = '/video/movie.mp4' }), { now = 1800000000,

@@ -45,9 +45,13 @@ function M.headers()
         mask = mask + 2
     end
     set('log_mask', mask)
-    set('uri', redact.url(ngx.var.request_uri, ctx.cdn_redact_params))
-    set('args', redact.query(ngx.var.args, ctx.cdn_redact_params))
-    set('referer', redact.url(ngx.var.http_referer))
+    -- URL authentication signatures are left out however the request ended: refused by a ban
+    -- or a list, let through by a whitelist, redirected. The site's own settings say which
+    -- parameters those are, so it does not depend on the CC rules having run. / §9.12
+    local hidden = resource and resource.cc and require('cdn.cc.url_auth').names(resource.cc)
+    set('uri', redact.url(ngx.var.request_uri, hidden))
+    set('args', redact.query(ngx.var.args, hidden))
+    set('referer', redact.url(ngx.var.http_referer, hidden))
     set('user_agent', redact.text(ngx.var.http_user_agent))
     set('blocked_by', ctx.cdn_blocked_by)
 end
