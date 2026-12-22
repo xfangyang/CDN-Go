@@ -1,0 +1,11 @@
+db=cdn_master
+cdn_cache_task
+cdn_cache_task_node
+cdn_change_outbox
+cdn_dns_record_state
+cdn_dns_record_task
+cdn_node_task
+cdn_notification_task
+cdn_outbox
+cdn_system_task
+cdn_unblock_task
