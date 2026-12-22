@@ -1,0 +1,12 @@
+nginx=/opt/cdn-go/edge/runtime/nginx/sbin/nginx
+nginx version: openresty/1.31.1.1
+built by gcc 8.5.0 20210514 (Red Hat 8.5.0-29) (GCC) 
+ffi_symbol_hits=3
+raw_ext_in_bin=3
+libssl=
+== agent
+/opt/cdn-go/agent/bin/cdn-agent --config /opt/cdn-go/agent/conf/agent.yaml
+               total        used        free      shared  buff/cache   available
+Mem:            3627         512        2645           1         704        3114
+/dev/vda3        40G  8.6G   29G  24% /
+END
