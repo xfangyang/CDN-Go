@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { loginSeller } from './license-helpers';
+import { loginSeller, shown } from './license-helpers';
 import { loginStore, waitLicenseLocale } from './license-store-helpers';
 
 test('M1-08 authentication failures show loading, useful retry and real success', async ({
@@ -76,7 +76,7 @@ test('M1-08 authentication failures show loading, useful retry and real success'
   }
   await expect(page.getByTestId('store-auth-error')).toBeVisible();
   await loginStore(page, 'test-only-store-nav@example.invalid');
-  await expect(page.getByTestId('store-list-empty')).toBeVisible();
+  await expect(shown(page, 'store-list-empty')).toBeVisible();
 });
 
 // M1-08 / §17.1: controlled failures are for presentation only. Retry always
@@ -106,7 +106,7 @@ async function listStates(
   } finally {
     release();
   }
-  await expect(page.getByTestId(`${options.prefix}-empty`)).toBeVisible();
+  await expect(shown(page, `${options.prefix}-empty`)).toBeVisible();
   await page.unroute(pattern);
   await page.route(pattern, (route) =>
     route.fulfill({ json: { reason: 'TEST_ONLY_UNAVAILABLE' }, status: 503 }),

@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { freshTestOnlyTOTP, loginSeller } from './license-helpers';
+import { freshTestOnlyTOTP, loginSeller, shown } from './license-helpers';
 import { confirmAction, mailCode, storeHeaders } from './license-store-helpers';
 
 const files = [
@@ -83,7 +83,7 @@ test('M1-07 release upload states, signed files, customer download and install c
   await page.goto('/seller/releases');
   await expect(page.getByTestId('release-loading')).toBeVisible();
   releaseLoading();
-  await expect(page.getByTestId('release-empty')).toBeVisible();
+  await expect(shown(page, 'release-empty')).toBeVisible();
   await page.unroute('**/license/admin/v1/releases?*');
   await page.route('**/license/admin/v1/releases?*', (route) =>
     route.fulfill({
@@ -96,7 +96,7 @@ test('M1-07 release upload states, signed files, customer download and install c
   await expect(page.getByTestId('release-error')).toBeVisible();
   await page.unroute('**/license/admin/v1/releases?*');
   await page.getByTestId('release-refresh').click();
-  await expect(page.getByTestId('release-empty')).toBeVisible();
+  await expect(shown(page, 'release-empty')).toBeVisible();
   await page.getByTestId('release-manifest').fill(signedManifest('stable'));
   await page.locator('input[type=file]').setInputFiles(files);
   let uploadResponse = page.waitForResponse((r) =>
@@ -113,7 +113,7 @@ test('M1-07 release upload states, signed files, customer download and install c
   response = await uploadResponse;
   expect(response.status()).toBe(200);
   const release = await response.json();
-  await expect(page.getByTestId(`release-details-${release.id}`)).toBeVisible();
+  await expect(shown(page, `release-details-${release.id}`)).toBeVisible();
   await page.goto('/account/login');
   await page
     .getByTestId('store-email')
@@ -122,7 +122,7 @@ test('M1-07 release upload states, signed files, customer download and install c
   await page.getByTestId('store-submit').click();
   await expect(page).toHaveURL(/\/account\/orders/);
   await page.goto('/account/downloads');
-  await page.getByTestId(`release-details-${release.id}`).click();
+  await shown(page, `release-details-${release.id}`).click();
   await expect(
     page.getByText(packageFile.buffer.length.toString(), { exact: true }),
   ).toBeVisible();
@@ -153,7 +153,7 @@ test('M1-07 release upload states, signed files, customer download and install c
   expect(command).toContain('sha256sum -c -');
   expect(command).not.toMatch(/activation-code|Bearer|TESTONLYM107DOWNLOAD/);
   await page.keyboard.press('Escape');
-  await page.getByTestId(`release-details-${release.id}`).click();
+  await shown(page, `release-details-${release.id}`).click();
   await expect(page.getByTestId('download-token-ready')).toHaveCount(0);
 });
 
@@ -184,7 +184,7 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
   await page.getByTestId('store-password').fill('TestOnly-Store1!');
   await page.getByTestId('store-submit').click();
   await expect(page).toHaveURL(/\/account\/orders$/);
-  await expect(page.getByTestId('store-list-empty')).toBeVisible();
+  await expect(shown(page, 'store-list-empty')).toBeVisible();
 
   await page.getByTestId('store-nav-security').click();
   const enrollment = page.waitForResponse((r) =>
@@ -271,7 +271,7 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
     { data: { reclaim: false }, headers },
   );
   expect(premature.status()).toBe(409);
-  await page.getByTestId(`store-order-${order.id}`).click();
+  await shown(page, `store-order-${order.id}`).click();
   await expect(page.getByRole('dialog')).toContainText('10.123456');
   await expect(page.getByRole('dialog')).toContainText(order.walletAddress);
   const transactionHash = createHash('sha256')
@@ -294,7 +294,7 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
     const seller = await sellerContext.newPage();
     await loginSeller(seller, 'test-only-journey');
     await seller.getByTestId('seller-nav-orders').click();
-    await seller.getByTestId(`review-order-${order.id}`).click();
+    await shown(seller, `review-order-${order.id}`).click();
     await confirmAction(seller, /请人工核对/);
     await expect(seller.getByRole('dialog')).toContainText(order.walletAddress);
     await seller.getByTestId('review-amount').fill('10.123455');
@@ -336,7 +336,7 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
   }
 
   await page.reload();
-  await page.getByTestId(`store-order-${order.id}`).click();
+  await shown(page, `store-order-${order.id}`).click();
   // A real first claim commits, then the drawer is closed before its response.
   let releaseClaim: () => void = () => {};
   let claimCommitted: () => void = () => {};
@@ -370,7 +370,7 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
     releaseClaim();
   }
   await late;
-  await page.getByTestId(`store-order-${order.id}`).click();
+  await shown(page, `store-order-${order.id}`).click();
   await expect(page.getByTestId('store-activation-code')).toHaveCount(0);
   await page.getByTestId('store-reclaim').click();
   await confirmAction(page, /重新领取会立即作废旧码/);
@@ -389,7 +389,7 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
   const licenseID = approvedOrder.licenseId as string;
   await page.keyboard.press('Escape');
   await page.getByTestId('store-nav-downloads').click();
-  await page.getByTestId(`release-details-${releaseID}`).click();
+  await shown(page, `release-details-${releaseID}`).click();
   await page.getByTestId('download-code').fill(code);
   const tokenResponse = page.waitForResponse((r) =>
     new URL(r.url()).pathname.endsWith('/download-token'),
@@ -425,7 +425,7 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
     ),
   ).toBe(true);
   await page.keyboard.press('Escape');
-  await page.getByTestId(`release-details-${releaseID}`).click();
+  await shown(page, `release-details-${releaseID}`).click();
   await expect(page.getByTestId('download-token-ready')).toHaveCount(0);
   await page.keyboard.press('Escape');
 
@@ -491,7 +491,7 @@ test('M1-08 full real customer journey, secret lifetime and signed controller re
   const consumedError = await consumedToken.json();
   expect(consumedError.reason).toBe('FORBIDDEN');
   await page.getByTestId('store-nav-licenses').click();
-  await page.getByTestId(`store-binding-${licenseID}`).click();
+  await shown(page, `store-binding-${licenseID}`).click();
   await page.getByTestId('binding-target-ip').fill('192.0.2.81');
   await page.getByTestId('binding-change-ip').click();
   await confirmAction(page, /确认更换目标 IP/);

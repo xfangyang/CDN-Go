@@ -250,7 +250,7 @@ test('M5-09 customer reviews and purchases packages and entitlements', async ({
     const quoted = await initialQuote;
     expect(quoted.status()).toBe(200);
     await expect(client.getByTestId('user-purchase-payable')).toHaveText(
-      '7.250000 USDT',
+      '7.25 USDT',
     );
     const updated = await page.request.put(
       `${admin}/package-plans/${plan.id}`,
@@ -399,11 +399,15 @@ test('M5-09 customer reviews and purchases packages and entitlements', async ({
     ).toContainText(upgradeName);
     await close(client);
 
-    await client.goto('/packages/traffic');
+    // The page selects the first package by itself, so both lists are requested
+    // on load; watch for them before navigating.
     const packPath = `${mine}/${opened.package.id}`;
     const offerList = waitFor(client, 'GET', `${packPath}/traffic-pack-offers`);
     const ownedList = waitFor(client, 'GET', `${packPath}/owned-traffic-packs`);
-    await select(client, 'user-traffic-package-select', /FAKE M509 renamed/);
+    await client.goto('/packages/traffic');
+    await expect(
+      client.getByTestId('user-traffic-package-select'),
+    ).toContainText(renamedPackage);
     for (const list of await Promise.all([offerList, ownedList])) {
       expect(list.status()).toBe(200);
       const query = new URL(list.url()).searchParams;

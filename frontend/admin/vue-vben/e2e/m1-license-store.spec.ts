@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 import { readRuntime } from './helpers';
-import { freshTestOnlyTOTP, loginSeller } from './license-helpers';
+import { freshTestOnlyTOTP, loginSeller, shown } from './license-helpers';
 
 async function loginStore(
   page: Page,
@@ -128,7 +128,7 @@ test('M1-06 real binding changes, signed recovery, response-loss replay and A/B 
   const id = licenseList.items[0].id as string;
   const path = `/license/store/v1/licenses/${id}/binding`;
   await page.goto('/account/licenses');
-  await page.getByTestId(`store-binding-${id}`).click();
+  await shown(page, `store-binding-${id}`).click();
   await expect(page.getByTestId('binding-ip-remaining')).toHaveText('3');
   await expect(page.getByTestId('binding-machine-remaining')).toHaveText('3');
   const keys: string[] = [];
@@ -282,7 +282,7 @@ test('M1-06 binding drawer loading, empty, error, retry and deep link states', a
     { times: 1 },
   );
   try {
-    await page.getByTestId(`store-binding-${id}`).click();
+    await shown(page, `store-binding-${id}`).click();
     await expect(page.getByTestId('binding-loading')).toBeVisible();
   } finally {
     release();
@@ -358,7 +358,7 @@ test('M1-05 real mail registration, login and customer center', async ({
   await expect(page.getByTestId('store-mode-login')).toBeVisible();
   await expect(page.getByTestId('store-code')).toHaveCount(0);
   await loginStore(page, email);
-  await expect(page.getByTestId('store-list-empty')).toBeVisible();
+  await expect(shown(page, 'store-list-empty')).toBeVisible();
   await page.getByTestId('store-logout').click();
   await expect(page).toHaveURL(/\/account\/login/);
 });
@@ -369,7 +369,7 @@ test('M1-05 purchase, proof, real seller approval, one-time claim and A/B isolat
 }) => {
   await loginStore(page);
   const created = await order(page);
-  await page.getByTestId(`store-order-${created.id}`).click();
+  await shown(page, `store-order-${created.id}`).click();
   await page.getByTestId('store-proof-hash').fill('a'.repeat(64));
   await page.getByTestId('store-proof-submit').click();
   const proof = page.waitForResponse((r) =>
@@ -385,7 +385,7 @@ test('M1-05 purchase, proof, real seller approval, one-time claim and A/B isolat
   try {
     await loginSeller(seller, 'test-only-finance');
     await seller.goto('/seller/orders');
-    await seller.getByTestId(`review-order-${created.id}`).click();
+    await shown(seller, `review-order-${created.id}`).click();
     await confirm(seller);
     await seller.getByTestId('review-amount').fill('10.123456');
     const approved = seller.waitForResponse((r) =>
@@ -401,7 +401,7 @@ test('M1-05 purchase, proof, real seller approval, one-time claim and A/B isolat
     await context.close();
   }
   await page.reload();
-  await page.getByTestId(`store-order-${created.id}`).click();
+  await shown(page, `store-order-${created.id}`).click();
   await page.getByTestId('store-claim').click();
   await expect(page.getByTestId('store-activation-code')).toHaveText(
     /^[A-Z2-7]{6}(?:-[A-Z2-7]{6}){3}$/,
@@ -435,7 +435,7 @@ test('M1-05 purchase, proof, real seller approval, one-time claim and A/B isolat
       headers: await header(b),
     });
     expect(admin.status()).toBe(401);
-    await expect(b.getByTestId('store-list-empty')).toBeVisible();
+    await expect(shown(b, 'store-list-empty')).toBeVisible();
   } finally {
     await other.close();
   }
@@ -446,7 +446,7 @@ test('M1-05 cancellation is terminal and keeps orders queryable', async ({
 }) => {
   await loginStore(page);
   const created = await order(page);
-  await page.getByTestId(`store-order-${created.id}`).click();
+  await shown(page, `store-order-${created.id}`).click();
   await page.getByTestId('store-cancel-order').click();
   const cancelled = page.waitForResponse((r) =>
     new URL(r.url()).pathname.endsWith(`/${created.id}/cancel`),

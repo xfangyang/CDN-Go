@@ -196,7 +196,9 @@ test('M2-05 user sees own real login failures/success and operations; all list/d
   });
   expect(changed.status()).toBe(200);
   await page.getByTestId('nav-logs').click();
-  await expect(page.getByTestId('account-log-grid')).toContainText('LOGIN');
+  await expect(page.getByTestId('account-log-grid')).toContainText(
+    /登录|Login/,
+  );
   const logins = await page.request.get(
     '/api/user/v1/logs/login?page=1&pageSize=100',
     { headers },

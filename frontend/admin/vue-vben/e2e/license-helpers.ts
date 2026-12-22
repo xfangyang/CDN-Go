@@ -11,6 +11,13 @@ import { expect } from '@playwright/test';
 import { readRuntime } from './helpers';
 
 const execute = promisify(execFile);
+
+// 表格组件会为固定的操作列和空状态提示各保留一份隐藏副本。这里只取用户看得见的
+// 那一个；看得见的多于一个时，Playwright 的严格模式仍会报错。
+// The table keeps a hidden copy of pinned cells and of the empty state.
+export function shown(page: Page, testId: string) {
+  return page.getByTestId(testId).filter({ visible: true });
+}
 export function testOnlyTOTP(secret: string, timestamp = Date.now()) {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   let bits = '';

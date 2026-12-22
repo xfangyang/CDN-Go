@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { loginSeller } from './license-helpers';
+import { loginSeller, shown } from './license-helpers';
 
 test('M1-04 customer and template CRUD, license U-015 terminal actions and audit', async ({
   page,
@@ -9,7 +9,7 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
   await page.goto('/seller/customers');
   await page.getByTestId('seller-create').click();
   await page
-    .getByRole('textbox', { exact: true, name: /名称$/ })
+    .getByTestId('seller-field-name')
     .fill('TEST ONLY browser customer');
   const customerCreated = page.waitForResponse(
     (r) =>
@@ -21,12 +21,14 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
   expect(customerResponse.status()).toBe(200);
   const customer = await customerResponse.json();
   await expect(
-    page.getByText('TEST ONLY browser customer', { exact: true }),
+    page
+      .getByText('TEST ONLY browser customer', { exact: true })
+      .filter({ visible: true }),
   ).toBeVisible();
   await page.goto('/seller/templates');
   await page.getByTestId('seller-create').click();
   await page
-    .getByRole('textbox', { exact: true, name: /名称$/ })
+    .getByTestId('seller-field-name')
     .fill('TEST ONLY browser template');
   const templateCreated = page.waitForResponse(
     (r) =>
@@ -38,7 +40,9 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
   expect(templateResponse.status()).toBe(200);
   const template = await templateResponse.json();
   await expect(
-    page.getByText('TEST ONLY browser template', { exact: true }),
+    page
+      .getByText('TEST ONLY browser template', { exact: true })
+      .filter({ visible: true }),
   ).toBeVisible();
   await page.goto('/seller/licenses');
   await page.getByTestId('seller-create').click();
@@ -61,8 +65,11 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
     page.locator(
       `[data-license-id="${license.id}"][data-testid="license-${name}"]`,
     );
-  await expect(action('suspend')).toBeVisible();
-  await action('suspend').click();
+  const shownAction = (name: string) => action(name).filter({ visible: true });
+  // The create drawer animates out; wait so its 确认 button does not match too.
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(shownAction('suspend')).toBeVisible();
+  await shownAction('suspend').click();
   await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
   await page
     .getByRole('textbox', { exact: true, name: /原因$/ })
@@ -74,8 +81,8 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
   // The reason dialog animates out; its 确认 button must be gone before the
   // next popconfirm opens, or both buttons match.
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(action('resume')).toBeVisible();
-  await action('revoke').click();
+  await expect(shownAction('resume')).toBeVisible();
+  await shownAction('revoke').click();
   await page.getByRole('button', { exact: true, name: /确\s*认/ }).click();
   await page
     .getByRole('textbox', { exact: true, name: /原因$/ })
@@ -124,7 +131,7 @@ test('M1-04 all seller lists show loading, empty, error, retry and success', asy
     }
     await expect(page.locator('.vxe-loading')).toBeVisible();
     release?.();
-    await expect(page.getByTestId('seller-empty')).toBeVisible();
+    await expect(shown(page, 'seller-empty')).toBeVisible();
     await page.unroute(`**/license/admin/v1/${resource}?*`);
     await page.route(`**/license/admin/v1/${resource}?*`, (route) =>
       route.fulfill({
@@ -154,9 +161,7 @@ test('M1-04 roles bind permission points, seller accounts enroll separately, API
   await page
     .getByRole('textbox', { name: /编码$/ })
     .fill('test_only_browser_role');
-  await page
-    .getByRole('textbox', { name: /名称$/ })
-    .fill('TEST ONLY browser role');
+  await page.getByTestId('seller-field-name').fill('TEST ONLY browser role');
   const permissionInput = page
     .getByTestId('seller-field-permissionIds')
     .locator('input');
@@ -168,12 +173,14 @@ test('M1-04 roles bind permission points, seller accounts enroll separately, API
     .getByRole('button', { name: /确\s*认/ })
     .click();
   await expect(
-    page.getByText('TEST ONLY browser role', { exact: true }),
+    page
+      .getByText('TEST ONLY browser role', { exact: true })
+      .filter({ visible: true }),
   ).toBeVisible();
   await page.getByTestId('seller-tab-accounts').click();
   await page.getByTestId('seller-create').click();
   await page
-    .getByRole('textbox', { name: /账号$/ })
+    .getByTestId('seller-field-username')
     .fill('test-only-browser-created');
   await page
     .getByTestId('seller-field-initialPassword')
@@ -187,7 +194,9 @@ test('M1-04 roles bind permission points, seller accounts enroll separately, API
     .getByRole('button', { name: /确\s*认/ })
     .click();
   await expect(
-    page.getByText('test-only-browser-created', { exact: true }),
+    page
+      .getByText('test-only-browser-created', { exact: true })
+      .filter({ visible: true }),
   ).toBeVisible();
   const [apiSync] = await Promise.all([
     page.waitForResponse(
