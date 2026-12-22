@@ -11,6 +11,8 @@ import { fetchAccountLogs, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
 import { useUserAuth } from '#/stores/auth';
 
+import { formatLogValue } from './log-format';
+
 const auth = useUserAuth();
 const error = ref('');
 const kind = ref('login');
@@ -62,6 +64,14 @@ const options: VxeGridProps<AccountLog> = {
       field,
       title: $t(`logs.fields.${field}`),
       minWidth: 120,
+      formatter: ({ cellValue }: { cellValue: unknown }) => {
+        if (field === 'success') return $t(cellValue ? 'logs.yes' : 'logs.no');
+        return field === 'action' ||
+          field === 'resourceType' ||
+          field === 'reason'
+          ? formatLogValue(field, cellValue, $t)
+          : String(cellValue ?? '');
+      },
     })),
     {
       field: 'createdAt',

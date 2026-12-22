@@ -12,5 +12,38 @@
     "reason": "Reason",
     "mfaStatus": "MFA status",
     "createdAt": "Time"
-  }
+  },
+  "action": {
+    "ASSIGN": "Assign",
+    "CREATE": "Create",
+    "DELETE": "Delete",
+    "EXPORT": "Export",
+    "IMPORT": "Import",
+    "KICKED_OUT": "Signed out by force",
+    "LOGIN": "Sign in",
+    "LOGOUT": "Sign out",
+    "OTHER": "Other",
+    "PASSWORD_RESET": "Signed out after password reset",
+    "READ": "View",
+    "SESSION_EXPIRED": "Session expired",
+    "UNASSIGN": "Unassign",
+    "UPDATE": "Update"
+  },
+  "reason": {
+    "BAD_REQUEST": "Invalid request",
+    "FORBIDDEN": "Not allowed",
+    "INVALID_CAPTCHA": "Wrong captcha",
+    "INVALID_PASSWORD": "Wrong account or password",
+    "QUOTA_EXCEEDED": "Over the plan limit",
+    "SITE_CERTIFICATE_NOT_READY": "Site certificate not ready"
+  },
+  "resourceType": {
+    "cdn_order": "Order",
+    "myacl": "Access control",
+    "mycertificate": "Certificate",
+    "mypackagepurchase": "Plan purchase",
+    "mysite": "Site"
+  },
+  "yes": "Yes",
+  "no": "No"
 }

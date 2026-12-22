@@ -12,5 +12,38 @@
     "reason": "原因",
     "mfaStatus": "MFA 状态",
     "createdAt": "时间"
-  }
+  },
+  "action": {
+    "ASSIGN": "分配",
+    "CREATE": "新建",
+    "DELETE": "删除",
+    "EXPORT": "导出",
+    "IMPORT": "导入",
+    "KICKED_OUT": "被强制下线",
+    "LOGIN": "登录",
+    "LOGOUT": "退出",
+    "OTHER": "其他操作",
+    "PASSWORD_RESET": "重置密码后退出",
+    "READ": "查看",
+    "SESSION_EXPIRED": "会话过期",
+    "UNASSIGN": "取消分配",
+    "UPDATE": "修改"
+  },
+  "reason": {
+    "BAD_REQUEST": "请求内容有误",
+    "FORBIDDEN": "没有权限",
+    "INVALID_CAPTCHA": "验证码错误",
+    "INVALID_PASSWORD": "账号或密码错误",
+    "QUOTA_EXCEEDED": "超出套餐额度",
+    "SITE_CERTIFICATE_NOT_READY": "网站证书尚未就绪"
+  },
+  "resourceType": {
+    "cdn_order": "订单",
+    "myacl": "访问控制",
+    "mycertificate": "证书",
+    "mypackagepurchase": "套餐购买",
+    "mysite": "网站"
+  },
+  "yes": "是",
+  "no": "否"
 }
