@@ -1,0 +1,8 @@
+0a79e223 M3-08: 升级验收按“升级成功后重发一次配置”核对身份文件（R-NODE-07）
+f4b1991b M8-06: 首页后台任务失败提醒只算最近 24 小时
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
