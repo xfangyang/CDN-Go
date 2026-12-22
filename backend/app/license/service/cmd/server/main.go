@@ -16,7 +16,7 @@ var version = "1.0.0"
 
 func runApp() error {
 	ctx := bootstrap.NewContext(context.Background(), &conf.AppInfo{Project: serviceid.ProjectName, AppId: serviceid.LicenseService, Version: version})
-	return bootstrap.RunApp(ctx, initApp, registerMigrationCommand, func(root *cobra.Command) {
+	return bootstrap.RunApp(ctx, appconfig.GuardInitApp(initApp), registerMigrationCommand, func(root *cobra.Command) {
 		appconfig.RegisterRuntimeCommands(root, ctx)
 	})
 }

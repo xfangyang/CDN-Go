@@ -33,6 +33,14 @@ func RegisterRuntimeCommands(root *cobra.Command, ctx *bootstrap.Context) {
 				if run == nil {
 					return fmt.Errorf("runtime bootstrap is not configured")
 				}
+				path, err := cmd.Flags().GetString("conf")
+				if err != nil {
+					return err
+				}
+				// 必须早于上游加载，否则坏文件的全文会进日志。 / Must precede upstream loading, which logs bad files in full.
+				if err = checkRuntimeConfig(path, ctx); err != nil {
+					return err
+				}
 				ctx.SetValue(runtimeModeKey, mode)
 				return run(cmd, args)
 			},

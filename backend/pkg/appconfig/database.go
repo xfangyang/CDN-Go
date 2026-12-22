@@ -9,8 +9,6 @@ import (
 	"strings"
 
 	entsql "entgo.io/ent/dialect/sql"
-	"github.com/go-kratos/kratos/v2/config"
-	"github.com/go-kratos/kratos/v2/config/file"
 	_ "github.com/go-kratos/kratos/v2/encoding/yaml"
 	"github.com/jackc/pgx/v5"
 	_ "github.com/lib/pq"
@@ -19,15 +17,10 @@ import (
 )
 
 // Load 只读取本地文件，不初始化 Redis、日志器、注册中心或服务。 / Load local files without constructing Redis, logging, discovery or servers.
-func Load(path, prefix string) (result *conf.Bootstrap, err error) {
-	provider := config.New(config.WithSource(file.NewSource(path)))
-	defer func() { err = errors.Join(err, provider.Close()) }()
-	if err = provider.Load(); err != nil {
-		return nil, fmt.Errorf("load local configuration: %w", err)
-	}
-	result = new(conf.Bootstrap)
-	if err = provider.Scan(result); err != nil {
-		return nil, fmt.Errorf("decode local configuration: %w", err)
+func Load(path, prefix string) (*conf.Bootstrap, error) {
+	result := new(conf.Bootstrap)
+	if err := scanConfig(path, result); err != nil {
+		return nil, err
 	}
 	ApplyEnvironment(result, prefix)
 	return result, nil
