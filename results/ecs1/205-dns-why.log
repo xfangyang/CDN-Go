@@ -1,0 +1,9 @@
+13436 | RETRY | 27 | 2026-12-21 14:30:45 | 2026-12-22 02:52:33 | 3 | UPSERT | 1
+16356 | RETRY | 2 | 2026-12-22 02:41:22 | 2026-12-22 02:47:25 | 4 | UPSERT | none
+0 |  | 16356 | f | 60
+2026-12-22T02:44:28Z
+== task log warnings (dns related, masked)
+      1 time=2026-12-22T10:42:24.657+08:00 level=WARN msg="[asynq] Retry exhausted for task id=5f0478c2-9ff0-4c67-84eb-276aa1f6a224"     caller=logger@v0.1.3/adapter.go:125
+      1 time=2026-12-22T10:42:24.657+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled"     caller=logger@v0.1.3/adapter.go:130
+      1 time=2026-12-22T10:41:22.391+08:00 level=WARN msg="[asynq] Retry exhausted for task id=44c66a21-5d41-4fd9-8b5b-e83db4f1cffa"     caller=logger@v0.1.3/adapter.go:125
+      1 time=2026-12-22T10:41:22.391+08:00 level=ERROR msg="[asynq] handle message failed: TASK_EXECUTION_FAILED: persistent retry scheduled"     caller=logger@v0.1.3/adapter.go:130
