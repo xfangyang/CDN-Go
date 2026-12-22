@@ -1,0 +1,10 @@
+7b35c01d M7: 授权后台表格不再显示内部值与 [object Object]，菜单标出当前页，概览数字突出
+ 3 files changed, 51 insertions(+), 2 deletions(-)
+--- FAIL: TestM206CheckAttemptReportsUsage (0.12s)
+    license_runtime_repo_test.go:449: 
+        	Error Trace:	/tmp/cdn-wip.yEIm4y/src/backend/app/admin/service/internal/data/license_runtime_repo_test.go:449
+FAIL
+FAIL	cdn-go/app/admin/service/internal/data	77.187s
+ok  	cdn-go/app/admin/service/internal/biz	0.208s
+FAIL
+WIP_END
