@@ -1,0 +1,12 @@
+--- error before restore
+     19 cdn-s8-master-api.service: Failed with result 'exit-code'.
+     19 ERROR msg=Failed to config decode error: unsupported key: fixture.yaml.bak-front format: bak-front key: fixture.yaml.bak-front value: license:
+     19 ERROR msg=failed to merge config source: unsupported key: fixture.yaml.bak-front format: bak-front
+     19 Error: unsupported key: fixture.yaml.bak-front format: bak-front
+total  
+-rw------- root fullchain.pem
+-rw------- root privkey.pem
+activating
+activating
+admin 000/0
+user 000/0
