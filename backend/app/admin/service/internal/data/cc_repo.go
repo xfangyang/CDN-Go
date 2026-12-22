@@ -327,6 +327,9 @@ func (r *CcRepo) UpdateMatcher(ctx context.Context, ownerScope uint32, req *pb.U
 		if err != nil {
 			return err
 		}
+		if err = r.publishRuleUsers(ctx, tx, ccrule.MatcherIDEQ(row.ID)); err != nil {
+			return err
+		}
 		out = ccMatcherDTO(row, uint64(used))
 		return nil
 	})
@@ -531,8 +534,12 @@ func (r *CcRepo) UpdateFilter(ctx context.Context, ownerScope uint32, req *pb.Up
 		if err != nil {
 			return ccConstraint(err)
 		}
-		used, err := tx.CcRule.Query().Where(ccrule.Or(ccrule.Filter1IDEQ(row.ID), ccrule.Filter2IDEQ(row.ID))).Count(ctx)
+		uses := ccrule.Or(ccrule.Filter1IDEQ(row.ID), ccrule.Filter2IDEQ(row.ID))
+		used, err := tx.CcRule.Query().Where(uses).Count(ctx)
 		if err != nil {
+			return err
+		}
+		if err = r.publishRuleUsers(ctx, tx, uses); err != nil {
 			return err
 		}
 		out = ccFilterDTO(row, uint64(used))
@@ -887,6 +894,9 @@ func (r *CcRepo) UpdateRuleGroup(ctx context.Context, ownerScope uint32, req *pb
 		if err != nil {
 			return err
 		}
+		if err = r.publishGroupUsers(ctx, tx, row.ID); err != nil {
+			return err
+		}
 		out = ccGroupDTO(row, rules[row.ID], usage[row.ID])
 		return nil
 	})
@@ -903,6 +913,45 @@ func ccGroupSiteRefs(ctx context.Context, tx *ent.Tx, id uint64) (int, error) {
 		return 0, err
 	}
 	return tx.Site.Query().Where(site.Or(site.CcGroupIDEQ(id), site.CcSwitchGroupIDEQ(id))).Count(ctx)
+}
+
+// publishRuleUsers republishes the sites of every rule group holding a rule that uses
+// the edited matcher or filter. / R-SITE-08, R-CC-05
+func (r *CcRepo) publishRuleUsers(ctx context.Context, tx *ent.Tx, uses predicate.CcRule) error {
+	rules, err := tx.CcRule.Query().Where(uses).All(ctx)
+	if err != nil {
+		return err
+	}
+	groups := make([]uint64, 0, len(rules))
+	for _, rule := range rules {
+		groups = append(groups, rule.RuleGroupID)
+	}
+	return r.publishGroupUsers(ctx, tx, groups...)
+}
+
+// publishGroupUsers records a configuration change for every site whose default or switch
+// rule group is one of groups, so an edit reaches the nodes the way a site edit does.
+// / R-SITE-08, R-CC-05
+func (r *CcRepo) publishGroupUsers(ctx context.Context, tx *ent.Tx, groups ...uint64) error {
+	if len(groups) == 0 {
+		return nil
+	}
+	users, err := tx.Site.Query().Where(site.DeletedAtIsNil(), site.Or(site.CcGroupIDIn(groups...), site.CcSwitchGroupIDIn(groups...))).
+		Order(ent.Asc(site.FieldID)).All(ctx)
+	if err != nil {
+		return err
+	}
+	now := r.nodes().Now()
+	for _, row := range users {
+		pkg, err := tx.UserPackage.Get(ctx, row.UserPackageID)
+		if err != nil {
+			return err
+		}
+		if err = r.sites.recordSiteConfig(ctx, tx, pkg, row.ID, "CC_UPDATED", now); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // DeleteRuleGroup deletes a disabled, unused, non-built-in group. / R-CC-05

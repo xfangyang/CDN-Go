@@ -416,6 +416,41 @@ func TestM705PostgresSiteCC(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, mine.Id, updated.Cc.GetGroupId())
 
+	// R-SITE-08: editing a group, matcher or filter in use reaches the nodes without a site edit.
+	changes := func(edit func() error) int {
+		before := f.c.ChangeOutbox.Query().CountX(f.ctx)
+		require.NoError(t, edit())
+		return f.c.ChangeOutbox.Query().CountX(f.ctx) - before
+	}
+	editMatcher := func(m *pb.CcMatcher) func() error {
+		return func() error {
+			_, e := repo.UpdateMatcher(f.ctx, m506Customer, &pb.UpdateCcMatcherRequest{Id: m.Id, Data: m})
+			return e
+		}
+	}
+	require.Equal(t, 1, changes(editMatcher(matcher)), "matcher in use")
+	require.Equal(t, 1, changes(func() error {
+		_, e := repo.UpdateFilter(f.ctx, m506Customer, &pb.UpdateCcFilterRequest{Id: signed.Id, Data: signed})
+		return e
+	}), "filter in use")
+	require.Equal(t, 1, changes(func() error {
+		saved, e := repo.UpdateRuleGroup(f.ctx, m506Customer, &pb.UpdateCcRuleGroupRequest{Id: mine.Id, Data: mine})
+		if e == nil {
+			mine = saved // the revision moved on
+		}
+		return e
+	}), "default rule group")
+	every, err := repo.ListRuleGroups(f.ctx, 0, &pb.ListCcRuleGroupsRequest{})
+	require.NoError(t, err)
+	switched := every.Items[slices.IndexFunc(every.Items, func(g *pb.CcRuleGroup) bool { return g.Id == builtin.ID })]
+	require.Equal(t, 1, changes(func() error {
+		_, e := repo.UpdateRuleGroup(f.ctx, 0, &pb.UpdateCcRuleGroupRequest{Id: switched.Id, Data: switched})
+		return e
+	}), "auto switch rule group")
+	spare, err := repo.CreateMatcher(f.ctx, m506Customer, ccMatcherInput("spare"))
+	require.NoError(t, err)
+	require.Zero(t, changes(editMatcher(spare)), "nothing uses it")
+
 	stored, err := f.c.Site.Get(f.ctx, created.Id)
 	require.NoError(t, err)
 	require.NotNil(t, stored.CcKeyCiphertext)
