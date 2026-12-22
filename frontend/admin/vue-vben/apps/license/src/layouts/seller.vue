@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { preferences } from '@vben/preferences';
 
 import { sellerApi, useSellerAuth } from '#/api';
+import ThemeToggle from '#/components/theme-toggle.vue';
 import { $t, toggleLocale } from '#/locales';
 import { sellerPages } from '#/router/navigation';
 
@@ -23,7 +24,7 @@ async function logout() {
 <template>
   <a-layout class="min-h-screen">
     <a-layout-header
-      class="!bg-background flex !h-auto flex-wrap items-center justify-between gap-3 !p-4"
+      class="!bg-background flex !h-auto flex-wrap items-center justify-between gap-3 !p-4 !leading-8"
     >
       <strong>{{ $t('seller.brand') }}</strong>
       <a-space wrap>
@@ -43,6 +44,7 @@ async function logout() {
             {{ $t(`seller.${path}`) }}
           </RouterLink>
         </template>
+        <ThemeToggle />
         <a-button data-testid="toggle-locale" @click="toggleLocale">
           {{ $t('portal.language') }}
         </a-button>

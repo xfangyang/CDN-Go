@@ -17,6 +17,7 @@ const uri = ref('');
 const busy = ref(false);
 const error = ref(false);
 const [Form, form] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
@@ -76,44 +77,48 @@ async function save(enabled: boolean) {
 <template>
   <Page auto-content-height>
     <a-card :title="$t('store.security')" data-testid="store-security">
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="$t('seller.failed')"
-        data-testid="security-error"
-      />
-      <a-alert type="info" :message="$t('store.totpInfo')" />
-      <a-spin v-if="busy" :spinning="true" data-testid="security-loading" />
-      <a-button
-        v-if="!auth.profile?.totpEnabled && !uri"
-        :loading="busy"
-        data-testid="store-totp-enroll"
-        @click="enroll"
-      >
-        {{ $t('store.enableTOTP') }}
-      </a-button>
-      <TotpQr v-if="uri" :uri="uri" data-testid="store-totp-qr" />
-      <Form />
-      <a-popconfirm
-        :ok-text="$t('seller.confirm')"
-        :cancel-text="$t('seller.cancel')"
-        :title="$t('store.totpConfirm')"
-        @confirm="save(!auth.profile?.totpEnabled)"
-      >
+      <div class="max-w-lg">
+        <a-alert
+          v-if="error"
+          type="error"
+          :message="$t('seller.failed')"
+          data-testid="security-error"
+          class="mb-4"
+        />
+        <a-alert type="info" :message="$t('store.totpInfo')" class="mb-4" />
+        <a-spin v-if="busy" :spinning="true" data-testid="security-loading" />
         <a-button
+          v-if="!auth.profile?.totpEnabled && !uri"
           :loading="busy"
-          :disabled="!auth.profile?.totpEnabled && !uri"
-          data-testid="store-totp-save"
+          class="mb-4"
+          data-testid="store-totp-enroll"
+          @click="enroll"
         >
-          {{
-            $t(
-              auth.profile?.totpEnabled
-                ? 'store.disableTOTP'
-                : 'store.enableTOTP',
-            )
-          }}
+          {{ $t('store.enableTOTP') }}
         </a-button>
-      </a-popconfirm>
+        <TotpQr v-if="uri" :uri="uri" data-testid="store-totp-qr" />
+        <Form />
+        <a-popconfirm
+          :ok-text="$t('seller.confirm')"
+          :cancel-text="$t('seller.cancel')"
+          :title="$t('store.totpConfirm')"
+          @confirm="save(!auth.profile?.totpEnabled)"
+        >
+          <a-button
+            :loading="busy"
+            :disabled="!auth.profile?.totpEnabled && !uri"
+            data-testid="store-totp-save"
+          >
+            {{
+              $t(
+                auth.profile?.totpEnabled
+                  ? 'store.disableTOTP'
+                  : 'store.enableTOTP',
+              )
+            }}
+          </a-button>
+        </a-popconfirm>
+      </div>
     </a-card>
   </Page>
 </template>

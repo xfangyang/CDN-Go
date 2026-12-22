@@ -17,7 +17,11 @@ const ready = ref(false);
 const key = ref(crypto.randomUUID());
 const route = useRoute();
 const router = useRouter();
-const [Form, form] = useVbenForm({ showDefaultActions: false, schema: [] });
+const [Form, form] = useVbenForm({
+  layout: 'vertical',
+  showDefaultActions: false,
+  schema: [],
+});
 async function load() {
   busy.value = true;
   error.value = false;
@@ -128,7 +132,9 @@ onMounted(load);
         :description="$t('store.unavailable')"
         data-testid="store-unavailable"
       />
-      <Form v-show="ready && !empty && !busy" />
+      <div class="max-w-3xl">
+        <Form v-show="ready && !empty && !busy" />
+      </div>
       <a-popconfirm
         :ok-text="$t('seller.confirm')"
         :cancel-text="$t('seller.cancel')"

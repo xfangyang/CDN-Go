@@ -20,7 +20,8 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 
-import { formatCell } from './format';
+import { actionColumn, columnWidth } from '../columns';
+import { formatCell, formatIds } from './format';
 
 const props = defineProps<{ resource: string }>();
 const mode = ref(props.resource);
@@ -30,6 +31,8 @@ const empty = ref(false);
 const original = ref<Record<string, unknown>>();
 const action = ref('');
 const options = ref<{ label: string; value: string }[]>([]);
+// 角色的权限点、账号的角色：编号 → 名称。 / Names behind the ID lists.
+const idNames = ref<Record<string, string>>({});
 const module = computed(
   () =>
     ({
@@ -150,16 +153,61 @@ const columns: Record<string, string[]> = {
   ],
 };
 function dataColumns(value: string) {
-  return (columns[value] || []).map((field) => ({
-    field,
-    title: $t(`seller.${field}`),
-    minWidth: 140,
-    formatter:
-      field.endsWith('At') || field === 'validFrom'
-        ? 'formatDateTime'
-        : ({ cellValue }: { cellValue: unknown }) =>
-            formatCell(field, cellValue),
-  }));
+  return (columns[value] || []).map((field) => {
+    const column = {
+      field,
+      title: $t(`seller.${field}`),
+      minWidth: columnWidth(field),
+    };
+    if (field.endsWith('At') || field === 'validFrom') {
+      return { ...column, formatter: 'formatDateTime' };
+    }
+    if (field.endsWith('Ids')) {
+      return {
+        ...column,
+        minWidth: 280,
+        showOverflow: 'tooltip' as const,
+        formatter: ({ cellValue }: { cellValue: unknown }) =>
+          formatIds(cellValue, idNames.value),
+      };
+    }
+    return {
+      ...column,
+      formatter: ({ cellValue }: { cellValue: unknown }) =>
+        formatCell(field, cellValue),
+    };
+  });
+}
+function gridColumns(value: string) {
+  // 只读页面没有操作列。 / Read-only lists have no action column.
+  const operations: Record<string, number> = {
+    accounts: 100,
+    customers: 100,
+    licenses: 380,
+    'payment-wallets': 100,
+    roles: 100,
+    'store-packages': 100,
+    templates: 100,
+  };
+  const width = operations[value];
+  return [...dataColumns(value), ...(width ? [actionColumn(width)] : [])];
+}
+async function loadIdNames(kind: string) {
+  if (kind !== 'roles' && kind !== 'accounts') return;
+  try {
+    const list = await fetchSellerOptions(kind);
+    idNames.value = Object.fromEntries(list.map((o) => [o.value, o.label]));
+  } catch (error_) {
+    // 名称取不到时列表仍显示编号。 / The list falls back to IDs.
+    console.error('[SellerNames]', error_);
+    idNames.value = {};
+  }
+}
+function searchLabel(value: string) {
+  if (['change-logs', 'check-events', 'licenses'].includes(value)) {
+    return $t('seller.licenseId');
+  }
+  return $t(value === 'accounts' ? 'seller.username' : 'seller.name');
 }
 const [Grid, grid] = useVbenVxeGrid({
   formOptions: {
@@ -171,23 +219,14 @@ const [Grid, grid] = useVbenVxeGrid({
           ? 'licenseId'
           : 'name',
         component: 'Input',
-        label: $t('seller.search'),
+        label: searchLabel(mode.value),
       },
     ],
   },
   gridOptions: {
     maxHeight: 640,
     pagerConfig: { pageSize: 10 },
-    toolbarConfig: { refresh: true },
-    columns: [
-      ...dataColumns(mode.value),
-      {
-        field: 'operations',
-        title: $t('seller.actions'),
-        minWidth: 180,
-        slots: { default: 'actions' },
-      },
-    ],
+    columns: gridColumns(mode.value),
     proxyConfig: {
       ajax: {
         query: async (
@@ -210,6 +249,7 @@ const [Grid, grid] = useVbenVxeGrid({
               }),
             );
             empty.value = !result.items?.length;
+            if (!empty.value) await loadIdNames(mode.value);
             return result;
           } catch (error_) {
             console.error('[SellerList]', error_);
@@ -269,6 +309,7 @@ const schema = computed<VbenFormSchema[]>(() =>
     .map((field) => fieldSchema(field)),
 );
 const [Form, form] = useVbenForm({
+  commonConfig: { labelWidth: 140 },
   showDefaultActions: false,
   schema: schema.value,
 });
@@ -358,6 +399,7 @@ function actionSchema(name: string): VbenFormSchema[] {
   return fields;
 }
 const [ActionForm, actionForm] = useVbenForm({
+  commonConfig: { labelWidth: 140 },
   showDefaultActions: false,
   schema: actionSchema(''),
 });
@@ -414,16 +456,8 @@ async function openAction(name: string, row: Record<string, unknown>) {
 }
 async function switchMode(value: string) {
   mode.value = value;
-  await grid.setGridOptions({
-    columns: [
-      ...dataColumns(value),
-      {
-        field: 'operations',
-        title: $t('seller.actions'),
-        slots: { default: 'actions' },
-      },
-    ],
-  });
+  grid.formApi.updateSchema([{ fieldName: 'name', label: searchLabel(value) }]);
+  await grid.setGridOptions({ columns: gridColumns(value) });
   await grid.reload();
 }
 async function sync(kind: string) {
@@ -464,6 +498,8 @@ onMounted(() => form.setState({ schema: schema.value }));
             v-for="tab in ['permissions', 'roles', 'accounts']"
             :key="tab"
             :data-testid="`seller-tab-${tab}`"
+            :type="mode === tab ? 'primary' : 'default'"
+            :ghost="mode === tab"
             @click="switchMode(tab)"
           >
             {{ $t(`seller.${tab}`) }}
@@ -494,14 +530,17 @@ onMounted(() => form.setState({ schema: schema.value }));
           </a-button>
         </template>
       </a-alert>
-      <a-empty
-        v-if="empty && !error"
-        :description="$t('seller.empty')"
-        data-testid="seller-empty"
-      />
       <Grid data-testid="seller-grid">
+        <template #empty>
+          <a-empty
+            v-if="empty && !error"
+            :description="$t('seller.empty')"
+            data-testid="seller-empty"
+          />
+        </template>
         <template #actions="{ row }">
           <a-button
+            size="small"
             v-if="
               ([
                 'customers',
@@ -526,6 +565,9 @@ onMounted(() => form.setState({ schema: schema.value }));
             @confirm="openAction(name, row)"
           >
             <a-button
+              class="mx-0.5"
+              size="small"
+              :danger="name === 'revoke'"
               :data-testid="`license-${name}`"
               :data-license-id="row.id"
             >

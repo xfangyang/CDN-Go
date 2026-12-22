@@ -12,6 +12,9 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { PaginationQuery, sellerApi, useSellerAuth } from '#/api';
 import { $t } from '#/locales';
 
+import { columnWidth } from '../columns';
+import { formatCell } from './format';
+
 const auth = useSellerAuth();
 const busy = ref(true);
 const error = ref(false);
@@ -38,7 +41,13 @@ function componentFor(field: string) {
     ? 'Textarea'
     : 'Input';
 }
+const textRows: Record<string, number> = {
+  description: 3,
+  installationGuide: 8,
+};
 const [Form, form] = useVbenForm({
+  // 标签放在控件上方，长标签不再挤成三行。 / Long labels sit above the control.
+  layout: 'vertical',
   showDefaultActions: false,
   schema: names.map((field) => ({
     fieldName: field,
@@ -48,11 +57,12 @@ const [Form, form] = useVbenForm({
     componentProps: {
       disabled: !auth.can('cdn:license_store_setting:update'),
       'data-testid': `setting-${field}`,
+      ...(textRows[field] ? { rows: textRows[field] } : {}),
       ...(field === 'smtpTlsMode'
         ? {
             options: ['SSL', 'START_TLS', 'NONE'].map((value) => ({
               value,
-              label: value,
+              label: $t(`store.smtpTls_${value}`),
             })),
           }
         : {}),
@@ -60,6 +70,7 @@ const [Form, form] = useVbenForm({
   })),
 });
 const [TestForm, testForm] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
@@ -73,9 +84,8 @@ const [TestForm, testForm] = useVbenForm({
 });
 const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
-    height: 350,
+    maxHeight: 400,
     pagerConfig: { pageSize: 10 },
-    toolbarConfig: { refresh: true },
     columns: [
       'id',
       'status',
@@ -86,8 +96,11 @@ const [Grid, grid] = useVbenVxeGrid({
     ].map((field) => ({
       field,
       title: $t(`store.${field}`),
-      minWidth: 140,
-      ...(field.endsWith('At') ? { formatter: 'formatDateTime' } : {}),
+      minWidth: columnWidth(field),
+      formatter: field.endsWith('At')
+        ? 'formatDateTime'
+        : ({ cellValue }: { cellValue: unknown }) =>
+            formatCell(field, cellValue),
     })),
     proxyConfig: {
       ajax: {
@@ -187,35 +200,38 @@ onMounted(load);
           </a-button>
         </template>
       </a-alert>
-      <a-alert
-        :message="
-          $t(passwordSet ? 'store.passwordStored' : 'store.passwordMissing')
-        "
-        type="info"
-      />
-      <Form v-show="!busy && !error" />
-      <a-button
-        v-if="auth.can('cdn:license_store_setting:update')"
-        :loading="busy"
-        :disabled="error"
-        type="primary"
-        data-testid="save-store-settings"
-        @click="save"
-      >
-        {{ $t('seller.confirm') }}
-      </a-button>
-      <a-divider />
-      <TestForm />
-      <a-button
-        v-if="auth.can('cdn:license_store_setting:update')"
-        :loading="busy"
-        data-testid="smtp-test-send"
-        @click="testMail"
-      >
-        {{ $t('store.testMail') }}
-      </a-button>
+      <div class="max-w-3xl">
+        <a-alert
+          :message="
+            $t(passwordSet ? 'store.passwordStored' : 'store.passwordMissing')
+          "
+          type="info"
+          class="mb-4"
+        />
+        <Form v-show="!busy && !error" />
+        <a-button
+          v-if="auth.can('cdn:license_store_setting:update')"
+          :loading="busy"
+          :disabled="error"
+          type="primary"
+          data-testid="save-store-settings"
+          @click="save"
+        >
+          {{ $t('seller.save') }}
+        </a-button>
+        <a-divider />
+        <TestForm />
+        <a-button
+          v-if="auth.can('cdn:license_store_setting:update')"
+          :loading="busy"
+          data-testid="smtp-test-send"
+          @click="testMail"
+        >
+          {{ $t('store.testMail') }}
+        </a-button>
+      </div>
       <a-divider> {{ $t('store.mailDeliveries') }} </a-divider>
-      <a-button data-testid="mail-refresh" @click="grid.reload()">
+      <a-button class="mb-4" data-testid="mail-refresh" @click="grid.reload()">
         {{ $t('seller.refresh') }}
       </a-button>
       <a-alert
@@ -230,12 +246,15 @@ onMounted(load);
           </a-button>
         </template>
       </a-alert>
-      <a-empty
-        v-if="mailEmpty && !mailError"
-        :description="$t('seller.empty')"
-        data-testid="mail-empty"
-      />
-      <Grid />
+      <Grid>
+        <template #empty>
+          <a-empty
+            v-if="mailEmpty && !mailError"
+            :description="$t('seller.empty')"
+            data-testid="mail-empty"
+          />
+        </template>
+      </Grid>
     </a-card>
   </Page>
 </template>

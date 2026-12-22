@@ -19,6 +19,7 @@ const busy = ref(false);
 const { data, isFetching, isError, refetch } = useStoreBinding(id);
 let pending: { action: string; key: string; target: string } | undefined;
 const [IPForm, form] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {

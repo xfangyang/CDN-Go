@@ -6,6 +6,7 @@ import type { Release } from '#/api';
 import { onBeforeUnmount, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import { notification } from 'ant-design-vue';
 
@@ -22,6 +23,8 @@ import {
   useSellerAuth,
 } from '#/api';
 import { $t } from '#/locales';
+
+import { actionColumn, columnWidth } from './columns';
 
 const props = defineProps<{ seller?: boolean }>();
 const sellerIdentity = useSellerAuth();
@@ -41,6 +44,7 @@ onBeforeUnmount(() => {
   expires.value = '';
 });
 const [ManifestForm, manifestForm] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
@@ -53,6 +57,7 @@ const [ManifestForm, manifestForm] = useVbenForm({
   ],
 });
 const [TokenForm, tokenForm] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
@@ -68,7 +73,6 @@ const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
     maxHeight: 640,
     pagerConfig: { pageSize: 10 },
-    toolbarConfig: { refresh: true },
     columns: [
       ...[
         'id',
@@ -79,15 +83,10 @@ const [Grid, grid] = useVbenVxeGrid({
       ].map((field) => ({
         field,
         title: $t(`release.${field}`),
-        minWidth: 140,
+        minWidth: columnWidth(field),
         ...(field === 'publishedAt' ? { formatter: 'formatDateTime' } : {}),
       })),
-      {
-        field: 'actions',
-        title: $t('seller.actions'),
-        minWidth: 160,
-        slots: { default: 'actions' },
-      },
+      { ...actionColumn(110), field: 'actions' },
     ],
     proxyConfig: {
       ajax: {
@@ -237,6 +236,7 @@ async function copy() {
         <a-alert type="info" :message="$t('release.uploadHelp')" class="mb-4" />
         <ManifestForm />
         <a-upload
+          class="mb-4 block"
           :multiple="true"
           :before-upload="addFile"
           :file-list="files.map((f, i) => ({ uid: String(i), name: f.name }))"
@@ -247,6 +247,7 @@ async function copy() {
           </a-button>
         </a-upload>
         <a-button
+          type="primary"
           :loading="uploading"
           :disabled="files.length === 0"
           data-testid="release-upload"
@@ -255,7 +256,11 @@ async function copy() {
           {{ $t('release.upload') }}
         </a-button>
       </a-card>
-      <a-button data-testid="release-refresh" @click="grid.reload()">
+      <a-button
+        class="mb-4"
+        data-testid="release-refresh"
+        @click="grid.reload()"
+      >
         {{ $t('seller.refresh') }}
       </a-button>
       <a-spin v-if="loading" data-testid="release-loading" />
@@ -271,14 +276,17 @@ async function copy() {
           </a-button>
         </template>
       </a-alert>
-      <a-empty
-        v-if="empty && !failed && !loading"
-        :description="$t('seller.empty')"
-        data-testid="release-empty"
-      />
       <Grid>
+        <template #empty>
+          <a-empty
+            v-if="empty && !failed && !loading"
+            :description="$t('seller.empty')"
+            data-testid="release-empty"
+          />
+        </template>
         <template #actions="{ row }">
           <a-button
+            size="small"
             :data-testid="`release-details-${row.id}`"
             @click="detail(row)"
           >
@@ -316,7 +324,8 @@ async function copy() {
           v-if="token"
           type="success"
           :message="$t('release.tokenReady')"
-          :description="expires"
+          :description="expires ? formatDateTime(expires) : ''"
+          class="mt-4"
           data-testid="download-token-ready"
         />
         <a-card
@@ -325,7 +334,7 @@ async function copy() {
           :title="file.name"
           class="my-4"
         >
-          <a-descriptions :column="1">
+          <a-descriptions :column="1" class="break-all">
             <a-descriptions-item :label="$t('release.sha256')">
               {{ file.sha256 }}
             </a-descriptions-item>

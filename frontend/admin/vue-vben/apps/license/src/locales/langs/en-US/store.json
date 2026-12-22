@@ -100,5 +100,20 @@
     "confirmMachine": "Clear the machine code? This consumes one machine reset and preserves the original instance credential.",
     "changeIP": "Change IP",
     "clearMachine": "Clear machine code"
-  }
+  },
+  "status_AWAITING_TRANSFER": "Awaiting transfer",
+  "status_PENDING_REVIEW": "Pending review",
+  "status_APPROVED": "Approved",
+  "status_REJECTED": "Rejected",
+  "status_CANCELLED": "Cancelled",
+  "status_PENDING": "Queued",
+  "status_RUNNING": "Sending",
+  "status_RETRY": "Waiting to retry",
+  "status_SUCCEEDED": "Sent",
+  "status_FAILED": "Failed",
+  "kind_PURCHASE": "Purchase",
+  "kind_RENEWAL": "Renewal",
+  "smtpTls_SSL": "SSL/TLS",
+  "smtpTls_START_TLS": "STARTTLS",
+  "smtpTls_NONE": "None (unencrypted)"
 }

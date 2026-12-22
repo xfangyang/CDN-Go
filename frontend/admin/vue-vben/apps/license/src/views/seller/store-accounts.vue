@@ -10,6 +10,9 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { PaginationQuery, sellerApi, useSellerAuth } from '#/api';
 import { $t } from '#/locales';
 
+import { actionColumn, columnWidth } from '../columns';
+import { formatCell } from './format';
+
 const id = ref('');
 const auth = useSellerAuth();
 const error = ref(false);
@@ -18,16 +21,17 @@ const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
     maxHeight: 640,
     pagerConfig: { pageSize: 10 },
-    toolbarConfig: { refresh: true },
     columns: [
       ...['id', 'email', 'customerId', 'accountId', 'totpEnabled'].map(
-        (field) => ({ field, title: $t(`store.${field}`), minWidth: 140 }),
+        (field) => ({
+          field,
+          title: $t(`store.${field}`),
+          minWidth: columnWidth(field),
+          formatter: ({ cellValue }: { cellValue: unknown }) =>
+            formatCell(field, cellValue),
+        }),
       ),
-      {
-        field: 'operations',
-        title: $t('seller.actions'),
-        slots: { default: 'actions' },
-      },
+      actionColumn(160),
     ],
     proxyConfig: {
       ajax: {
@@ -103,7 +107,11 @@ async function link(account: string) {
       :title="$t('seller.store-accounts')"
       data-testid="seller-store-accounts"
     >
-      <a-button data-testid="seller-refresh" @click="grid.reload()">
+      <a-button
+        class="mb-4"
+        data-testid="seller-refresh"
+        @click="grid.reload()"
+      >
         {{ $t('seller.refresh') }}
       </a-button>
       <a-alert
@@ -118,12 +126,14 @@ async function link(account: string) {
           </a-button>
         </template>
       </a-alert>
-      <a-empty
-        v-if="empty && !error"
-        :description="$t('seller.empty')"
-        data-testid="seller-empty"
-      />
       <Grid>
+        <template #empty>
+          <a-empty
+            v-if="empty && !error"
+            :description="$t('seller.empty')"
+            data-testid="seller-empty"
+          />
+        </template>
         <template #actions="{ row }">
           <a-popconfirm
             :ok-text="$t('seller.confirm')"
@@ -132,7 +142,7 @@ async function link(account: string) {
             :title="$t('store.linkWarning')"
             @confirm="link(row.id)"
           >
-            <a-button>
+            <a-button size="small">
               {{ $t('store.linkCustomer') }}
             </a-button>
           </a-popconfirm>
@@ -140,7 +150,7 @@ async function link(account: string) {
       </Grid>
     </a-card>
     <Drawer>
-      <a-alert type="warning" :message="$t('store.linkWarning')" />
+      <a-alert type="warning" :message="$t('store.linkWarning')" class="mb-4" />
       <Form />
     </Drawer>
   </Page>

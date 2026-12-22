@@ -33,17 +33,21 @@ const catalog = useStoreCatalog();
           </a-button>
         </section>
         <section v-else-if="data" data-testid="portal-success">
-          <h2>
+          <h2 class="mb-2 text-lg font-semibold">
             {{ data.title }}
           </h2>
-          <p>
+          <p class="mb-4 whitespace-pre-wrap">
             {{ data.description }}
           </p>
           <RouterLink to="/about">{{ $t('portal.product') }}</RouterLink>
           <RouterLink to="/install-guide" class="ml-4">
             {{ $t('portal.installGuide') }}
           </RouterLink>
-          <a-button data-testid="portal-refresh" @click="refetch()">
+          <a-button
+            class="ml-4"
+            data-testid="portal-refresh"
+            @click="refetch()"
+          >
             {{ $t('portal.refresh') }}
           </a-button>
         </section>

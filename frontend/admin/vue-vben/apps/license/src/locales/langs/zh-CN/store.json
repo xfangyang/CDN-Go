@@ -100,5 +100,20 @@
     "confirmMachine": "确认清空机器码？将消耗一次机器码清空额度；原实例凭据继续保留。",
     "changeIP": "更换 IP",
     "clearMachine": "清空机器码"
-  }
+  },
+  "status_AWAITING_TRANSFER": "待转账",
+  "status_PENDING_REVIEW": "待审核",
+  "status_APPROVED": "已通过",
+  "status_REJECTED": "已驳回",
+  "status_CANCELLED": "已取消",
+  "status_PENDING": "待发送",
+  "status_RUNNING": "发送中",
+  "status_RETRY": "等待重试",
+  "status_SUCCEEDED": "发送成功",
+  "status_FAILED": "发送失败",
+  "kind_PURCHASE": "新购",
+  "kind_RENEWAL": "续费",
+  "smtpTls_SSL": "SSL/TLS",
+  "smtpTls_START_TLS": "STARTTLS",
+  "smtpTls_NONE": "不加密"
 }

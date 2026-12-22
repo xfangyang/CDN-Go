@@ -28,5 +28,7 @@
   "error": "Content could not be loaded. Please retry.",
   "retry": "Retry",
   "refresh": "Refresh",
-  "notFound": "Page not found"
+  "notFound": "Page not found",
+  "lightMode": "Light mode",
+  "darkMode": "Dark mode"
 }

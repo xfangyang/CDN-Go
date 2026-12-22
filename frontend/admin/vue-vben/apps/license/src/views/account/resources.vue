@@ -5,6 +5,7 @@ import { onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import { notification } from 'ant-design-vue';
 
@@ -20,6 +21,8 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 
+import { actionColumn, columnWidth } from '../columns';
+import { formatCell } from '../seller/format';
 import BindingDrawer from './binding-drawer.vue';
 
 const props = defineProps<{ resource: 'licenses' | 'orders' }>();
@@ -71,21 +74,18 @@ const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
     maxHeight: 640,
     pagerConfig: { pageSize: 10 },
-    toolbarConfig: { refresh: true },
     columns: [
       ...fields.map((field) => ({
         field,
         title: $t(`store.${field}`),
-        minWidth: 140,
-        ...(field.endsWith('At') || field === 'validFrom'
-          ? { formatter: 'formatDateTime' }
-          : {}),
+        minWidth: columnWidth(field),
+        formatter:
+          field.endsWith('At') || field === 'validFrom'
+            ? 'formatDateTime'
+            : ({ cellValue }: { cellValue: unknown }) =>
+                formatCell(field, cellValue),
       })),
-      {
-        field: 'operations',
-        title: $t('seller.actions'),
-        slots: { default: 'actions' },
-      },
+      actionColumn(props.resource === 'orders' ? 100 : 200),
     ],
     proxyConfig: {
       ajax: {
@@ -116,6 +116,7 @@ const [Grid, grid] = useVbenVxeGrid({
   },
 });
 const [ProofForm, proofForm] = useVbenForm({
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
@@ -219,15 +220,19 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
           </a-button>
         </template>
       </a-alert>
-      <a-empty
-        v-if="empty && !error"
-        :description="$t('seller.empty')"
-        data-testid="store-list-empty"
-      />
       <Grid>
+        <template #empty>
+          <a-empty
+            v-if="empty && !error"
+            :description="$t('seller.empty')"
+            data-testid="store-list-empty"
+          />
+        </template>
         <template #actions="{ row }">
           <a-button
             v-if="resource === 'licenses'"
+            class="mx-0.5"
+            size="small"
             :data-testid="`store-binding-${row.id}`"
             @click="bindingManagement?.open(row.id)"
           >
@@ -235,6 +240,7 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
           </a-button>
           <a-button
             v-if="resource === 'orders'"
+            size="small"
             :data-testid="`store-order-${row.id}`"
             @click="detail(row.id)"
           >
@@ -242,6 +248,8 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
           </a-button>
           <a-button
             v-else-if="row.status !== 'LICENSE_STATUS_REVOKED'"
+            class="mx-0.5"
+            size="small"
             @click="
               router.push({
                 path: '/account/purchase',
@@ -256,7 +264,7 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
     </a-card>
     <Drawer>
       <template v-if="selected">
-        <a-descriptions :column="1" bordered>
+        <a-descriptions :column="1" bordered class="mb-4 break-all">
           <a-descriptions-item
             v-for="field in [
               'number',
@@ -277,7 +285,7 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
             :key="field"
             :label="$t(`store.${field}`)"
           >
-            {{ selected[field as keyof StoreOrder] }}
+            {{ formatCell(field, selected[field as keyof StoreOrder]) }}
           </a-descriptions-item>
         </a-descriptions>
         <template v-if="selected.status === 'AWAITING_TRANSFER'">
@@ -288,7 +296,12 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
             :title="$t('store.confirmProof')"
             @confirm="action('proof')"
           >
-            <a-button :loading="busy" data-testid="store-proof-submit">
+            <a-button
+              class="mr-2"
+              type="primary"
+              :loading="busy"
+              data-testid="store-proof-submit"
+            >
               {{ $t('store.submitProof') }}
             </a-button>
           </a-popconfirm>
@@ -336,11 +349,11 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
           class="mt-4"
         >
           <template #description>
-            <p data-testid="store-activation-code">
+            <p class="break-all font-mono" data-testid="store-activation-code">
               {{ code }}
             </p>
             <p>
-              {{ expires }}
+              {{ expires ? formatDateTime(expires) : '' }}
             </p>
           </template>
         </a-alert>

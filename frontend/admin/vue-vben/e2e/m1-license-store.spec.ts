@@ -454,7 +454,7 @@ test('M1-05 cancellation is terminal and keeps orders queryable', async ({
   await confirm(page);
   const cancelledResult = await cancelled;
   expect(cancelledResult.status()).toBe(200);
-  await expect(page.getByRole('dialog')).toContainText('CANCELLED');
+  await expect(page.getByRole('dialog')).toContainText(/已取消|Cancelled/);
   await expect(page.getByTestId('store-proof-submit')).toHaveCount(0);
 });
 

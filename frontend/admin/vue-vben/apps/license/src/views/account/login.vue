@@ -138,12 +138,19 @@ async function submit() {
         type="error"
         :message="$t('seller.authFailed')"
         data-testid="store-auth-error"
+        class="mb-4"
       />
-      <a-alert v-if="ticket" type="info" :message="$t('store.totpTicket')" />
+      <a-alert
+        v-if="ticket"
+        type="info"
+        :message="$t('store.totpTicket')"
+        class="mb-4"
+      />
       <a-alert
         v-if="mode !== 'login'"
         type="info"
         :message="$t('seller.passwordPolicy')"
+        class="mb-4"
       />
       <Form />
       <a-space>

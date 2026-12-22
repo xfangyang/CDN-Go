@@ -12,6 +12,9 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { PaginationQuery, sellerApi, useSellerAuth } from '#/api';
 import { $t } from '#/locales';
 
+import { actionColumn, columnWidth } from '../columns';
+import { formatCell, orderStatuses } from './format';
+
 const auth = useSellerAuth();
 const selected = ref<StoreOrder>();
 const error = ref(false);
@@ -41,13 +44,10 @@ const [Grid, grid] = useVbenVxeGrid({
         label: $t('seller.status'),
         componentProps: {
           allowClear: true,
-          options: [
-            'AWAITING_TRANSFER',
-            'PENDING_REVIEW',
-            'APPROVED',
-            'REJECTED',
-            'CANCELLED',
-          ].map((value) => ({ value, label: value })),
+          options: orderStatuses.map((value) => ({
+            value,
+            label: $t(`store.status_${value}`),
+          })),
         },
       },
     ],
@@ -55,19 +55,17 @@ const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
     maxHeight: 640,
     pagerConfig: { pageSize: 10 },
-    toolbarConfig: { refresh: true },
     columns: [
       ...fields.map((field) => ({
         field,
         title: $t(`store.${field}`),
-        minWidth: 140,
-        ...(field.endsWith('At') ? { formatter: 'formatDateTime' } : {}),
+        minWidth: columnWidth(field),
+        formatter: field.endsWith('At')
+          ? 'formatDateTime'
+          : ({ cellValue }: { cellValue: unknown }) =>
+              formatCell(field, cellValue),
       })),
-      {
-        field: 'operations',
-        title: $t('seller.actions'),
-        slots: { default: 'actions' },
-      },
+      actionColumn(120),
     ],
     proxyConfig: {
       ajax: {
@@ -97,6 +95,7 @@ const [Grid, grid] = useVbenVxeGrid({
   },
 });
 const [Form, form] = useVbenForm({
+  commonConfig: { labelWidth: 140 },
   showDefaultActions: false,
   schema: [
     { fieldName: 'approve', component: 'Switch', label: $t('store.approve') },
@@ -162,7 +161,11 @@ async function review(row: StoreOrder) {
 <template>
   <Page auto-content-height>
     <a-card :title="$t('seller.orders')" data-testid="seller-orders">
-      <a-button data-testid="seller-refresh" @click="grid.reload()">
+      <a-button
+        class="mb-4"
+        data-testid="seller-refresh"
+        @click="grid.reload()"
+      >
         {{ $t('seller.refresh') }}
       </a-button>
       <a-alert
@@ -177,12 +180,14 @@ async function review(row: StoreOrder) {
           </a-button>
         </template>
       </a-alert>
-      <a-empty
-        v-if="empty && !error"
-        :description="$t('seller.empty')"
-        data-testid="seller-empty"
-      />
       <Grid>
+        <template #empty>
+          <a-empty
+            v-if="empty && !error"
+            :description="$t('seller.empty')"
+            data-testid="seller-empty"
+          />
+        </template>
         <template #actions="{ row }">
           <a-popconfirm
             :ok-text="$t('seller.confirm')"
@@ -194,7 +199,7 @@ async function review(row: StoreOrder) {
             :title="$t('store.reviewWarning')"
             @confirm="review(row)"
           >
-            <a-button :data-testid="`review-order-${row.id}`">
+            <a-button size="small" :data-testid="`review-order-${row.id}`">
               {{ $t('store.review') }}
             </a-button>
           </a-popconfirm>
@@ -207,7 +212,7 @@ async function review(row: StoreOrder) {
         :message="$t('store.reviewWarning')"
         class="mb-4"
       />
-      <a-descriptions :column="1" bordered>
+      <a-descriptions :column="1" bordered class="mb-4 break-all">
         <a-descriptions-item
           v-for="field in [
             'number',
@@ -225,7 +230,7 @@ async function review(row: StoreOrder) {
           :key="field"
           :label="$t(`store.${field}`)"
         >
-          {{ selected?.[field as keyof StoreOrder] }}
+          {{ formatCell(field, selected?.[field as keyof StoreOrder]) }}
         </a-descriptions-item>
       </a-descriptions>
       <Form />
