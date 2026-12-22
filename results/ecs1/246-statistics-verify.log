@@ -1,3 +1,18 @@
 == now
 2026-12-22T14:30:38Z
 == test paths: count, bytes
+{"hits":{"total":{"value":30,"relation":"eq"}},"aggregations":{"path":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":"/m8-verify-1222-a","doc_count":20,"out":{"value":9470.0}},{"key":"/m8-verify-1222-b","doc_count":10,"out":{"value":4740.0}}]},"status":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":404,"doc_count":30}]},"site":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":1,"doc_count":30}]},"cache":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":"HIT","doc_count":28},{"key":"MISS","doc_count":2}]},"minute":{"buckets":[{"key_as_string":"2026-12-22T14:28:00.000Z","key":1797949680000,"doc_count":23},{"key_as_string":"2026-12-22T14:29:00.000Z","key":1797949740000,"doc_count":7}]}}}
+== all requests in the same window by host
+{"hits":{"total":{"value":30,"relation":"eq"}},"aggregations":{"host":{"doc_count_error_upper_bound":0,"sum_other_doc_count":0,"buckets":[{"key":"awm.pulsescdn.com","doc_count":30,"out":{"value":14210.0}}]}}}
+== new fields in template
+{"index_templates":[{"name":"cdn-access-m3-v1","index_template":{"template":{"mappings":{"properties":{"http_fingerprint":{"type":"keyword"},"origin_time":{"type":"double"}}}}}}]}
+== ILM errors
+{"indices":{}}
+== statistics permissions
+cdn:my-statistics:view | cdn_customer
+cdn:my-statistics:view | super_admin
+cdn:statistics:view | cdn_operator
+cdn:statistics:view | cdn_viewer
+cdn:statistics:view | super_admin
+== task/api errors since deploy
+END
