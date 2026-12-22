@@ -1,0 +1,5 @@
+mode A skew 300 config age s 1629
+secret looks sealed: False
+valid signature (quiet window) -> 404 server=cdn-go cache=None page='Error response'
+other path after it            -> 200 server=cdn-go cache=None page='<html>S9 origin B</html>'
+unsigned                       -> 403 server=cdn-go cache=None page='禁止访问'
