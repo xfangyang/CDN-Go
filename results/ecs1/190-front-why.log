@@ -1,0 +1,12 @@
+activating
+activating
+active
+admin 000/0
+user 000/0
+--- why the master refused to start
+Dec 22 10:02:57 iZt4nii02z9tkgqhtnibclZ cdn-master[447876]:   tls_cert_file: "/opt/cdn-go-s8/portal-tls/fullchain.pem"
+Dec 22 10:02:57 iZt4nii02z9tkgqhtnibclZ cdn-master[447876]:     address: "0.0.0.0:18443"
+Dec 22 10:03:02 iZt4nii02z9tkgqhtnibclZ cdn-master[447901]: portal:
+Dec 22 10:03:02 iZt4nii02z9tkgqhtnibclZ cdn-master[447901]:   http_address: "0.0.0.0:80"
+Dec 22 10:03:02 iZt4nii02z9tkgqhtnibclZ cdn-master[447901]:   tls_cert_file: "/opt/cdn-go-s8/portal-tls/fullchain.pem"
+Dec 22 10:03:02 iZt4nii02z9tkgqhtnibclZ cdn-master[447901]:     address: "0.0.0.0:18443"
