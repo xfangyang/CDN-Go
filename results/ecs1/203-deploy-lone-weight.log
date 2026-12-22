@@ -1,0 +1,8 @@
+ed61d29a M7: 单条线路记录不带权重，阿里云单节点线路与套餐域名可以发布（U-110）
+432c8406 M7: 修正过时的 DNS 端到端用例；记录授权中心公网入口与遗留项核查
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
