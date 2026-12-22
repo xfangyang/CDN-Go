@@ -1,0 +1,2 @@
+no URL_AUTH policy on this node
+edge dirs: /opt/cdn-go: agent edge filebeat  /opt/cdn-go/edge: acme client_body_temp conf current fastcgi_temp logs proxy_temp run runtime scgi_temp uwsgi_temp 
