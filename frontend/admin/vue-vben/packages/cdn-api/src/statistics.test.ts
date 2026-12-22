@@ -63,6 +63,11 @@ describe('statistics figures (M8)', () => {
       (name) => name,
     );
     expect(option.legend).toBeDefined();
+    // A rate measured in one step only would be invisible without its dot.
+    expect(option.series.map((series) => series.showSymbol)).toEqual([
+      true,
+      true,
+    ]);
     expect(option.yAxis.max).toBe(100);
     expect(option.tooltip.valueFormatter(null)).toBe('-');
     expect(option.tooltip.valueFormatter(12.5)).toBe('12.5%');

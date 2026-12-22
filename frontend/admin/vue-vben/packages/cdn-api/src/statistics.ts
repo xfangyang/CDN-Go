@@ -329,9 +329,11 @@ export function statChartOption(
       areaStyle: several ? undefined : { opacity: 0.12 },
       data: series.values,
       name: label(series.name),
-      showSymbol: false,
+      // A value between two gaps has no line through it, only its dot shows it.
+      showSymbol: series.values.includes(null),
       smooth: true,
       smoothMonotone: 'x' as const,
+      symbolSize: 4,
       type: 'line' as const,
     })),
     tooltip: {
