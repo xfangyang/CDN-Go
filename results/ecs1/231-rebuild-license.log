@@ -1,0 +1,6 @@
+2d8c14a1 M7: 升级目标有结论后结束它发给节点的任务，不再反复派发挡住新的升级（R-NODE-07）
+active
+/healthz 200
+/ 200
+/seller/login 200
+DEPLOYLIC_DONE
