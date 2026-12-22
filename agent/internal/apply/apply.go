@@ -94,7 +94,7 @@ func New(cfg config.Config, store *state.Store, identity *state.Identity, source
 		return nil, err
 	}
 	e := &Engine{Store: store, Source: source, NodeID: identity.NodeID, Public: append(ed25519.PublicKey(nil), identity.ConfigSigningPublicKey...), EdgeRoot: cfg.EdgeDirectory(), Probe: probe.Check}
-	e.Renderer = render.Renderer{EdgeRoot: e.EdgeRoot, RuntimeHome: home}
+	e.Renderer = render.Renderer{EdgeRoot: e.EdgeRoot, RuntimeHome: home, GeoRoot: cfg.Root}
 	e.Runtime = OpenResty{Binary: cfg.OpenRestyBinary, EdgeRoot: e.EdgeRoot, Managed: cfg.ManagedServices}
 	return e, nil
 }

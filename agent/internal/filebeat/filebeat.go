@@ -67,7 +67,7 @@ func Configuration(key *pb.ESCredentialResponse, directories []string) ([]byte, 
       ignore_missing: true
   - script:
       lang: javascript
-      source: 'function process(e) { ["l2_node_id", "site_id", "stream_id", "user_id", "user_package_id"].forEach(function(k) { if (e.Get(k) === "") { e.Delete(k); } }); }'
+      source: 'function process(e) { ["l2_node_id", "site_id", "stream_id", "user_id", "user_package_id"].forEach(function(k) { if (e.Get(k) === "") { e.Delete(k); } }); [["upstream_response_time", "origin_time"], ["upstream_bytes_received", "origin_bytes"]].forEach(function(p) { var parts = String(e.Get(p[0]) || "").split(/[ ,:]+/), sum = 0, seen = false; for (var i = 0; i < parts.length; i++) { if (parts[i] !== "" && isFinite(Number(parts[i]))) { sum += Number(parts[i]); seen = true; } } if (seen) { e.Put(p[1], sum); } }); }'
   - add_fields:
       target: '@metadata'
       fields: {op_type: create}

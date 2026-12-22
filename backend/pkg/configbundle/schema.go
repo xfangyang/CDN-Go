@@ -25,6 +25,13 @@ const OriginHealthCapability = "origin-health-v1"
 // HTTP3Capability marks agents whose OpenResty was built with QUIC. / M6-03 A3, §15.3
 const HTTP3Capability = "http3"
 
+// Facts a node can give the CC and WAF rules: the region database, and the TLS ClientHello
+// fingerprint of the patched OpenResty. / M8, R-CC-06, R-CC-07
+const (
+	GeoRegionCapability      = "geo.region"
+	TLSFingerprintCapability = "tls.fingerprint"
+)
+
 // OriginTuningCapability marks agents that render more load methods, origin
 // timeouts, keepalive and origin TLS protocols. / M6-03 A3
 const OriginTuningCapability = "origin-tuning-v1"

@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"cdn-go/agent/internal/apply"
+	"cdn-go/agent/internal/assets"
 	"cdn-go/agent/internal/ccpool"
 	"cdn-go/agent/internal/client"
 	"cdn-go/agent/internal/config"
@@ -130,6 +131,22 @@ func (s banSink) Send(ctx context.Context, bans []ipsetban.Event) error {
 // SQL injection and XSS detection; set once at start-up. / M7-10
 var libinjectionReady atomic.Bool
 
+// geoReady and tlsFingerprintReady say which request facts the node can give the rules; the
+// master refuses to publish rules that need a missing one. Set once at start-up. / R-CC-06, R-CC-07
+var geoReady, tlsFingerprintReady atomic.Bool
+
+// hasGeo checks the region database this Agent carries.
+func hasGeo() bool {
+	_, err := assets.Geo()
+	return err == nil
+}
+
+// hasTLSFingerprint looks for the patched ClientHello accessor in the OpenResty binary.
+func hasTLSFingerprint(binary string) bool {
+	raw, err := os.ReadFile(binary)
+	return err == nil && bytes.Contains(raw, []byte("ngx_http_cdn_ffi_client_hello"))
+}
+
 // hasLibinjection looks for the shared library where the node's Lua loads it from.
 func hasLibinjection(binary string) bool {
 	home, err := apply.RuntimeHome(binary)
@@ -153,6 +170,12 @@ func siteCapabilities(http3 bool, base ...string) []string {
 	if libinjectionReady.Load() {
 		out = append(out, configbundle.WAFLibinjectionCapability)
 	}
+	if geoReady.Load() {
+		out = append(out, configbundle.GeoRegionCapability)
+	}
+	if tlsFingerprintReady.Load() {
+		out = append(out, configbundle.TLSFingerprintCapability)
+	}
 	if http3 {
 		out = append(out, configbundle.HTTP3Capability)
 	}
@@ -163,6 +186,8 @@ func (a *App) Run(ctx context.Context) (err error) {
 		return err
 	}
 	libinjectionReady.Store(hasLibinjection(a.Config.OpenRestyBinary))
+	geoReady.Store(hasGeo())
+	tlsFingerprintReady.Store(hasTLSFingerprint(a.Config.OpenRestyBinary))
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		return fmt.Errorf("AGENT_SUPPORTED_PLATFORM_REQUIRED")
 	}

@@ -53,7 +53,7 @@ http {
     # M7-02: image challenges prepared by the Agent (CAPTCHA, ROTATE, SLIDE, CLICK) are read from here.
     map $host $cdn_cc_dir { default '{{.Settings.Values.cache_dir}}-data/cc'; }
     init_by_lua_block {
-        require('cdn.init').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html', '{{.RuntimeHome}}')
+        require('cdn.init').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html', '{{.RuntimeHome}}', '{{.GeoDB}}')
     }
     init_worker_by_lua_block { require('cdn.init').worker() }
     header_filter_by_lua_block { require('cdn.proxy').headers(); require('cdn.logger').headers() }
@@ -84,7 +84,7 @@ stream {
     # M6-09: 单 IP 连接数限制, counted per client, protocol and listening port.
     limit_conn_zone $binary_remote_addr$protocol$server_port zone=cdn_stream_ip:10m;
     init_by_lua_block {
-        require('cdn.init').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html', '{{.RuntimeHome}}')
+        require('cdn.init').load('{{.Directory}}/policy/config.json', '{{.Version}}', '{{.SHA256}}', '{{.Directory}}/pages/domain-not-configured.html', '{{.RuntimeHome}}', '{{.GeoDB}}')
     }
     init_worker_by_lua_block { require('cdn.init').worker() }
     log_by_lua_block { require('cdn.metering').log() }

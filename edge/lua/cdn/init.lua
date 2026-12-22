@@ -1,9 +1,15 @@
 -- M3-05: preload all modules before private generation paths become inaccessible to workers.
 local M = {}
-function M.load(path, version, digest, page, runtime_home)
+function M.load(path, version, digest, page, runtime_home, geo_path)
     local policy = require('cdn.policy')
     policy.load(path, version, digest, page)
     require('cdn.package_monitor').configure(policy)
+    -- M8 (R-CC-06): the region database, read here while the master can. Without it regions are 未知.
+    local geo = require('cdn.geo')
+    if geo_path and geo_path ~= '' and not geo.load(geo_path) then
+        ngx.log(ngx.ERR, 'GEO_DATABASE_UNAVAILABLE')
+    end
+    require('cdn.http_fingerprint')
     require('cdn.router')
     require('cdn.logger')
     require('cdn.metering')
@@ -11,6 +17,9 @@ function M.load(path, version, digest, page, runtime_home)
     require('cdn.metering_rpc')
     require('cdn.firewall_rpc')
     require('cdn.tls_guard')
+    require('cdn.tls_hello')
+    -- the ClientHello fingerprint reads the request through FFI; load it while the master can.
+    if ngx.config.subsystem == 'http' then pcall(require, 'resty.core.base') end
     -- M7-04 (real node): cdn.tls_guard reads the client address with ngx.ssl in the ClientHello phase, and a
     -- worker cannot read the root-only runtime, so the module is loaded here while the master still can.
     if ngx.config.subsystem == 'http' then pcall(require, 'ngx.ssl') end

@@ -72,24 +72,29 @@ func TestTLSHandshakeGuardDirectiveIsOnlyInTheSSLServer(t *testing.T) {
 	}
 }
 
-// R-CC-02 / M7-04: the ClientHello phase exists only when the firewall settings ask for a handshake limit.
+// R-CC-02 / M7-04 / M8: the ClientHello phase always records the fingerprint; the handshake limit runs in it
+// only when the firewall settings ask for one.
 func TestTLSHandshakeGuardIsRenderedOnlyWhenConfigured(t *testing.T) {
 	base := firewallsetting.CC{Enabled: true, BanSeconds: 360, WhitelistSeconds: 21600, BlockMode: "PAGE", Whitelist: []string{}, Blacklist: []string{}}
 	for name, cc := range map[string]*firewallsetting.CC{"none": nil, "off": &base} {
-		if out := renderedWithFirewall(t, cc); strings.Contains(out, "ssl_client_hello_by_lua_block") || strings.Contains(out, "cdn_tls") {
-			t.Fatalf("%s: the handshake guard must not be rendered", name)
+		out := renderedWithFirewall(t, cc)
+		if strings.Contains(out, "hello(true)") || strings.Contains(out, "lua_shared_dict cdn_tls") {
+			t.Fatalf("%s: the handshake limit must not be rendered", name)
+		}
+		if !strings.Contains(out, "require('cdn.tls_hello').hello(false)") {
+			t.Fatalf("%s: the fingerprint is not recorded", name)
 		}
 	}
 	limited := base
 	limited.TLSHandshakeLimit = 50
 	out := renderedWithFirewall(t, &limited)
-	for _, want := range []string{"lua_shared_dict cdn_tls 10m;", "ssl_client_hello_by_lua_block { require('cdn.tls_guard').hello() }"} {
+	for _, want := range []string{"lua_shared_dict cdn_tls 10m;", "ssl_client_hello_by_lua_block { require('cdn.tls_hello').hello(true) }"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q", want)
 		}
 	}
 	limited.Enabled = false
-	if out = renderedWithFirewall(t, &limited); strings.Contains(out, "ssl_client_hello_by_lua_block") {
+	if out = renderedWithFirewall(t, &limited); strings.Contains(out, "hello(true)") {
 		t.Fatal("the master switch turns the guard off")
 	}
 }

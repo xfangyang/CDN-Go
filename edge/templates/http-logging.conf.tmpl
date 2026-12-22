@@ -3,4 +3,6 @@
 {{end}}{{range .LogFormats}}map $cdn_log_mask $cdn_log_{{.Mask}} { default 0; "{{.Mask}}" 1; }
 log_format cdn_{{.Mask}} escape=json '{{.Core}}{{.Optional}}}';
 access_log '{{$.Settings.LogDir}}/access.json' cdn_{{.Mask}} if=$cdn_log_{{.Mask}};
-{{end}}
+{{end}}# M8: one line per request the WAF had something to say about.
+log_format cdn_waf escape=json '{{.WAFLog}}';
+access_log '{{.Settings.LogDir}}/waf.json' cdn_waf if=$cdn_waf_log;

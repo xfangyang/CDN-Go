@@ -107,7 +107,7 @@ local BODY_FACT_LIMIT = 1048576
 -- facts_of gathers what a rule may read. Headers, arguments, cookies and the body are read only
 -- when a rule asks for them. The body fact is the text of a body that is neither a file upload nor binary.
 local function facts_of(info, ip)
-    local geo = ngx.ctx.cdn_geo or {}
+    local geo = require('cdn.geo').attach(ip)
     local type_of = (info.content_type or ''):lower()
     local function read_body()
         if type_of:find('^multipart/') or type_of:find('^application/octet%-stream') then return nil end
@@ -116,7 +116,7 @@ local function facts_of(info, ip)
     return {
         host = ngx.var.host, scheme = ngx.var.scheme, method = info.method, uri = ngx.var.request_uri, path = info.path, ip = ip,
         country = geo.country, province = geo.province, city = geo.city, isp = geo.isp, asn = geo.asn and tostring(geo.asn) or nil,
-        tls_fingerprint = ngx.var.cdn_tls_fingerprint,
+        tls_fingerprint = ngx.ctx.cdn_tls_fingerprint,
         headers = function() return lists_of(info.headers) end,
         cookies = function() return parse_cookies(info.headers.cookie) end,
         args = function()

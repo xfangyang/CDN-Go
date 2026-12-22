@@ -12,6 +12,8 @@ import (
 	"unicode/utf8"
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
+
+	"cdn-go/pkg/configbundle"
 )
 
 // CC 防护的匹配器、过滤器和规则组（§9.12、§8.10）。这里只放纯规则：匹配项和操作符
@@ -99,9 +101,9 @@ const (
 
 // Node capabilities a matcher may need. / R-CC-06, R-CC-07
 const (
-	CCCapGeoRegion = "geo.region"
+	CCCapGeoRegion = configbundle.GeoRegionCapability
 	CCCapGeoASN    = "geo.asn"
-	CCCapTLSFP     = "tls.fingerprint"
+	CCCapTLSFP     = configbundle.TLSFingerprintCapability
 )
 
 // CCCondition is one "且" member of a matcher. Several values mean "any of"

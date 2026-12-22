@@ -265,10 +265,10 @@ end
 
 local function enabled(rule) return rule.enable ~= false end
 
-local function event(library, rule, action)
+local function event(library, id, rule, action)
     return {
-        module = library, attack = 'rule', kind = 'library', location = rule.id, snippet = rule.name,
-        action = action, rule = rule.id,
+        module = library, library_id = id, attack = 'rule', kind = 'library', location = rule.id,
+        snippet = rule.name, action = action, rule = rule.id,
     }
 end
 
@@ -297,10 +297,10 @@ function M.evaluate(waf, libraries, facts, now, regex)
                         out.rule = rule.id
                         return out
                     elseif rule.action == 'observe' then
-                        out.events[#out.events + 1] = event(library.name, rule, 'observe')
+                        out.events[#out.events + 1] = event(library.name, id, rule, 'observe')
                     else
                         local config = rule.action_config or {}
-                        out.events[#out.events + 1] = event(library.name, rule, 'block')
+                        out.events[#out.events + 1] = event(library.name, id, rule, 'block')
                         out.verdict = 'block'
                         out.rule = rule.id
                         out.response = { status = config.status or 403, location = config.location }

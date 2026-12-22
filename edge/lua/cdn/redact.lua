@@ -8,6 +8,8 @@ local function secret(key)
     end
     return key == 'key' or key == 'pwd' or key == 'codeverifier'
 end
+-- secret tells whether a field name says its value must not be kept.
+M.secret = secret
 function M.text(value)
     value = tostring(value or '')
     local lower = value:lower()

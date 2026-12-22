@@ -212,10 +212,8 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 	slices.Sort(ports)
 	if len(ports) > 0 {
 		var out bytes.Buffer
-		guard := ""
-		if data.TLSGuard {
-			guard = "ssl_client_hello_by_lua_block { require('cdn.tls_guard').hello() } "
-		}
+		// Every ssl server needs the callback: OpenResty drops a handshake whose server has none.
+		guard := fmt.Sprintf("ssl_client_hello_by_lua_block { require('cdn.tls_hello').hello(%t) } ", data.TLSGuard)
 		for _, port := range ports {
 			fmt.Fprintf(&out, "server { listen %s ssl default_server; server_name _; ssl_reject_handshake on; "+guard+"location / { content_by_lua_block { require('cdn.router').reject() } } }\n", net.JoinHostPort(httpsIP, strconv.Itoa(port)))
 		}

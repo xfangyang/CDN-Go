@@ -137,3 +137,17 @@ func TestM310RotationRetainsHistoryWithoutDeleting(t *testing.T) {
 		absent(t, string(raw), value)
 	}
 }
+
+// M8: upstream times and bytes are text that may list several attempts; the shipper also sends
+// them as the numbers origin_time and origin_bytes so that they can be summed.
+func TestM8OriginFiguresAreShippedAsNumbers(t *testing.T) {
+	raw, err := Configuration(&pb.ESCredentialResponse{Url: "https://es.test.invalid:9200", KeyId: "TEST_ONLY_ID", ApiKey: "TEST_ONLY_SECRET"}, []string{"/var/log/cdn-go"})
+	must(t, err)
+	var doc map[string]any
+	must(t, yaml.Unmarshal(raw, &doc))
+	encoded, err := json.Marshal(doc["processors"])
+	must(t, err)
+	for _, want := range []string{"upstream_response_time", "origin_time", "upstream_bytes_received", "origin_bytes"} {
+		contains(t, string(encoded), want)
+	}
+}

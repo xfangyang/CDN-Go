@@ -38,3 +38,10 @@ files["test/unit/waf_*.lua"] = { std = "luajit+busted", max_line_length = 200, g
 -- M7-11: the evaluation script is a command line program.
 files["test/waf-corpus/eval.lua"] = { std = "luajit", globals = {}, read_globals = { "arg" }, max_line_length = 200 }
 files["test/unit/waf_corpus_spec.lua"] = { std = "luajit+busted", max_line_length = 200 }
+-- M8: request facts for the logs and rules.
+for _, module in ipairs({ "geo", "http_fingerprint", "tls_hello" }) do
+    files["lua/cdn/" .. module .. ".lua"] = { globals = { "ngx" } }
+end
+for _, spec in ipairs({ "geo", "logger", "tls_hello" }) do
+    files["test/unit/" .. spec .. "_spec.lua"] = { std = "luajit+busted", globals = { "ngx" } }
+end

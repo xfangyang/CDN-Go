@@ -90,8 +90,12 @@ func TestM305LoggingAndPhaseRendering(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Count(string(raw), "escape=json") != 8 || strings.Count(string(raw), "access_log ") != 8 {
+	// Eight access formats and the WAF line of M8.
+	if strings.Count(string(raw), "escape=json") != 9 || strings.Count(string(raw), "access_log ") != 9 {
 		t.Fatal("conditional native JSON formats missing")
+	}
+	if !strings.Contains(string(raw), "waf.json' cdn_waf if=$cdn_waf_log;") {
+		t.Fatal("the WAF log is not written")
 	}
 	if strings.Contains(string(raw), "TEST ONLY html") {
 		t.Fatal("HTML interpreted as nginx configuration")

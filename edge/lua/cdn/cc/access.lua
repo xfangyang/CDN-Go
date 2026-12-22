@@ -43,13 +43,13 @@ M.with_defaults = with_defaults
 -- TLS facts are filled in by the node when it has them (R-CC-06); a missing fact never
 -- matches a positive condition.
 function M.facts(site, request)
-    local geo = ngx.ctx.cdn_geo or {}
+    local geo = require('cdn.geo').attach(request.ip)
     return {
         site_id = site.id, site_hosts = site.hosts, ip = request.ip, host = ngx.var.host, uri = ngx.var.request_uri,
         uri_path = ngx.var.uri, method = ngx.req.get_method(), ua = var('http_user_agent'), referer = var('http_referer'),
         country = geo.country, asn = geo.asn, province = geo.province, city = geo.city, isp = geo.isp,
         http_version = var('server_protocol'), accept_language = var('http_accept_language'),
-        tls_fingerprint = var('cdn_tls_fingerprint'), headers = ngx.req.get_headers(),
+        tls_fingerprint = ngx.ctx.cdn_tls_fingerprint, headers = ngx.req.get_headers(),
         cookie_header = var('http_cookie'), secure = ngx.var.scheme == 'https',
         back = ngx.var.request_uri,
     }

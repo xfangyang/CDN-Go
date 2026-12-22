@@ -33,6 +33,9 @@ type Plan struct {
 
 type Renderer struct {
 	EdgeRoot, RuntimeHome string
+	// GeoRoot is the Agent's directory, which keeps the region database under geo/ (§15); empty
+	// means the edge root.
+	GeoRoot string
 	// Listen addresses are an in-process fixture seam; production always uses 80/443.
 	HTTPListen, HTTPSListen string
 }
@@ -41,7 +44,7 @@ type templateData struct {
 	Settings                                                                                            nginxsetting.Settings
 	HTTPVariables, StreamVariables                                                                      []string
 	LogFormats                                                                                          []logFormat
-	StreamLog                                                                                           string
+	StreamLog, WAFLog, GeoDB                                                                            string
 	L2Enabled                                                                                           bool
 	// TLSGuard turns on the handshake limit (防 TLS 握手攻击) of the firewall settings. / M7-04
 	TLSGuard bool
@@ -77,6 +80,10 @@ func (r Renderer) Render(dir string, b configbundle.Bundle, m configbundle.Metad
 	data.L2Enabled = b.SchemaVersion == configbundle.L2SchemaVersion
 	data.TLSGuard = tlsGuard(b)
 	data.HTTPVariables, data.StreamVariables, data.LogFormats, data.StreamLog = logging()
+	data.WAFLog = wafLog
+	if data.GeoDB, err = r.ensureGeo(); err != nil {
+		return Plan{}, err
+	}
 	if os.Geteuid() == 0 {
 		u, e := user.Lookup("nobody")
 		if e != nil {
