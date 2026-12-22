@@ -1,0 +1,13 @@
+/ -> 400  48B
+/healthz -> 400  48B
+/readyz -> 400  48B
+/api/license/v1/health -> 400  48B
+/admin/ -> 400  48B
+/store/ -> 400  48B
+/shop/ -> 400  48B
+--- index title
+--- cdn-license journal errors last 30m
+8
+Dec 22 09:26:23 iZt4nii02z9tkgqhtnibclZ cdn-license[2377]: 2026/12/22 09:26:23 http: TLS handshake error from 127.0.0.1:37298: client sent an HTTP request to an HTTPS server
+Dec 22 09:26:23 iZt4nii02z9tkgqhtnibclZ cdn-license[2377]: 2026/12/22 09:26:23 http: TLS handshake error from 127.0.0.1:37308: client sent an HTTP request to an HTTPS server
+Dec 22 09:26:23 iZt4nii02z9tkgqhtnibclZ cdn-license[2377]: 2026/12/22 09:26:23 http: TLS handshake error from 127.0.0.1:37324: client sent an HTTP request to an HTTPS server
