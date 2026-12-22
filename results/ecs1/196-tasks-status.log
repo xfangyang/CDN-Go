@@ -1,0 +1,27 @@
+== cdn_outbox
+id created_at updated_at type event_key payload_ciphertext status attempts next_attempt_at first_failed_at lease_until expires_at completed_at last_error revision 
+SUCCEEDED | 15132
+FAILED | 1101
+RETRY | 2
+CANCELLED | 1
+== cdn_change_outbox
+id created_at updated_at resource_type resource_id reason node_ids merged_at task_ids 
+ERROR:  column "status" does not exist
+LINE 1: select status, count(*) from cdn_change_outbox group by 1 or...
+               ^
+== cdn_system_task
+id created_at updated_at idempotency_key name type resource_type resource_id depends_on priority started_at cancel_requested_at failure_alert failures outbox_id license_wait_started_at license_wait_nanoseconds 
+ERROR:  column "status" does not exist
+LINE 1: select status, count(*) from cdn_system_task group by 1 orde...
+               ^
+== cdn_dns_record_task
+id created_at updated_at state_id outbox_id generation dns_account_id_snapshot root_domain_id_snapshot provider_snapshot zone_id_snapshot zone_name_snapshot fqdn kind operation payload_json node_ids node_ip_ids 
+ERROR:  column "status" does not exist
+LINE 1: select status, count(*) from cdn_dns_record_task group by 1 ...
+               ^
+== cdn_notification_task
+id created_at updated_at event_key user_id message_type channel target_masked title outbox_id 
+ERROR:  column "status" does not exist
+LINE 1: select status, count(*) from cdn_notification_task group by ...
+               ^
+ES http: 000  https: 401
