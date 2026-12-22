@@ -1,0 +1,20 @@
+{'phase': 'PREPARED', 'task_id': 16944, 'lease_revision': None, 'revision': 52} target 9 to 0.8.10
+== cdn-agent-upgrade-9.service
+Result=exit-code
+NRestarts=5
+ExecMainStatus=1
+ActiveState=failed
+SubState=failed
+InactiveEnterTimestamp=Tue 2026-12-22 14:18:38 CST
+2026-12-22T14:18:35+08:00 iZt4nii02z9tkgqhtnibckZ previous[351516]: 2026/12/22 14:18:35 AGENT_HTTP_409_REJECTED
+2026-12-22T14:18:35+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent-upgrade-9.service: Main process exited, code=exited, status=1/FAILURE
+2026-12-22T14:18:35+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent-upgrade-9.service: Failed with result 'exit-code'.
+2026-12-22T14:18:37+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent-upgrade-9.service: Scheduled restart job, restart counter is at 4.
+2026-12-22T14:18:37+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: Started cdn-agent-upgrade-9.service - /opt/cdn-go/agent/upgrades/9/previous --upgrade-recover --config /opt/cdn-go/agent/conf/agent.yaml.
+2026-12-22T14:18:37+08:00 iZt4nii02z9tkgqhtnibckZ previous[351651]: 2026/12/22 14:18:37 AGENT_HTTP_409_REJECTED
+2026-12-22T14:18:37+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent-upgrade-9.service: Main process exited, code=exited, status=1/FAILURE
+2026-12-22T14:18:37+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent-upgrade-9.service: Failed with result 'exit-code'.
+2026-12-22T14:18:38+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent-upgrade-9.service: Scheduled restart job, restart counter is at 5.
+2026-12-22T14:18:38+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent-upgrade-9.service: Start request repeated too quickly.
+2026-12-22T14:18:38+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: cdn-agent-upgrade-9.service: Failed with result 'exit-code'.
+2026-12-22T14:18:38+08:00 iZt4nii02z9tkgqhtnibckZ systemd[1]: Failed to start cdn-agent-upgrade-9.service - /opt/cdn-go/agent/upgrades/9/previous --upgrade-recover --config /opt/cdn-go/agent/conf/agen
