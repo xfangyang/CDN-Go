@@ -1,0 +1,12 @@
+agent: active edge: active
+0
+0
+29
+28
+Dec 22 09:28:44 iZt4nii02z9tkgqhtnibckZ cdn-agent[54590]: 2026/12/22 09:28:44 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=29": dial tcp 172.31.192.1:18
+Dec 22 09:28:45 iZt4nii02z9tkgqhtnibckZ cdn-agent[54590]: 2026/12/22 09:28:45 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=29": dial tcp 172.31.192.1:18
+Dec 22 09:28:46 iZt4nii02z9tkgqhtnibckZ cdn-agent[54590]: 2026/12/22 09:28:46 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=29": dial tcp 172.31.192.1:18
+Dec 22 09:28:47 iZt4nii02z9tkgqhtnibckZ cdn-agent[54590]: 2026/12/22 09:28:47 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=29": dial tcp 172.31.192.1:18
+Dec 22 09:28:48 iZt4nii02z9tkgqhtnibckZ cdn-agent[54590]: 2026/12/22 09:28:48 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=29": dial tcp 172.31.192.1:18
+normal: 404
+limit(0=default): handshake burst of 40 completed = 40 /40 (default limit 0 = off, expect 40)
