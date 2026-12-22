@@ -1,0 +1,15 @@
+== bundle 37 site 1
+      1     listen 0.0.0.0:443 ssl;
+      1     listen 0.0.0.0:80;
+      1     server_name awm.pulsescdn.com ;
+== bundle 37 site 2
+      1     listen 0.0.0.0:80;
+      1     server_name t2.pulsescdn.com ;
+== bundle 38 site 1
+      1     listen 0.0.0.0:443 ssl;
+      1     listen 0.0.0.0:80;
+      1     server_name awm.pulsescdn.com ;
+== bundle 38 site 2
+      1     listen 0.0.0.0:80;
+      1     server_name t2.pulsescdn.com ;
+END
