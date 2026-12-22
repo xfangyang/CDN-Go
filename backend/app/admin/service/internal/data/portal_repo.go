@@ -21,6 +21,9 @@ type PortalRepo struct {
 	System  *SystemRepo
 	License biz.LicenseRepository
 	Version string
+	// Logs is nil when no log store is configured; Now is the clock, replaced in tests.
+	Logs OverviewLogs
+	Now  func() time.Time
 }
 
 func (r *PortalRepo) AdminOverview(ctx context.Context, a biz.PortalAccess) (*pb.AdminPortalOverview, error) {

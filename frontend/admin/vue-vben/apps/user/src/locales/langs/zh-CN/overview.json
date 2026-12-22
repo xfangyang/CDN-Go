@@ -2,7 +2,7 @@
   "title": "服务概览",
   "greeting": "你好，{name}",
   "balance": "账户余额",
-  "packages": "套餐流量使用",
+  "packages": "套餐流量",
   "unread": "未读消息",
   "forbidden": "无权访问此页面",
   "navigationError": "菜单加载失败，请重试。",
@@ -27,8 +27,69 @@
   "details": "查看详情",
   "services": "CDN 服务资源",
   "elasticsearch": "日志与统计服务",
-  "cardError": "读取失败，请刷新重试",
+  "cardError": "读取失败",
   "recharge": "去充值",
   "noPackages": "还没有套餐",
-  "buyPackage": "购买套餐"
+  "buyPackage": "购买套餐",
+  "range": {
+    "M5": "5分钟",
+    "M30": "30分钟",
+    "H1": "1小时",
+    "TODAY": "今日",
+    "YESTERDAY": "昨日",
+    "D7": "近7天",
+    "D30": "近30天",
+    "CUSTOM": "自定义",
+    "more": "更多"
+  },
+  "metric": {
+    "bandwidth": "带宽峰值",
+    "requests": "请求数",
+    "bytes": "总流量",
+    "bannedIps": "拉黑 IP 数"
+  },
+  "trendMetric": {
+    "bandwidth": "带宽",
+    "requests": "请求数",
+    "bytes": "总流量",
+    "bannedIps": "拉黑 IP 数"
+  },
+  "dimension": {
+    "DOMAIN": "域名",
+    "URL": "URL",
+    "IP": "IP",
+    "COUNTRY": "国家"
+  },
+  "move": {
+    "new": "新增",
+    "flat": "持平"
+  },
+  "versusYesterday": "较昨日同期",
+  "versusPrevious": "较上一周期",
+  "times": "次",
+  "items": "个",
+  "dataTime": "数据统计至 {time}",
+  "noTraffic": "该时段暂无访问数据",
+  "noData": "暂无数据",
+  "top": "TOP10 数据",
+  "last30": "近 30 分钟",
+  "requests": "请求数",
+  "bytesOut": "出站流量",
+  "unbound": "未绑定域名",
+  "unknown": "未知",
+  "logsUnavailable": "日志存储未就绪，排行暂不可用",
+  "trends": "监控趋势",
+  "accountId": "账号 ID",
+  "lastLogin": "最近登录",
+  "loginIp": "登录 IP",
+  "usage": "使用统计",
+  "network": "网络概览",
+  "used": "已用 {value}",
+  "unlimitedTraffic": "不限流量",
+  "usageItem": {
+    "domains": "域名数",
+    "streams": "转发数",
+    "certificates": "证书",
+    "purchased": "已购套餐"
+  }
 }

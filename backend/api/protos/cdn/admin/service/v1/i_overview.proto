@@ -1,10 +1,23 @@
 syntax = "proto3";
 package cdn.admin.service.v1;
+import "cdn/service/v1/overview.proto";
 import "cdn/service/v1/portal.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 service CdnAdminPortalService {
   rpc GetOverview(google.protobuf.Empty) returns (cdn.service.v1.AdminPortalOverview) {
     option (google.api.http) = {get: "/api/admin/v1/overview"};
+  }
+  rpc GetNetwork(cdn.service.v1.OverviewRangeRequest) returns (cdn.service.v1.OverviewNetwork) {
+    option (google.api.http) = {get: "/api/admin/v1/overview/network"};
+  }
+  rpc GetTop(cdn.service.v1.OverviewTopRequest) returns (cdn.service.v1.OverviewTop) {
+    option (google.api.http) = {get: "/api/admin/v1/overview/top"};
+  }
+  rpc GetSummary(google.protobuf.Empty) returns (cdn.service.v1.OverviewSummary) {
+    option (google.api.http) = {get: "/api/admin/v1/overview/summary"};
+  }
+  rpc GetOperations(cdn.service.v1.OverviewOperationsRequest) returns (cdn.service.v1.OverviewOperations) {
+    option (google.api.http) = {get: "/api/admin/v1/overview/operations"};
   }
 }

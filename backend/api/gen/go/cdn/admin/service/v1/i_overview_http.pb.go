@@ -21,15 +21,27 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationCdnAdminPortalServiceGetNetwork = "/cdn.admin.service.v1.CdnAdminPortalService/GetNetwork"
+const OperationCdnAdminPortalServiceGetOperations = "/cdn.admin.service.v1.CdnAdminPortalService/GetOperations"
 const OperationCdnAdminPortalServiceGetOverview = "/cdn.admin.service.v1.CdnAdminPortalService/GetOverview"
+const OperationCdnAdminPortalServiceGetSummary = "/cdn.admin.service.v1.CdnAdminPortalService/GetSummary"
+const OperationCdnAdminPortalServiceGetTop = "/cdn.admin.service.v1.CdnAdminPortalService/GetTop"
 
 type CdnAdminPortalServiceHTTPServer interface {
+	GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error)
+	GetOperations(context.Context, *v1.OverviewOperationsRequest) (*v1.OverviewOperations, error)
 	GetOverview(context.Context, *emptypb.Empty) (*v1.AdminPortalOverview, error)
+	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
+	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
 }
 
 func RegisterCdnAdminPortalServiceHTTPServer(s *http.Server, srv CdnAdminPortalServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/admin/v1/overview", _CdnAdminPortalService_GetOverview0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/overview/network", _CdnAdminPortalService_GetNetwork0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/overview/top", _CdnAdminPortalService_GetTop0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/overview/summary", _CdnAdminPortalService_GetSummary0_HTTP_Handler(srv))
+	r.GET("/api/admin/v1/overview/operations", _CdnAdminPortalService_GetOperations0_HTTP_Handler(srv))
 }
 
 func _CdnAdminPortalService_GetOverview0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
@@ -51,8 +63,88 @@ func _CdnAdminPortalService_GetOverview0_HTTP_Handler(srv CdnAdminPortalServiceH
 	}
 }
 
+func _CdnAdminPortalService_GetNetwork0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.OverviewRangeRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCdnAdminPortalServiceGetNetwork)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetNetwork(ctx, req.(*v1.OverviewRangeRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.OverviewNetwork)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CdnAdminPortalService_GetTop0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.OverviewTopRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCdnAdminPortalServiceGetTop)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetTop(ctx, req.(*v1.OverviewTopRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.OverviewTop)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CdnAdminPortalService_GetSummary0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in emptypb.Empty
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCdnAdminPortalServiceGetSummary)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetSummary(ctx, req.(*emptypb.Empty))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.OverviewSummary)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CdnAdminPortalService_GetOperations0_HTTP_Handler(srv CdnAdminPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.OverviewOperationsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCdnAdminPortalServiceGetOperations)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetOperations(ctx, req.(*v1.OverviewOperationsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.OverviewOperations)
+		return ctx.Result(200, reply)
+	}
+}
+
 type CdnAdminPortalServiceHTTPClient interface {
+	GetNetwork(ctx context.Context, req *v1.OverviewRangeRequest, opts ...http.CallOption) (rsp *v1.OverviewNetwork, err error)
+	GetOperations(ctx context.Context, req *v1.OverviewOperationsRequest, opts ...http.CallOption) (rsp *v1.OverviewOperations, err error)
 	GetOverview(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.AdminPortalOverview, err error)
+	GetSummary(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.OverviewSummary, err error)
+	GetTop(ctx context.Context, req *v1.OverviewTopRequest, opts ...http.CallOption) (rsp *v1.OverviewTop, err error)
 }
 
 type CdnAdminPortalServiceHTTPClientImpl struct {
@@ -63,11 +155,63 @@ func NewCdnAdminPortalServiceHTTPClient(client *http.Client) CdnAdminPortalServi
 	return &CdnAdminPortalServiceHTTPClientImpl{client}
 }
 
+func (c *CdnAdminPortalServiceHTTPClientImpl) GetNetwork(ctx context.Context, in *v1.OverviewRangeRequest, opts ...http.CallOption) (*v1.OverviewNetwork, error) {
+	var out v1.OverviewNetwork
+	pattern := "/api/admin/v1/overview/network"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetNetwork))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *CdnAdminPortalServiceHTTPClientImpl) GetOperations(ctx context.Context, in *v1.OverviewOperationsRequest, opts ...http.CallOption) (*v1.OverviewOperations, error) {
+	var out v1.OverviewOperations
+	pattern := "/api/admin/v1/overview/operations"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetOperations))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *CdnAdminPortalServiceHTTPClientImpl) GetOverview(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.AdminPortalOverview, error) {
 	var out v1.AdminPortalOverview
 	pattern := "/api/admin/v1/overview"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetOverview))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *CdnAdminPortalServiceHTTPClientImpl) GetSummary(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.OverviewSummary, error) {
+	var out v1.OverviewSummary
+	pattern := "/api/admin/v1/overview/summary"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetSummary))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *CdnAdminPortalServiceHTTPClientImpl) GetTop(ctx context.Context, in *v1.OverviewTopRequest, opts ...http.CallOption) (*v1.OverviewTop, error) {
+	var out v1.OverviewTop
+	pattern := "/api/admin/v1/overview/top"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCdnAdminPortalServiceGetTop))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

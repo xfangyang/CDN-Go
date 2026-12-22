@@ -41,6 +41,8 @@ type CdnAdminPortalService struct {
 	admin.UnimplementedCdnAdminPortalServiceServer
 	identity portalIdentity
 	usecase  biz.PortalUsecase
+	// Overview reads the service overview's figures. / M8-06
+	Overview biz.OverviewUsecase
 }
 
 func NewCdnAdminPortalService(users data.UserRepo, roles *data.RoleRepo, repo biz.PortalRepository) *CdnAdminPortalService {

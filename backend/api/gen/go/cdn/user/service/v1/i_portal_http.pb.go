@@ -22,17 +22,26 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationUserPortalServiceGetNavigation = "/cdn.user.service.v1.UserPortalService/GetNavigation"
+const OperationUserPortalServiceGetNetwork = "/cdn.user.service.v1.UserPortalService/GetNetwork"
 const OperationUserPortalServiceGetOverview = "/cdn.user.service.v1.UserPortalService/GetOverview"
+const OperationUserPortalServiceGetSummary = "/cdn.user.service.v1.UserPortalService/GetSummary"
+const OperationUserPortalServiceGetTop = "/cdn.user.service.v1.UserPortalService/GetTop"
 
 type UserPortalServiceHTTPServer interface {
 	GetNavigation(context.Context, *emptypb.Empty) (*v1.UserPortalNavigation, error)
+	GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error)
 	GetOverview(context.Context, *emptypb.Empty) (*v1.UserPortalOverview, error)
+	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
+	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
 }
 
 func RegisterUserPortalServiceHTTPServer(s *http.Server, srv UserPortalServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/user/v1/overview", _UserPortalService_GetOverview0_HTTP_Handler(srv))
 	r.GET("/api/user/v1/portal/navigation", _UserPortalService_GetNavigation0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/overview/network", _UserPortalService_GetNetwork0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/overview/top", _UserPortalService_GetTop0_HTTP_Handler(srv))
+	r.GET("/api/user/v1/overview/summary", _UserPortalService_GetSummary0_HTTP_Handler(srv))
 }
 
 func _UserPortalService_GetOverview0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
@@ -73,9 +82,69 @@ func _UserPortalService_GetNavigation0_HTTP_Handler(srv UserPortalServiceHTTPSer
 	}
 }
 
+func _UserPortalService_GetNetwork0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.OverviewRangeRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceGetNetwork)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetNetwork(ctx, req.(*v1.OverviewRangeRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.OverviewNetwork)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_GetTop0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.OverviewTopRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceGetTop)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetTop(ctx, req.(*v1.OverviewTopRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.OverviewTop)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _UserPortalService_GetSummary0_HTTP_Handler(srv UserPortalServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in emptypb.Empty
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationUserPortalServiceGetSummary)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetSummary(ctx, req.(*emptypb.Empty))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.OverviewSummary)
+		return ctx.Result(200, reply)
+	}
+}
+
 type UserPortalServiceHTTPClient interface {
 	GetNavigation(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.UserPortalNavigation, err error)
+	GetNetwork(ctx context.Context, req *v1.OverviewRangeRequest, opts ...http.CallOption) (rsp *v1.OverviewNetwork, err error)
 	GetOverview(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.UserPortalOverview, err error)
+	GetSummary(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.OverviewSummary, err error)
+	GetTop(ctx context.Context, req *v1.OverviewTopRequest, opts ...http.CallOption) (rsp *v1.OverviewTop, err error)
 }
 
 type UserPortalServiceHTTPClientImpl struct {
@@ -99,11 +168,50 @@ func (c *UserPortalServiceHTTPClientImpl) GetNavigation(ctx context.Context, in 
 	return &out, nil
 }
 
+func (c *UserPortalServiceHTTPClientImpl) GetNetwork(ctx context.Context, in *v1.OverviewRangeRequest, opts ...http.CallOption) (*v1.OverviewNetwork, error) {
+	var out v1.OverviewNetwork
+	pattern := "/api/user/v1/overview/network"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceGetNetwork))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *UserPortalServiceHTTPClientImpl) GetOverview(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.UserPortalOverview, error) {
 	var out v1.UserPortalOverview
 	pattern := "/api/user/v1/overview"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationUserPortalServiceGetOverview))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) GetSummary(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.OverviewSummary, error) {
+	var out v1.OverviewSummary
+	pattern := "/api/user/v1/overview/summary"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceGetSummary))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *UserPortalServiceHTTPClientImpl) GetTop(ctx context.Context, in *v1.OverviewTopRequest, opts ...http.CallOption) (*v1.OverviewTop, error) {
+	var out v1.OverviewTop
+	pattern := "/api/user/v1/overview/top"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationUserPortalServiceGetTop))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

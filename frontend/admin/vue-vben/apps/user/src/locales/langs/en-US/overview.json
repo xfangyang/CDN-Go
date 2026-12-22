@@ -2,7 +2,7 @@
   "title": "Service overview",
   "greeting": "Hello, {name}",
   "balance": "Account balance",
-  "packages": "Package traffic usage",
+  "packages": "Package traffic",
   "unread": "Unread messages",
   "forbidden": "Access denied",
   "navigationError": "Navigation could not be loaded. Please retry.",
@@ -27,8 +27,69 @@
   "details": "View details",
   "services": "CDN resources",
   "elasticsearch": "Logs and statistics",
-  "cardError": "Could not load this card. Refresh to retry.",
+  "cardError": "Could not load",
   "recharge": "Top up",
   "noPackages": "No packages yet",
-  "buyPackage": "Buy a package"
+  "buyPackage": "Buy a package",
+  "range": {
+    "M5": "5 min",
+    "M30": "30 min",
+    "H1": "1 hour",
+    "TODAY": "Today",
+    "YESTERDAY": "Yesterday",
+    "D7": "7 days",
+    "D30": "30 days",
+    "CUSTOM": "Custom",
+    "more": "More"
+  },
+  "metric": {
+    "bandwidth": "Peak bandwidth",
+    "requests": "Requests",
+    "bytes": "Traffic",
+    "bannedIps": "Banned IPs"
+  },
+  "trendMetric": {
+    "bandwidth": "Bandwidth",
+    "requests": "Requests",
+    "bytes": "Traffic",
+    "bannedIps": "Banned IPs"
+  },
+  "dimension": {
+    "DOMAIN": "Domain",
+    "URL": "URL",
+    "IP": "IP",
+    "COUNTRY": "Country"
+  },
+  "move": {
+    "new": "new",
+    "flat": "no change"
+  },
+  "versusYesterday": "vs. same hours yesterday",
+  "versusPrevious": "vs. previous period",
+  "times": "",
+  "items": "",
+  "dataTime": "Data up to {time}",
+  "noTraffic": "No traffic in this period",
+  "noData": "No data",
+  "top": "Top 10",
+  "last30": "Last 30 minutes",
+  "requests": "Requests",
+  "bytesOut": "Traffic out",
+  "unbound": "Unbound host",
+  "unknown": "Unknown",
+  "logsUnavailable": "The log store is not ready, so rankings are unavailable",
+  "trends": "Trends",
+  "accountId": "Account ID",
+  "lastLogin": "Last sign-in",
+  "loginIp": "Sign-in IP",
+  "usage": "Usage",
+  "network": "Network overview",
+  "used": "{value} used",
+  "unlimitedTraffic": "Unlimited",
+  "usageItem": {
+    "domains": "Domains",
+    "streams": "Forwards",
+    "certificates": "Certificates",
+    "purchased": "Packages"
+  }
 }

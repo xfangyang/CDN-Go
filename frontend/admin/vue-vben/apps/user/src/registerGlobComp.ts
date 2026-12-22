@@ -7,12 +7,15 @@ import {
   Checkbox,
   Col,
   ConfigProvider,
+  DatePicker,
   Descriptions,
   Empty,
   Layout,
   Popconfirm,
+  Progress,
   Result,
   Row,
+  Segmented,
   Select,
   Space,
   Spin,
@@ -28,6 +31,9 @@ export function registerGlobComp(app: App) {
     .use(Button)
     .use(Card)
     .use(Col)
+    .use(DatePicker)
+    .use(Progress)
+    .use(Segmented)
     .use(Row)
     .use(Result)
     .use(Statistic)

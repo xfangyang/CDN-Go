@@ -8171,6 +8171,79 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/AdminPortalOverview'
+    /api/admin/v1/overview/network:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_GetNetwork
+            parameters:
+                - name: range
+                  in: query
+                  schema:
+                    type: string
+                - name: from
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: to
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OverviewNetwork'
+    /api/admin/v1/overview/operations:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_GetOperations
+            parameters:
+                - name: range
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OverviewOperations'
+    /api/admin/v1/overview/summary:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_GetSummary
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OverviewSummary'
+    /api/admin/v1/overview/top:
+        get:
+            tags:
+                - CdnAdminPortalService
+            operationId: CdnAdminPortalService_GetTop
+            parameters:
+                - name: dimension
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OverviewTop'
     /api/admin/v1/package-groups:
         get:
             tags:
@@ -15313,6 +15386,62 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UserPortalOverview'
+    /api/user/v1/overview/network:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_GetNetwork
+            parameters:
+                - name: range
+                  in: query
+                  schema:
+                    type: string
+                - name: from
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+                - name: to
+                  in: query
+                  schema:
+                    type: string
+                    format: date-time
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OverviewNetwork'
+    /api/user/v1/overview/summary:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_GetSummary
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OverviewSummary'
+    /api/user/v1/overview/top:
+        get:
+            tags:
+                - UserPortalService
+            operationId: UserPortalService_GetTop
+            parameters:
+                - name: dimension
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OverviewTop'
     /api/user/v1/package-catalog:
         get:
             tags:
@@ -23931,6 +24060,149 @@ components:
                     description: 删除时间
                     format: date-time
             description: 组织单元
+        OverviewDay:
+            type: object
+            properties:
+                date:
+                    type: string
+                registrations:
+                    type: string
+                packages:
+                    type: string
+                recharge:
+                    type: string
+                    description: Decimal amount of user top-ups and manual credits.
+        OverviewLogin:
+            type: object
+            properties:
+                time:
+                    type: string
+                    format: date-time
+                ip:
+                    type: string
+                location:
+                    type: string
+        OverviewNetwork:
+            type: object
+            properties:
+                current:
+                    $ref: '#/components/schemas/OverviewTotals'
+                previous:
+                    allOf:
+                        - $ref: '#/components/schemas/OverviewTotals'
+                    description: 'The comparison window: the same hours yesterday for TODAY, else the period just before.'
+                points:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/OverviewPoint'
+                stepSeconds:
+                    type: integer
+                    format: uint32
+                from:
+                    type: string
+                    format: date-time
+                to:
+                    type: string
+                    format: date-time
+                dataTime:
+                    type: string
+                    description: Newest minute that has data; unset when the window has none. / R-STAT-03
+                    format: date-time
+        OverviewOperations:
+            type: object
+            properties:
+                days:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/OverviewDay'
+        OverviewPoint:
+            type: object
+            properties:
+                time:
+                    type: string
+                    format: date-time
+                bandwidthBps:
+                    type: string
+                requests:
+                    type: string
+                bytes:
+                    type: string
+                bannedIps:
+                    type: string
+        OverviewSummary:
+            type: object
+            properties:
+                lastLogin:
+                    $ref: '#/components/schemas/OverviewLogin'
+                usage:
+                    $ref: '#/components/schemas/OverviewUsage'
+                system:
+                    allOf:
+                        - $ref: '#/components/schemas/OverviewSystem'
+                    description: Administrators only; the user portal never shows platform or node state. / §9.1
+                timeZone:
+                    type: string
+        OverviewSystem:
+            type: object
+            properties:
+                database:
+                    type: string
+                logs:
+                    type: string
+                checkedAt:
+                    type: string
+                    format: date-time
+            description: 'database and logs: AVAILABLE, DEGRADED, UNAVAILABLE or NOT_CONFIGURED.'
+        OverviewTop:
+            type: object
+            properties:
+                available:
+                    type: boolean
+                    description: False when no log store is configured or it cannot be read.
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/OverviewTopItem'
+        OverviewTopItem:
+            type: object
+            properties:
+                key:
+                    type: string
+                    description: For DOMAIN with no matching site the key is empty and port is set.
+                port:
+                    type: integer
+                    format: uint32
+                userId:
+                    type: string
+                    description: Owner of the ranked object; zero in the user portal and for unmatched requests. / R-STAT-02
+                requests:
+                    type: string
+                bytes:
+                    type: string
+        OverviewTotals:
+            type: object
+            properties:
+                peakBandwidthBps:
+                    type: string
+                    description: Peak of the per-minute bandwidth, bytes sent times 8 over 60. / R-STAT-09
+                requests:
+                    type: string
+                bytes:
+                    type: string
+                bannedIps:
+                    type: string
+        OverviewUsage:
+            type: object
+            properties:
+                domains:
+                    type: string
+                streams:
+                    type: string
+                certificates:
+                    type: string
+                packages:
+                    type: string
+            description: Each count is present only when the account may view that resource.
         OwnedTrafficPack:
             type: object
             properties:

@@ -1,3 +1,6 @@
+import type { OverviewDimension, OverviewRange } from '@cdn/api/overview';
+
+import type { Ref } from 'vue';
 import { computed } from 'vue';
 
 import { useUserStore } from '@vben/stores';
@@ -70,24 +73,6 @@ export function useOverviewNodes() {
   });
 }
 
-export function useOverviewSites() {
-  return useQuery({
-    queryKey: ['overviewSites'],
-    queryFn: async () => {
-      const result = await fetchAllPages((params) =>
-        cdnApiClient.siteService.List(params),
-      );
-      const items = result.items;
-      return {
-        total: result.total,
-        enabled: items.filter((s) => s.status === 'SITE_STATUS_ENABLED').length,
-      };
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-}
-
 export function useOverviewCertificates() {
   return useQuery({
     queryKey: ['overviewCertificates'],
@@ -112,25 +97,62 @@ export function useOverviewCertificates() {
   });
 }
 
-export function useOverviewUserPackages() {
+// ---- M8-06 服务概览：网络、排行、账号与系统状态 ----
+export * from '@cdn/api/overview';
+
+export function useOverviewNetwork(
+  range: Ref<OverviewRange>,
+  custom: Ref<{ from: string; to: string } | undefined>,
+) {
   return useQuery({
-    queryKey: ['overviewUserPackages'],
-    queryFn: async () => {
-      const result = await fetchAllPages((params) =>
-        cdnApiClient.userPackageService.List(params),
-      );
-      const items = result.items;
-      return {
-        total: result.total,
-        active: items.filter(
-          (p) => p.package?.status === 'USER_PACKAGE_STATUS_ACTIVE',
-        ).length,
-        disabled: items.filter(
-          (p) => p.package?.status === 'USER_PACKAGE_STATUS_DISABLED',
-        ).length,
-      };
-    },
-    retry: false,
+    queryKey: computed(() => [
+      'overviewNetwork',
+      range.value,
+      range.value === 'CUSTOM' ? custom.value : undefined,
+    ]),
+    enabled: computed(() => range.value !== 'CUSTOM' || !!custom.value),
+    queryFn: () =>
+      cdnApiClient.cdnAdminPortalService.GetNetwork({
+        from: range.value === 'CUSTOM' ? custom.value?.from : undefined,
+        range: range.value,
+        to: range.value === 'CUSTOM' ? custom.value?.to : undefined,
+      }),
+    refetchInterval: 60_000,
     refetchOnWindowFocus: false,
+    retry: false,
+  });
+}
+
+export function useOverviewTop(dimension: Ref<OverviewDimension>) {
+  return useQuery({
+    queryKey: computed(() => ['overviewTop', dimension.value]),
+    queryFn: () =>
+      cdnApiClient.cdnAdminPortalService.GetTop({
+        dimension: dimension.value,
+      }),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+}
+
+export function useOverviewSummary() {
+  const user = useUserStore();
+  return useQuery({
+    queryKey: computed(() => ['overviewSummary', user.userInfo?.id]),
+    queryFn: () => cdnApiClient.cdnAdminPortalService.GetSummary({}),
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+}
+
+export function useOverviewOperations(range: Ref<string>) {
+  return useQuery({
+    queryKey: computed(() => ['overviewOperations', range.value]),
+    queryFn: () =>
+      cdnApiClient.cdnAdminPortalService.GetOperations({ range: range.value }),
+    refetchOnWindowFocus: false,
+    retry: false,
   });
 }

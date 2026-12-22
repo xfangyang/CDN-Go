@@ -1,13 +1,31 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-import { useMyPackages, useUserDates } from '#/api';
+import { amountText, byteAmount, useMyPackages, useUserDates } from '#/api';
 import { $t } from '#/locales';
 
-// 只有有“我的套餐”菜单权限的账号才会挂载本卡片：展示最近几个套餐及到期时间。
+// 只有有“我的套餐”菜单权限的账号才会挂载本卡片：展示最近几个套餐的流量和到期时间。
 const page = ref(1);
 const packages = useMyPackages(page, 5);
 const dates = useUserDates();
+
+const rows = computed(() =>
+  (packages.data.value?.items ?? []).map((item) => {
+    const used = Number(item.usedBytes ?? 0);
+    const quota = Number(item.snapshot?.trafficQuotaBytes ?? 0);
+    return {
+      expires: item.expiresAt ? dates.format(item.expiresAt) : '',
+      id: item.id,
+      name: item.name,
+      percent: quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0,
+      quota:
+        quota > 0
+          ? amountText(byteAmount(quota))
+          : $t('overview.unlimitedTraffic'),
+      used: amountText(byteAmount(used)),
+    };
+  }),
+);
 </script>
 <template>
   <a-card :title="$t('overview.packages')" data-testid="overview-packages">
@@ -18,7 +36,7 @@ const dates = useUserDates();
       :message="$t('overview.cardError')"
     />
     <a-empty
-      v-else-if="!packages.data.value?.items.length"
+      v-else-if="rows.length === 0"
       :description="$t('overview.noPackages')"
     >
       <RouterLink to="/packages/buy">
@@ -26,19 +44,23 @@ const dates = useUserDates();
       </RouterLink>
     </a-empty>
     <template v-else>
-      <a-space direction="vertical" class="w-full">
-        <div
-          v-for="item in packages.data.value.items"
-          :key="item.id"
-          class="flex justify-between gap-3"
-        >
-          <span>{{ item.name }}</span>
-          <span>
-            {{ item.expiresAt ? dates.format(item.expiresAt) : '' }}
-          </span>
+      <div v-for="item in rows" :key="item.id" class="mb-4">
+        <div class="flex justify-between gap-3 text-sm">
+          <span class="font-medium">{{ item.name }}</span>
+          <span class="text-muted-foreground text-xs">{{ item.expires }}</span>
         </div>
-      </a-space>
-      <RouterLink class="mt-3 block" to="/packages/mine">
+        <div class="text-muted-foreground mt-1 flex justify-between text-xs">
+          <span>{{ $t('overview.used', { value: item.used }) }}</span>
+          <span>{{ item.quota }}</span>
+        </div>
+        <a-progress
+          :percent="item.percent"
+          :show-info="false"
+          :status="item.percent >= 90 ? 'exception' : 'normal'"
+          size="small"
+        />
+      </div>
+      <RouterLink to="/packages/mine" class="text-primary text-sm">
         {{ $t('overview.details') }}
       </RouterLink>
     </template>

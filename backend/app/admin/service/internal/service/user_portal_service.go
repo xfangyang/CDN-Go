@@ -14,6 +14,8 @@ type UserPortalService struct {
 	user.UnimplementedUserPortalServiceServer
 	identity portalIdentity
 	usecase  biz.PortalUsecase
+	// Overview reads the service overview's figures. / M8-06
+	Overview biz.OverviewUsecase
 }
 
 func NewUserPortalService(users data.UserRepo, roles *data.RoleRepo, repo biz.PortalRepository) *UserPortalService {

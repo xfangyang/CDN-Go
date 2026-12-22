@@ -1,5 +1,6 @@
 syntax = "proto3";
 package cdn.user.service.v1;
+import "cdn/service/v1/overview.proto";
 import "cdn/service/v1/portal.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
@@ -9,5 +10,14 @@ service UserPortalService {
   }
   rpc GetNavigation(google.protobuf.Empty) returns (cdn.service.v1.UserPortalNavigation) {
     option (google.api.http) = {get: "/api/user/v1/portal/navigation"};
+  }
+  rpc GetNetwork(cdn.service.v1.OverviewRangeRequest) returns (cdn.service.v1.OverviewNetwork) {
+    option (google.api.http) = {get: "/api/user/v1/overview/network"};
+  }
+  rpc GetTop(cdn.service.v1.OverviewTopRequest) returns (cdn.service.v1.OverviewTop) {
+    option (google.api.http) = {get: "/api/user/v1/overview/top"};
+  }
+  rpc GetSummary(google.protobuf.Empty) returns (cdn.service.v1.OverviewSummary) {
+    option (google.api.http) = {get: "/api/user/v1/overview/summary"};
   }
 }

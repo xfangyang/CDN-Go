@@ -1,0 +1,99 @@
+syntax = "proto3";
+package cdn.service.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// M8-06 / §9.1: service overview data. Traffic comes from the PostgreSQL usage minutes,
+// rankings from the access logs; a source that is unavailable is reported, never shown as zero.
+
+// range: M5, M30, H1, TODAY, YESTERDAY, D7, D30 or CUSTOM (with from and to). / R-OV-03
+message OverviewRangeRequest {
+  string range = 1;
+  google.protobuf.Timestamp from = 2;
+  google.protobuf.Timestamp to = 3;
+}
+message OverviewTotals {
+  // Peak of the per-minute bandwidth, bytes sent times 8 over 60. / R-STAT-09
+  uint64 peak_bandwidth_bps = 1;
+  uint64 requests = 2;
+  uint64 bytes = 3;
+  uint64 banned_ips = 4;
+}
+message OverviewPoint {
+  google.protobuf.Timestamp time = 1;
+  uint64 bandwidth_bps = 2;
+  uint64 requests = 3;
+  uint64 bytes = 4;
+  uint64 banned_ips = 5;
+}
+message OverviewNetwork {
+  OverviewTotals current = 1;
+  // The comparison window: the same hours yesterday for TODAY, else the period just before.
+  OverviewTotals previous = 2;
+  repeated OverviewPoint points = 3;
+  uint32 step_seconds = 4;
+  google.protobuf.Timestamp from = 5;
+  google.protobuf.Timestamp to = 6;
+  // Newest minute that has data; unset when the window has none. / R-STAT-03
+  google.protobuf.Timestamp data_time = 7;
+}
+
+// dimension: DOMAIN, URL, IP or COUNTRY over the last 30 minutes. / §9.1 TOP10
+message OverviewTopRequest {
+  string dimension = 1;
+}
+message OverviewTopItem {
+  // For DOMAIN with no matching site the key is empty and port is set.
+  string key = 1;
+  uint32 port = 2;
+  // Owner of the ranked object; zero in the user portal and for unmatched requests. / R-STAT-02
+  uint64 user_id = 3;
+  uint64 requests = 4;
+  uint64 bytes = 5;
+}
+message OverviewTop {
+  // False when no log store is configured or it cannot be read.
+  bool available = 1;
+  repeated OverviewTopItem items = 2;
+}
+
+// range: D7, D30 or LAST_MONTH.
+message OverviewOperationsRequest {
+  string range = 1;
+}
+message OverviewDay {
+  string date = 1;
+  optional uint64 registrations = 2;
+  optional uint64 packages = 3;
+  // Decimal amount of user top-ups and manual credits.
+  optional string recharge = 4;
+}
+message OverviewOperations {
+  repeated OverviewDay days = 1;
+}
+
+message OverviewLogin {
+  google.protobuf.Timestamp time = 1;
+  string ip = 2;
+  string location = 3;
+}
+// Each count is present only when the account may view that resource.
+message OverviewUsage {
+  optional uint64 domains = 1;
+  optional uint64 streams = 2;
+  optional uint64 certificates = 3;
+  optional uint64 packages = 4;
+}
+// database and logs: AVAILABLE, DEGRADED, UNAVAILABLE or NOT_CONFIGURED.
+message OverviewSystem {
+  string database = 1;
+  string logs = 2;
+  google.protobuf.Timestamp checked_at = 3;
+}
+message OverviewSummary {
+  OverviewLogin last_login = 1;
+  OverviewUsage usage = 2;
+  // Administrators only; the user portal never shows platform or node state. / §9.1
+  OverviewSystem system = 3;
+  string time_zone = 4;
+}

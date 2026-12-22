@@ -1,3 +1,6 @@
+import type { OverviewDimension, OverviewRange } from '@cdn/api/overview';
+
+import type { Ref } from 'vue';
 import { computed } from 'vue';
 
 import { dateUtil } from '@vben/utils';
@@ -71,4 +74,58 @@ export function useUserDates() {
     },
     refetch: overview.refetch,
   };
+}
+
+// ---- M8-06 服务概览：只含本人数据 ----
+export * from '@cdn/api/overview';
+
+export function useUserNetwork(
+  range: Ref<OverviewRange>,
+  custom: Ref<{ from: string; to: string } | undefined>,
+) {
+  const auth = useUserAuth();
+  return useQuery({
+    queryKey: computed(() => [
+      'userNetwork',
+      auth.sessionVersion,
+      range.value,
+      range.value === 'CUSTOM' ? custom.value : undefined,
+    ]),
+    enabled: computed(
+      () => !!auth.token && (range.value !== 'CUSTOM' || !!custom.value),
+    ),
+    queryFn: () =>
+      userApi.userPortalService.GetNetwork({
+        from: range.value === 'CUSTOM' ? custom.value?.from : undefined,
+        range: range.value,
+        to: range.value === 'CUSTOM' ? custom.value?.to : undefined,
+      }),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+}
+
+export function useUserTop(dimension: Ref<OverviewDimension>) {
+  const auth = useUserAuth();
+  return useQuery({
+    queryKey: computed(() => ['userTop', auth.sessionVersion, dimension.value]),
+    enabled: computed(() => !!auth.token),
+    queryFn: () =>
+      userApi.userPortalService.GetTop({ dimension: dimension.value }),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+}
+
+export function useUserSummary() {
+  const auth = useUserAuth();
+  return useQuery({
+    queryKey: computed(() => ['userSummary', auth.sessionVersion]),
+    enabled: computed(() => !!auth.token),
+    queryFn: () => userApi.userPortalService.GetSummary({}),
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
 }

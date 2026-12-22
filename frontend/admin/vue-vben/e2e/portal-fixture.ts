@@ -26,5 +26,10 @@ export async function controlledUserPortal(page: Page) {
       },
     }),
   );
+  // M8-06: the overview's cards read their own figures; answer them so the fake
+  // session is not treated as expired.
+  await page.route('**/api/user/v1/overview/**', (route) =>
+    route.fulfill({ json: {} }),
+  );
   return { account, announcements: '0', messages: '0', unreadMessages: '0' };
 }

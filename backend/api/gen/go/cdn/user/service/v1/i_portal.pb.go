@@ -27,24 +27,40 @@ var File_cdn_user_service_v1_i_portal_proto protoreflect.FileDescriptor
 
 const file_cdn_user_service_v1_i_portal_proto_rawDesc = "" +
 	"\n" +
-	"\"cdn/user/service/v1/i_portal.proto\x12\x13cdn.user.service.v1\x1a\x1bcdn/service/v1/portal.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto2\xf4\x01\n" +
+	"\"cdn/user/service/v1/i_portal.proto\x12\x13cdn.user.service.v1\x1a\x1dcdn/service/v1/overview.proto\x1a\x1bcdn/service/v1/portal.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto2\xcc\x04\n" +
 	"\x11UserPortalService\x12h\n" +
 	"\vGetOverview\x12\x16.google.protobuf.Empty\x1a\".cdn.service.v1.UserPortalOverview\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/user/v1/overview\x12u\n" +
-	"\rGetNavigation\x12\x16.google.protobuf.Empty\x1a$.cdn.service.v1.UserPortalNavigation\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/user/v1/portal/navigationB\xc7\x01\n" +
+	"\rGetNavigation\x12\x16.google.protobuf.Empty\x1a$.cdn.service.v1.UserPortalNavigation\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/user/v1/portal/navigation\x12z\n" +
+	"\n" +
+	"GetNetwork\x12$.cdn.service.v1.OverviewRangeRequest\x1a\x1f.cdn.service.v1.OverviewNetwork\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/user/v1/overview/network\x12l\n" +
+	"\x06GetTop\x12\".cdn.service.v1.OverviewTopRequest\x1a\x1b.cdn.service.v1.OverviewTop\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/user/v1/overview/top\x12l\n" +
+	"\n" +
+	"GetSummary\x12\x16.google.protobuf.Empty\x1a\x1f.cdn.service.v1.OverviewSummary\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/user/v1/overview/summaryB\xc7\x01\n" +
 	"\x17com.cdn.user.service.v1B\fIPortalProtoP\x01Z/cdn-go/api/gen/go/cdn/user/service/v1;servicev1\xa2\x02\x03CUS\xaa\x02\x13Cdn.User.Service.V1\xca\x02\x13Cdn\\User\\Service\\V1\xe2\x02\x1fCdn\\User\\Service\\V1\\GPBMetadata\xea\x02\x16Cdn::User::Service::V1b\x06proto3"
 
 var file_cdn_user_service_v1_i_portal_proto_goTypes = []any{
 	(*emptypb.Empty)(nil),           // 0: google.protobuf.Empty
-	(*v1.UserPortalOverview)(nil),   // 1: cdn.service.v1.UserPortalOverview
-	(*v1.UserPortalNavigation)(nil), // 2: cdn.service.v1.UserPortalNavigation
+	(*v1.OverviewRangeRequest)(nil), // 1: cdn.service.v1.OverviewRangeRequest
+	(*v1.OverviewTopRequest)(nil),   // 2: cdn.service.v1.OverviewTopRequest
+	(*v1.UserPortalOverview)(nil),   // 3: cdn.service.v1.UserPortalOverview
+	(*v1.UserPortalNavigation)(nil), // 4: cdn.service.v1.UserPortalNavigation
+	(*v1.OverviewNetwork)(nil),      // 5: cdn.service.v1.OverviewNetwork
+	(*v1.OverviewTop)(nil),          // 6: cdn.service.v1.OverviewTop
+	(*v1.OverviewSummary)(nil),      // 7: cdn.service.v1.OverviewSummary
 }
 var file_cdn_user_service_v1_i_portal_proto_depIdxs = []int32{
 	0, // 0: cdn.user.service.v1.UserPortalService.GetOverview:input_type -> google.protobuf.Empty
 	0, // 1: cdn.user.service.v1.UserPortalService.GetNavigation:input_type -> google.protobuf.Empty
-	1, // 2: cdn.user.service.v1.UserPortalService.GetOverview:output_type -> cdn.service.v1.UserPortalOverview
-	2, // 3: cdn.user.service.v1.UserPortalService.GetNavigation:output_type -> cdn.service.v1.UserPortalNavigation
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
+	1, // 2: cdn.user.service.v1.UserPortalService.GetNetwork:input_type -> cdn.service.v1.OverviewRangeRequest
+	2, // 3: cdn.user.service.v1.UserPortalService.GetTop:input_type -> cdn.service.v1.OverviewTopRequest
+	0, // 4: cdn.user.service.v1.UserPortalService.GetSummary:input_type -> google.protobuf.Empty
+	3, // 5: cdn.user.service.v1.UserPortalService.GetOverview:output_type -> cdn.service.v1.UserPortalOverview
+	4, // 6: cdn.user.service.v1.UserPortalService.GetNavigation:output_type -> cdn.service.v1.UserPortalNavigation
+	5, // 7: cdn.user.service.v1.UserPortalService.GetNetwork:output_type -> cdn.service.v1.OverviewNetwork
+	6, // 8: cdn.user.service.v1.UserPortalService.GetTop:output_type -> cdn.service.v1.OverviewTop
+	7, // 9: cdn.user.service.v1.UserPortalService.GetSummary:output_type -> cdn.service.v1.OverviewSummary
+	5, // [5:10] is the sub-list for method output_type
+	0, // [0:5] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

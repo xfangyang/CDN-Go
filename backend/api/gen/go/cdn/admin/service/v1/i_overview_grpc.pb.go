@@ -21,7 +21,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CdnAdminPortalService_GetOverview_FullMethodName = "/cdn.admin.service.v1.CdnAdminPortalService/GetOverview"
+	CdnAdminPortalService_GetOverview_FullMethodName   = "/cdn.admin.service.v1.CdnAdminPortalService/GetOverview"
+	CdnAdminPortalService_GetNetwork_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetNetwork"
+	CdnAdminPortalService_GetTop_FullMethodName        = "/cdn.admin.service.v1.CdnAdminPortalService/GetTop"
+	CdnAdminPortalService_GetSummary_FullMethodName    = "/cdn.admin.service.v1.CdnAdminPortalService/GetSummary"
+	CdnAdminPortalService_GetOperations_FullMethodName = "/cdn.admin.service.v1.CdnAdminPortalService/GetOperations"
 )
 
 // CdnAdminPortalServiceClient is the client API for CdnAdminPortalService service.
@@ -29,6 +33,10 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CdnAdminPortalServiceClient interface {
 	GetOverview(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.AdminPortalOverview, error)
+	GetNetwork(ctx context.Context, in *v1.OverviewRangeRequest, opts ...grpc.CallOption) (*v1.OverviewNetwork, error)
+	GetTop(ctx context.Context, in *v1.OverviewTopRequest, opts ...grpc.CallOption) (*v1.OverviewTop, error)
+	GetSummary(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.OverviewSummary, error)
+	GetOperations(ctx context.Context, in *v1.OverviewOperationsRequest, opts ...grpc.CallOption) (*v1.OverviewOperations, error)
 }
 
 type cdnAdminPortalServiceClient struct {
@@ -49,11 +57,55 @@ func (c *cdnAdminPortalServiceClient) GetOverview(ctx context.Context, in *empty
 	return out, nil
 }
 
+func (c *cdnAdminPortalServiceClient) GetNetwork(ctx context.Context, in *v1.OverviewRangeRequest, opts ...grpc.CallOption) (*v1.OverviewNetwork, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.OverviewNetwork)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetNetwork_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) GetTop(ctx context.Context, in *v1.OverviewTopRequest, opts ...grpc.CallOption) (*v1.OverviewTop, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.OverviewTop)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetTop_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) GetSummary(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.OverviewSummary, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.OverviewSummary)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetSummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cdnAdminPortalServiceClient) GetOperations(ctx context.Context, in *v1.OverviewOperationsRequest, opts ...grpc.CallOption) (*v1.OverviewOperations, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.OverviewOperations)
+	err := c.cc.Invoke(ctx, CdnAdminPortalService_GetOperations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CdnAdminPortalServiceServer is the server API for CdnAdminPortalService service.
 // All implementations must embed UnimplementedCdnAdminPortalServiceServer
 // for forward compatibility.
 type CdnAdminPortalServiceServer interface {
 	GetOverview(context.Context, *emptypb.Empty) (*v1.AdminPortalOverview, error)
+	GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error)
+	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
+	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
+	GetOperations(context.Context, *v1.OverviewOperationsRequest) (*v1.OverviewOperations, error)
 	mustEmbedUnimplementedCdnAdminPortalServiceServer()
 }
 
@@ -66,6 +118,18 @@ type UnimplementedCdnAdminPortalServiceServer struct{}
 
 func (UnimplementedCdnAdminPortalServiceServer) GetOverview(context.Context, *emptypb.Empty) (*v1.AdminPortalOverview, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetOverview not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetNetwork not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTop not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSummary not implemented")
+}
+func (UnimplementedCdnAdminPortalServiceServer) GetOperations(context.Context, *v1.OverviewOperationsRequest) (*v1.OverviewOperations, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOperations not implemented")
 }
 func (UnimplementedCdnAdminPortalServiceServer) mustEmbedUnimplementedCdnAdminPortalServiceServer() {}
 func (UnimplementedCdnAdminPortalServiceServer) testEmbeddedByValue()                               {}
@@ -106,6 +170,78 @@ func _CdnAdminPortalService_GetOverview_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CdnAdminPortalService_GetNetwork_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.OverviewRangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetNetwork(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetNetwork_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetNetwork(ctx, req.(*v1.OverviewRangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_GetTop_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.OverviewTopRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetTop(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetTop_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetTop(ctx, req.(*v1.OverviewTopRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_GetSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetSummary(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CdnAdminPortalService_GetOperations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.OverviewOperationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CdnAdminPortalServiceServer).GetOperations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CdnAdminPortalService_GetOperations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CdnAdminPortalServiceServer).GetOperations(ctx, req.(*v1.OverviewOperationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CdnAdminPortalService_ServiceDesc is the grpc.ServiceDesc for CdnAdminPortalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -116,6 +252,22 @@ var CdnAdminPortalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetOverview",
 			Handler:    _CdnAdminPortalService_GetOverview_Handler,
+		},
+		{
+			MethodName: "GetNetwork",
+			Handler:    _CdnAdminPortalService_GetNetwork_Handler,
+		},
+		{
+			MethodName: "GetTop",
+			Handler:    _CdnAdminPortalService_GetTop_Handler,
+		},
+		{
+			MethodName: "GetSummary",
+			Handler:    _CdnAdminPortalService_GetSummary_Handler,
+		},
+		{
+			MethodName: "GetOperations",
+			Handler:    _CdnAdminPortalService_GetOperations_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

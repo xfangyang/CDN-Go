@@ -9,9 +9,25 @@ import { useUserAuth } from '#/stores/auth';
 
 import Overview from './index.vue';
 
-const { read } = vi.hoisted(() => ({ read: vi.fn() }));
+const { read, network, top, summary } = vi.hoisted(() => ({
+  network: vi.fn(),
+  read: vi.fn(),
+  summary: vi.fn(),
+  top: vi.fn(),
+}));
 vi.mock('#/api/client', () => ({
-  userApi: { userPortalService: { GetOverview: read } },
+  userApi: {
+    userPortalService: {
+      GetNetwork: network,
+      GetOverview: read,
+      GetSummary: summary,
+      GetTop: top,
+    },
+  },
+}));
+vi.mock('@vben/plugins/echarts', () => ({
+  EchartsUI: { template: '<div />' },
+  useEcharts: () => ({ renderEcharts: vi.fn() }),
 }));
 vi.mock('@vben/common-ui', () => ({
   Page: { template: '<main><slot /></main>' },
@@ -49,6 +65,14 @@ function mountOverview() {
         },
         ASpin: { template: '<section><slot /></section>' },
         AButton: { template: '<button><slot /></button>' },
+        ARangePicker: true,
+        ASegmented: true,
+        ASelect: true,
+        ATable: {
+          props: ['dataSource'],
+          template:
+            '<ul><li v-for="row in dataSource" :key="row.id">{{ row.name }} {{ row.bytes }}</li></ul>',
+        },
       },
     },
   });
@@ -57,6 +81,9 @@ function mountOverview() {
 
 beforeEach(() => {
   read.mockReset();
+  network.mockReset().mockResolvedValue({ current: {}, previous: {} });
+  summary.mockReset().mockResolvedValue({ usage: {} });
+  top.mockReset().mockResolvedValue({ available: true, items: [] });
   setActivePinia(createPinia());
   useUserAuth().token = 'test-only-portal-session';
 });
@@ -141,5 +168,28 @@ describe('m2-07 R-STAT-01 real portal states and safe text', () => {
     expect(page.text()).not.toContain('overview.notConnected');
     expect(page.find('[data-testid="overview-balance"]').exists()).toBe(false);
     expect(page.find('[data-testid="overview-packages"]').exists()).toBe(false);
+  });
+
+  it('m8-06 R-STAT-01 shows the account figures it was given and no invented ones', async () => {
+    read.mockResolvedValue({
+      account: { id: 3, username: 'test-only-reader' },
+    });
+    summary.mockResolvedValue({
+      lastLogin: { ip: '203.0.113.4', time: '2026-12-22T00:00:00Z' },
+      timeZone: 'Asia/Shanghai',
+      usage: { domains: '2' },
+    });
+    top.mockResolvedValue({
+      available: true,
+      items: [{ key: 'one.example.test', requests: '3', bytes: '2048' }],
+    });
+    const page = mountOverview();
+    await flushPromises();
+    expect(page.text()).toContain('203.0.113.4');
+    expect(page.text()).toContain('2026-12-22 08:00:00');
+    expect(page.get('[data-testid="overview-usage"]').text()).toContain('2');
+    expect(page.text()).not.toContain('overview.usageItem.streams');
+    expect(page.text()).toContain('one.example.test 2.00 KB');
+    expect(page.text()).toContain('overview.noTraffic');
   });
 });

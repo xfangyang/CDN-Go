@@ -6427,6 +6427,18 @@ export interface CdnAdminPortalService {
   GetOverview(
     request: wellKnownEmpty,
   ): Promise<cdnservicev1_AdminPortalOverview>;
+  GetNetwork(
+    request: cdnservicev1_OverviewRangeRequest,
+  ): Promise<cdnservicev1_OverviewNetwork>;
+  GetTop(
+    request: cdnservicev1_OverviewTopRequest,
+  ): Promise<cdnservicev1_OverviewTop>;
+  GetSummary(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_OverviewSummary>;
+  GetOperations(
+    request: cdnservicev1_OverviewOperationsRequest,
+  ): Promise<cdnservicev1_OverviewOperations>;
 }
 
 export function createCdnAdminPortalServiceClient(
@@ -6440,6 +6452,78 @@ export function createCdnAdminPortalServiceClient(
         service: 'CdnAdminPortalService',
         method: 'GetOverview',
       }) as Promise<cdnservicev1_AdminPortalOverview>;
+    },
+    GetNetwork(request) {
+      const path = `/api/admin/v1/overview/network`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.range) {
+        queryParams.push(
+          `range=${encodeURIComponent(request.range.toString())}`,
+        );
+      }
+      if (request.from) {
+        queryParams.push(
+          `from=${encodeURIComponent(request.from.toString())}`,
+        );
+      }
+      if (request.to) {
+        queryParams.push(
+          `to=${encodeURIComponent(request.to.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetNetwork',
+      }) as Promise<cdnservicev1_OverviewNetwork>;
+    },
+    GetTop(request) {
+      const path = `/api/admin/v1/overview/top`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.dimension) {
+        queryParams.push(
+          `dimension=${encodeURIComponent(request.dimension.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetTop',
+      }) as Promise<cdnservicev1_OverviewTop>;
+    },
+    GetSummary(_request) {
+      const path = `/api/admin/v1/overview/summary`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetSummary',
+      }) as Promise<cdnservicev1_OverviewSummary>;
+    },
+    GetOperations(request) {
+      const path = `/api/admin/v1/overview/operations`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.range) {
+        queryParams.push(
+          `range=${encodeURIComponent(request.range.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'CdnAdminPortalService',
+        method: 'GetOperations',
+      }) as Promise<cdnservicev1_OverviewOperations>;
     },
   };
 }
@@ -6473,6 +6557,108 @@ export type cdnservicev1_PortalTaskCounts = {
   pending: string | undefined;
   retry: string | undefined;
   running: string | undefined;
+};
+
+// range: M5, M30, H1, TODAY, YESTERDAY, D7, D30 or CUSTOM (with from and to). / R-OV-03
+export type cdnservicev1_OverviewRangeRequest = {
+  from: undefined | wellKnownTimestamp;
+  range: string | undefined;
+  to: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_OverviewNetwork = {
+  current: cdnservicev1_OverviewTotals | undefined;
+  // Newest minute that has data; unset when the window has none. / R-STAT-03
+  dataTime: undefined | wellKnownTimestamp;
+  from: undefined | wellKnownTimestamp;
+  points: cdnservicev1_OverviewPoint[] | undefined;
+  // The comparison window: the same hours yesterday for TODAY, else the period just before.
+  previous: cdnservicev1_OverviewTotals | undefined;
+  stepSeconds: number | undefined;
+  to: undefined | wellKnownTimestamp;
+};
+
+export type cdnservicev1_OverviewTotals = {
+  bannedIps: string | undefined;
+  bytes: string | undefined;
+  // Peak of the per-minute bandwidth, bytes sent times 8 over 60. / R-STAT-09
+  peakBandwidthBps: string | undefined;
+  requests: string | undefined;
+};
+
+export type cdnservicev1_OverviewPoint = {
+  bandwidthBps: string | undefined;
+  bannedIps: string | undefined;
+  bytes: string | undefined;
+  requests: string | undefined;
+  time: undefined | wellKnownTimestamp;
+};
+
+// dimension: DOMAIN, URL, IP or COUNTRY over the last 30 minutes. / §9.1 TOP10
+export type cdnservicev1_OverviewTopRequest = {
+  dimension: string | undefined;
+};
+
+export type cdnservicev1_OverviewTop = {
+  // False when no log store is configured or it cannot be read.
+  available: boolean | undefined;
+  items: cdnservicev1_OverviewTopItem[] | undefined;
+};
+
+export type cdnservicev1_OverviewTopItem = {
+  bytes: string | undefined;
+  // For DOMAIN with no matching site the key is empty and port is set.
+  key: string | undefined;
+  port: number | undefined;
+  requests: string | undefined;
+  // Owner of the ranked object; zero in the user portal and for unmatched requests. / R-STAT-02
+  userId: string | undefined;
+};
+
+export type cdnservicev1_OverviewSummary = {
+  lastLogin: cdnservicev1_OverviewLogin | undefined;
+  // Administrators only; the user portal never shows platform or node state. / §9.1
+  system: cdnservicev1_OverviewSystem | undefined;
+  timeZone: string | undefined;
+  usage: cdnservicev1_OverviewUsage | undefined;
+};
+
+export type cdnservicev1_OverviewLogin = {
+  ip: string | undefined;
+  location: string | undefined;
+  time: undefined | wellKnownTimestamp;
+};
+
+// Each count is present only when the account may view that resource.
+export type cdnservicev1_OverviewUsage = {
+  certificates?: string;
+  domains?: string;
+  packages?: string;
+  streams?: string;
+};
+
+// database and logs: AVAILABLE, DEGRADED, UNAVAILABLE or NOT_CONFIGURED.
+export type cdnservicev1_OverviewSystem = {
+  checkedAt: undefined | wellKnownTimestamp;
+  database: string | undefined;
+  logs: string | undefined;
+};
+
+// range: D7, D30 or LAST_MONTH.
+export type cdnservicev1_OverviewOperationsRequest = {
+  range: string | undefined;
+};
+
+export type cdnservicev1_OverviewOperations = {
+  days: cdnservicev1_OverviewDay[] | undefined;
+};
+
+export type cdnservicev1_OverviewDay = {
+  date: string | undefined;
+  packages?: string;
+  // Decimal amount of user top-ups and manual credits.
+  recharge?: string;
+  registrations?: string;
 };
 
 export interface PackageChangeService {

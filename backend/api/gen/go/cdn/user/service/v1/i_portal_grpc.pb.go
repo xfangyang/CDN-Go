@@ -23,6 +23,9 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	UserPortalService_GetOverview_FullMethodName   = "/cdn.user.service.v1.UserPortalService/GetOverview"
 	UserPortalService_GetNavigation_FullMethodName = "/cdn.user.service.v1.UserPortalService/GetNavigation"
+	UserPortalService_GetNetwork_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetNetwork"
+	UserPortalService_GetTop_FullMethodName        = "/cdn.user.service.v1.UserPortalService/GetTop"
+	UserPortalService_GetSummary_FullMethodName    = "/cdn.user.service.v1.UserPortalService/GetSummary"
 )
 
 // UserPortalServiceClient is the client API for UserPortalService service.
@@ -31,6 +34,9 @@ const (
 type UserPortalServiceClient interface {
 	GetOverview(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.UserPortalOverview, error)
 	GetNavigation(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.UserPortalNavigation, error)
+	GetNetwork(ctx context.Context, in *v1.OverviewRangeRequest, opts ...grpc.CallOption) (*v1.OverviewNetwork, error)
+	GetTop(ctx context.Context, in *v1.OverviewTopRequest, opts ...grpc.CallOption) (*v1.OverviewTop, error)
+	GetSummary(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.OverviewSummary, error)
 }
 
 type userPortalServiceClient struct {
@@ -61,12 +67,45 @@ func (c *userPortalServiceClient) GetNavigation(ctx context.Context, in *emptypb
 	return out, nil
 }
 
+func (c *userPortalServiceClient) GetNetwork(ctx context.Context, in *v1.OverviewRangeRequest, opts ...grpc.CallOption) (*v1.OverviewNetwork, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.OverviewNetwork)
+	err := c.cc.Invoke(ctx, UserPortalService_GetNetwork_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) GetTop(ctx context.Context, in *v1.OverviewTopRequest, opts ...grpc.CallOption) (*v1.OverviewTop, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.OverviewTop)
+	err := c.cc.Invoke(ctx, UserPortalService_GetTop_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userPortalServiceClient) GetSummary(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.OverviewSummary, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.OverviewSummary)
+	err := c.cc.Invoke(ctx, UserPortalService_GetSummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserPortalServiceServer is the server API for UserPortalService service.
 // All implementations must embed UnimplementedUserPortalServiceServer
 // for forward compatibility.
 type UserPortalServiceServer interface {
 	GetOverview(context.Context, *emptypb.Empty) (*v1.UserPortalOverview, error)
 	GetNavigation(context.Context, *emptypb.Empty) (*v1.UserPortalNavigation, error)
+	GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error)
+	GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error)
+	GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error)
 	mustEmbedUnimplementedUserPortalServiceServer()
 }
 
@@ -82,6 +121,15 @@ func (UnimplementedUserPortalServiceServer) GetOverview(context.Context, *emptyp
 }
 func (UnimplementedUserPortalServiceServer) GetNavigation(context.Context, *emptypb.Empty) (*v1.UserPortalNavigation, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetNavigation not implemented")
+}
+func (UnimplementedUserPortalServiceServer) GetNetwork(context.Context, *v1.OverviewRangeRequest) (*v1.OverviewNetwork, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetNetwork not implemented")
+}
+func (UnimplementedUserPortalServiceServer) GetTop(context.Context, *v1.OverviewTopRequest) (*v1.OverviewTop, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTop not implemented")
+}
+func (UnimplementedUserPortalServiceServer) GetSummary(context.Context, *emptypb.Empty) (*v1.OverviewSummary, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSummary not implemented")
 }
 func (UnimplementedUserPortalServiceServer) mustEmbedUnimplementedUserPortalServiceServer() {}
 func (UnimplementedUserPortalServiceServer) testEmbeddedByValue()                           {}
@@ -140,6 +188,60 @@ func _UserPortalService_GetNavigation_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserPortalService_GetNetwork_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.OverviewRangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).GetNetwork(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_GetNetwork_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).GetNetwork(ctx, req.(*v1.OverviewRangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_GetTop_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.OverviewTopRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).GetTop(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_GetTop_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).GetTop(ctx, req.(*v1.OverviewTopRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserPortalService_GetSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserPortalServiceServer).GetSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserPortalService_GetSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserPortalServiceServer).GetSummary(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserPortalService_ServiceDesc is the grpc.ServiceDesc for UserPortalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -154,6 +256,18 @@ var UserPortalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetNavigation",
 			Handler:    _UserPortalService_GetNavigation_Handler,
+		},
+		{
+			MethodName: "GetNetwork",
+			Handler:    _UserPortalService_GetNetwork_Handler,
+		},
+		{
+			MethodName: "GetTop",
+			Handler:    _UserPortalService_GetTop_Handler,
+		},
+		{
+			MethodName: "GetSummary",
+			Handler:    _UserPortalService_GetSummary_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

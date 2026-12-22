@@ -20,6 +20,10 @@
       "types": "./src/generated/admin/cdn/admin/service/v1/index.ts",
       "default": "./src/generated/admin/cdn/admin/service/v1/index.ts"
     },
+    "./overview": {
+      "types": "./src/overview.ts",
+      "default": "./src/overview.ts"
+    },
     "./user": {
       "types": "./src/generated/user/cdn/user/service/v1/index.ts",
       "default": "./src/generated/user/cdn/user/service/v1/index.ts"

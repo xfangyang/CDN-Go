@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Col,
+  DatePicker,
   Descriptions,
   Divider,
   Dropdown,
@@ -16,9 +17,11 @@ import {
   Menu,
   Modal,
   Popconfirm,
+  Progress,
   Radio,
   Result,
   Row,
+  Segmented,
   Select,
   Space,
   Spin,
@@ -49,6 +52,9 @@ export function registerGlobComp(app: App) {
     .use(Space)
     .use(Card)
     .use(Col)
+    .use(DatePicker)
+    .use(Progress)
+    .use(Segmented)
     .use(Row)
     .use(Result)
     .use(Statistic)
