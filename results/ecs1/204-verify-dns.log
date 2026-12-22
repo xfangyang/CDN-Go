@@ -1,0 +1,9 @@
+== records: fqdn kind op desired/written/readback weight error
+0wqt0dgqosq6.pulsehighspeedcdn.com | LINE_A | UPSERT | 4/1/1 | none | -
+84a82q70l2qf.pulsehighspeedcdn.com | PACKAGE_CNAME | UPSERT | 1/1/1 | none | -
+== open dns jobs
+DNS_RECORD | RETRY | 27 | DNS_RECORD_FAILED
+PACKAGE_DNS | RETRY | 767 | PACKAGE_DNS_DEPENDENCY_WAIT
+DNS_RECORD | RETRY | 2 | DNS_RECORD_FAILED
+0wqt0dgqosq6 A: 47.84.77.145 
+b0szchviv4uf A: 
