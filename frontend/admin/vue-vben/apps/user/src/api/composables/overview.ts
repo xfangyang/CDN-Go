@@ -5,7 +5,7 @@ import { computed } from 'vue';
 
 import { dateUtil } from '@vben/utils';
 
-import { useQuery } from '@tanstack/vue-query';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
 
 import { userApi } from '#/api/client';
 import { userQueryClient } from '#/plugins/vue-query';
@@ -128,4 +128,14 @@ export function useUserSummary() {
     refetchOnWindowFocus: false,
     retry: false,
   });
+}
+
+/** “刷新”按钮：除已单独重取的两项外，页面上的余额、套餐、图表和排行一起重读。 */
+export function useRefreshUserFigures() {
+  const client = useQueryClient();
+  const refetched = new Set(['userOverview', 'userSummary']);
+  return () =>
+    client.invalidateQueries({
+      predicate: (query) => !refetched.has(String(query.queryKey[0])),
+    });
 }

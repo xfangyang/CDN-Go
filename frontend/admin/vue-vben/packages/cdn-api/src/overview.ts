@@ -149,7 +149,8 @@ export function trendOption(
 ) {
   return {
     color: ['#1677ff'],
-    grid: { bottom: 4, containLabel: true, left: 8, right: 16, top: 16 },
+    // 右侧留白：最后一个时间标签以末点居中，containLabel 不为它留位。
+    grid: { bottom: 4, containLabel: true, left: 8, right: 40, top: 16 },
     series: [
       {
         areaStyle: { opacity: 0.12 },

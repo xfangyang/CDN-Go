@@ -15,6 +15,7 @@ import {
   useOverviewCertificates,
   useOverviewNodes,
   useOverviewSummary,
+  useRefreshOverviewFigures,
 } from '#/api';
 import { $t } from '#/locales';
 
@@ -28,6 +29,7 @@ const summary = useOverviewSummary();
 const nodes = useOverviewNodes();
 const certs = useOverviewCertificates();
 const licenseCheck = useCheckMasterLicense();
+const refreshFigures = useRefreshOverviewFigures();
 // 没有权限的内容不请求、不显示。
 const { hasAccessByCodes } = useAccess();
 const canRank = computed(() => hasAccessByCodes(['cdn:site:view']));
@@ -136,6 +138,7 @@ function refreshAll() {
   void summary.refetch();
   void nodes.refetch();
   void certs.refetch();
+  void refreshFigures();
 }
 
 async function refreshLicense() {

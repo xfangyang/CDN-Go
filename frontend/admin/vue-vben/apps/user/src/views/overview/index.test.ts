@@ -192,4 +192,18 @@ describe('m2-07 R-STAT-01 real portal states and safe text', () => {
     expect(page.text()).toContain('one.example.test 2.00 KB');
     expect(page.text()).toContain('overview.noTraffic');
   });
+
+  it('m8-06 the refresh button rereads the figures as well as the account', async () => {
+    read.mockResolvedValue({
+      account: { id: 3, username: 'test-only-reader' },
+    });
+    const page = mountOverview();
+    await flushPromises();
+    const before = [network.mock.calls.length, top.mock.calls.length];
+    await page.get('[data-testid="portal-refresh"]').trigger('click');
+    await flushPromises();
+    expect(network.mock.calls.length).toBeGreaterThan(before[0] ?? 0);
+    expect(top.mock.calls.length).toBeGreaterThan(before[1] ?? 0);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
 });

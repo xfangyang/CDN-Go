@@ -5,7 +5,7 @@ import { computed } from 'vue';
 
 import { useUserStore } from '@vben/stores';
 
-import { useQuery } from '@tanstack/vue-query';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
 
 import { cdnApiClient } from '#/api/cdn-client';
 import { PaginationQuery } from '#/transport/rest';
@@ -155,4 +155,18 @@ export function useOverviewOperations(range: Ref<string>) {
     refetchOnWindowFocus: false,
     retry: false,
   });
+}
+
+/** “刷新”按钮：让图表和排行一起重新读取。 */
+export function useRefreshOverviewFigures() {
+  const client = useQueryClient();
+  const keys = new Set([
+    'overviewNetwork',
+    'overviewOperations',
+    'overviewTop',
+  ]);
+  return () =>
+    client.invalidateQueries({
+      predicate: (query) => keys.has(String(query.queryKey[0])),
+    });
 }

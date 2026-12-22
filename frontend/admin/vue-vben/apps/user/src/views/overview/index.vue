@@ -3,7 +3,12 @@ import { computed } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
-import { dateTimeText, useUserOverview, useUserSummary } from '#/api';
+import {
+  dateTimeText,
+  useRefreshUserFigures,
+  useUserOverview,
+  useUserSummary,
+} from '#/api';
 import { $t } from '#/locales';
 import { useUserAuth } from '#/stores/auth';
 
@@ -16,6 +21,7 @@ import TrendCard from './trend-card.vue';
 const auth = useUserAuth();
 const { data, isPending, isFetching, isError, refetch } = useUserOverview();
 const summary = useUserSummary();
+const refreshFigures = useRefreshUserFigures();
 const lastLogin = computed(() => summary.data.value?.lastLogin);
 const usage = computed(() => {
   const value = summary.data.value?.usage;
@@ -30,6 +36,7 @@ const usage = computed(() => {
 function refreshAll() {
   void refetch();
   void summary.refetch();
+  void refreshFigures();
 }
 </script>
 <template>
