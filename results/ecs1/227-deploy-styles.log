@@ -1,0 +1,8 @@
+de553de9 M7: 用户端表格高度按内容展开，下拉内容不再截断，增加浅色模式
+c0cf2a56 M7: 授权中心与商店页面样式整理，增加浅色/深色切换，订单与变更记录显示文字
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
