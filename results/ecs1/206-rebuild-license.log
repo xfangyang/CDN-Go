@@ -1,1 +1,6 @@
 e5ff2234 M7: 动态验证码绑定二维码固定黑码白底（深色主题下反色扫不出），并提供手动密钥
+active
+/healthz 200
+/ 200
+/seller/login 200
+DEPLOYLIC_DONE
