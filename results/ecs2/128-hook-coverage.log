@@ -1,0 +1,3 @@
+./sites/1.conf ssl_servers=1 hooks=1
+./default-https.conf ssl_servers=1 hooks=1
+END
