@@ -1,0 +1,18 @@
+--- error kinds since 13:40
+      9 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=34": dial tcp 172.31.192.1:18443: connect: connection refused
+      8 Agent operation failed: AGENT_UPGRADE_ALREADY_RUNNING
+      8 Agent operation failed: AGENT_RESULT_INVALID
+      2 Agent operation failed: Post "https://172.31.192.1:***": dial tcp 172.31.192.1:18443: connect: connection refused
+--- starts
+agent now 0.8.9, service since Tue 2026-12-22 13:29:15 CST
+--- upgrade files
+13:20 15700130 /opt/cdn-go/agent/upgrades/9/candidate
+13:30 655 /opt/cdn-go/agent/upgrades/active.json.stale-20261222
+13:45 163 /opt/cdn-go/agent/state/config-apply
+13:45 233 /opt/cdn-go/agent/state/identity.json
+14:18 15700130 /opt/cdn-go/agent/upgrades/9/previous
+14:18 656 /opt/cdn-go/agent/upgrades/active.json
+14:24 1292 /opt/cdn-go/agent/state/es-credential
+14:24 97 /opt/cdn-go/agent/upgrades/health.json
+active.json {'phase': 'PREPARED'}
+health.json {'version': '0.8.9', 'healthy': True}
