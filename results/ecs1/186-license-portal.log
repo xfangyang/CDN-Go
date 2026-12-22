@@ -1,0 +1,7 @@
+0de79b9b M7: S8 测试环境增加授权中心公网 TLS 代理（主控仍走回环与测试 CA）
+Removed "/etc/systemd/system/multi-user.target.wants/cdn-s9-origin.service".
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-license-portal.service → /etc/systemd/system/cdn-s8-license-portal.service.
+active
+active
+active
+healthz code=200 verify=0
