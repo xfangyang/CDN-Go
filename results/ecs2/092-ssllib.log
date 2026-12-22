@@ -1,0 +1,8 @@
+/opt/cdn-go/edge/runtime/lualib/ngx/ssl.lua
+/opt/cdn-go/edge/runtime/lualib/ngx/ssl
+/opt/cdn-go/edge/runtime/lualib/ngx/ssl/proxysslverify.lua
+/opt/cdn-go/edge/runtime/lualib/ngx/ssl/clienthello.lua
+/opt/cdn-go/edge/runtime/lualib/ngx/ssl/proxysslcert.lua
+/opt/cdn-go/edge/runtime/lualib/ngx/ssl/session.lua
+404
+2026/12/22 08:39:32 [error] 232846#232846: *136360 [lua] tls_guard.lua:41: hello(): TLSDBG require=false module 'ngx.ssl' not found:
