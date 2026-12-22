@@ -1,0 +1,3 @@
+0de79b9b M7: S8 测试环境增加授权中心公网 TLS 代理（主控仍走回环与测试 CA）
+stat /opt/cdn-go-src/backend/tools/s8front: directory not found
+BUILD_FAILED
