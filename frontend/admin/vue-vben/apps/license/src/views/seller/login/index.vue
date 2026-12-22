@@ -10,6 +10,7 @@ import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { sellerApi, useSellerAuth } from '#/api';
+import TotpQr from '#/components/totp-qr.vue';
 import { $t } from '#/locales';
 import { afterLoginPath } from '#/router/navigation';
 
@@ -172,7 +173,7 @@ onMounted(captcha);
           type="info"
           class="mb-4"
         />
-        <a-qrcode v-if="enrollment" :value="enrollment" />
+        <TotpQr v-if="enrollment" :uri="enrollment" />
         <VerifyForm />
       </template>
       <template v-else>

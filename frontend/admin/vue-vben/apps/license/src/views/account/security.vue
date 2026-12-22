@@ -8,6 +8,7 @@ import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { storeApi, useStoreAuth } from '#/api';
+import TotpQr from '#/components/totp-qr.vue';
 import { $t } from '#/locales';
 
 const auth = useStoreAuth();
@@ -91,7 +92,7 @@ async function save(enabled: boolean) {
       >
         {{ $t('store.enableTOTP') }}
       </a-button>
-      <a-qrcode v-if="uri" :value="uri" data-testid="store-totp-qr" />
+      <TotpQr v-if="uri" :uri="uri" data-testid="store-totp-qr" />
       <Form />
       <a-popconfirm
         :ok-text="$t('seller.confirm')"

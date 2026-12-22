@@ -10,6 +10,7 @@
   "newPassword": "New password",
   "verify": "Verify and sign in",
   "enroll": "Scan with an authenticator and enter its code to enroll TOTP.",
+  "manualKey": "Cannot scan? Add this key manually in your authenticator:",
   "passwordPolicy": "Change the initial password: at least eight characters with three character categories.",
   "authFailed": "Authentication failed or ticket expired. Please retry.",
   "failed": "Operation failed. Check permissions, input and service status.",
