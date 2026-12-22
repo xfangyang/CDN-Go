@@ -11,7 +11,8 @@ const props = withDefaults(defineProps<EditorProps>(), {
   editorType: EditorType.MARKDOWN,
   height: '100%',
   disabled: false,
-  placeholder: $t('ui.editor.please_input_content'),
+  // 文案在使用处取：默认值求值时语言包还没加载。
+  placeholder: '',
 });
 
 const emit = defineEmits<EditorEmits>();
@@ -101,7 +102,7 @@ const currentOptions = computed(() => {
       :model-value="modelValue"
       :height="height"
       :disabled="disabled"
-      :placeholder="placeholder"
+      :placeholder="placeholder || $t('ui.editor.please_input_content')"
       :upload-image="uploadImage"
       :options="currentOptions"
       :auto-detect-language="

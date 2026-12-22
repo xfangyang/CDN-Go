@@ -43,7 +43,7 @@ async function loadAccountNames() {
   }
 }
 const columns: VxeGridProps<Row>['columns'] = [
-  { field: 'id', title: $t('cdn.id'), minWidth: 100 },
+  { field: 'id', title: $t('cdn.id'), minWidth: 70 },
   ...(props.kind === 'account'
     ? [
         { field: 'name', title: $t('cdn.name'), minWidth: 170 },
@@ -77,13 +77,13 @@ const columns: VxeGridProps<Row>['columns'] = [
     field: 'updatedAt',
     title: $t('nodes.updated'),
     formatter: 'formatDateTime',
-    width: 180,
+    width: 160,
   },
   {
     field: 'action',
     title: $t('cdn.actions'),
     fixed: 'right',
-    width: props.kind === 'account' ? 235 : 100,
+    width: props.kind === 'account' ? 220 : 100,
     slots: { default: 'action' },
   },
 ];

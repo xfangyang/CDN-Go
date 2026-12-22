@@ -228,11 +228,15 @@ async function sendTest() {
           :title="$t('cdn.registration')"
           class="mb-4"
         >
-          <a-alert type="info" :message="$t('cdn.registrationHint')" />
+          <a-alert
+            type="info"
+            class="mb-4"
+            :message="$t('cdn.registrationHint')"
+          />
           <RegistrationForm />
           <div class="mb-4">
             <a-typography-text>
-              {{ $t('cdn.group') }}:
+              {{ $t('cdn.defaultGroupId') }}：
               {{ registration.data.value?.defaultUserGroupId }}
             </a-typography-text>
             <router-link class="ml-4" to="/cdn/user-groups">
@@ -255,6 +259,7 @@ async function sendTest() {
           <a-alert
             v-if="!mail.data.value?.configured"
             type="info"
+            class="mb-4"
             :message="$t('cdn.mailNotConfigured')"
             data-testid="smtp-unconfigured"
           />
@@ -267,7 +272,7 @@ async function sendTest() {
           >
             {{ $t('cdn.passwordSet') }}: {{ mail.data.value.passwordLastFour }}
           </a-typography-text>
-          <a-alert type="info" :message="$t('cdn.passwordHint')" />
+          <a-alert type="info" class="mb-4" :message="$t('cdn.passwordHint')" />
           <MailForm />
           <a-button
             type="primary"

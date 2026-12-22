@@ -16,6 +16,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/alicebob/miniredis/v2"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
@@ -217,8 +218,13 @@ func TestM202RegistrationRollbackAndGroupRules_R_AUTH_03(t *testing.T) {
 		plaintext += job.PayloadCiphertext
 	}
 	require.False(t, strings.Contains(plaintext, code), "verification material is encrypted at rest")
-	_, err = r.ListCustomers(ctx, &paging.PagingRequest{})
+	all, err := r.ListCustomers(ctx, &paging.PagingRequest{})
 	require.NoError(t, err)
+	// 管理端列表按一批账号编号取账号名。 / Admin lists resolve account names by id set.
+	named, err := r.ListCustomers(ctx, &paging.PagingRequest{FilteringType: &paging.PagingRequest_Query{Query: fmt.Sprintf(`{"userId__in":["%d"]}`, all.Items[0].GetUserId())}})
+	require.NoError(t, err)
+	require.Len(t, named.Items, 1)
+	require.Equal(t, all.Items[0].GetUsername(), named.Items[0].GetUsername())
 	listed, err := r.ListGroups(ctx, &paging.PagingRequest{})
 	require.NoError(t, err)
 	require.NotEmpty(t, listed.Items)

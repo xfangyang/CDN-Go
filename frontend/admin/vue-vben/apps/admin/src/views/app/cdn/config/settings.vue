@@ -22,7 +22,7 @@ import {
   useScopedSetting,
   useUpdateScopedSetting,
 } from '#/api';
-import { $t } from '#/locales';
+import { $t, $te } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 import { valueLabel } from '#/utils/value-label';
 
@@ -112,7 +112,12 @@ const [Grid, grid] = useVbenVxeGrid({
     height: 'auto',
     rowConfig: { keyField: 'path' },
     columns: [
-      { field: 'path', title: $t('scoped.field'), minWidth: 250 },
+      {
+        field: 'path',
+        title: $t('scoped.field'),
+        minWidth: 320,
+        slots: { default: 'path' },
+      },
       {
         field: 'value',
         title: $t('scoped.effective'),
@@ -158,6 +163,11 @@ const [Drawer, drawer] = useVbenDrawer({
     if (!open) selected.value = undefined;
   },
 });
+// 设置项的中文名；没收录的键原样显示。 / Words for a setting; an unknown key is shown as it is.
+function fieldName(path: string) {
+  const key = `settingField.${path.replaceAll('.', '__')}`;
+  return $te(key) ? $t(key) : path;
+}
 function display(value: unknown) {
   if (typeof value === 'boolean') return $t(value ? 'nodes.yes' : 'nodes.no');
   return typeof value === 'string' ? value : JSON.stringify(value);
@@ -217,7 +227,12 @@ async function edit(row: Row) {
   }
   form.setState({
     schema: [
-      { fieldName: 'value', component, label: row.path, componentProps },
+      {
+        fieldName: 'value',
+        component,
+        label: fieldName(row.path),
+        componentProps,
+      },
     ],
   });
   drawer.open();
@@ -300,9 +315,24 @@ function showPreview(row: Row) {
       />
       <a-alert v-if="!editable" type="info" :message="$t('scoped.readonly')" />
       <Grid data-testid="scoped-settings">
+        <template #path="{ row }">
+          <span>{{ fieldName(row.path) }}</span>
+          <a-typography-text
+            v-if="fieldName(row.path) !== row.path"
+            type="secondary"
+            class="ml-2"
+          >
+            {{ row.path }}
+          </a-typography-text>
+        </template>
         <template #value="{ row }">
           <a-typography-text :ellipsis="true" :title="display(row.value)">
-            {{ display(row.value) || $t('scoped.explicitEmpty') }}
+            {{
+              display(row.value) ||
+              (row.source === 'DEFAULT'
+                ? $t('scoped.unset')
+                : $t('scoped.explicitEmpty'))
+            }}
           </a-typography-text>
         </template>
         <template #actions="{ row }">

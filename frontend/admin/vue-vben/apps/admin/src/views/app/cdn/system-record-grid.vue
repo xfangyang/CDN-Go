@@ -50,7 +50,14 @@ const gridOptions: VxeGridProps<CdnMessage | CdnNotificationTask> = {
   },
   columns: [
     { field: 'id', title: $t('system.fields.id'), width: 100 },
-    { field: 'userId', title: $t('system.fields.userId'), width: 100 },
+    {
+      field: 'userId',
+      title: $t('system.fields.userId'),
+      width: 100,
+      // 0 是发给管理员的系统通知，没有归属客户。 / 0 means a system notice, not a customer's.
+      formatter: ({ cellValue }) =>
+        Number(cellValue) ? String(cellValue) : $t('system.systemOwner'),
+    },
     { field: 'title', title: $t('system.fields.title'), minWidth: 160 },
     ...(props.kind === 'message'
       ? [

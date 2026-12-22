@@ -25,7 +25,8 @@ interface UseEditorConfigProps {
 const props = withDefaults(defineProps<UseEditorConfigProps>(), {
   disabled: false,
   height: '100%', // 默认撑满父容器
-  placeholder: $t('ui.editor.please_input_content'),
+  // 文案在使用处取：默认值求值时语言包还没加载。
+  placeholder: '',
   options: () => ({}),
   uploadImage: undefined,
 });
@@ -276,7 +277,7 @@ onUnmounted(() => {
       v-model="localValue"
       :theme="theme"
       :height="editorHeight"
-      :placeholder="placeholder"
+      :placeholder="placeholder || $t('ui.editor.please_input_content')"
       :disabled="disabled"
       :preview="editorProps.preview"
       :toolbars="editorProps.toolbars"

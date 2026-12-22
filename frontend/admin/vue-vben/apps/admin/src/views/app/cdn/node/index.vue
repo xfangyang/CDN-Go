@@ -61,7 +61,7 @@ const gridOptions: VxeGridProps<CdnNode> = {
   },
   columns: [
     { type: 'checkbox', width: 45 },
-    { field: 'id', title: $t('cdn.id'), width: 150 },
+    { field: 'id', title: $t('cdn.id'), width: 80 },
     { field: 'name', title: $t('cdn.name'), minWidth: 150 },
     { field: 'mainIp', title: $t('nodes.mainIp'), minWidth: 150 },
     {
@@ -70,7 +70,7 @@ const gridOptions: VxeGridProps<CdnNode> = {
       minWidth: 160,
       slots: { default: 'labels' },
     },
-    { field: 'areaId', title: $t('nodes.areaId'), width: 120 },
+    { field: 'areaId', title: $t('nodes.areaId'), width: 90 },
     {
       field: 'type',
       title: $t('nodes.type'),
@@ -92,8 +92,8 @@ const gridOptions: VxeGridProps<CdnNode> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 500,
-      // Pending nodes have more actions; wrap them instead of clipping links.
+      width: 300,
+      // 链接多，换行显示，给状态等列留位置。 / Wrap the links, keep the other columns visible.
       showOverflow: false,
       slots: { default: 'action' },
     },

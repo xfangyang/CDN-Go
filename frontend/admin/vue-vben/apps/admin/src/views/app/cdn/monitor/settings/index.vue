@@ -423,15 +423,16 @@ async function removeRule(row: RuleRow) {
           {{ query.data.value.enabledAt || '—' }}
         </a-descriptions-item>
       </a-descriptions>
-      <a-button
-        v-if="editable"
-        type="primary"
-        class="mb-4"
-        data-testid="monitor-gate-edit"
-        @click="gate.open()"
-      >
-        {{ $t('monitor.edit') }}
-      </a-button>
+      <!-- 页面是纵向弹性布局，按钮要单独包一层，否则会被拉成整行。 -->
+      <div v-if="editable" class="mb-4">
+        <a-button
+          type="primary"
+          data-testid="monitor-gate-edit"
+          @click="gate.open()"
+        >
+          {{ $t('monitor.edit') }}
+        </a-button>
+      </div>
       <a-alert
         type="info"
         :message="$t('monitor.notificationHint')"

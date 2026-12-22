@@ -11,6 +11,7 @@ import { Page, useVbenDrawer } from '@vben/common-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchUserPackages, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
+import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import AssignDrawer from './assign-drawer.vue';
@@ -41,12 +42,12 @@ const gridOptions: VxeGridProps<Row> = {
               orderBy: ['id'],
             }),
           );
-          return {
+          return await withOwnerNames({
             ...result,
             items: result.items?.flatMap((item) =>
               item.package?.id ? [{ ...item, id: item.package.id }] : [],
             ),
-          };
+          });
         } catch (error) {
           console.error(safeCdnRequestError(error));
           queryError.value = $t('packages.loadFailed');
@@ -58,7 +59,12 @@ const gridOptions: VxeGridProps<Row> = {
   columns: [
     { field: 'id', title: $t('cdn.id'), minWidth: 140 },
     { field: 'package.name', title: $t('cdn.name'), minWidth: 160 },
-    { field: 'userId', title: $t('packages.customer'), minWidth: 130 },
+    {
+      field: 'userId',
+      title: $t('packages.customer'),
+      minWidth: 130,
+      formatter: ownerColumn,
+    },
     { field: 'package.cnameFqdn', title: 'CNAME', minWidth: 220 },
     {
       field: 'package.expiresAt',

@@ -154,6 +154,11 @@ const gridOptions: VxeGridProps<InternalMessage> = {
     {
       title: $t('page.internalMessage.senderName'),
       field: 'senderName',
+      formatter: ({ cellValue, row }) =>
+        cellValue ||
+        (row.senderId
+          ? `#${row.senderId}`
+          : $t('page.internalMessage.systemSender')),
     },
     {
       title: $t('ui.table.createdAt'),

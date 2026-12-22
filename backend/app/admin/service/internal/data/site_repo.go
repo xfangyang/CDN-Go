@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
@@ -903,7 +904,7 @@ func (r *SiteRepo) List(ctx context.Context, ownerScope uint32, req *paging.Pagi
 	if ownerScope != 0 {
 		scope = listquery.Scope{Portal: "user", UserID: uint64(ownerScope)}
 	}
-	checked, err := listquery.Prepare(req, listquery.Policy{FilterFields: fields, SortFields: fields,
+	checked, err := listquery.Prepare(req, listquery.Policy{FilterFields: append([]string{"domain"}, fields...), SortFields: fields,
 		UnsignedFields: map[string]int{"id": 64, "user_id": 64, "user_package_id": 64, "group_id": 64}}, scope)
 	if err != nil {
 		return nil, err
@@ -912,6 +913,34 @@ func (r *SiteRepo) List(ctx context.Context, ownerScope uint32, req *paging.Pagi
 		return nil, err
 	}
 	c := r.nodes().client
+	// 域名在单独的表里：换成命中的网站编号，再和归属、其他条件一起过滤。
+	// Domains live in their own table, so the filter becomes a set of site ids.
+	err = rewriteListConditions(checked.GetFilterExpr(), func(cond *paging.FilterCondition) error {
+		if cond.Field != "domain" {
+			return nil
+		}
+		if cond.Op != paging.Operator_EQ && cond.Op != paging.Operator_CONTAINS {
+			return biz.SiteError("INVALID_REQUEST")
+		}
+		value := strings.ToLower(strings.TrimSpace(cond.GetValue()))
+		match := sitedomain.DomainContains(value)
+		if cond.Op == paging.Operator_EQ {
+			match = sitedomain.DomainEQ(value)
+		}
+		rows, e := c.SiteDomain.Query().Where(match, sitedomain.DeletedAtIsNil()).All(ctx)
+		if e != nil {
+			return e
+		}
+		ids := make([]uint64, 0, len(rows))
+		for _, row := range rows {
+			ids = append(ids, row.SiteID)
+		}
+		nodeIDSetCondition(cond, "id", ids)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
 	q := c.Site.Query().Where(site.DeletedAtIsNil())
 	if ownerScope != 0 {
 		q.Where(site.UserIDEQ(uint64(ownerScope)))

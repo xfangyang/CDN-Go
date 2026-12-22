@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 )
 
 // QueueInternalMessage commits the body and fanout intent together. / 收件及广播不再依赖 Redis 首次入队成功。
@@ -35,7 +36,7 @@ func (r *SystemRepo) QueueInternalMessage(ctx context.Context, req *msg.SendMess
 				}
 			}
 		}
-		row, e := tx.InternalMessage.Create().SetTenantID(0).SetSenderID(operator).SetTitle(req.GetTitle()).SetContent(req.GetContent()).SetType(internalmessage.Type(req.GetType().String())).SetStatus(internalmessage.StatusPublished).SetNillableCategoryID(req.CategoryId).SetCreatedBy(operator).Save(ctx)
+		row, e := tx.InternalMessage.Create().SetTenantID(0).SetSenderID(operator).SetTitle(req.GetTitle()).SetContent(req.GetContent()).SetType(internalmessage.Type(req.GetType().String())).SetStatus(internalmessage.StatusPublished).SetNillableCategoryID(req.CategoryId).SetCreatedBy(operator).SetCreatedAt(time.Now()).Save(ctx)
 		if e != nil {
 			return e
 		}

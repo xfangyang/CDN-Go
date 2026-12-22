@@ -18,6 +18,7 @@ import {
 import { type auditservicev1_PermissionAuditLog as PermissionAuditLog } from '#/api';
 import { $t } from '#/locales';
 import { downloadTableFile } from '#/utils/csv';
+import { valueColumn } from '#/utils/value-label';
 
 import PermissionAuditLogDetailDrawer from './permission-audit-log-detail-drawer.vue';
 
@@ -184,7 +185,11 @@ const gridOptions: VxeGridProps<PermissionAuditLog> = {
       field: 'action',
       slots: { default: 'actionTag' },
     },
-    { title: $t('page.permissionAuditLog.targetType'), field: 'targetType' },
+    {
+      title: $t('page.permissionAuditLog.targetType'),
+      field: 'targetType',
+      formatter: valueColumn('resourceType'),
+    },
     { title: $t('page.permissionAuditLog.targetName'), field: 'targetName' },
     { title: $t('page.permissionAuditLog.reason'), field: 'reason' },
     {

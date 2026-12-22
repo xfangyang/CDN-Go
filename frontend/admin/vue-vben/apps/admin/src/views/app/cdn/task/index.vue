@@ -46,7 +46,7 @@ const gridOptions: VxeGridProps<CdnSystemTask> = {
             new PaginationQuery({
               paging: { page: page.currentPage, pageSize: page.pageSize },
               formValues: values,
-              orderBy: ['-priority', 'id'],
+              orderBy: ['-id'],
             }),
           );
         } catch (error_) {
@@ -72,7 +72,10 @@ const gridOptions: VxeGridProps<CdnSystemTask> = {
     ].map((field) => ({
       field,
       title: $t(`tasks.fields.${field}`),
-      minWidth: 110,
+      // 数字列收窄，让最后几列不被固定的操作列挡住。 / Keep numeric columns narrow.
+      minWidth: ['name', 'resourceType', 'status', 'type'].includes(field)
+        ? 110
+        : 80,
       ...(field === 'status' ? { formatter: valueColumn('status') } : {}),
       ...(['name', 'type'].includes(field)
         ? { formatter: valueColumn('task') }
@@ -90,7 +93,7 @@ const gridOptions: VxeGridProps<CdnSystemTask> = {
     {
       field: 'durationMs',
       title: $t('tasks.fields.durationMs'),
-      minWidth: 120,
+      minWidth: 100,
     },
     {
       field: 'action',

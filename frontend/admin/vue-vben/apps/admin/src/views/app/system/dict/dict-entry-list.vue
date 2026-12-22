@@ -30,6 +30,8 @@ const formOptions: VbenFormProps = {
   showCollapseButton: false,
   // 按下回车时是否提交表单
   submitOnEnter: true,
+  // 表单放在分栏里，按屏幕宽度分列会把输入框挤扁。
+  wrapperClass: 'grid-cols-1 2xl:grid-cols-2',
   schema: [
     {
       component: 'Input',

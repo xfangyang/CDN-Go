@@ -17,6 +17,7 @@
   "username": "Username",
   "nickname": "Nickname",
   "email": "Email",
+  "defaultGroupId": "Default user group ID",
   "group": "User group ID",
   "status": "Status",
   "remark": "Notes",

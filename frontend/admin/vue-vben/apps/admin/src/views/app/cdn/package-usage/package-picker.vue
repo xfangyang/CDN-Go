@@ -10,6 +10,7 @@ import { useAccess } from '@vben/access';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchUserPackages, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
+import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 const props = defineProps<{ action: string; testId: string }>();
@@ -47,7 +48,12 @@ const gridOptions: VxeGridProps<Row> = {
       minWidth: 160,
       title: $t('packageUsage.packageName'),
     },
-    { field: 'userId', minWidth: 110, title: $t('packageUsage.owner') },
+    {
+      field: 'userId',
+      minWidth: 130,
+      title: $t('packageUsage.owner'),
+      formatter: ownerColumn,
+    },
     { field: 'package.cnameFqdn', minWidth: 210, title: 'CNAME' },
     {
       field: 'action',
@@ -76,12 +82,12 @@ const gridOptions: VxeGridProps<Row> = {
               paging: { page: page.currentPage, pageSize: page.pageSize },
             }),
           );
-          return {
+          return await withOwnerNames({
             ...result,
             items: result.items?.flatMap((item) =>
               item.package?.id ? [{ ...item, id: item.package.id }] : [],
             ),
-          };
+          });
         } catch (error_) {
           console.error(safeCdnRequestError(error_));
           error.value = true;

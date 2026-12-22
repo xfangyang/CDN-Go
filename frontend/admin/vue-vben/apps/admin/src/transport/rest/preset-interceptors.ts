@@ -23,12 +23,14 @@ export const authenticateResponseInterceptor = ({
   doRefreshToken,
   enableRefreshToken,
   formatToken,
+  getToken,
 }: {
   client: RequestClient;
   doReAuthenticate: () => Promise<void>;
   doRefreshToken: () => Promise<string>;
   enableRefreshToken: boolean;
   formatToken: (token: string) => null | string;
+  getToken?: () => null | string;
 }): ResponseInterceptorConfig => {
   return {
     rejected: async (error) => {
@@ -60,6 +62,20 @@ export const authenticateResponseInterceptor = ({
 
       if (isLoginRequest) {
         throw error;
+      }
+
+      // 请求发出后令牌已被换过（本页或另一个标签页续期）：旧令牌必然 401，
+      // 直接用当前令牌重发一次，不再续期，也不当作登录失效。
+      const current = getToken?.();
+      if (
+        current &&
+        !isRefreshTokenRequest &&
+        !config.__usedNewerToken &&
+        config.headers?.Authorization !== formatToken(current)
+      ) {
+        config.__usedNewerToken = true;
+        config.headers.Authorization = formatToken(current);
+        return client.request(config.url, { ...config });
       }
 
       // 判断是否启用了 refreshToken 功能

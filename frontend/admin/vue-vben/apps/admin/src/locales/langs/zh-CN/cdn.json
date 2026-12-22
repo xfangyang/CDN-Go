@@ -17,6 +17,7 @@
   "username": "账号",
   "nickname": "昵称",
   "email": "邮箱",
+  "defaultGroupId": "默认用户组编号",
   "group": "用户组编号",
   "status": "状态",
   "remark": "备注",

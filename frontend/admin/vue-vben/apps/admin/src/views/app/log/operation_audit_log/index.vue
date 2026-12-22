@@ -21,6 +21,7 @@ import {
 import { type auditservicev1_OperationAuditLog as OperationAuditLog } from '#/api';
 import { $t } from '#/locales';
 import { downloadTableFile } from '#/utils/csv';
+import { valueColumn } from '#/utils/value-label';
 
 import OperationAuditLogDetailDrawer from './operation-audit-log-detail-drawer.vue';
 
@@ -207,7 +208,11 @@ const gridOptions: VxeGridProps<OperationAuditLog> = {
       field: 'action',
       slots: { default: 'actionTag' },
     },
-    { title: $t('page.operationAuditLog.resourceType'), field: 'resourceType' },
+    {
+      title: $t('page.operationAuditLog.resourceType'),
+      field: 'resourceType',
+      formatter: valueColumn('resourceType'),
+    },
     { title: $t('page.operationAuditLog.resourceId'), field: 'resourceId' },
     {
       title: $t('page.operationAuditLog.requestId'),

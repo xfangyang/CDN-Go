@@ -18,6 +18,7 @@
   "loading": "Loading settings",
   "empty": "No overrides at this scope. Using inherited or default values.",
   "readonly": "Settings are read only",
+  "unset": "Not set",
   "explicitEmpty": "Explicit empty value",
   "edit": "Edit",
   "inherit": "Inherit",

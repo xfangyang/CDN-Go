@@ -117,25 +117,28 @@ function refresh() {
 <template>
   <Page auto-content-height :title="$t('packages.trafficTitle')">
     <a-card data-testid="user-traffic-packs">
-      <a-space class="mb-4" wrap>
-        <a-button
-          :loading="
-            own.isFetching.value ||
-            offers.isFetching.value ||
-            owned.isFetching.value
-          "
-          @click="refresh"
-        >
-          {{ $t('packages.refresh') }}
-        </a-button>
-        <a-button
-          v-if="action.pending()"
-          data-testid="user-purchase-resume"
-          @click="resume"
-        >
-          {{ $t('packages.resumeCheckout') }}
-        </a-button>
-      </a-space>
+      <!-- a-space 是行内元素，单独包一层，下面的选择框才会另起一行。 -->
+      <div class="mb-4">
+        <a-space wrap>
+          <a-button
+            :loading="
+              own.isFetching.value ||
+              offers.isFetching.value ||
+              owned.isFetching.value
+            "
+            @click="refresh"
+          >
+            {{ $t('packages.refresh') }}
+          </a-button>
+          <a-button
+            v-if="action.pending()"
+            data-testid="user-purchase-resume"
+            @click="resume"
+          >
+            {{ $t('packages.resumeCheckout') }}
+          </a-button>
+        </a-space>
+      </div>
       <PackageListState
         :empty="packageChoices.length === 0"
         :empty-text="$t('packages.emptyMine')"

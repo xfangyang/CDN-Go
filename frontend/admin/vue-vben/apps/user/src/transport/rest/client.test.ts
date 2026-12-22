@@ -169,4 +169,22 @@ describe('m2-01 R-AUTH-01 isolated user transport', () => {
       status: 409,
     });
   });
+  it('resends with a token renewed elsewhere instead of renewing again', async () => {
+    const auth = useUserAuth();
+    auth.token = 'test-only-old-access';
+    const fetcher = vi
+      .fn()
+      .mockImplementationOnce(() => {
+        // 请求在路上时，另一个标签页续期并把新令牌传了过来。
+        auth.token = 'test-only-other-tab-access';
+        return Promise.resolve(new Response('{}', { status: 401 }));
+      })
+      .mockResolvedValueOnce(new Response('{}'));
+    vi.stubGlobal('fetch', fetcher);
+    await userTransport.unary('/api/user/v1/me', 'GET', null, meta);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[1]?.[1]?.headers.Authorization).toBe(
+      'Bearer test-only-other-tab-access',
+    );
+  });
 });

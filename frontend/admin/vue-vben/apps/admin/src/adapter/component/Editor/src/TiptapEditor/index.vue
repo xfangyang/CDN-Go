@@ -29,7 +29,8 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   height: 500,
   disabled: false,
-  placeholder: $t('ui.editor.please_input_content'),
+  // 文案在使用处取：默认值求值时语言包还没加载。
+  placeholder: '',
   config: () => ({}),
   showToolbar: true,
   showStatusBar: true,
@@ -48,7 +49,9 @@ const emit = defineEmits<{
 const { editor, isDark, textColor, highlightColor } = useTiptapEditor({
   modelValue: toRef(props, 'modelValue'),
   disabled: toRef(props, 'disabled'),
-  placeholder: toRef(props, 'placeholder'),
+  placeholder: computed(
+    () => props.placeholder || $t('ui.editor.please_input_content'),
+  ),
   showToolbar: toRef(props, 'showToolbar'),
   showStatusBar: toRef(props, 'showStatusBar'),
   uploadImage: toRef(props, 'uploadImage'),

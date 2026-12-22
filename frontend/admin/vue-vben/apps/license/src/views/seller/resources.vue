@@ -21,7 +21,7 @@ import {
 import PageHeader from '#/components/ui/page-header.vue';
 import StatusChip from '#/components/ui/status-chip.vue';
 import ValidityTrack from '#/components/ui/validity-track.vue';
-import { $t } from '#/locales';
+import { $t, $te } from '#/locales';
 
 import { actionColumn, columnWidth, type GridColumn } from '../columns';
 import { formatCell, formatIds } from './format';
@@ -36,6 +36,7 @@ const action = ref('');
 const options = ref<{ label: string; value: string }[]>([]);
 // 角色的权限点、账号的角色：编号 → 名称。 / Names behind the ID lists.
 const idNames = ref<Record<string, string>>({});
+const customerNames = ref<Record<string, string>>({});
 const module = computed(
   () =>
     ({
@@ -174,6 +175,36 @@ function dataColumns(value: string): GridColumn[] {
           formatIds(cellValue, idNames.value),
       };
     }
+    if (value === 'licenses' && field === 'customerId') {
+      return {
+        ...column,
+        minWidth: 160,
+        formatter: ({ cellValue }: { cellValue: unknown }) => {
+          const name = customerNames.value[String(cellValue)];
+          return name ? `${name} (#${cellValue})` : String(cellValue ?? '');
+        },
+      };
+    }
+    if (value === 'permissions' && field === 'name') {
+      // 预置权限点的名称就是编码本身。 / Built-in points are named by their code.
+      return {
+        ...column,
+        formatter: ({
+          cellValue,
+          row,
+        }: {
+          cellValue: unknown;
+          row: { code?: string };
+        }) => {
+          const key = `permissionName.${String(row.code ?? '')
+            .replace('cdn:license_', '')
+            .replace(':', '__')}`;
+          return cellValue === row.code && $te(key)
+            ? $t(key)
+            : String(cellValue ?? '');
+        },
+      };
+    }
     const text = {
       ...column,
       formatter: ({ cellValue }: { cellValue: unknown }) =>
@@ -222,6 +253,31 @@ async function loadIdNames(kind: string) {
     idNames.value = {};
   }
 }
+async function loadCustomerNames(items: { customerId?: string }[]) {
+  const ids = [...new Set(items.map((item) => item.customerId || ''))].filter(
+    Boolean,
+  );
+  if (mode.value !== 'licenses' || ids.length === 0) return;
+  try {
+    const list = await fetchResource(
+      'customers',
+      new PaginationQuery({
+        paging: { page: 1, pageSize: ids.length },
+        formValues: { id__in: ids },
+      }),
+    );
+    customerNames.value = Object.fromEntries(
+      ((list.items || []) as { id?: string; name?: string }[]).map((item) => [
+        String(item.id),
+        item.name || '',
+      ]),
+    );
+  } catch (error_) {
+    // 没有客户查看权限时仍显示编号。 / The list falls back to IDs.
+    console.error('[SellerCustomerNames]', error_);
+    customerNames.value = {};
+  }
+}
 function searchLabel(value: string) {
   if (['change-logs', 'check-events', 'licenses'].includes(value)) {
     return $t('seller.licenseId');
@@ -268,7 +324,12 @@ const [Grid, grid] = useVbenVxeGrid({
               }),
             );
             empty.value = !result.items?.length;
-            if (!empty.value) await loadIdNames(mode.value);
+            if (!empty.value) {
+              await loadIdNames(mode.value);
+              await loadCustomerNames(
+                (result.items ?? []) as { customerId?: string }[],
+              );
+            }
             return result;
           } catch (error_) {
             console.error('[SellerList]', error_);

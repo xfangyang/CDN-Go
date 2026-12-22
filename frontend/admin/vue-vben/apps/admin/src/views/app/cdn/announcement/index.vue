@@ -53,8 +53,18 @@ const gridOptions: VxeGridProps<CdnAnnouncement> = {
       title: $t('system.fields.visible'),
       slots: { default: 'visible' },
     },
-    { field: 'popup', title: $t('system.fields.popup') },
-    { field: 'style', title: $t('system.fields.style') },
+    {
+      field: 'popup',
+      title: $t('system.fields.popup'),
+      formatter: ({ cellValue }) =>
+        $t(cellValue ? 'ui.button.yes' : 'ui.button.no'),
+    },
+    {
+      field: 'style',
+      title: $t('system.fields.style'),
+      formatter: ({ cellValue }) =>
+        cellValue ? $t(`system.styles.${cellValue}`) : '',
+    },
     { field: 'sort', title: $t('system.fields.sort') },
     {
       field: 'updatedAt',
@@ -66,7 +76,8 @@ const gridOptions: VxeGridProps<CdnAnnouncement> = {
       field: 'action',
       title: $t('system.actions'),
       slots: { default: 'action' },
-      width: 100,
+      fixed: 'right',
+      width: 160,
     },
   ],
 };

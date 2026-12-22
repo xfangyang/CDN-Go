@@ -35,7 +35,7 @@ const options: VxeGridProps<CdnLineGroup> = {
   pagerConfig: {},
   toolbarConfig: { refresh: true },
   columns: [
-    { field: 'id', title: $t('cdn.id'), minWidth: 100 },
+    { field: 'id', title: $t('cdn.id'), minWidth: 70 },
     { field: 'name', title: $t('cdn.name'), minWidth: 150 },
     { field: 'areaId', title: $t('lines.area'), minWidth: 90 },
     { field: 'resolveLabel', title: $t('lines.label'), minWidth: 170 },

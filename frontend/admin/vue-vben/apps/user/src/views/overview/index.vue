@@ -185,30 +185,6 @@ function refreshAll() {
               </div>
             </RouterLink>
           </MetricTile>
-          <MetricTile
-            v-if="data.announcements !== undefined"
-            icon="megaphone"
-            tone="orange"
-          >
-            <RouterLink
-              to="/announcements"
-              class="block"
-              data-testid="overview-announcements"
-            >
-              <div
-                class="text-muted-foreground flex items-center gap-2.5 text-sm"
-              >
-                <IconChip name="megaphone" tone="orange" size="lg" solid />
-                {{ $t('system.announcements') }}
-              </div>
-              <div class="text-foreground mt-2 text-2xl font-semibold">
-                {{ data.announcements }}
-              </div>
-              <div class="text-primary mt-1 text-xs">
-                {{ $t('overview.details') }}
-              </div>
-            </RouterLink>
-          </MetricTile>
         </div>
 
         <NetworkCard :time-zone="data.timeZone" />

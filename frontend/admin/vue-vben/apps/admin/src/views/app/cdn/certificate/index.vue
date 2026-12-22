@@ -19,6 +19,7 @@ import {
   PaginationQuery,
 } from '#/api';
 import { $t } from '#/locales';
+import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import CertificateBatch from './certificate-batch.vue';
@@ -35,12 +36,14 @@ const gridOptions: VxeGridProps<CdnCertificate> = {
       query: async ({ page }, values) => {
         error.value = '';
         try {
-          return await fetchCdnCertificates(
-            new PaginationQuery({
-              paging: { page: page.currentPage, pageSize: page.pageSize },
-              formValues: { userId: values.userId?.trim() },
-              orderBy: ['-id'],
-            }),
+          return await withOwnerNames(
+            await fetchCdnCertificates(
+              new PaginationQuery({
+                paging: { page: page.currentPage, pageSize: page.pageSize },
+                formValues: { userId: values.userId?.trim() },
+                orderBy: ['-id'],
+              }),
+            ),
           );
         } catch (error_) {
           console.error(safeCdnRequestError(error_));
@@ -51,16 +54,21 @@ const gridOptions: VxeGridProps<CdnCertificate> = {
     },
   },
   columns: [
-    { field: 'id', title: $t('cdn.id'), width: 100 },
+    { field: 'id', title: $t('cdn.id'), width: 80 },
     { field: 'name', title: $t('site.certificateName'), minWidth: 140 },
     {
       field: 'domains',
       title: $t('site.domains'),
-      minWidth: 220,
+      minWidth: 180,
       formatter: ({ cellValue }) => (cellValue ?? []).join(', '),
     },
-    { field: 'userId', title: $t('site.userId'), width: 110 },
-    { field: 'issuer', title: $t('site.issuer'), minWidth: 160 },
+    {
+      field: 'userId',
+      title: $t('site.userId'),
+      minWidth: 130,
+      formatter: ownerColumn,
+    },
+    { field: 'issuer', title: $t('site.issuer'), minWidth: 130 },
     {
       field: 'notAfter',
       title: $t('site.notAfter'),
@@ -70,15 +78,15 @@ const gridOptions: VxeGridProps<CdnCertificate> = {
     {
       field: 'status',
       title: $t('site.status'),
-      width: 110,
+      width: 90,
       slots: { default: 'status' },
     },
-    { field: 'siteCount', title: $t('site.siteCount'), width: 90 },
+    { field: 'siteCount', title: $t('site.siteCount'), width: 80 },
     {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 200,
+      width: 180,
       slots: { default: 'action' },
     },
   ],
@@ -201,37 +209,40 @@ async function remove(row: CdnCertificate) {
         </div>
       </template>
       <template #action="{ row }">
-        <a-button
-          v-access:code="['cdn:certificate:manage']"
-          type="link"
-          :icon="h(LucideFilePenLine)"
-          :aria-label="$t('cdn.edit')"
-          data-testid="certificate-edit"
-          @click="edit(row)"
-        />
-        <a-button
-          v-if="reissuable(row)"
-          v-access:code="['cdn:certificate:manage']"
-          type="link"
-          data-testid="certificate-issue"
-          @click="issue(row)"
-        >
-          {{ $t('site.certificateIssue') }}
-        </a-button>
-        <a-popconfirm
-          :title="$t('site.confirmDeleteCertificate')"
-          @confirm="remove(row)"
-        >
+        <!-- 图标按钮和文字按钮按中线对齐。 -->
+        <a-space :size="0" align="center">
           <a-button
             v-access:code="['cdn:certificate:manage']"
             type="link"
-            danger
-            :disabled="(row.siteCount ?? 0) > 0"
-            :icon="h(LucideTrash2)"
-            :aria-label="$t('cdn.delete')"
-            data-testid="certificate-delete"
+            :icon="h(LucideFilePenLine)"
+            :aria-label="$t('cdn.edit')"
+            data-testid="certificate-edit"
+            @click="edit(row)"
           />
-        </a-popconfirm>
+          <a-button
+            v-if="reissuable(row)"
+            v-access:code="['cdn:certificate:manage']"
+            type="link"
+            data-testid="certificate-issue"
+            @click="issue(row)"
+          >
+            {{ $t('site.certificateIssue') }}
+          </a-button>
+          <a-popconfirm
+            :title="$t('site.confirmDeleteCertificate')"
+            @confirm="remove(row)"
+          >
+            <a-button
+              v-access:code="['cdn:certificate:manage']"
+              type="link"
+              danger
+              :disabled="(row.siteCount ?? 0) > 0"
+              :icon="h(LucideTrash2)"
+              :aria-label="$t('cdn.delete')"
+              data-testid="certificate-delete"
+            />
+          </a-popconfirm>
+        </a-space>
       </template>
     </Grid>
     <Drawer />

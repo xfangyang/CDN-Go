@@ -22,6 +22,7 @@ import {
   setCdnSiteEnabled,
 } from '#/api';
 import { $t } from '#/locales';
+import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import SiteBatch from './site-batch.vue';
@@ -47,15 +48,18 @@ const gridOptions: VxeGridProps<CdnSite> = {
       query: async ({ page }, values) => {
         error.value = '';
         try {
-          return await fetchCdnSites(
-            new PaginationQuery({
-              paging: { page: page.currentPage, pageSize: page.pageSize },
-              formValues: {
-                userId: values.userId?.trim(),
-                userPackageId: values.userPackageId?.trim(),
-              },
-              orderBy: ['-id'],
-            }),
+          return await withOwnerNames(
+            await fetchCdnSites(
+              new PaginationQuery({
+                paging: { page: page.currentPage, pageSize: page.pageSize },
+                formValues: {
+                  domain: values.domain?.trim(),
+                  userId: values.userId?.trim(),
+                  userPackageId: values.userPackageId?.trim(),
+                },
+                orderBy: ['-id'],
+              }),
+            ),
           );
         } catch (error_) {
           console.error(safeCdnRequestError(error_));
@@ -67,20 +71,25 @@ const gridOptions: VxeGridProps<CdnSite> = {
   },
   columns: [
     { type: 'checkbox', width: 45 },
-    { field: 'id', title: $t('cdn.id'), width: 100 },
+    { field: 'id', title: $t('cdn.id'), width: 80 },
     {
       field: 'domains',
       title: $t('site.domains'),
-      minWidth: 220,
+      minWidth: 180,
       slots: { default: 'domains' },
     },
-    { field: 'cname', title: 'CNAME', minWidth: 200 },
-    { field: 'userId', title: $t('site.userId'), width: 110 },
-    { field: 'userPackageId', title: $t('site.package'), width: 110 },
+    { field: 'cname', title: 'CNAME', minWidth: 180 },
+    {
+      field: 'userId',
+      title: $t('site.userId'),
+      minWidth: 130,
+      formatter: ownerColumn,
+    },
+    { field: 'userPackageId', title: $t('site.package'), width: 90 },
     {
       field: 'status',
       title: $t('site.status'),
-      width: 180,
+      width: 140,
       slots: { default: 'status' },
     },
     {
@@ -103,6 +112,7 @@ const [Grid, grid] = useVbenVxeGrid({
   gridOptions,
   formOptions: {
     schema: [
+      { fieldName: 'domain', component: 'Input', label: $t('site.domains') },
       { fieldName: 'userId', component: 'Input', label: $t('site.userId') },
       {
         fieldName: 'userPackageId',
@@ -153,6 +163,7 @@ async function exportSites() {
   try {
     const values = (await grid.formApi.getValues()) as Record<string, string>;
     const rows = await fetchAllCdnSites({
+      domain: values.domain?.trim(),
       userId: values.userId?.trim(),
       userPackageId: values.userPackageId?.trim(),
     });

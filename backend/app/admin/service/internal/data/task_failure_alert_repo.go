@@ -50,7 +50,7 @@ func (r *SystemRepo) queueTaskFailureAlert(ctx context.Context, tx *ent.Tx, id u
 	if job.LastError == "UNSUPPORTED_TASK" {
 		description = fmt.Sprintf("节点不支持任务 %d，执行已失败，请在后台任务页查看。", id)
 	}
-	message, err := tx.InternalMessage.Create().SetTenantID(0).SetSenderID(0).SetTitle(title).SetContent(description).SetType(internalmessage.TypeNotification).SetStatus(internalmessage.StatusPublished).Save(ctx)
+	message, err := tx.InternalMessage.Create().SetTenantID(0).SetSenderID(0).SetTitle(title).SetContent(description).SetType(internalmessage.TypeNotification).SetStatus(internalmessage.StatusPublished).SetCreatedAt(time.Now()).Save(ctx)
 	if err != nil {
 		return err
 	}

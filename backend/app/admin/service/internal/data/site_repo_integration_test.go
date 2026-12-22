@@ -90,6 +90,16 @@ func TestS2PostgresSiteLifecycle(t *testing.T) {
 	list, err = sites.List(f.ctx, 0, &paging.PagingRequest{})
 	require.NoError(t, err)
 	require.EqualValues(t, 1, list.Total)
+	// 按域名部分匹配搜索，归属限制照旧。 / Search by part of a domain, still scoped to the owner.
+	byDomain := func(owner uint32, value string) uint64 {
+		found, e := sites.List(f.ctx, owner, &paging.PagingRequest{FilteringType: &paging.PagingRequest_Query{
+			Query: `{"domain__contains":"` + value + `"}`}})
+		require.NoError(t, e)
+		return found.Total
+	}
+	require.EqualValues(t, 1, byDomain(0, "WWW.exam"))
+	require.Zero(t, byDomain(0, "nowhere"))
+	require.Zero(t, byDomain(m506Other, "example"))
 
 	// R-PKG-12 / U-085: website and domain limits of the package.
 	s2SetWebsiteLimit(t, f, mine, 1, 0)

@@ -13,7 +13,8 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   height: '100%',
-  placeholder: $t('ui.editor.please_input_content'),
+  // 文案在使用处取：默认值求值时语言包还没加载。
+  placeholder: '',
 });
 
 const emit = defineEmits<{
@@ -67,7 +68,7 @@ defineExpose({
     <textarea
       :value="localValue"
       :disabled="disabled"
-      :placeholder="placeholder"
+      :placeholder="placeholder || $t('ui.editor.please_input_content')"
       :style="{ height: editorHeight }"
       class="plain-text-editor-textarea"
       @input="handleInput"

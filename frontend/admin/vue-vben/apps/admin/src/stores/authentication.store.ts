@@ -5,7 +5,7 @@ import { ref } from 'vue';
 import { DEFAULT_HOME_PATH, LOGIN_PATH } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
-import { withTabLock } from '@vben/utils';
+import { createTokenSync, withTabLock } from '@vben/utils';
 
 import { notification } from 'ant-design-vue';
 import { defineStore } from 'pinia';
@@ -288,6 +288,24 @@ export const useAuthStore = defineStore('auth', () => {
     });
   }
 
+  function expiresAt(expiresIn: unknown) {
+    const seconds = Number(expiresIn);
+    return !Number.isFinite(seconds) || seconds <= 0
+      ? Date.now() + ACCESS_TOKEN_REFRESH_INTERVAL
+      : Date.now() + Math.floor(seconds * 1000);
+  }
+
+  // 只有本页已登录时才接收其他标签页续期得到的令牌。
+  const tokenSync = createTokenSync<{ expiresAt: number; token: string }>(
+    'cdn-token:admin',
+    ({ expiresAt: expiry, token }) => {
+      if (!accessStore.accessToken || accessStore.accessToken === token) return;
+      accessStore.setAccessTokenExpireTime(expiry);
+      accessStore.setAccessToken(token);
+      _reconnectSSEServer();
+    },
+  );
+
   /**
    * 刷新访问令牌
    * refresh token 以 HttpOnly Cookie 传输，刷新请求由浏览器自动携带 cookie，
@@ -296,21 +314,21 @@ export const useAuthStore = defineStore('auth', () => {
   async function refreshToken(): Promise<string> {
     try {
       // 刷新令牌用一次就作废，多个标签页轮流续期。
-      const resp = await withTabLock('cdn-refresh:admin', () =>
-        refreshTokenMutation.execute(undefined),
-      );
+      const resp = await withTabLock('cdn-refresh:admin', async () => {
+        const result: any = await refreshTokenMutation.execute(undefined);
+        // 锁释放前把新令牌发给其他标签页：它们手上的旧令牌已经作废。
+        if (result?.access_token) {
+          tokenSync.publish({
+            expiresAt: expiresAt(result.expires_in),
+            token: result.access_token,
+          });
+        }
+        return result;
+      });
 
       const newAccessToken = (resp as any).access_token;
 
-      let expiresIn = (resp as any).expires_in;
-
-      const expiresInSec = Number(expiresIn);
-      expiresIn =
-        !Number.isFinite(expiresInSec) || expiresInSec <= 0
-          ? Date.now() + ACCESS_TOKEN_REFRESH_INTERVAL
-          : Date.now() + Math.floor(expiresInSec * 1000);
-
-      accessStore.setAccessTokenExpireTime(expiresIn);
+      accessStore.setAccessTokenExpireTime(expiresAt((resp as any).expires_in));
       accessStore.setAccessToken(newAccessToken ?? null);
 
       // token 刷新成功后，使用新 token 重连 SSE

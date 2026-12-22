@@ -18,6 +18,7 @@
   "loading": "正在加载配置",
   "empty": "当前层未设置覆盖，正在使用继承值或默认值",
   "readonly": "当前只可查看配置",
+  "unset": "未设置",
   "explicitEmpty": "空值（明确设置）",
   "edit": "编辑",
   "inherit": "恢复继承",

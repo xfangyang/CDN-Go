@@ -38,11 +38,6 @@ function goTo(value: number) {
 <template>
   <Page auto-content-height :title="$t('packageUsage.usageTitle')">
     <a-card class="mb-4" data-testid="my-package-usage">
-      <template #extra>
-        <a-button :loading="own.isFetching.value" @click="own.refetch()">
-          {{ $t('packageUsage.refresh') }}
-        </a-button>
-      </template>
       <PackageListState
         :empty="choices.length === 0"
         :empty-text="$t('packageUsage.noPackages')"
@@ -51,14 +46,19 @@ function goTo(value: number) {
         test-id="my-package-usage"
         @retry="own.refetch()"
       >
-        <a-select
-          v-model:value="id"
-          class="w-full sm:w-96"
-          :aria-label="$t('packageUsage.selectPackage')"
-          :options="choices"
-          :placeholder="$t('packageUsage.selectPackage')"
-          data-testid="my-package-usage-select"
-        />
+        <div class="flex flex-wrap items-center gap-3">
+          <a-select
+            v-model:value="id"
+            class="w-full sm:w-96"
+            :aria-label="$t('packageUsage.selectPackage')"
+            :options="choices"
+            :placeholder="$t('packageUsage.selectPackage')"
+            data-testid="my-package-usage-select"
+          />
+          <a-button :loading="own.isFetching.value" @click="own.refetch()">
+            {{ $t('packageUsage.refresh') }}
+          </a-button>
+        </div>
       </PackageListState>
       <PackagePages
         :page="page"

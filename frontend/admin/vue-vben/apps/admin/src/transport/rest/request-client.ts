@@ -159,6 +159,7 @@ class RequestClient {
         },
         enableRefreshToken: true,
         formatToken: this.formatToken.bind(this),
+        getToken: callbacks.getToken,
       }),
     );
   }

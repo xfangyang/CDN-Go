@@ -58,7 +58,8 @@ const props = withDefaults(defineProps<Props>(), {
   autoDetectLanguage: true, // 默认启用自动侦测
   disabled: false,
   height: '100%',
-  placeholder: $t('ui.editor.please_input_content'),
+  // 文案在使用处取：默认值求值时语言包还没加载。
+  placeholder: '',
   options: () => ({
     language: 'javascript',
     theme: 'light',
@@ -314,7 +315,8 @@ onMounted(async () => {
 
     // 模拟placeholder（monaco无原生支持）
     const updatePlaceholder = () => {
-      if (!editor || !props.placeholder) return;
+      const text = props.placeholder || $t('ui.editor.please_input_content');
+      if (!editor) return;
       const value = editor.getValue().trim();
       const domNode = editor.getDomNode();
       if (domNode) {
@@ -328,7 +330,7 @@ onMounted(async () => {
           placeholder.style.color = 'hsl(var(--input-placeholder))';
           placeholder.style.pointerEvents = 'none';
           placeholder.style.fontSize = `${props.options?.fontSize || 14}px`;
-          placeholder.textContent = props.placeholder;
+          placeholder.textContent = text;
           domNode.append(placeholder);
         } else if (value && placeholderEl) {
           placeholderEl.remove();
