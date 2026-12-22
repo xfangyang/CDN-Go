@@ -1,0 +1,7 @@
+mode A skew 300 config age s 1203
+other path (not protected)         -> 200
+no signature                       -> 403
+wrong key                          -> 403
+expired timestamp                  -> 403
+valid signature                    -> 403
+edge dirs: /opt/cdn-go: agent edge filebeat  /opt/cdn-go/edge: acme client_body_temp conf current fastcgi_temp logs proxy_temp run runtime scgi_temp uwsgi_temp 
