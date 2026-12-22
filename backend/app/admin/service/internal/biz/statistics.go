@@ -125,6 +125,11 @@ func FillTrafficPoints(w StatWindow, found []*pb.TrafficPoint) ([]*pb.TrafficPoi
 		total.Bytes += p.Bytes
 		total.Hits += p.Hits
 		total.HitBytes += p.HitBytes
+		total.Status_2Xx += p.Status_2Xx
+		total.Status_3Xx += p.Status_3Xx
+		total.ResponseSeconds += p.ResponseSeconds
+		total.OriginStatus_4Xx += p.OriginStatus_4Xx
+		total.OriginStatus_5Xx += p.OriginStatus_5Xx
 		total.Status_4Xx += p.Status_4Xx
 		total.Status_5Xx += p.Status_5Xx
 		total.OriginBytes += p.OriginBytes

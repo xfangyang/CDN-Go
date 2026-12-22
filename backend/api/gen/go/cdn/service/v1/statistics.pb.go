@@ -115,8 +115,15 @@ type TrafficPoint struct {
 	// Requests that reached an origin and the sum of the time they waited for it.
 	OriginRequests uint64  `protobuf:"varint,11,opt,name=origin_requests,json=originRequests,proto3" json:"origin_requests,omitempty"`
 	OriginSeconds  float64 `protobuf:"fixed64,12,opt,name=origin_seconds,json=originSeconds,proto3" json:"origin_seconds,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	Status_2Xx     uint64  `protobuf:"varint,13,opt,name=status_2xx,json=status2xx,proto3" json:"status_2xx,omitempty"`
+	Status_3Xx     uint64  `protobuf:"varint,14,opt,name=status_3xx,json=status3xx,proto3" json:"status_3xx,omitempty"`
+	// Sum of the time the requests took; divide by requests for the average.
+	ResponseSeconds float64 `protobuf:"fixed64,15,opt,name=response_seconds,json=responseSeconds,proto3" json:"response_seconds,omitempty"`
+	// By the status the last origin attempt answered.
+	OriginStatus_4Xx uint64 `protobuf:"varint,16,opt,name=origin_status_4xx,json=originStatus4xx,proto3" json:"origin_status_4xx,omitempty"`
+	OriginStatus_5Xx uint64 `protobuf:"varint,17,opt,name=origin_status_5xx,json=originStatus5xx,proto3" json:"origin_status_5xx,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *TrafficPoint) Reset() {
@@ -229,6 +236,41 @@ func (x *TrafficPoint) GetOriginRequests() uint64 {
 func (x *TrafficPoint) GetOriginSeconds() float64 {
 	if x != nil {
 		return x.OriginSeconds
+	}
+	return 0
+}
+
+func (x *TrafficPoint) GetStatus_2Xx() uint64 {
+	if x != nil {
+		return x.Status_2Xx
+	}
+	return 0
+}
+
+func (x *TrafficPoint) GetStatus_3Xx() uint64 {
+	if x != nil {
+		return x.Status_3Xx
+	}
+	return 0
+}
+
+func (x *TrafficPoint) GetResponseSeconds() float64 {
+	if x != nil {
+		return x.ResponseSeconds
+	}
+	return 0
+}
+
+func (x *TrafficPoint) GetOriginStatus_4Xx() uint64 {
+	if x != nil {
+		return x.OriginStatus_4Xx
+	}
+	return 0
+}
+
+func (x *TrafficPoint) GetOriginStatus_5Xx() uint64 {
+	if x != nil {
+		return x.OriginStatus_5Xx
 	}
 	return 0
 }
@@ -1066,7 +1108,7 @@ const file_cdn_service_v1_statistics_proto_rawDesc = "" +
 	"\x04from\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\x12\x12\n" +
 	"\x04host\x18\x04 \x01(\tR\x04host\x12\x12\n" +
-	"\x04port\x18\x05 \x01(\rR\x04port\"\xa9\x03\n" +
+	"\x04port\x18\x05 \x01(\rR\x04port\"\xea\x04\n" +
 	"\fTrafficPoint\x12.\n" +
 	"\x04time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12#\n" +
 	"\rbandwidth_bps\x18\x02 \x01(\x04R\fbandwidthBps\x12\x1a\n" +
@@ -1082,7 +1124,14 @@ const file_cdn_service_v1_statistics_proto_rawDesc = "" +
 	"\forigin_bytes\x18\n" +
 	" \x01(\x04R\voriginBytes\x12'\n" +
 	"\x0forigin_requests\x18\v \x01(\x04R\x0eoriginRequests\x12%\n" +
-	"\x0eorigin_seconds\x18\f \x01(\x01R\roriginSeconds\"\xcf\x02\n" +
+	"\x0eorigin_seconds\x18\f \x01(\x01R\roriginSeconds\x12\x1d\n" +
+	"\n" +
+	"status_2xx\x18\r \x01(\x04R\tstatus2xx\x12\x1d\n" +
+	"\n" +
+	"status_3xx\x18\x0e \x01(\x04R\tstatus3xx\x12)\n" +
+	"\x10response_seconds\x18\x0f \x01(\x01R\x0fresponseSeconds\x12*\n" +
+	"\x11origin_status_4xx\x18\x10 \x01(\x04R\x0foriginStatus4xx\x12*\n" +
+	"\x11origin_status_5xx\x18\x11 \x01(\x04R\x0foriginStatus5xx\"\xcf\x02\n" +
 	"\rTrafficSeries\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x124\n" +
 	"\x06points\x18\x02 \x03(\v2\x1c.cdn.service.v1.TrafficPointR\x06points\x122\n" +

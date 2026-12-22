@@ -29,13 +29,17 @@ type SeriesBucket struct {
 	Bytes           uint64
 	PeakMinuteBytes uint64
 	// Website requests.
-	Hits                  uint64
-	HitBytes              uint64
-	Status4xx, Status5xx  uint64
-	OriginBytes           uint64
-	PeakMinuteOriginBytes uint64
-	OriginSeconds         float64
-	OriginRequests        uint64
+	Hits                 uint64
+	HitBytes             uint64
+	Status2xx, Status3xx uint64
+	Status4xx, Status5xx uint64
+	ResponseSeconds      float64
+	// By the status the last origin attempt answered.
+	OriginStatus4xx, OriginStatus5xx uint64
+	OriginBytes                      uint64
+	PeakMinuteOriginBytes            uint64
+	OriginSeconds                    float64
+	OriginRequests                   uint64
 	// Port forwarding: bytes received from clients.
 	BytesIn uint64
 }
@@ -77,8 +81,13 @@ func seriesBody(q SeriesQuery, stream bool) (map[string]any, error) {
 		inner["origin_time"] = map[string]any{"stats": map[string]any{"field": "origin_time"}}
 		// A hit is what the metering counts as one.
 		inner["hits"] = map[string]any{"filter": map[string]any{"term": map[string]any{"cache_status": "HIT"}}, "aggs": map[string]any{"bytes": bytes}}
-		for name, low := range map[string]int{"client_errors": 400, "server_errors": 500} {
+		for name, low := range map[string]int{"success": 200, "redirects": 300, "client_errors": 400, "server_errors": 500} {
 			inner[name] = map[string]any{"filter": map[string]any{"range": map[string]any{"status": map[string]any{"gte": low, "lt": low + 100}}}}
+		}
+		inner["response_time"] = sum("request_time")
+		// upstream_status lists every attempt ("502, 200"); the end of it is what the origin answered.
+		for name, digit := range map[string]string{"origin_client_errors": "4", "origin_server_errors": "5"} {
+			inner[name] = map[string]any{"filter": map[string]any{"regexp": map[string]any{"upstream_status": ".*" + digit + "[0-9]{2}"}}}
 		}
 	}
 	inner["minutes"] = map[string]any{"date_histogram": map[string]any{"field": "@timestamp", "fixed_interval": "1m"}, "aggs": minute}
@@ -112,15 +121,20 @@ type seriesResult struct {
 					Count uint64   `json:"doc_count"`
 					Bytes sumValue `json:"bytes"`
 				} `json:"hits"`
-				ClientErrors struct {
-					Count uint64 `json:"doc_count"`
-				} `json:"client_errors"`
-				ServerErrors struct {
-					Count uint64 `json:"doc_count"`
-				} `json:"server_errors"`
+				Success            counted  `json:"success"`
+				Redirects          counted  `json:"redirects"`
+				ClientErrors       counted  `json:"client_errors"`
+				ServerErrors       counted  `json:"server_errors"`
+				ResponseTime       sumValue `json:"response_time"`
+				OriginClientErrors counted  `json:"origin_client_errors"`
+				OriginServerErrors counted  `json:"origin_server_errors"`
 			} `json:"buckets"`
 		} `json:"points"`
 	} `json:"aggregations"`
+}
+
+type counted struct {
+	Count uint64 `json:"doc_count"`
 }
 
 type peak struct {
@@ -163,6 +177,8 @@ func seriesRows(raw json.RawMessage) (Series, error) {
 		out.Buckets = append(out.Buckets, SeriesBucket{
 			Time: time.UnixMilli(b.Key).UTC(), Requests: b.Count, Bytes: uint64(b.Bytes.Value), PeakMinuteBytes: b.Peak.bytes(),
 			Hits: b.Hits.Count, HitBytes: uint64(b.Hits.Bytes.Value), Status4xx: b.ClientErrors.Count, Status5xx: b.ServerErrors.Count,
+			Status2xx: b.Success.Count, Status3xx: b.Redirects.Count, ResponseSeconds: b.ResponseTime.Value,
+			OriginStatus4xx: b.OriginClientErrors.Count, OriginStatus5xx: b.OriginServerErrors.Count,
 			OriginBytes: uint64(b.Origin.Value), PeakMinuteOriginBytes: b.OriginPeak.bytes(),
 			OriginSeconds: b.OriginTime.Sum, OriginRequests: b.OriginTime.Count, BytesIn: uint64(b.Received.Value),
 		})

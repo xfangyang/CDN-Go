@@ -274,6 +274,16 @@ func (m *TrafficPoint) validate(all bool) error {
 
 	// no validation rules for OriginSeconds
 
+	// no validation rules for Status_2Xx
+
+	// no validation rules for Status_3Xx
+
+	// no validation rules for ResponseSeconds
+
+	// no validation rules for OriginStatus_4Xx
+
+	// no validation rules for OriginStatus_5Xx
+
 	if len(errors) > 0 {
 		return TrafficPointMultiError(errors)
 	}

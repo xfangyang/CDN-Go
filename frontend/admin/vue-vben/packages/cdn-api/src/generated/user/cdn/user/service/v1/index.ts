@@ -3737,7 +3737,14 @@ export type cdnservicev1_TrafficPoint = {
   // Requests that reached an origin and the sum of the time they waited for it.
   originRequests: string | undefined;
   originSeconds: number | undefined;
+  // By the status the last origin attempt answered.
+  originStatus4xx: string | undefined;
+  originStatus5xx: string | undefined;
   requests: string | undefined;
+  // Sum of the time the requests took; divide by requests for the average.
+  responseSeconds: number | undefined;
+  status2xx: string | undefined;
+  status3xx: string | undefined;
   status4xx: string | undefined;
   status5xx: string | undefined;
   time: undefined | wellKnownTimestamp;

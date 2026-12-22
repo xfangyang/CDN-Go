@@ -27348,6 +27348,19 @@ components:
                 originSeconds:
                     type: number
                     format: double
+                status2xx:
+                    type: string
+                status3xx:
+                    type: string
+                responseSeconds:
+                    type: number
+                    description: Sum of the time the requests took; divide by requests for the average.
+                    format: double
+                originStatus4xx:
+                    type: string
+                    description: By the status the last origin attempt answered.
+                originStatus5xx:
+                    type: string
         TrafficSeries:
             type: object
             properties:

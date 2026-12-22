@@ -86,7 +86,9 @@ func (r *StatisticsRepo) Traffic(ctx context.Context, v biz.OverviewViewer, req 
 			BandwidthBps: biz.OverviewBandwidth(b.PeakMinuteBytes), Requests: b.Requests, Bytes: b.Bytes,
 			Hits: b.Hits, HitBytes: b.HitBytes, Status_4Xx: b.Status4xx, Status_5Xx: b.Status5xx,
 			OriginBandwidthBps: biz.OverviewBandwidth(b.PeakMinuteOriginBytes), OriginBytes: b.OriginBytes,
-			OriginRequests: b.OriginRequests, OriginSeconds: b.OriginSeconds})
+			OriginRequests: b.OriginRequests, OriginSeconds: b.OriginSeconds,
+			Status_2Xx: b.Status2xx, Status_3Xx: b.Status3xx, ResponseSeconds: b.ResponseSeconds,
+			OriginStatus_4Xx: b.OriginStatus4xx, OriginStatus_5Xx: b.OriginStatus5xx})
 	}
 	result.Available = true
 	result.Points, result.Total = biz.FillTrafficPoints(window, found)

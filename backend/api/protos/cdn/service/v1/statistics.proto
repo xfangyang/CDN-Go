@@ -29,6 +29,13 @@ message TrafficPoint {
   // Requests that reached an origin and the sum of the time they waited for it.
   uint64 origin_requests = 11;
   double origin_seconds = 12;
+  uint64 status_2xx = 13;
+  uint64 status_3xx = 14;
+  // Sum of the time the requests took; divide by requests for the average.
+  double response_seconds = 15;
+  // By the status the last origin attempt answered.
+  uint64 origin_status_4xx = 16;
+  uint64 origin_status_5xx = 17;
 }
 message TrafficSeries {
   // False when no log store is configured or it cannot be read.

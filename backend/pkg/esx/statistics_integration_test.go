@@ -56,9 +56,9 @@ func TestStatisticsRealES(t *testing.T) {
 	}
 	send("cdn-access", []map[string]any{
 		web(10*time.Second, 1, map[string]any{"origin_time": 0.2, "origin_bytes": 100, "upstream_bytes_received": "100"}),
-		web(20*time.Second, 1, map[string]any{"cache_status": "HIT", "bytes_sent": 900}),
+		web(20*time.Second, 1, map[string]any{"cache_status": "HIT", "bytes_sent": 900, "request_time": 0.5, "upstream_status": "502, 200"}),
 		web(70*time.Second, 1, map[string]any{"status": 404, "referer": "https://ref.example.test/*?", "tls_fingerprint": "abc"}),
-		web(80*time.Second, 2, map[string]any{"status": 502, "host": "b.example.test", "server_port": 80, "origin_time": 0.4, "origin_bytes": 50}),
+		web(80*time.Second, 2, map[string]any{"status": 502, "host": "b.example.test", "server_port": 80, "origin_time": 0.4, "origin_bytes": 50, "upstream_status": "200, 502", "request_time": 1.5}),
 		web(90*time.Second, 1, map[string]any{"layer": "L2"}),
 	})
 
@@ -74,6 +74,8 @@ func TestStatisticsRealES(t *testing.T) {
 	require.Equal(t, [4]uint64{1, 900, 1, 1}, [4]uint64{b.Hits, b.HitBytes, b.Status4xx, b.Status5xx})
 	require.Equal(t, [3]uint64{150, 100, 2}, [3]uint64{b.OriginBytes, b.PeakMinuteOriginBytes, b.OriginRequests})
 	require.InDelta(t, 0.6, b.OriginSeconds, 1e-9)
+	require.Equal(t, [4]uint64{2, 0, 0, 1}, [4]uint64{b.Status2xx, b.Status3xx, b.OriginStatus4xx, b.OriginStatus5xx}, "only the last origin attempt counts")
+	require.InDelta(t, 2.0, b.ResponseSeconds, 1e-9)
 
 	// R-ES-01: user 2 sees only its own request; host and port narrow the view.
 	mine := all
