@@ -1,0 +1,11 @@
+now 2026-12-22T03:03:36Z
+== before
+== after
+now 2026-12-22T03:03:36Z
+== records: fqdn kind desired/written/readback error
+0wqt0dgqosq6.pulsehighspeedcdn.com | LINE_A | 4/4/4 | -
+84a82q70l2qf.pulsehighspeedcdn.com | PACKAGE_CNAME | 1/1/1 | -
+b0szchviv4uf.pulsehighspeedcdn.com | PACKAGE_CNAME | 1/1/1 | -
+0wqt0dgqosq6: 60 A 47.84.77.145;
+b0szchviv4uf: 60 CNAME 0wqt0dgqosq6.pulsehighspeedcdn.com.;
+84a82q70l2qf: 60 CNAME 0wqt0dgqosq6.pulsehighspeedcdn.com.;
