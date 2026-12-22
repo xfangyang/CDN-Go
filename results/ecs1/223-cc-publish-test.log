@@ -1,0 +1,10 @@
+aceb9a93 M7: 修复前端样式与格式检查失败
+ 2 files changed, 82 insertions(+), 1 deletion(-)
+--- FAIL: TestM705PostgresSiteCC (2.88s)
+    cc_repo_integration_test.go:509: 
+        	Error Trace:	/tmp/cdn-wip.QpX8o6/src/backend/app/admin/service/internal/data/cc_repo_integration_test.go:509
+        	Error:      	Received unexpected error:
+FAIL
+FAIL	cdn-go/app/admin/service/internal/data	23.855s
+FAIL
+WIP_END
