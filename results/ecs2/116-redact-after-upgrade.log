@@ -1,0 +1,10 @@
+running agent 0.8.9 | newest bundle 34 | logger has the fix: False | edge runs 34
+mode B skew 300 config age s 1034
+home page before                                     -> 200
+unsigned request 1                                   -> 403
+unsigned request 2                                   -> 403
+unsigned request 3                                   -> 403
+unsigned request 4                                   -> 403
+valid signature while banned                         -> 403
+valid signature while banned again                   -> 403
+new auth-test log lines 6, new lines carrying a signature 2
