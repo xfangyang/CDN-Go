@@ -32,7 +32,10 @@ async function fetchAllPages<T>(
   let total = 0;
   for (let page = 1; page <= 20; page++) {
     const result = await list(
-      new PaginationQuery({ paging: { page, pageSize: 100 } }).toRawParams(),
+      new PaginationQuery({
+        orderBy: ['id'],
+        paging: { page, pageSize: 100 },
+      }).toRawParams(),
     );
     const batch = result.items ?? [];
     items.push(...batch);
