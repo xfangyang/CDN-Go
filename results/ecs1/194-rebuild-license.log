@@ -1,0 +1,6 @@
+b64e2400 M7: 授权中心登录页：验证码单独成行不再溢出卡片，客户登录页标出当前页签
+active
+/healthz 200
+/ 200
+/seller/login 200
+DEPLOYLIC_DONE
