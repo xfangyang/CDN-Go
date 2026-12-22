@@ -1,0 +1,10 @@
+== today bans: user, distinct ips, rows, still active, lifted
+2 | 73 | 77 | 0 | 0
+== today bans by reason
+CC | 77
+== failed tasks by type and error code: count, first, last
+ES_PROJECT | ES_PROJECTION_RETRY_DEADLINE | 1101 | 2026-12-17 07:57:56 | 2026-12-17 16:28:57
+NODE_UPGRADE | NODE_UPGRADE_FAILED | 3 | 2026-12-22 05:20:16 | 2026-12-22 06:23:05
+== failed in the last 24h / last 1h
+3 | 0
+END
