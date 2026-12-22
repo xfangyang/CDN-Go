@@ -45,24 +45,25 @@ export * from './line-group';
 // 日志审计
 export * from './login-audit-log';
 export * from './login-policy';
+export * from './logs';
 export * from './marketing';
 export * from './master-system';
+
 // 系统管理
 export * from './menu';
-
 // MFA 相关
 export * from './mfa';
 export * from './monitor';
 export * from './node';
 export * from './node-installation';
 export * from './node-lifecycle';
+
 export * from './node-monitor';
 
 export * from './node-upgrade';
 
 // 通知渠道
 export * from './notification-channel';
-
 // 通知投递台账（只读）
 export * from './notification-delivery';
 // 通知路由规则（事件 → 渠道 + 派发方式）
@@ -77,23 +78,23 @@ export * from './package-entitlements';
 export * from './package-plan';
 export * from './package-purchase';
 export * from './package-usage';
+
 // 权限管理
 export * from './permission';
-
 export * from './permission-audit-log';
 export * from './permission-group';
 export * from './policy-evaluation-log';
 export * from './position';
+
 export * from './redis-cache-monitor';
 
 export * from './role';
 
 export * from './scoped-setting';
-
 // 服务监控
 export * from './server-monitor';
-export * from './setting';
 
+export * from './setting';
 // 通用枚举与工具函数
 export * from './shared';
 export * from './site';

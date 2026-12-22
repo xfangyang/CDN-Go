@@ -24,6 +24,26 @@
   background-color: hsl(var(--accent) / 35%);
 }
 
+/* 固定列压在滚动内容上面，底色必须不透明，否则下面的文字会透出来。
+   Pinned cells sit over scrolling ones, so their tint is laid on an opaque base. */
+.ant-table-wrapper
+  .ant-table-thead
+  > tr
+  > th:is(.ant-table-cell-fix-left, .ant-table-cell-fix-right) {
+  background:
+    linear-gradient(hsl(var(--accent) / 60%), hsl(var(--accent) / 60%)),
+    hsl(var(--card));
+}
+
+.ant-table-wrapper
+  .ant-table-tbody
+  > tr:hover
+  > td:is(.ant-table-cell-fix-left, .ant-table-cell-fix-right) {
+  background:
+    linear-gradient(hsl(var(--accent) / 35%), hsl(var(--accent) / 35%)),
+    hsl(var(--card));
+}
+
 /* 链接按钮（表格操作列）：收紧左右间距，避免一行操作被撑得过宽 */
 .ant-table-wrapper .ant-btn-link {
   padding-inline: 4px;

@@ -20,4 +20,35 @@ describe('statistics pages (M8)', () => {
       );
     }
   });
+
+  // A tag whose component is not registered renders nothing and reports no error.
+  it('only use components each portal registers', () => {
+    const owner: Record<string, string> = {
+      'descriptions-item': 'Descriptions',
+      'range-picker': 'DatePicker',
+      'tab-pane': 'Tabs',
+    };
+    const pascal = (tag: string) =>
+      tag
+        .split('-')
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join('');
+    for (const app of ['admin', 'user']) {
+      const registered = readFileSync(
+        join(apps, app, 'src/registerGlobComp.ts'),
+        'utf8',
+      );
+      for (const name of readdirSync(admin)) {
+        const tags = readFileSync(join(admin, name), 'utf8').matchAll(
+          /<a-([a-z-]+)/g,
+        );
+        for (const [, tag = ''] of tags) {
+          const component = owner[tag] ?? pascal(tag);
+          expect(registered, `${app} ${name} <a-${tag}>`).toContain(
+            `.use(${component})`,
+          );
+        }
+      }
+    }
+  });
 });

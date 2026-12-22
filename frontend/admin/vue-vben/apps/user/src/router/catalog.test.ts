@@ -8,7 +8,7 @@ import { userMenus, userPageCatalog, userPageMeta } from './catalog';
 
 it('m2-07 R-AUTH-08 accepts only exact registered user portal pages and permission points', () => {
   const items = userPageCatalog.map((item) => ({ ...item }));
-  expect(userMenus(items, 'user')).toHaveLength(26);
+  expect(userMenus(items, 'user')).toHaveLength(29);
   expect(userMenus(items, 'admin')).toEqual([]);
   expect(
     userMenus(

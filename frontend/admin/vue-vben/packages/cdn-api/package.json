@@ -24,6 +24,10 @@
       "types": "./src/overview.ts",
       "default": "./src/overview.ts"
     },
+    "./logs": {
+      "types": "./src/logs.ts",
+      "default": "./src/logs.ts"
+    },
     "./statistics": {
       "types": "./src/statistics.ts",
       "default": "./src/statistics.ts"

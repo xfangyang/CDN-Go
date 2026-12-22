@@ -46,6 +46,36 @@ const pages: RouteRecordRaw[] = [
     },
   },
   {
+    path: 'statistics/access-logs',
+    name: 'CdnStatisticsAccessLogs',
+    component: () => import('#/views/app/cdn/statistics/access-logs.vue'),
+    meta: {
+      title: $t('statistics.accessLogs'),
+      icon: 'lucide:file-text',
+      authority: ['cdn:access-log:view'],
+    },
+  },
+  {
+    path: 'statistics/waf-logs',
+    name: 'CdnStatisticsWafLogs',
+    component: () => import('#/views/app/cdn/statistics/waf-logs.vue'),
+    meta: {
+      title: $t('statistics.wafLogs'),
+      icon: 'lucide:shield-alert',
+      authority: ['cdn:access-log:view'],
+    },
+  },
+  {
+    path: 'statistics/port-logs',
+    name: 'CdnStatisticsPortLogs',
+    component: () => import('#/views/app/cdn/statistics/port-logs.vue'),
+    meta: {
+      title: $t('statistics.portLogs'),
+      icon: 'lucide:scroll-text',
+      authority: ['cdn:access-log:view'],
+    },
+  },
+  {
     path: 'packages',
     name: 'CdnPackageCatalog',
     component: () => import('#/views/app/cdn/package/index.vue'),
@@ -537,6 +567,10 @@ const groups: MenuGroup[] = [
       'statistics/ranking',
       'statistics/ports',
       'statistics/port-ranking',
+      'statistics/access-logs',
+      'statistics/waf-logs',
+      'statistics/port-logs',
+      'bans',
     ],
   },
   {
@@ -582,7 +616,7 @@ const groups: MenuGroup[] = [
     order: 2013,
     icon: 'lucide:shield-check',
     title: $t('cdn.menu.security'),
-    paths: ['cc', 'waf', 'acl', 'bans', 'config/firewall', 'config/waf'],
+    paths: ['cc', 'waf', 'acl', 'config/firewall', 'config/waf'],
   },
   {
     name: 'CdnGroupDns',

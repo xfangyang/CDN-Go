@@ -38,6 +38,27 @@ export const userPageCatalog = [
     title: 'statistics.portRanking',
   },
   {
+    key: 'statistics-access-logs',
+    group: 'statistics',
+    path: '/statistics/access-logs',
+    permission: 'cdn:my-access-log:view',
+    title: 'statistics.accessLogs',
+  },
+  {
+    key: 'statistics-waf-logs',
+    group: 'statistics',
+    path: '/statistics/waf-logs',
+    permission: 'cdn:my-access-log:view',
+    title: 'statistics.wafLogs',
+  },
+  {
+    key: 'statistics-port-logs',
+    group: 'statistics',
+    path: '/statistics/port-logs',
+    permission: 'cdn:my-access-log:view',
+    title: 'statistics.portLogs',
+  },
+  {
     key: 'announcements',
     group: 'notice',
     path: '/announcements',
@@ -137,7 +158,7 @@ export const userPageCatalog = [
   },
   {
     key: 'my-bans',
-    group: 'protect',
+    group: 'statistics',
     path: '/bans',
     permission: 'cdn:my-ban:view',
     title: 'ban.title',

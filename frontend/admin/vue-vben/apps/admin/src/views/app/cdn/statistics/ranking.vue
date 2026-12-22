@@ -2,6 +2,7 @@
 import type { RankingFilter, RankingRange, SiteDimension } from '#/api';
 
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -9,6 +10,8 @@ import {
   amountText,
   byteAmount,
   countText,
+  logPaths,
+  rankingLogQuery,
   rankingRanges,
   regionCode,
   regionName,
@@ -58,7 +61,10 @@ const columns = computed(() => [
   { key: 'requests', title: $t('statistics.column.requests'), width: 130 },
   { key: 'bytes', title: $t('statistics.column.bytesOut'), width: 140 },
   { key: 'origin', title: $t('statistics.column.originBytes'), width: 140 },
+  { key: 'logs', title: $t('statistics.log.column.action'), width: 100 },
 ]);
+
+const router = useRouter();
 
 const rows = computed(() =>
   (ranking.data.value?.items ?? []).map((item, index) => {
@@ -70,6 +76,10 @@ const rows = computed(() =>
     return {
       bytes: amountText(byteAmount(item.bytes)),
       id: index,
+      logs: rankingLogQuery('ACCESS', dimension.value, item, {
+        from: ranking.data.value?.from,
+        to: ranking.data.value?.to,
+      }),
       name,
       origin: amountText(byteAmount(item.originBytes)),
       owner: Number(item.userId ?? 0) ? `#${item.userId}` : '-',
@@ -142,6 +152,19 @@ const rows = computed(() =>
           <span v-if="column.key === 'name'" class="break-all">
             {{ record.name }}
           </span>
+          <template v-else-if="column.key === 'logs'">
+            <a-button
+              v-if="record.logs"
+              class="!px-0"
+              type="link"
+              @click="
+                router.push({ path: logPaths.ACCESS, query: record.logs })
+              "
+            >
+              {{ $t('statistics.log.viewLogs') }}
+            </a-button>
+            <span v-else>-</span>
+          </template>
           <template v-else>{{ record[column.key as 'rank'] }}</template>
         </template>
       </a-table>

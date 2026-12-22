@@ -2,6 +2,7 @@
 import type { PortDimension, RankingFilter, RankingRange } from '#/api';
 
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -9,7 +10,9 @@ import {
   amountText,
   byteAmount,
   countText,
+  logPaths,
   portDimensions,
+  rankingLogQuery,
   rankingRanges,
   regionCode,
   regionName,
@@ -65,7 +68,13 @@ const columns = computed(() => [
   },
   { key: 'bytesOut', title: $t('statistics.column.bytesOut'), width: 140 },
   { key: 'bytesIn', title: $t('statistics.column.bytesIn'), width: 140 },
+  // 会话日志只能按端口或客户端地址查。
+  ...(dimension.value === 'PORT' || dimension.value === 'IP'
+    ? [{ key: 'logs', title: $t('statistics.log.column.action'), width: 100 }]
+    : []),
 ]);
+
+const router = useRouter();
 
 const rows = computed(() =>
   (ranking.data.value?.items ?? []).map((item, index) => {
@@ -79,6 +88,10 @@ const rows = computed(() =>
       bytesOut: amountText(byteAmount(item.bytesOut)),
       connections: countText(Number(item.connections ?? 0)),
       id: index,
+      logs: rankingLogQuery('STREAM', dimension.value, item, {
+        from: ranking.data.value?.from,
+        to: ranking.data.value?.to,
+      }),
       name,
       owner: Number(item.userId ?? 0) ? `#${item.userId}` : '-',
       rank: index + 1,
@@ -158,6 +171,19 @@ const rows = computed(() =>
           <span v-if="column.key === 'name'" class="break-all">
             {{ record.name }}
           </span>
+          <template v-else-if="column.key === 'logs'">
+            <a-button
+              v-if="record.logs"
+              class="!px-0"
+              type="link"
+              @click="
+                router.push({ path: logPaths.STREAM, query: record.logs })
+              "
+            >
+              {{ $t('statistics.log.viewLogs') }}
+            </a-button>
+            <span v-else>-</span>
+          </template>
           <template v-else>{{ record[column.key as 'rank'] }}</template>
         </template>
       </a-table>

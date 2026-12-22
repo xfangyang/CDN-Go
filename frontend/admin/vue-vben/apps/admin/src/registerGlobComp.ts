@@ -8,6 +8,7 @@ import {
   DatePicker,
   Descriptions,
   Divider,
+  Drawer,
   Dropdown,
   Empty,
   Form,
@@ -61,6 +62,7 @@ export function registerGlobComp(app: App) {
     .use(Switch)
     .use(Popconfirm)
     .use(Dropdown)
+    .use(Drawer)
     .use(Empty)
     .use(Spin)
     .use(Tag)

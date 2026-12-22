@@ -9,6 +9,7 @@ import {
   ConfigProvider,
   DatePicker,
   Descriptions,
+  Drawer,
   Empty,
   Input,
   InputNumber,
@@ -26,6 +27,7 @@ import {
   Table,
   Tabs,
   Tag,
+  Tooltip,
   Typography,
 } from 'ant-design-vue';
 
@@ -56,5 +58,7 @@ export function registerGlobComp(app: App) {
     .use(Space)
     .use(Spin)
     .use(Tag)
-    .use(Typography);
+    .use(Typography)
+    .use(Drawer)
+    .use(Tooltip);
 }

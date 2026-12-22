@@ -9,6 +9,7 @@ export * from './composables/cc';
 export * from './composables/dns-apis';
 export * from './composables/finance';
 export * from './composables/license';
+export * from './composables/logs';
 export * from './composables/overview';
 export * from './composables/package-usage';
 export * from './composables/packages';
