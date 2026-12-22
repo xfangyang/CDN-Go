@@ -1,0 +1,4 @@
+2
+ExecStart=/opt/cdn-go/agent/bin/cdn-agent --edge-start --config /opt/cdn-go/agent/conf/agent.yaml
+Failed to reload cdn-edge.service: Job type reload is not applicable for unit cdn-edge.service.
+404
