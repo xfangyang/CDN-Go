@@ -93,7 +93,7 @@ const gridOptions: VxeGridProps<CdnNode> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 530,
+      width: 500,
       // Pending nodes have more actions; wrap them instead of clipping links.
       showOverflow: false,
       slots: { default: 'action' },
@@ -253,7 +253,7 @@ function editIPs(row: CdnNode) {
         </a-tag>
       </template>
       <template #action="{ row }">
-        <a-space class="w-full" :size="0" wrap>
+        <a-space class="node-actions w-full" :size="0" wrap>
           <a-button
             type="link"
             data-testid="node-upgrade-progress"
@@ -350,16 +350,19 @@ function editIPs(row: CdnNode) {
             :aria-label="$t('cdn.edit')"
             data-testid="node-edit"
             @click="edit(row)"
-          />
+          >
+            {{ $t('cdn.edit') }}
+          </a-button>
           <a-button
             v-access:code="['cdn:node:manage']"
             :disabled="row.status === 'NODE_STATUS_DELETING'"
             type="link"
-            :icon="h(LucideFilePenLine)"
             :aria-label="$t('nodes.additionalIPs')"
             data-testid="node-ips"
             @click="editIPs(row)"
-          />
+          >
+            {{ $t('nodes.additionalIPs') }}
+          </a-button>
         </a-space>
       </template>
     </Grid>
@@ -374,3 +377,10 @@ function editIPs(row: CdnNode) {
     <UpgradeStatus />
   </Page>
 </template>
+
+<style scoped>
+/* 操作列的链接按钮收紧左右间距，避免 9 个按钮把列撑得很宽 / tighter link buttons in the action column */
+.node-actions :deep(.ant-btn-link) {
+  padding-inline: 6px;
+}
+</style>
