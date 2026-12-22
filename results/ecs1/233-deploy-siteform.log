@@ -1,0 +1,8 @@
+18748508 M7: 网站清除 CC 规则组、ACL、证书或分组后能正常保存（R-SITE-04、R-SITE-08）
+327fc056 M7: 升级恢复进程被系统停用后能重新启动，不再让升级停在半途（R-NODE-07）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
