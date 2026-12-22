@@ -1,0 +1,7 @@
+== cdn_waf_rule total / with such a condition
+18 | 0
+== cdn_cc_matcher total / with such a condition
+2 | 0
+== cdn_acl_rule total / with such a condition
+0 | 0
+== geo wording inside waf rules (any field)
