@@ -195,7 +195,10 @@ func LineDNSDesired(groupID uint64, label string, members []LineMember, targets 
 		for line, rows := range selected {
 			for _, m := range rows {
 				r := dnsprovider.Record{ZoneID: target.Zone.ID, Name: label + "." + target.Zone.Name, Type: "A", Values: []string{m.IP}, TTL: target.TTL, Line: line, Enabled: true}
-				if target.Capabilities.Weights {
+				// 阿里云只有同一线路有多条记录时才能开权重（U-110）；单条记录不带权重，它本来就拿全部流量。
+				// Aliyun refuses a weight switch for a lone record, which then never publishes.
+				lone := target.Capabilities.WeightRequiresGroupEnabled && len(rows) == 1
+				if target.Capabilities.Weights && !lone {
 					weight := int64(m.Weight)
 					r.Weight = &weight
 				}

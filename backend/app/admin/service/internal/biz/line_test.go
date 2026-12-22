@@ -154,3 +154,31 @@ func TestM403FrozenMemberChangesU061(t *testing.T) {
 	}
 	require.NoError(t, ValidateFrozenLineChanges(before, nil, map[uint64]bool{}), "consumed snapshot does not freeze an enabled node forever")
 }
+
+// R-LINE-05 / U-110: a lone record on a line carries no weight where the provider
+// only enables weights for groups; two or more records keep their weights.
+func TestM403LoneRecordOmitsGroupWeightU110(t *testing.T) {
+	a, b, alone := lineMember(1, "DEFAULT", "PRIMARY"), lineMember(2, "DEFAULT", "PRIMARY"), lineMember(3, "CN_TELECOM", "PRIMARY")
+	a.Weight, b.Weight, alone.Weight = 30, 70, 50
+	target := LineTarget{RootDomainID: 1, Zone: dnsprovider.Zone{Provider: "aliyun", ID: "zone", Name: "one.example.test"}, TTL: 600,
+		Capabilities: dnsprovider.Capabilities{Weights: true, WeightRequiresGroupEnabled: true},
+		Lines:        []dnsprovider.Line{{Code: "DEFAULT"}, {Code: "CN_TELECOM"}}}
+	weights := func(members ...LineMember) map[string]*int64 {
+		desired, err := LineDNSDesired(1, "label", members, []LineTarget{target})
+		require.NoError(t, err)
+		out := map[string]*int64{}
+		for _, d := range desired {
+			out[d.Record.Values[0]] = d.Record.Weight
+		}
+		return out
+	}
+	got := weights(a, b, alone)
+	require.Equal(t, int64(30), *got[a.IP])
+	require.Equal(t, int64(70), *got[b.IP])
+	require.Nil(t, got[alone.IP])
+	require.Nil(t, weights(a)[a.IP])
+
+	// Other providers accept a weight on a lone record and keep receiving it.
+	target.Capabilities.WeightRequiresGroupEnabled = false
+	require.Equal(t, int64(30), *weights(a)[a.IP])
+}
