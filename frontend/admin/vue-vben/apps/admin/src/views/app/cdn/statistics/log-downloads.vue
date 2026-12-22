@@ -29,7 +29,7 @@ const fetching = ref<string>();
 const columns = computed(() => [
   { key: 'created', title: $t('statistics.log.column.created'), width: 170 },
   { key: 'kind', title: $t('statistics.log.column.kind'), width: 110 },
-  { key: 'window', title: $t('statistics.log.column.window') },
+  { key: 'window', title: $t('statistics.log.column.window'), width: 260 },
   ...(logsByUser
     ? [{ key: 'owner', title: $t('statistics.column.owner'), width: 100 }]
     : []),
@@ -37,7 +37,14 @@ const columns = computed(() => [
   { key: 'size', title: $t('statistics.log.column.size'), width: 110 },
   { key: 'status', title: $t('statistics.log.column.status'), width: 100 },
   { key: 'expires', title: $t('statistics.log.column.expires'), width: 170 },
-  { key: 'action', title: $t('statistics.log.column.action'), width: 90 },
+  // 固定在右侧，窄窗口下也看得到“下载”。
+  // Pinned so the download button stays on screen in a narrow window.
+  {
+    fixed: 'right' as const,
+    key: 'action',
+    title: $t('statistics.log.column.action'),
+    width: 90,
+  },
 ]);
 
 const rows = computed(() =>
@@ -109,7 +116,7 @@ async function download(id: string) {
         total: Number(list.data.value?.total ?? 0),
         onChange: (current: number) => (page = { ...page, page: current }),
       }"
-      :scroll="{ x: 1100 }"
+      :scroll="{ x: 1230 }"
       row-key="id"
       size="middle"
     >
