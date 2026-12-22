@@ -1,0 +1,11 @@
+http3 module: 1
+global ipv6 addresses: 0
+udp listeners on 443: 0   tcp 443: 1   tcp6: 1
+quic/listen lines in live config:
+      1 listen 0.0.0.0:443 ssl;
+      1 listen 0.0.0.0:443 ssl default_server;
+      2 listen 0.0.0.0:80;
+      1 listen 0.0.0.0:80 default_server;
+      1 listen unix:/opt/cdn-go/edge/run/mh.sock;
+      1 listen unix:/opt/cdn-go/edge/run/ms.sock;
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
