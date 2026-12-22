@@ -1,0 +1,4 @@
+t2 / -> 200
+t2 /waf-sub-test -> 403
+t2 /waf-sub-test/x -> 403
+awm /waf-sub-test -> 404 (no WAF on this site)
