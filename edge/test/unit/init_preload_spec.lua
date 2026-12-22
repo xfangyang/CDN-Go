@@ -30,4 +30,10 @@ describe("cdn.init preload", function()
         end
         assert.is_true(count > 0)
     end)
+
+    -- M7-04 / R-CC-02: on a real node the guard silently did nothing because a worker could not load ngx.ssl.
+    it("preloads ngx.ssl for the TLS handshake guard", function()
+        local init = read("lua/cdn/init.lua")
+        assert.is_truthy(init:find("pcall(require, 'ngx.ssl')", 1, true))
+    end)
 end)

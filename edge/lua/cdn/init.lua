@@ -11,6 +11,9 @@ function M.load(path, version, digest, page, runtime_home)
     require('cdn.metering_rpc')
     require('cdn.firewall_rpc')
     require('cdn.tls_guard')
+    -- M7-04 (real node): cdn.tls_guard reads the client address with ngx.ssl in the ClientHello phase, and a
+    -- worker cannot read the root-only runtime, so the module is loaded here while the master still can.
+    if ngx.config.subsystem == 'http' then pcall(require, 'ngx.ssl') end
     require('cdn.cache')
     require('cdn.l2_select')
     require('cdn.l2')
