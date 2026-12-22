@@ -1,7 +1,9 @@
 import { initPreferences } from '@vben/preferences';
-import { unmountGlobalLoading } from '@vben/utils';
+import { reloadOnStaleAssets, unmountGlobalLoading } from '@vben/utils';
 
 import { overridesPreferences } from './preferences';
+
+reloadOnStaleAssets();
 
 async function initApplication() {
   const environment = import.meta.env.PROD ? 'prod' : 'dev';
