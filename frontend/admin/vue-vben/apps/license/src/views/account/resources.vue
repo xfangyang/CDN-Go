@@ -72,7 +72,6 @@ const fields =
       ];
 const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
-    maxHeight: 640,
     pagerConfig: { pageSize: 10 },
     columns: [
       ...fields.map((field) => ({

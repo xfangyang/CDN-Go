@@ -224,7 +224,6 @@ const [Grid, grid] = useVbenVxeGrid({
     ],
   },
   gridOptions: {
-    maxHeight: 640,
     pagerConfig: { pageSize: 10 },
     columns: gridColumns(mode.value),
     proxyConfig: {

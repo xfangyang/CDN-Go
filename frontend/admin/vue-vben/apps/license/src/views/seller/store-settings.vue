@@ -84,7 +84,6 @@ const [TestForm, testForm] = useVbenForm({
 });
 const [Grid, grid] = useVbenVxeGrid({
   gridOptions: {
-    maxHeight: 400,
     pagerConfig: { pageSize: 10 },
     columns: [
       'id',
