@@ -1,0 +1,12 @@
+newest bundle 34 | logger has the fix: False | edge runs 34
+mode B skew 300 config age s 27
+1 valid signature                                    -> 404
+2 unsigned (failure 1)                               -> 403
+3 wrong key (failure 2)                              -> 403
+4 valid right after                                  -> 404
+5 expired timestamp (failure 3)                      -> 403
+6 valid after 3 failures (not banned)                -> 404
+7 home page                                          -> 200
+8 unsigned (failure 4, bans)                         -> 403
+9 valid signature while banned                       -> 403
+new auth-test log lines 8, new lines carrying a signature 1
