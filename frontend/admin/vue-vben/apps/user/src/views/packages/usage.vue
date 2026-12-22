@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -18,6 +18,15 @@ const choices = computed(() =>
   (own.data.value?.items ?? []).flatMap((item) =>
     item.id ? [{ label: `${item.name} (#${item.id})`, value: item.id }] : [],
   ),
+);
+
+// 有套餐时默认选中第一个，打开页面即可看到用量，不必先手动选择。
+watch(
+  choices,
+  (list) => {
+    if (!id.value && list.length > 0) id.value = list[0]?.value;
+  },
+  { immediate: true },
 );
 
 function goTo(value: number) {

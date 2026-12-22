@@ -2,10 +2,9 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { CdnNode, CdnNodeAction } from '#/api';
 
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
-import { LucideFilePenLine } from '@vben/icons';
 
 import { notification } from 'ant-design-vue';
 
@@ -346,7 +345,6 @@ function editIPs(row: CdnNode) {
             v-access:code="['cdn:node:manage']"
             :disabled="row.status === 'NODE_STATUS_DELETING'"
             type="link"
-            :icon="h(LucideFilePenLine)"
             :aria-label="$t('cdn.edit')"
             data-testid="node-edit"
             @click="edit(row)"

@@ -1,0 +1,46 @@
+/* 用户端统一样式：让按钮、表格、卡片在深浅两种主题下都有清晰的层次。
+   Portal-wide polish: visible button borders, calmer table headers, consistent cards. */
+
+/* 默认按钮：边框清晰可见，悬停时高亮，不再与卡片底色融成一片 */
+.ant-btn-default:not(.ant-btn-dangerous, :disabled) {
+  border-color: hsl(var(--border));
+  background-color: hsl(var(--accent) / 0.5);
+}
+.ant-btn-default:not(.ant-btn-dangerous, :disabled):hover {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary));
+  background-color: hsl(var(--primary) / 0.08);
+}
+
+/* 表格表头：用柔和的强调色代替纯黑，行内文字不换行拥挤 */
+.ant-table-wrapper .ant-table-thead > tr > th {
+  background-color: hsl(var(--accent) / 0.6);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background-color: hsl(var(--accent) / 0.35);
+}
+
+/* 链接按钮（表格操作列）：收紧左右间距，避免一行操作被撑得过宽 */
+.ant-table-wrapper .ant-btn-link {
+  padding-inline: 4px;
+}
+
+/* 卡片：与页面背景区分，边框统一 */
+.ant-card {
+  border-color: hsl(var(--border));
+}
+
+/* 工具栏里的按钮组：保持间距一致，窄屏自动换行 */
+.ant-space-compact-block,
+.ant-card > .ant-card-body > .ant-space {
+  row-gap: 8px;
+}
+
+/* 页面标题条：收紧上下留白 */
+.vben-page-header,
+.relative.flex.min-h-full.flex-col > div:first-child.border-b {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}

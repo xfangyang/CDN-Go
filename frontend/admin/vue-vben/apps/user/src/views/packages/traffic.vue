@@ -3,7 +3,7 @@ import type { CheckoutTarget } from './display';
 
 import type { TrafficPackOffer } from '#/api';
 
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
@@ -54,6 +54,15 @@ const ownedColumns = [
   { dataIndex: 'purchasedAt', title: $t('packages.purchasedAt') },
   { dataIndex: 'expiresAt', title: $t('packages.expiresAt') },
 ];
+
+// 有套餐时默认选中第一个，打开页面即可看到流量包，不必先手动选择。
+watch(
+  packageChoices,
+  (list) => {
+    if (!selectedId.value && list.length > 0) selectPackage(list[0]?.value);
+  },
+  { immediate: true },
+);
 
 function goTo(next: number) {
   selectPackage();

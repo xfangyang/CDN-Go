@@ -3,6 +3,7 @@ import { createApp } from 'vue';
 import { initStores } from '@vben/stores';
 import '@vben/styles';
 import '@vben/styles/antd';
+import '#/styles/portal.css';
 
 import { VueQueryPlugin } from '@tanstack/vue-query';
 
