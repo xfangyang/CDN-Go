@@ -273,7 +273,8 @@ test('M4-02 real identity, encrypted account CRUD, exact zone, worker readback a
     .locator('.ant-select-dropdown:visible')
     .getByText(`${accountName} (cloudflare)`, { exact: true })
     .click();
-  await save(page, rootsPath, 'POST', 503);
+  // C-05：账号下找不到域名属于服务商拒绝（422），不再归为不可用。
+  await save(page, rootsPath, 'POST', 422);
   await expect(page.getByTestId('dns-drawer-error')).toBeVisible();
   await page.getByTestId('dns-domain').fill('EXAMPLE.TEST.');
   const root: DNSRoot = await body(save(page, rootsPath));
