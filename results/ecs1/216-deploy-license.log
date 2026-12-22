@@ -1,0 +1,6 @@
+f7adb996 M7: 记录解析、授权后台、登录保持与 WAF 订阅的验收结果
+active
+/healthz 200
+/ 200
+/seller/login 200
+DEPLOYLIC_DONE
