@@ -56,6 +56,10 @@ func UserNavigation(a PortalAccess) (*pb.UserPortalNavigation, error) {
 	}
 	catalog := []*pb.PortalMenuItem{
 		{Key: "overview", Path: "/", Permission: "cdn:portal:view"},
+		{Key: "statistics-realtime", Path: "/statistics/realtime", Permission: "cdn:my-statistics:view"},
+		{Key: "statistics-ranking", Path: "/statistics/ranking", Permission: "cdn:my-statistics:view"},
+		{Key: "statistics-ports", Path: "/statistics/ports", Permission: "cdn:my-statistics:view"},
+		{Key: "statistics-port-ranking", Path: "/statistics/port-ranking", Permission: "cdn:my-statistics:view"},
 		{Key: "announcements", Path: "/announcements", Permission: "cdn:my-announcement:view"},
 		{Key: "messages", Path: "/messages", Permission: "cdn:my-message:view"},
 		{Key: "my-packages", Path: "/packages/mine", Permission: "cdn:my-user-package:view"},

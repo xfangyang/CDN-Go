@@ -1,5 +1,6 @@
 {
   "menu": {
+    "statistics": "统计分析",
     "customers": "客户管理",
     "packages": "套餐与计费",
     "sites": "网站与证书",

@@ -24,6 +24,10 @@
       "types": "./src/overview.ts",
       "default": "./src/overview.ts"
     },
+    "./statistics": {
+      "types": "./src/statistics.ts",
+      "default": "./src/statistics.ts"
+    },
     "./user": {
       "types": "./src/generated/user/cdn/user/service/v1/index.ts",
       "default": "./src/generated/user/cdn/user/service/v1/index.ts"

@@ -98,6 +98,7 @@ export * from './setting';
 export * from './shared';
 export * from './site';
 export * from './site-access';
+export * from './statistics';
 export * from './stream';
 export * from './system-task';
 

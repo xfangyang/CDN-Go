@@ -17,6 +17,7 @@
   "notFound": "Page not found",
   "groups": {
     "home": "Overview",
+    "statistics": "Statistics",
     "site": "Sites & Certificates",
     "protect": "Security",
     "package": "Packages & Traffic",

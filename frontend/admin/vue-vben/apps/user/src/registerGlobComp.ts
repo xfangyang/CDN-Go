@@ -10,9 +10,12 @@ import {
   DatePicker,
   Descriptions,
   Empty,
+  Input,
+  InputNumber,
   Layout,
   Popconfirm,
   Progress,
+  Radio,
   Result,
   Row,
   Segmented,
@@ -21,6 +24,7 @@ import {
   Spin,
   Statistic,
   Table,
+  Tabs,
   Tag,
   Typography,
 } from 'ant-design-vue';
@@ -44,6 +48,10 @@ export function registerGlobComp(app: App) {
     .use(ConfigProvider)
     .use(Descriptions)
     .use(Empty)
+    .use(Input)
+    .use(InputNumber)
+    .use(Radio)
+    .use(Tabs)
     .use(Layout)
     .use(Space)
     .use(Spin)

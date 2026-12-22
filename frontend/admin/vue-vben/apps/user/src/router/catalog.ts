@@ -10,6 +10,34 @@ export const userPageCatalog = [
     title: 'overview.title',
   },
   {
+    key: 'statistics-realtime',
+    group: 'statistics',
+    path: '/statistics/realtime',
+    permission: 'cdn:my-statistics:view',
+    title: 'statistics.realtime',
+  },
+  {
+    key: 'statistics-ranking',
+    group: 'statistics',
+    path: '/statistics/ranking',
+    permission: 'cdn:my-statistics:view',
+    title: 'statistics.ranking',
+  },
+  {
+    key: 'statistics-ports',
+    group: 'statistics',
+    path: '/statistics/ports',
+    permission: 'cdn:my-statistics:view',
+    title: 'statistics.ports',
+  },
+  {
+    key: 'statistics-port-ranking',
+    group: 'statistics',
+    path: '/statistics/port-ranking',
+    permission: 'cdn:my-statistics:view',
+    title: 'statistics.portRanking',
+  },
+  {
     key: 'announcements',
     group: 'notice',
     path: '/announcements',
@@ -160,6 +188,7 @@ export const userPageCatalog = [
 // 左侧导航的分组顺序：先常用业务，再账户相关。
 export const userMenuGroups = [
   'home',
+  'statistics',
   'site',
   'protect',
   'package',

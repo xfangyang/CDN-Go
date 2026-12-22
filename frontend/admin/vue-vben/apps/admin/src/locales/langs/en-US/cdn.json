@@ -1,5 +1,6 @@
 {
   "menu": {
+    "statistics": "Statistics",
     "customers": "Customers",
     "packages": "Packages & Billing",
     "sites": "Sites & Certificates",

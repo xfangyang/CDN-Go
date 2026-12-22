@@ -1,10 +1,14 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { expect, it } from 'vitest';
 
 import { userMenus, userPageCatalog, userPageMeta } from './catalog';
 
 it('m2-07 R-AUTH-08 accepts only exact registered user portal pages and permission points', () => {
   const items = userPageCatalog.map((item) => ({ ...item }));
-  expect(userMenus(items, 'user')).toHaveLength(22);
+  expect(userMenus(items, 'user')).toHaveLength(26);
   expect(userMenus(items, 'admin')).toEqual([]);
   expect(
     userMenus(
@@ -117,4 +121,18 @@ it('groups every user page into a known menu group', async () => {
     expect(userMenuGroups as readonly string[]).toContain(page.group);
   for (const group of userMenuGroups)
     expect(userPageCatalog.some((page) => page.group === group)).toBe(true);
+});
+
+// A catalog entry without a registered route shows up in the menu and opens "page not found".
+it('registers every route module in the router', () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const router = readFileSync(join(here, 'index.ts'), 'utf8');
+  for (const file of readdirSync(join(here, 'routes/modules'))) {
+    const name = file.replace(/\.ts$/, '');
+    const imported = new RegExp(
+      `import (\\w+) from '\\./routes/modules/${name}';`,
+    ).exec(router);
+    expect(imported, file).not.toBeNull();
+    expect(router, file).toContain(`...${imported?.[1]},`);
+  }
 });

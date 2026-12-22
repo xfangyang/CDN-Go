@@ -17,6 +17,7 @@
   "notFound": "页面不存在",
   "groups": {
     "home": "概览",
+    "statistics": "统计分析",
     "site": "网站与证书",
     "protect": "安全防护",
     "package": "套餐与流量",

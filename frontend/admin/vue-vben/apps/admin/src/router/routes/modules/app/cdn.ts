@@ -6,6 +6,46 @@ import { $t } from '#/locales';
 // 所有业务页面的 URL 仍保持 /cdn/...；只在左侧菜单里按业务分组，避免全部堆在一个目录下。
 const pages: RouteRecordRaw[] = [
   {
+    path: 'statistics/realtime',
+    name: 'CdnStatisticsRealtime',
+    component: () => import('#/views/app/cdn/statistics/realtime.vue'),
+    meta: {
+      title: $t('statistics.realtime'),
+      icon: 'lucide:activity',
+      authority: ['cdn:statistics:view'],
+    },
+  },
+  {
+    path: 'statistics/ranking',
+    name: 'CdnStatisticsRanking',
+    component: () => import('#/views/app/cdn/statistics/ranking.vue'),
+    meta: {
+      title: $t('statistics.ranking'),
+      icon: 'lucide:chart-bar',
+      authority: ['cdn:statistics:view'],
+    },
+  },
+  {
+    path: 'statistics/ports',
+    name: 'CdnStatisticsPorts',
+    component: () => import('#/views/app/cdn/statistics/ports.vue'),
+    meta: {
+      title: $t('statistics.ports'),
+      icon: 'lucide:chart-line',
+      authority: ['cdn:statistics:view'],
+    },
+  },
+  {
+    path: 'statistics/port-ranking',
+    name: 'CdnStatisticsPortRanking',
+    component: () => import('#/views/app/cdn/statistics/port-ranking.vue'),
+    meta: {
+      title: $t('statistics.portRanking'),
+      icon: 'lucide:list-ordered',
+      authority: ['cdn:statistics:view'],
+    },
+  },
+  {
     path: 'packages',
     name: 'CdnPackageCatalog',
     component: () => import('#/views/app/cdn/package/index.vue'),
@@ -487,6 +527,18 @@ interface MenuGroup {
   title: string;
 }
 const groups: MenuGroup[] = [
+  {
+    name: 'CdnGroupStatistics',
+    order: 2009,
+    icon: 'lucide:chart-pie',
+    title: $t('cdn.menu.statistics'),
+    paths: [
+      'statistics/realtime',
+      'statistics/ranking',
+      'statistics/ports',
+      'statistics/port-ranking',
+    ],
+  },
   {
     name: 'CdnGroupCustomers',
     order: 2010,
