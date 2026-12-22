@@ -1,0 +1,36 @@
+0.8.13
+active
+active
+== geo
+total 10872
+drwx------  2 root root     4096 Dec 22 22:49 .
+drwx------ 10 root root     4096 Dec 22 22:49 ..
+-rw-------  1 root root 11123930 Dec 22 22:49 ip2region_v4.xdb
+== config files that use the new features (newest first)
+Dec 22 22:49 /opt/cdn-go/agent/bundles/38/runtime/conf/sites/1.conf
+Dec 22 22:49 /opt/cdn-go/agent/bundles/38/runtime/conf/http-logging.conf
+Dec 22 22:49 /opt/cdn-go/agent/bundles/38/runtime/conf/default-https.conf
+Dec 22 22:49 /opt/cdn-go/agent/bundles/38/runtime/conf/nginx.conf
+== newest conf files
+/opt/cdn-go/agent/bundles/38/runtime/conf/hooks/http-access.conf
+/opt/cdn-go/agent/bundles/38/runtime/conf/hooks/stream-preread.conf
+/opt/cdn-go/agent/bundles/38/runtime/conf/sites/1.conf
+/opt/cdn-go/agent/bundles/38/runtime/conf/sites/2.conf
+/opt/cdn-go/agent/bundles/38/runtime/conf/default-https.conf
+/opt/cdn-go/agent/bundles/38/runtime/conf/nginx.conf
+/opt/cdn-go/agent/bundles/38/runtime/conf/http-logging.conf
+/opt/cdn-go/agent/bundles/38/runtime/conf/stream-logging.conf
+/opt/cdn-go/agent/bundles/38/runtime/conf/default-http.conf
+== log files
+total 8
+drwx------  2 root root 4096 Dec 16 15:15 .
+drwx------ 12 root root 4096 Dec 22 22:49 ..
+-rw-------  1 root root    0 Dec 16 15:15 error.log
+== recent errors
+Dec 22 22:47:48 iZt4nii02z9tkgqhtnibckZ cdn-agent[361211]: 2026/12/22 22:47:48 Agent operation failed: Post "https://172.31.192.1:18443/agent/v1/heartbeat": dial tcp 172.31.192.1:18443: connect: conne
+Dec 22 22:47:58 iZt4nii02z9tkgqhtnibckZ cdn-agent[361211]: 2026/12/22 22:47:58 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=37": dial tcp 172.31.192.1:1
+Dec 22 22:47:59 iZt4nii02z9tkgqhtnibckZ cdn-agent[361211]: 2026/12/22 22:47:59 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=37": dial tcp 172.31.192.1:1
+Dec 22 22:48:00 iZt4nii02z9tkgqhtnibckZ cdn-agent[361211]: 2026/12/22 22:48:00 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=37": dial tcp 172.31.192.1:1
+Dec 22 22:48:01 iZt4nii02z9tkgqhtnibckZ cdn-agent[361211]: 2026/12/22 22:48:01 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=37": dial tcp 172.31.192.1:1
+Dec 22 22:48:02 iZt4nii02z9tkgqhtnibckZ cdn-agent[361211]: 2026/12/22 22:48:02 Agent operation failed: Get "https://172.31.192.1:18443/agent/v1/tasks?wait=25&known_version=37": dial tcp 172.31.192.1:1
+END
