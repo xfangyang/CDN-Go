@@ -550,11 +550,12 @@ export function formToSite(values: SiteFormValues, previous?: Site): Site {
   if (domains.length === 0) throw new SiteFormError('domains');
   const redirect = values.redirectPort.trim();
   return {
-    aclId: values.aclId.trim() || (previous?.aclId ? '0' : undefined),
+    // Cleared selects hold undefined, not an empty string.
+    aclId: (values.aclId ?? '').trim() || (previous?.aclId ? '0' : undefined),
     advanced: formToAdvanced(values),
     cacheRules: parseCacheRules(values.cacheRules, previous?.cacheRules ?? []),
     cc: ccOf(values),
-    certificateId: values.certificateId.trim() || '0',
+    certificateId: (values.certificateId ?? '').trim() || '0',
     cname: undefined,
     createdAt: undefined,
     disableReasons: undefined,
@@ -789,7 +790,7 @@ export function formToSiteBatch(
     origins: sections.includes('origin') ? values.origins : '192.0.2.1',
   });
   return {
-    data: { ...site, groupId: values.groupId.trim() || '0' },
+    data: { ...site, groupId: (values.groupId ?? '').trim() || '0' },
     paths: sections.flatMap((section) => [...siteBatchSections[section]]),
   };
 }

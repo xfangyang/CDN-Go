@@ -454,3 +454,50 @@ describe('site package switch', () => {
     expect(siteUpdatePaths(previous, previous)).not.toContain('userPackageId');
   });
 });
+
+// R-SITE-08 / R-SITE-04: clearing a select leaves undefined in the form; saving must
+// still work, so CC protection, ACL and group can be taken off a site.
+describe('cleared selects', () => {
+  const cleared = undefined as unknown as string;
+  const previous = formToSite(
+    form({ aclId: '3', ccGroupId: '7', groupId: '2' }),
+  );
+
+  it('takes off CC, ACL, certificate and group', () => {
+    const site = formToSite(
+      form({
+        aclId: cleared,
+        ccGroupId: cleared,
+        ccSwitchGroupId: cleared,
+        certificateId: cleared,
+        groupId: cleared,
+      }),
+      previous,
+    );
+    expect(site.cc).toBeUndefined();
+    expect([site.aclId, site.certificateId, site.groupId]).toEqual([
+      '0',
+      '0',
+      '0',
+    ]);
+  });
+
+  it('asks for the switch group instead of failing', () => {
+    expect(
+      formError(() =>
+        formToSite(
+          form({
+            ccGroupId: '7',
+            ccSwitchEnabled: true,
+            ccSwitchGroupId: cleared,
+          }),
+        ),
+      ),
+    ).toEqual(['ccSwitchGroupId', 0]);
+  });
+
+  it('clears the group in a batch change', () => {
+    const batch = formToSiteBatch(form({ groupId: cleared }), ['group']);
+    expect(batch.data.groupId).toBe('0');
+  });
+});

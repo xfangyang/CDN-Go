@@ -185,10 +185,12 @@ const entries = (text: string) =>
 
 /** The CC tab of a site, or undefined when no rule group is chosen. */
 export function formToSiteCC(values: SiteCCFormValues): SiteCC | undefined {
-  const group = values.ccGroupId.trim();
+  // A select that was cleared holds undefined, not an empty string.
+  const group = (values.ccGroupId ?? '').trim();
+  const switchGroup = (values.ccSwitchGroupId ?? '').trim();
   if (!group) return undefined;
   const switchEnabled = values.ccSwitchEnabled;
-  if (switchEnabled && !values.ccSwitchGroupId.trim())
+  if (switchEnabled && !switchGroup)
     throw new SiteCCFormError('ccSwitchGroupId');
   return {
     banSeconds: whole(values.ccBanSeconds, 'ccBanSeconds', 1, 2_592_000),
@@ -199,7 +201,7 @@ export function formToSiteCC(values: SiteCCFormValues): SiteCC | undefined {
     exceptions: parseCCExceptions(values.ccExceptions),
     groupId: group,
     switchEnabled,
-    switchGroupId: switchEnabled ? values.ccSwitchGroupId.trim() : '0',
+    switchGroupId: switchEnabled ? switchGroup : '0',
     switchQps: switchEnabled
       ? whole(values.ccSwitchQps, 'ccSwitchQps', 1, 1_000_000)
       : 0,
