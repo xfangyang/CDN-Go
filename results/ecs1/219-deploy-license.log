@@ -1,0 +1,6 @@
+6d1d7bb2 M7: 记录部署后复核结果
+active
+/healthz 200
+/ 200
+/seller/login 200
+DEPLOYLIC_DONE
