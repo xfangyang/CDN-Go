@@ -150,9 +150,19 @@ func runM308Canary(t *testing.T, c *ent.Client, driver string) *m308Fixture {
 	require.ErrorAs(t, f.tick(t), new(*biz.UpgradeFailed))
 	require.Equal(t, 0, c.UpgradeTarget.Query().Where(upgradetarget.BatchNumberGT(1), upgradetarget.StatusEQ("QUEUED")).CountX(t.Context()))
 	bad.Stage = "ROLLED_BACK"
+	// The task was handed out again meanwhile (the master restarted): rolling back still ends it.
+	require.NoError(t, c.Outbox.UpdateOneID(bad.TaskId).AddRevision(1).Exec(t.Context()))
 	response, e = f.r.Report(t.Context(), f.ids[1], bad)
 	require.NoError(t, e)
 	require.Equal(t, "COMPLETE", response.Action)
+	require.True(t, biz.TaskTerminal(string(c.Outbox.GetX(t.Context(), bad.TaskId).Status)))
+	// R-NODE-07: an attempt that shows up again after the target is settled is told to stop.
+	require.NoError(t, c.Outbox.UpdateOneID(bad.TaskId).SetStatus("PENDING").Exec(t.Context()))
+	again := &api.UpgradeStatusRequest{TargetId: bad.TargetId, TaskId: bad.TaskId, LeaseRevision: bad.LeaseRevision + 1, Stage: "STARTED", Version: "1.9.0"}
+	response, e = f.r.Report(t.Context(), f.ids[1], again)
+	require.NoError(t, e)
+	require.Equal(t, "CANCEL", response.Action)
+	require.True(t, biz.TaskTerminal(string(c.Outbox.GetX(t.Context(), bad.TaskId).Status)))
 	before, e := f.r.Get(t.Context(), p.Id)
 	require.NoError(t, e)
 	require.Equal(t, "ROLLED_BACK", before.Targets[1].Status)

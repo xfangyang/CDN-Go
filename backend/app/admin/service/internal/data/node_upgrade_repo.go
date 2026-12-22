@@ -585,10 +585,6 @@ func (r *NodeUpgradeRepo) Report(ctx context.Context, nodeID uint64, q *agent.Up
 		}
 		response = &agent.UpgradeStatusResponse{Action: "WAIT"}
 		now := r.Nodes.Now()
-		if t.StartedAt == nil && upgradeTargetTerminal(t.Status) {
-			response.Action = "CANCEL"
-			return nil
-		}
 		if t.StartedAt != nil {
 			response.ExecutionDeadline = timestamppb.New(t.StartedAt.Add(agentupgrade.HealthTimeout))
 		}
@@ -596,7 +592,8 @@ func (r *NodeUpgradeRepo) Report(ctx context.Context, nodeID uint64, q *agent.Up
 			if e = tx.UpgradeTarget.UpdateOne(t).SetStatus("ROLLED_BACK").SetRollbackVersion(q.Version).SetReportedAt(now).Exec(ctx); e != nil {
 				return e
 			}
-			if row.Status == outbox.StatusRUNNING && row.Revision == q.LeaseRevision {
+			// Also when the task was handed out again meanwhile, under another lease.
+			if !biz.TaskTerminal(string(row.Status)) {
 				if e = finishTaskState(ctx, tx, row, now, "FAILED", "UPGRADE_ROLLED_BACK"); e != nil {
 					return e
 				}
@@ -607,6 +604,18 @@ func (r *NodeUpgradeRepo) Report(ctx context.Context, nodeID uint64, q *agent.Up
 		if t.Status == "SUCCEEDED" && t.TaskRevision == q.LeaseRevision {
 			response.Action = "COMPLETE"
 			return nil
+		}
+		if upgradeTargetTerminal(t.Status) {
+			// The target is settled. Whatever lease this attempt holds, its task has to end:
+			// left open it is handed to the node again, ahead of every later one. / R-NODE-07
+			response.Action = "CANCEL"
+			if q.Stage == "ROLLED_BACK" {
+				response.Action = "COMPLETE"
+			}
+			if biz.TaskTerminal(string(row.Status)) {
+				return nil
+			}
+			return finishTaskState(ctx, tx, row, now, "CANCELLED", "UPGRADE_STOPPED")
 		}
 		if row.Status != outbox.StatusRUNNING || row.Revision != q.LeaseRevision || row.LeaseUntil == nil || !now.Before(*row.LeaseUntil) || t.TaskRevision != 0 && t.TaskRevision != q.LeaseRevision {
 			return biz.UpgradeError("LEASE_LOST")
