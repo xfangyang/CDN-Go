@@ -428,3 +428,29 @@ func TestM206AllWritesAndTaskWait_R_LIC_05(t *testing.T) {
 	require.NotNil(t, job)
 	require.NoError(t, system.FinishTask(ctx, job, now, nil, ""))
 }
+
+// R-LIC-03 / R-LIC-06: each check reports the nodes and sites that are not deleted.
+func TestM206CheckAttemptReportsUsage(t *testing.T) {
+	// no foreign keys: a counted site does not need the package it hangs on
+	c := m202Repository(t, banTestClient(t), "sqlite3")
+	r, _ := m206Runtime(t, c)
+	ctx := appViewer.NewSystemViewerContext(t.Context())
+	before, err := r.Begin(ctx)
+	require.NoError(t, err)
+	require.Zero(t, before.Nodes)
+	require.Zero(t, before.Sites)
+
+	for i, deleted := range []bool{false, false, true} {
+		row := c.client.Node.Create().SetName(fmt.Sprintf("FAKE usage node %d", i)).SetAreaID(1).SetMainIP(fmt.Sprintf("192.0.2.%d", i+1))
+		if deleted {
+			row.SetDeletedAt(time.Now())
+		}
+		require.NoError(t, row.Exec(ctx))
+	}
+	require.NoError(t, c.client.Site.Create().SetUserID(1).SetUserPackageID(1).SetSettings([]byte(`{}`)).Exec(ctx))
+
+	after, err := r.Begin(ctx)
+	require.NoError(t, err)
+	require.Equal(t, uint64(2), after.Nodes)
+	require.Equal(t, uint64(1), after.Sites)
+}

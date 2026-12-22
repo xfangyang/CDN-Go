@@ -6,6 +6,8 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/licenseruntime"
+	"cdn-go/app/admin/service/internal/data/ent/node"
+	"cdn-go/app/admin/service/internal/data/ent/site"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	"cdn-go/pkg/licenseclient"
 	"cdn-go/pkg/licenseproto"
@@ -14,6 +16,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	klog "github.com/go-kratos/kratos/v2/log"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"slices"
@@ -88,8 +91,27 @@ func (r *LicenseRuntimeRepo) Begin(ctx context.Context) (result biz.LicenseAttem
 	})
 	if err != nil {
 		clear(result.Credential)
+		return result, err
 	}
-	return result, err
+	result.Nodes, result.Sites = r.usage(ctx)
+	return result, nil
+}
+
+// usage counts what the check reports: every node that is not deleted takes a
+// seat (R-LIC-06), and so does every site not deleted. It runs outside the
+// attempt transaction: a failed count must never stop a license renewal.
+func (r *LicenseRuntimeRepo) usage(ctx context.Context) (nodes, sites uint64) {
+	ctx = appViewer.NewSystemViewerContext(ctx)
+	count := func(what string, query func(context.Context) (int, error)) uint64 {
+		n, err := query(ctx)
+		if err != nil {
+			klog.Warnf("license usage: count %s: %v", what, err)
+			return 0
+		}
+		return uint64(n)
+	}
+	return count("nodes", r.client.Node.Query().Where(node.DeletedAtIsNil()).Count),
+		count("sites", r.client.Site.Query().Where(site.DeletedAtIsNil()).Count)
 }
 func (r *LicenseRuntimeRepo) Accept(ctx context.Context, a biz.LicenseAttempt, action string, signed licenseproto.SignedGrant, contactErr error) error {
 	var rejected error

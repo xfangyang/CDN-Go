@@ -13,6 +13,8 @@ type LicenseAttempt struct {
 	Revision, Generation uint64
 	Deployment           string
 	Credential           []byte
+	// Nodes and Sites are the current usage reported with each periodic check.
+	Nodes, Sites uint64
 }
 type LicenseRepository interface {
 	Begin(context.Context) (LicenseAttempt, error)
@@ -55,7 +57,7 @@ func (u *LicenseUsecase) Contact(ctx context.Context, code string, activate bool
 		} else if a.Generation == 0 {
 			return u.Repository.Status(ctx)
 		} else {
-			signed, err = u.Remote.Check(ctx, a.Deployment, a.Credential, &clientpb.CheckRequest{BindingGeneration: a.Generation, MachineCode: machine, MasterVersion: u.Version})
+			signed, err = u.Remote.Check(ctx, a.Deployment, a.Credential, &clientpb.CheckRequest{BindingGeneration: a.Generation, MachineCode: machine, MasterVersion: u.Version, NodeCount: a.Nodes, SiteCount: a.Sites})
 		}
 	}
 	// Persist even if the HTTP caller disconnects; timeout bounds the detached work.
