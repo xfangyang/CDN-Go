@@ -1,0 +1,17 @@
+== marked requests
+{"hits":{"total":{"value":6}},"aggregations":{"path":{"buckets":[{"key":"/m8-log-check-1223-a","doc_count":3},{"key":"/m8-log-check-1223-b","doc_count":2},{"key":"/m8-log-check-1223-c","doc_count":1}]},"status":{"buckets":[{"key":404,"doc_count":6}]},"user":{"buckets":[{"key":2,"doc_count":6}]}}}
+== permissions
+cdn:access-log:download | cdn_operator
+cdn:access-log:download | super_admin
+cdn:access-log:view | cdn_operator
+cdn:access-log:view | cdn_viewer
+cdn:access-log:view | super_admin
+cdn:my-access-log:download | cdn_customer
+cdn:my-access-log:download | super_admin
+cdn:my-access-log:view | cdn_customer
+cdn:my-access-log:view | super_admin
+== download table
+== task process errors since deploy
+ls: cannot access '/opt/cdn-go/data': No such file or directory
+ls: cannot access '/opt/cdn-go/data/downloads': No such file or directory
+END
