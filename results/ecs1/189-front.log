@@ -1,0 +1,22 @@
+21089aca M7: S8 测试环境在 443 按域名分发三端（授权中心/商店与主控一样可访问）
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+If you like Certbot, please consider supporting our work by:
+ * Donating to ISRG / Let's Encrypt:   https://letsencrypt.org/donate
+ * Donating to EFF:                    https://eff.org/donate-le
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Removed "/etc/systemd/system/multi-user.target.wants/cdn-s8-license-portal.service".
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-front.service → /etc/systemd/system/cdn-s8-front.service.
+admin=502/0 user=502/0 license=200/0 store=200/0 admin-api-unauth=502/0
+active
+activating
+activating
+active
+ROLLBACK
+Dec 22 10:02:20 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Main process exited, code=exited, status=1/FAILURE
+Dec 22 10:02:20 iZt4nii02z9tkgqhtnibclZ systemd[1]: cdn-s8-master-api.service: Failed with result 'exit-code'.
+Dec 22 10:02:21 iZt4nii02z9tkgqhtnibclZ s8front[447377]: 2026/12/22 10:02:21 http: proxy error: dial tcp 127.0.0.2:443: connect: connection refused
+Dec 22 10:02:21 iZt4nii02z9tkgqhtnibclZ s8front[447377]: 2026/12/22 10:02:21 http: proxy error: dial tcp 127.0.0.2:443: connect: connection refused
+Dec 22 10:02:21 iZt4nii02z9tkgqhtnibclZ s8front[447377]: 2026/12/22 10:02:21 http: proxy error: dial tcp 127.0.0.2:443: connect: connection refused
+Removed "/etc/systemd/system/multi-user.target.wants/cdn-s8-front.service".
+after rollback admin=000/0
