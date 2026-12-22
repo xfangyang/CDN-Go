@@ -1,0 +1,20 @@
+mode A skew 300 config age s 2291
+1 valid signature                                    -> 404
+2 wrong key (failure 1)                              -> 403
+3 valid right after                                  -> 404
+4 expired timestamp (failure 2)                      -> 403
+5 signature of another path (failure 3)              -> 403
+6 valid after 3 failures (not banned yet)            -> 404
+7 home page                                          -> 200
+/opt/cdn-go/edge/logs/error.log: 0 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/access.json: 1637 lines, auth-test 21, auth-test with a signature 3
+/var/log/cdn-go/access.json-20261218-1797523209: 1646 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/access.json-20261221-1797859331: 362 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/access.json-20261222-1797868805: 641 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/error.log: 100 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/error.log-20261218-1797523209: 219 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/error.log-20261221-1797859331: 70 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/error.log-20261222-1797868805: 426 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/error.log.mark: 0 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/stream.json: 0 lines, auth-test 0, auth-test with a signature 0
+/var/log/cdn-go/waf.json: 0 lines, auth-test 0, auth-test with a signature 0
