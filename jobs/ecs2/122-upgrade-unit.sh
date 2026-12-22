@@ -1,0 +1,3 @@
+# why the recovery unit of the stale upgrade is not running (read only)
+python3 -I -c 'import json;d=json.load(open("/opt/cdn-go/agent/upgrades/active.json"));print({k:d.get(k) for k in ("phase","task_id","lease_revision","revision")}, "target", d.get("payload",{}).get("target_id"), "to", d.get("payload",{}).get("version"))'
+for u in $(systemctl list-units --all --plain --no-legend 'cdn-agent-upgrade-*' | awk '{print $1}'); do echo "== $u"; systemctl show $u -p ActiveState -p SubState -p Result -p NRestarts -p ExecMainStatus -p InactiveEnterTimestamp; journalctl -u $u --no-pager -o short-iso -n 12 2>/dev/null | sed -E 's/[A-Za-z0-9+\/_-]{40,}/***/g' | cut -c1-200; done
