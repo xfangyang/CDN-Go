@@ -1,0 +1,8 @@
+6d1d7bb2 M7: 记录部署后复核结果
+fe991e59 M7: 管理端任务、解析、通知与配置来源显示文字，审计失败不再带 (undefined)
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
