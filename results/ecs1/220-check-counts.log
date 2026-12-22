@@ -1,0 +1,4 @@
+cdn_license.lic_check_events: id,created_at,result,master_version,node_count,site_count
+754|2026-12-22 03:53:17.881839+00|OK|1.0.0|1|2
+753|2026-12-22 03:48:18.036924+00|OK|1.0.0|1|2
+752|2026-12-22 03:39:16.101202+00|OK|1.0.0|0|0
