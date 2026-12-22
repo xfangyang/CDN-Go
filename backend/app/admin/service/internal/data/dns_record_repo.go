@@ -253,7 +253,12 @@ func (r *DNSRepo) prepareDNSWrite(ctx context.Context, c *ent.Client, s *ent.DNS
 		return biz.DNSError("FOREIGN_RECORD")
 	}
 	var applied dnsprovider.Record
-	if len(s.AppliedJSON) == 0 || json.Unmarshal(s.AppliedJSON, &applied) != nil || !biz.DNSRecordReady(*actual) || !biz.DNSRecordEqual(*actual, applied) {
+	if len(s.AppliedJSON) == 0 || json.Unmarshal(s.AppliedJSON, &applied) != nil || !biz.DNSRecordReady(*actual) {
+		return biz.DNSError("FOREIGN_RECORD")
+	}
+	// 控制台里手工改过的记录：只有当它已经等于本次期望值时放行（仍是本系统持有的原生 ID，没有可被覆盖的内容）。
+	// A hand-edited record that already equals the desired value has nothing left to protect.
+	if !biz.DNSRecordEqual(*actual, applied) && (operation != "UPSERT" || !biz.DNSIntentMatches(*actual, want)) {
 		return biz.DNSError("FOREIGN_RECORD")
 	}
 	if actual.Name != want.Name || actual.Type != want.Type || actual.Line != want.Line {

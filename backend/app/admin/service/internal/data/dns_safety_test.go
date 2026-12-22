@@ -322,3 +322,33 @@ func TestM402UnusedRootAndAccountDeletion(t *testing.T) {
 	require.Zero(t, f.provider.updates)
 	require.Zero(t, f.provider.creates)
 }
+
+// R-DNS-03 / U-110: a record corrected by hand to the desired value is confirmed; other drift stays blocked.
+func TestM402HandFixedRecordMatchingDesiredIsConfirmed(t *testing.T) {
+	f := newM402(t, enttest.NewEntClientForTest(t).Client(), "sqlite3")
+	_, e := f.repo.Enqueue(f.ctx, f.desired("192.0.2.10"))
+	require.NoError(t, e)
+	require.NoError(t, f.run(t, f.claim(t)))
+	edit := func(value string) {
+		row := f.provider.rows["native-1"]
+		row.Values = []string{value}
+		f.provider.rows["native-1"] = row
+	}
+
+	edit("192.0.2.20")
+	state, e := f.repo.Enqueue(f.ctx, f.desired("192.0.2.20"))
+	require.NoError(t, e)
+	require.NoError(t, f.run(t, f.claim(t)))
+	require.Equal(t, []string{"192.0.2.20"}, f.provider.rows["native-1"].Values)
+	current, e := f.repo.Nodes.client.DNSRecordState.Get(f.ctx, state.ID)
+	require.NoError(t, e)
+	require.Equal(t, current.DesiredGeneration, current.ReadbackGeneration)
+
+	edit("192.0.2.99")
+	updates := f.provider.updates
+	_, e = f.repo.Enqueue(f.ctx, f.desired("192.0.2.30"))
+	require.NoError(t, e)
+	require.Error(t, f.run(t, f.claim(t)))
+	require.Equal(t, updates, f.provider.updates)
+	require.Equal(t, []string{"192.0.2.99"}, f.provider.rows["native-1"].Values)
+}
