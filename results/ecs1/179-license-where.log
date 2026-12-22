@@ -1,0 +1,10 @@
+0.0.0.0:8081 python3
+0.0.0.0:8082 python3
+127.0.0.1:9200 docker-proxy
+172.31.192.1:9200 docker-proxy
+*:18443 cdn-master
+*:443 cdn-master
+*:80 cdn-master
+---
+ExecStart=/opt/cdn-go-s8/bin/cdn-license api --conf /opt/cdn-go-s8/license-configs
+---
