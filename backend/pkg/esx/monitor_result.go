@@ -162,7 +162,7 @@ func (c *Client) ensureMonitorTemplate(ctx context.Context) error {
 		return fmt.Errorf("MONITOR_ES_TEMPLATE_INCOMPATIBLE")
 	}
 	t := existing.Templates[0].Value
-	if len(t.Patterns) != 1 || t.Patterns[0] != monitorStream || t.DataStream == nil || t.Priority != 500 || t.Meta["cdn_go_schema_version"] != 1 || t.Template.Mappings.Dynamic != "strict" || setting(t.Template.Settings, "index.lifecycle.name") != monitorPolicy || setting(t.Template.Settings, "index.mode") == "time_series" {
+	if len(t.Patterns) != 1 || t.Patterns[0] != monitorStream || t.DataStream == nil || t.Priority != 500 || t.Meta["cdn_go_schema_version"] != 1 || t.Template.Mappings.Dynamic != "strict" || !ownLifecycle(setting(t.Template.Settings, "index.lifecycle.name")) || setting(t.Template.Settings, "index.mode") == "time_series" {
 		return fmt.Errorf("MONITOR_ES_TEMPLATE_INCOMPATIBLE")
 	}
 	expected, err := json.Marshal(monitorProperties())

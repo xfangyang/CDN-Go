@@ -102,6 +102,7 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	closePrevious := cleanup
 	cleanup = func() { esClient.Close(); closePrevious() }
 	metrics := &data.NodeMetricRepo{System: systemRepo, Writer: esClient}
+	searchStore := data.NewESMaintenance(systemRepo, esClient)
 	monitorRepo.Writer = esClient
 	if err = runner.Registry.Register(biz.MonitorConvergeTask, monitorRepo.ExecuteConvergence); err != nil {
 		cleanup()
@@ -164,6 +165,10 @@ func initTaskApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		// R-CERT-05/06: renewals, CANDIDATE rollout and expiry notices.
 		if e := acme.Sweep(runCtx); e != nil && !biz.IsLicenseReadOnly(e) {
 			return e
+		}
+		// M8-01: log fields and retention. An unreachable search store must not hold up other tasks.
+		if e := searchStore.Run(runCtx); e != nil {
+			ctx.NewLoggerHelper("task/search").Errorf(ctx.Context(), "search store maintenance: %v", e)
 		}
 		return runner.Dispatch(runCtx, kind, payload)
 	}

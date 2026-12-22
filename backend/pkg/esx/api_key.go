@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/url"
 	"os"
 	"regexp"
@@ -89,8 +90,20 @@ func (c *Client) NodeEndpoint() (string, []byte, error) {
 	return c.config.URL, raw, nil
 }
 
-// EnsureNodeLogStreams pre-creates only the necessary Filebeat streams. M8 owns
-// retention configuration; M3 does not introduce delete stages or defaults.
+// nodeLogSchema is the version of NodeLogTemplate; raising it adds fields to existing streams.
+const nodeLogSchema = 2
+
+// nodeLogFieldsV2 are the fields M8 added. Adding fields is the only change an existing data
+// stream accepts, and documents of older nodes simply lack them.
+func nodeLogFieldsV2() map[string]any {
+	return map[string]any{
+		"origin_time": map[string]any{"type": "double"}, "origin_bytes": map[string]any{"type": "long"},
+		"layer": map[string]any{"type": "keyword"}, "http_fingerprint": map[string]any{"type": "keyword"},
+	}
+}
+
+// EnsureNodeLogStreams pre-creates only the necessary Filebeat streams and brings their
+// mappings up to date. Retention is applied by SyncRetention.
 func (c *Client) EnsureNodeLogStreams(ctx context.Context) error {
 	if c == nil {
 		return fmt.Errorf("ES_UNCONFIGURED")
@@ -122,7 +135,8 @@ func (c *Client) EnsureNodeLogStreams(ctx context.Context) error {
 			Templates []struct {
 				Name     string `json:"name"`
 				Template struct {
-					Patterns []string `json:"index_patterns"`
+					Meta     map[string]any `json:"_meta"`
+					Patterns []string       `json:"index_patterns"`
 					Template struct {
 						Settings map[string]any `json:"settings"`
 						Mappings struct {
@@ -140,8 +154,16 @@ func (c *Client) EnsureNodeLogStreams(ctx context.Context) error {
 				return fmt.Errorf("ES_NODE_LOG_TEMPLATE_INVALID")
 			}
 			t := existing.Templates[0].Template
-			if len(t.Patterns) != 1 || t.Patterns[0] != stream || t.Template.Mappings.Dynamic != "strict" || setting(t.Template.Settings, "index.lifecycle.name") != policy {
+			lifecycle := setting(t.Template.Settings, "index.lifecycle.name")
+			if len(t.Patterns) != 1 || t.Patterns[0] != stream || t.Template.Mappings.Dynamic != "strict" || !ownLifecycle(lifecycle) {
 				return fmt.Errorf("ES_NODE_LOG_TEMPLATE_INVALID")
+			}
+			if version, _ := t.Meta["cdn_go_schema_version"].(float64); version < nodeLogSchema {
+				// The stream first: if it fails, the old template makes the next run try again.
+				e = c.request(ctx, "PUT", "/"+stream+"/_mapping", map[string]any{"properties": nodeLogFieldsV2()}, nil)
+				if e == nil || status(e, 404) {
+					e = c.request(ctx, "PUT", "/_index_template/"+name, withLifecycle(NodeLogTemplate(stream), lifecycle), nil)
+				}
 			}
 		}
 		if e != nil {
@@ -178,7 +200,7 @@ func (c *Client) EnsureNodeLogStreams(ctx context.Context) error {
 			if e = c.request(ctx, "GET", "/"+index.Name+"/_settings?flat_settings=true", nil, &settings); e != nil {
 				return e
 			}
-			if setting(settings[index.Name].Settings, "index.lifecycle.name") != policy {
+			if !ownLifecycle(setting(settings[index.Name].Settings, "index.lifecycle.name")) {
 				return fmt.Errorf("ES_NODE_LOG_POLICY_INVALID")
 			}
 		}
@@ -218,5 +240,6 @@ func NodeLogTemplate(stream string) map[string]any {
 	for _, name := range []string{"req_headers", "resp_headers", "agent", "ecs", "input", "fields", "log"} {
 		props[name] = map[string]any{"type": "flattened"}
 	}
-	return map[string]any{"index_patterns": []string{stream}, "data_stream": map[string]any{}, "priority": 500, "_meta": map[string]any{"cdn_go_schema_version": 1}, "template": map[string]any{"settings": map[string]any{"index.lifecycle.name": policy, "number_of_shards": 1, "number_of_replicas": 0}, "mappings": map[string]any{"dynamic": "strict", "properties": props}}}
+	maps.Copy(props, nodeLogFieldsV2())
+	return map[string]any{"index_patterns": []string{stream}, "data_stream": map[string]any{}, "priority": 500, "_meta": map[string]any{"cdn_go_schema_version": nodeLogSchema}, "template": map[string]any{"settings": map[string]any{"index.lifecycle.name": policy, "number_of_shards": 1, "number_of_replicas": 0}, "mappings": map[string]any{"dynamic": "strict", "properties": props}}}
 }
