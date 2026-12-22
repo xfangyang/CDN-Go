@@ -311,6 +311,10 @@ func (s invalidSchemaSource) Config(ctx context.Context, v uint64, pub ed25519.P
 	return wire, m, err
 }
 
+// OpenResty drops the handshake of an ssl server without the callback the default server declares,
+// so hand-written servers carry it as the templates do. / M7-04, M8
+const clientHelloHook = "ssl_client_hello_by_lua_block { require('cdn.tls_hello').hello(false) }"
+
 type fixtureRenderer struct {
 	base                 render.Renderer
 	syntax, brokenPort   bool
@@ -345,7 +349,7 @@ func (r fixtureRenderer) Render(dir string, b configbundle.Bundle, m configbundl
 			return p, err
 		}
 		for _, host := range []string{"a.test.invalid", "b.test.invalid"} {
-			text := fmt.Sprintf("server { listen 0.0.0.0:443 ssl; server_name %s; ssl_certificate '%s/conf/certs/test.pem'; ssl_certificate_key '%s/conf/certs/test.key'; location / { content_by_lua_block { local router=require('cdn.router'); if not router.matches({['%s']=true}) then return router.reject() end; ngx.say('TEST ONLY fixture site') } } }", host, dir, dir, host)
+			text := fmt.Sprintf("server { listen 0.0.0.0:443 ssl; server_name %s; ssl_certificate '%s/conf/certs/test.pem'; ssl_certificate_key '%s/conf/certs/test.key'; "+clientHelloHook+" location / { content_by_lua_block { local router=require('cdn.router'); if not router.matches({['%s']=true}) then return router.reject() end; ngx.say('TEST ONLY fixture site') } } }", host, dir, dir, host)
 			if err = state.AtomicWrite(filepath.Join(dir, "conf/sites/"+host+".conf"), []byte(text)); err != nil {
 				return p, err
 			}

@@ -131,6 +131,7 @@ server {
  listen 0.0.0.0:80; listen 0.0.0.0:443 ssl; http2 on;
  server_name a.test.invalid b.test.invalid locked.test.invalid *.test.invalid;
  ssl_certificate '%s/conf/certs/test.pem'; ssl_certificate_key '%s/conf/certs/test.key';
+ ssl_client_hello_by_lua_block { require('cdn.tls_hello').hello(false) }
  location / { include 'M305_HTTP_HOOK';
  content_by_lua_block {
    if ngx.var.uri == '/blocked' then ngx.ctx.cdn_blocked_by='WAF'; return require('cdn.error_page').respond('waf') end
