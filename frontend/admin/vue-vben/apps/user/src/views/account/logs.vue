@@ -21,7 +21,6 @@ onBeforeUnmount(() => {
   active = false;
 });
 const options: VxeGridProps<AccountLog> = {
-  height: 'auto',
   pagerConfig: {},
   toolbarConfig: { refresh: true },
   proxyConfig: {
@@ -51,19 +50,21 @@ const options: VxeGridProps<AccountLog> = {
     },
   },
   columns: [
-    ...[
-      'id',
-      'action',
-      'resourceType',
-      'resourceId',
-      'ipAddress',
-      'success',
-      'reason',
-      'mfaStatus',
-    ].map((field) => ({
+    ...(
+      [
+        ['id', 70],
+        ['action', 100],
+        ['resourceType', 100],
+        ['resourceId', 90],
+        ['ipAddress', 140],
+        ['success', 70],
+        ['reason', 130],
+        ['mfaStatus', 100],
+      ] as const
+    ).map(([field, minWidth]) => ({
       field,
       title: $t(`logs.fields.${field}`),
-      minWidth: 120,
+      minWidth,
       formatter: ({ cellValue }: { cellValue: unknown }) => {
         if (field === 'success') return $t(cellValue ? 'logs.yes' : 'logs.no');
         return field === 'action' ||
@@ -77,7 +78,7 @@ const options: VxeGridProps<AccountLog> = {
       field: 'createdAt',
       title: $t('logs.fields.createdAt'),
       formatter: 'formatDateTime',
-      width: 180,
+      width: 170,
     },
   ],
 };

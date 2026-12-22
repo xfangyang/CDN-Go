@@ -2,6 +2,8 @@
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { usePreferences } from '@vben/preferences';
+
 import {
   fetchUserNavigation,
   useLicenseMode,
@@ -11,10 +13,12 @@ import {
 import { $t, toggleLocale } from '#/locales';
 import { userMenuGroups, userPageCatalog } from '#/router/catalog';
 import { useUserAuth } from '#/stores/auth';
+import { setTheme } from '#/theme';
 
 import NavIcon from './nav-icon.vue';
 
 const auth = useUserAuth();
+const { isDark } = usePreferences();
 const license = useLicenseMode();
 const router = useRouter();
 const route = useRoute();
@@ -101,6 +105,16 @@ async function logout() {
             {{ $t('portal.about') }}
           </a>
         </RouterLink>
+        <button
+          type="button"
+          class="text-muted-foreground hover:text-foreground hover:bg-accent flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors"
+          data-testid="toggle-theme"
+          :title="$t(isDark ? 'portal.useLightTheme' : 'portal.useDarkTheme')"
+          @click="setTheme(isDark ? 'light' : 'dark')"
+        >
+          <NavIcon :name="isDark ? 'sun' : 'moon'" />
+          {{ $t(isDark ? 'portal.lightTheme' : 'portal.darkTheme') }}
+        </button>
         <button
           type="button"
           class="text-muted-foreground hover:text-foreground hover:bg-accent flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors"

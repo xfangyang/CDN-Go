@@ -66,7 +66,6 @@ function announcement(row: UserAnnouncement) {
   });
 }
 const gridOptions: VxeGridProps<UserAnnouncement | UserMessage> = {
-  height: 'auto',
   pagerConfig: {},
   toolbarConfig: { refresh: true },
   proxyConfig: {

@@ -19,6 +19,7 @@ import { $t } from '#/locales';
 import PackageListState from '../packages/package-list-state.vue';
 import PackagePages from '../packages/package-pages.vue';
 import { blacklistCsv } from './export';
+import { formatRuleRef } from './rule-ref';
 
 // M7-07 / §9.12: the block log of the customer's own sites.
 type Tab = 'current' | 'history' | 'stats';
@@ -291,6 +292,9 @@ async function exportList() {
                     ? dates.format(record[String(column.dataIndex)])
                     : ''
                 }}
+              </template>
+              <template v-else-if="column.dataIndex === 'ruleRef'">
+                {{ formatRuleRef(record.ruleRef, $t) }}
               </template>
               <a-tag
                 v-else-if="column.dataIndex === 'state'"

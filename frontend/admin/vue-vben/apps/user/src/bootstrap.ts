@@ -3,7 +3,6 @@ import { createApp } from 'vue';
 import { initStores } from '@vben/stores';
 import '@vben/styles';
 import '@vben/styles/antd';
-import '#/styles/portal.css';
 
 import { VueQueryPlugin } from '@tanstack/vue-query';
 
@@ -14,6 +13,8 @@ import { userQueryClient } from '#/plugins/vue-query';
 import App from './app.vue';
 import { registerGlobComp } from './registerGlobComp';
 import { router } from './router';
+
+import '#/styles/portal.css';
 
 export async function bootstrap(namespace: string) {
   const app = createApp(App);

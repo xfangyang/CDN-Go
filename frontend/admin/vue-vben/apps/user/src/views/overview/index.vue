@@ -66,7 +66,7 @@ const { data, isPending, isFetching, isError, refetch } = useUserOverview();
               <div class="text-muted-foreground text-xs">
                 {{ $t('system.announcements') }}
               </div>
-              <div class="mt-1 text-2xl font-semibold">
+              <div class="text-foreground mt-1 text-2xl font-semibold">
                 {{ data.announcements }}
               </div>
             </RouterLink>
@@ -81,7 +81,9 @@ const { data, isPending, isFetching, isError, refetch } = useUserOverview();
               </div>
               <div
                 class="mt-1 text-2xl font-semibold"
-                :class="data.unreadMessages ? 'text-primary' : ''"
+                :class="
+                  data.unreadMessages ? 'text-primary' : 'text-foreground'
+                "
               >
                 {{ data.unreadMessages }}
               </div>

@@ -758,14 +758,18 @@ const groupColumns = [
           >
             <Space align="center" wrap>
               <span class="w-6 text-gray-500">{{ i + 1 }}</span>
+              <!-- 空串会盖住占位文字，未选时传 undefined / '' hides the placeholder -->
               <Select
-                v-model:value="rule.matcherId"
+                :value="rule.matcherId || undefined"
+                @update:value="(v) => (rule.matcherId = String(v))"
                 :options="matcherChoices"
                 :placeholder="$t('cc.pickMatcher')"
                 style="width: 190px"
               />
+              <!-- 空串会盖住占位文字，未选时传 undefined / '' hides the placeholder -->
               <Select
-                v-model:value="rule.filter1Id"
+                :value="rule.filter1Id || undefined"
+                @update:value="(v) => (rule.filter1Id = String(v))"
                 :options="filterChoices"
                 :placeholder="$t('cc.pickFilter1')"
                 style="width: 210px"

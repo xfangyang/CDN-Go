@@ -238,15 +238,17 @@ async function saveName() {
             </time>
           </a-descriptions-item>
         </a-descriptions>
-        <div class="my-4">
+        <div class="my-4 flex flex-wrap items-center gap-2">
           <a-alert
             v-if="renameError"
-            class="mb-3"
+            class="w-full"
             data-testid="user-package-rename-error"
             :message="renameError"
             type="error"
           />
-          <RenameForm v-show="renaming" />
+          <div v-show="renaming" class="w-full">
+            <RenameForm />
+          </div>
           <a-space v-if="renaming">
             <a-button :disabled="saving" @click="cancelRename">
               {{ $t('packages.cancel') }}
@@ -263,7 +265,6 @@ async function saveName() {
           <a-button
             v-else
             :disabled="saving"
-            class="mb-3"
             data-testid="user-package-rename"
             @click="openRename"
           >

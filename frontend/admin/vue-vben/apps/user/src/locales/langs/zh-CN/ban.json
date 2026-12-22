@@ -37,6 +37,10 @@
   "statsDays": "按天",
   "range": "最近 {n} 天",
   "noStats": "这段时间没有拉黑记录",
+  "refWafAuto": "WAF 自动拉黑",
+  "refWaf": "WAF 规则 {id}",
+  "refSite": "网站自定义规则 {n}",
+  "refRule": "CC 规则 #{id}",
   "enum": {
     "CC": "CC 防护",
     "WAF": "WAF 防护",

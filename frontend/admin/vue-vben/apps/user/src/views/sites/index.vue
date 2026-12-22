@@ -204,7 +204,10 @@ async function run(action: () => Promise<unknown>) {
                 {{ domain }}
               </div>
             </template>
-            <code v-else-if="column.dataIndex === 'cname'" class="break-all">
+            <code
+              v-else-if="column.dataIndex === 'cname'"
+              class="whitespace-nowrap"
+            >
               {{ record.cname }}
             </code>
             <template v-else-if="column.dataIndex === 'status'">

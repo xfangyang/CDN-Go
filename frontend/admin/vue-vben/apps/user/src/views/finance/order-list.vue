@@ -64,41 +64,41 @@ if (!props.rechargesOnly) {
 
 const gridOptions: VxeGridProps<UserFinanceOrder> = {
   columns: [
-    { field: 'orderNo', minWidth: 210, title: $t('finance.orderNo') },
+    { field: 'orderNo', minWidth: 180, title: $t('finance.orderNo') },
     ...(props.rechargesOnly
       ? []
       : [
           {
             field: 'type',
-            minWidth: 125,
+            minWidth: 100,
             slots: { default: 'type' },
             title: $t('finance.type'),
           },
         ]),
     {
       field: 'status',
-      minWidth: 135,
+      minWidth: 90,
       slots: { default: 'status' },
       title: $t('finance.status'),
     },
     {
       align: 'right',
       field: 'payableAmount',
-      minWidth: 145,
+      minWidth: 110,
       slots: { default: 'payable' },
       title: $t('finance.payableAmount'),
     },
     {
       align: 'right',
       field: 'receivedAmount',
-      minWidth: 145,
+      minWidth: 110,
       slots: { default: 'received' },
       title: $t('finance.receivedAmount'),
     },
     {
       field: 'createdAt',
       formatter: ({ cellValue }) => dates.format(cellValue),
-      minWidth: 172,
+      minWidth: 165,
       title: $t('finance.createdAt'),
     },
     {
@@ -106,10 +106,9 @@ const gridOptions: VxeGridProps<UserFinanceOrder> = {
       fixed: 'right',
       slots: { default: 'action' },
       title: $t('finance.actions'),
-      width: 110,
+      width: 100,
     },
   ],
-  height: 'auto',
   pagerConfig: { pageSizes: [10, 20, 50, 100] },
   proxyConfig: {
     ajax: {
@@ -163,7 +162,7 @@ defineExpose({ open, reload });
 </script>
 
 <template>
-  <div class="flex min-h-[25rem] flex-1 flex-col">
+  <div class="flex flex-col">
     <a-alert
       v-if="dates.error.value"
       class="mb-3"

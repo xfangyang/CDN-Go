@@ -17,7 +17,12 @@ const tokenTheme = computed(() => ({
 </script>
 
 <template>
-  <a-config-provider :locale="antdLocale" :theme="tokenTheme">
+  <!-- 下拉面板按内容加宽，长选项不再被输入框宽度截断 / popups grow with their options -->
+  <a-config-provider
+    :dropdown-match-select-width="false"
+    :locale="antdLocale"
+    :theme="tokenTheme"
+  >
     <RouterView />
   </a-config-provider>
 </template>

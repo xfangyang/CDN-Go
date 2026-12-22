@@ -164,6 +164,22 @@ describe('m7-01 CC page', () => {
     expect(api.createGroup).not.toHaveBeenCalled();
   });
 
+  it('a new rule shows what to pick instead of two blank selects', async () => {
+    await mountPage(false);
+    const create = [...document.body.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('cc.createGroup'),
+    );
+    create?.click();
+    await flushPromises();
+    const hints = [
+      ...document.body.querySelectorAll(
+        '.ant-modal .ant-select-selection-placeholder',
+      ),
+    ].map((node) => node.textContent);
+    expect(hints).toContain('cc.pickMatcher');
+    expect(hints).toContain('cc.pickFilter1');
+  });
+
   it('shows a server failure instead of swallowing it', async () => {
     const api = fakeApi();
     api.listMatchers = () => Promise.reject(new Error('CC 服务不可用'));

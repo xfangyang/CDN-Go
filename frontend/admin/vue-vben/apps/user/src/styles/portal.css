@@ -54,3 +54,33 @@
 .vxe-table .vxe-table--body-wrapper {
   min-height: 120px;
 }
+
+/* 表格外层卡片跟随表格高度。门户布局没有固定内容高度，公共样式里的 h-full / flex:1 /
+   min-height 会让卡片和表格对不齐；高度上限在 adapter/vxe-table.ts。
+   The card around a grid follows the grid's own height; the cap lives in the adapter. */
+.ant-layout-content .bg-card.h-full:has(> .vxe-grid) {
+  flex: none;
+  height: auto;
+  min-height: 0;
+}
+
+/* 空表格的提示文字默认用禁用色，对比度只有 1.6:1。
+   The default empty-state text uses the disabled colour and is unreadable. */
+html .ant-empty.ant-empty-normal,
+html .ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+/* CC / ACL / WAF 编辑器里写的是固定灰色（浅色取值），这里改为跟随主题。
+   The rule editors use fixed light-theme greys; follow the theme instead. */
+.ant-layout-content .text-gray-500,
+.ant-modal .text-gray-500,
+.ant-drawer .text-gray-500 {
+  color: hsl(var(--muted-foreground));
+}
+
+.ant-layout-content .border-gray-200,
+.ant-modal .border-gray-200,
+.ant-drawer .border-gray-200 {
+  border-color: hsl(var(--border));
+}

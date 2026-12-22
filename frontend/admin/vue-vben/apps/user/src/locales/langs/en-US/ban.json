@@ -37,6 +37,10 @@
   "statsDays": "By day",
   "range": "Last {n} days",
   "noStats": "No blocks in this period",
+  "refWafAuto": "WAF automatic block",
+  "refWaf": "WAF rule {id}",
+  "refSite": "Site custom rule {n}",
+  "refRule": "CC rule #{id}",
   "enum": {
     "CC": "CC protection",
     "WAF": "WAF",

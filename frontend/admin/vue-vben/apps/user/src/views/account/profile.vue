@@ -154,22 +154,24 @@ async function submit() {
 
         <Form />
 
-        <a-button
-          :loading="send.isPending.value"
-          data-testid="binding-send-code"
-          @click="sendCode"
-        >
-          {{ $t('registration.sendCode') }}
-        </a-button>
+        <a-space wrap>
+          <a-button
+            :loading="send.isPending.value"
+            data-testid="binding-send-code"
+            @click="sendCode"
+          >
+            {{ $t('registration.sendCode') }}
+          </a-button>
 
-        <a-button
-          type="primary"
-          :loading="bind.isPending.value"
-          data-testid="binding-submit"
-          @click="submit"
-        >
-          {{ $t('registration.saveEmail') }}
-        </a-button>
+          <a-button
+            type="primary"
+            :loading="bind.isPending.value"
+            data-testid="binding-submit"
+            @click="submit"
+          >
+            {{ $t('registration.saveEmail') }}
+          </a-button>
+        </a-space>
       </template>
 
       <a-empty v-else />
