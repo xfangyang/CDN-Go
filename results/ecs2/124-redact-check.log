@@ -1,0 +1,7 @@
+running agent 0.8.12 | newest bundle 35 | logger has the fix: True | edge runs 35
+mode B skew 300 config age s 56
+valid signature                      -> 404
+wrong key                            -> 403
+home with signed referer             -> 200
+home page                            -> 200
+new auth-test log lines 3, carrying a signature 0
