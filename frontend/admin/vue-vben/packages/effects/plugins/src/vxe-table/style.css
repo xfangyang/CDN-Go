@@ -66,6 +66,62 @@
   transform: none;
 }
 
+/*
+ * Page auto-content-height 下，表格占页面剩余高度。表格根节点是 height:100%：
+ * 上方有说明/错误条、统计卡片时会把分页顶出可视区；放在页签里时又因页签面板
+ * 按内容定高而缩成一小截。这里把两种结构都改成纵向 flex。剩余高度过小时保底
+ * 20rem，由外层滚动。
+ */
+[data-auto-content-height]:has(> .vben-vxe-grid),
+[data-auto-content-height]:has(> .ant-tabs .vben-vxe-grid),
+[data-auto-content-height]
+  .ant-tabs-tabpane-active:has(> .vben-vxe-grid, > .ant-tabs .vben-vxe-grid) {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-auto-content-height]:has(> .vben-vxe-grid) > *,
+[data-auto-content-height] .ant-tabs-tabpane-active > * {
+  flex-shrink: 0;
+}
+
+[data-auto-content-height] > .vben-vxe-grid,
+[data-auto-content-height] .ant-tabs-tabpane-active > .vben-vxe-grid {
+  flex: 1 1 0%;
+  min-height: 20rem;
+}
+
+[data-auto-content-height] > .ant-tabs:has(.vben-vxe-grid),
+[data-auto-content-height]
+  .ant-tabs-tabpane-active
+  > .ant-tabs:has(.vben-vxe-grid) {
+  flex: 1 1 0%;
+  min-height: 26rem;
+}
+
+[data-auto-content-height]
+  .ant-tabs:has(.vben-vxe-grid)
+  > .ant-tabs-content-holder {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+[data-auto-content-height]
+  .ant-tabs:has(.vben-vxe-grid)
+  > .ant-tabs-content-holder
+  > .ant-tabs-content,
+[data-auto-content-height]
+  .ant-tabs:has(.vben-vxe-grid)
+  > .ant-tabs-content-holder
+  > .ant-tabs-content
+  > .ant-tabs-tabpane-active {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
 .vxe-pager {
   .vxe-pager--prev-btn:not(.is--disabled):active,
   .vxe-pager--next-btn:not(.is--disabled):active,

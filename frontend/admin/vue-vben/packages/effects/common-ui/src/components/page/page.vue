@@ -85,7 +85,11 @@ onMounted(() => {
       </div>
     </div>
 
-    <div :class="cn('h-full p-4', contentClass)" :style="contentStyle">
+    <div
+      :class="cn('h-full p-4', contentClass)"
+      :data-auto-content-height="autoContentHeight ? '' : undefined"
+      :style="contentStyle"
+    >
       <slot></slot>
     </div>
     <div

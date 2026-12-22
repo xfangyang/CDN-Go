@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import {
   fetchSystemTask,
@@ -12,6 +13,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueLabel } from '#/utils/value-label';
 
 const id = ref('');
 const nodeId = ref('');
@@ -25,8 +27,16 @@ const columns = [
   { title: $t('upgrade.source'), dataIndex: 'sourceVersion' },
   { title: $t('upgrade.status'), key: 'status' },
   { title: $t('upgrade.rollback'), dataIndex: 'rollbackVersion' },
-  { title: $t('upgrade.reason'), dataIndex: 'lastError' },
+  {
+    title: $t('upgrade.reason'),
+    dataIndex: 'lastError',
+    customRender: ({ text }: { text?: string }) => reasonName(text),
+  },
 ];
+// 原因是服务端的内部码，界面上换成说明 / reason codes are shown as words.
+function reasonName(code?: string) {
+  return valueLabel('upgradeReason', code);
+}
 const [Drawer, drawer] = useVbenDrawer({
   showConfirmButton: false,
   onOpenChange(value) {
@@ -89,7 +99,9 @@ async function stop() {
         >
           {{ upgradeStatusName(state.data.value.status) }}
         </a-tag>
-        <a-button @click="refresh">{{ $t('cdn.retry') }}</a-button>
+        <a-button data-testid="upgrade-refresh" @click="refresh">
+          {{ $t('upgrade.refresh') }}
+        </a-button>
         <a-popconfirm
           v-if="
             !['SUCCEEDED', 'FAILED', 'CANCELLED'].includes(
@@ -111,14 +123,14 @@ async function stop() {
       <a-alert
         v-if="state.data.value.lastError || cancelError"
         type="error"
-        :message="cancelError || state.data.value.lastError"
+        :message="cancelError || reasonName(state.data.value.lastError)"
         data-testid="upgrade-reason"
       />
       <a-descriptions :column="1" bordered class="my-4">
         <a-descriptions-item :label="$t('cdn.id')">
           {{ state.data.value.id }}
         </a-descriptions-item>
-        <a-descriptions-item :label="$t('upgrade.version')">
+        <a-descriptions-item :label="$t('upgrade.targetVersion')">
           {{ state.data.value.version }}
         </a-descriptions-item>
         <a-descriptions-item :label="$t('upgrade.minimum')">
@@ -128,7 +140,11 @@ async function stop() {
           {{ state.data.value.batchSize }}
         </a-descriptions-item>
         <a-descriptions-item :label="$t('upgrade.healthyAt')">
-          {{ state.data.value.canaryHealthyAt || '—' }}
+          {{
+            state.data.value.canaryHealthyAt
+              ? formatDateTime(state.data.value.canaryHealthyAt)
+              : '—'
+          }}
         </a-descriptions-item>
       </a-descriptions>
       <a-table

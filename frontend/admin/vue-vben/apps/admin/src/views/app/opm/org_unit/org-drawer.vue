@@ -32,12 +32,6 @@ const getTitle = computed(() =>
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
   // 所有表单项共用，可单独在表单内覆盖
-  commonConfig: {
-    // 所有表单项
-    componentProps: {
-      class: 'w-full',
-    },
-  },
   schema: [
     {
       component: 'Input',
@@ -148,9 +142,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
       fieldName: 'isLegalEntity',
       defaultValue: false,
       label: $t('page.orgUnit.isLegalEntity'),
-      componentProps: {
-        class: 'w-auto',
-      },
     },
     {
       component: 'Input',

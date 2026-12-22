@@ -62,7 +62,6 @@ const createFields: VbenFormSchema[] = [
   {
     component: 'DatePicker',
     componentProps: {
-      class: 'w-full',
       format: dateTime,
       showTime: true,
       valueFormat: dateTime,

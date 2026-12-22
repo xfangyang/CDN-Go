@@ -230,10 +230,15 @@ async function sendTest() {
         >
           <a-alert type="info" :message="$t('cdn.registrationHint')" />
           <RegistrationForm />
-          <a-typography-text>
-            {{ $t('cdn.group') }}:
-            {{ registration.data.value?.defaultUserGroupId }}
-          </a-typography-text>
+          <div class="mb-4">
+            <a-typography-text>
+              {{ $t('cdn.group') }}:
+              {{ registration.data.value?.defaultUserGroupId }}
+            </a-typography-text>
+            <router-link class="ml-4" to="/cdn/user-groups">
+              {{ $t('cdn.groups') }}
+            </router-link>
+          </div>
           <a-button
             type="primary"
             :loading="saveRegistration.isPending.value"
@@ -242,9 +247,6 @@ async function sendTest() {
           >
             {{ $t('cdn.save') }}
           </a-button>
-          <router-link to="/cdn/user-groups">
-            {{ $t('cdn.groups') }}
-          </router-link>
         </a-card>
         <a-card
           v-if="!props.section || props.section === 'mail'"

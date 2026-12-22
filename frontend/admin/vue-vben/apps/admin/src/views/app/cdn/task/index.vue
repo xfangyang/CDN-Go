@@ -74,8 +74,11 @@ const gridOptions: VxeGridProps<CdnSystemTask> = {
       title: $t(`tasks.fields.${field}`),
       minWidth: 110,
       ...(field === 'status' ? { formatter: valueColumn('status') } : {}),
-      ...(['name', 'resourceType', 'type'].includes(field)
+      ...(['name', 'type'].includes(field)
         ? { formatter: valueColumn('task') }
+        : {}),
+      ...(field === 'resourceType'
+        ? { formatter: valueColumn('resourceType') }
         : {}),
     })),
     {

@@ -54,7 +54,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('page.internalMessage.status'),
       defaultValue: 'DRAFT',
       componentProps: {
-        class: 'w-full',
         placeholder: $t('ui.placeholder.select'),
         options: internalMessageStatusList,
         filterOption: (input: string, option: any) =>
@@ -69,7 +68,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('page.internalMessage.type'),
       defaultValue: 'NOTIFICATION',
       componentProps: {
-        class: 'w-full',
         placeholder: $t('ui.placeholder.select'),
         options: internalMessageTypeList,
         filterOption: (input: string, option: any) =>
@@ -84,7 +82,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('page.internalMessage.sendScope'),
       defaultValue: 'ALL',
       componentProps: {
-        class: 'w-full',
         options: [
           { label: $t('page.internalMessage.sendScopeAll'), value: 'ALL' },
           { label: $t('page.internalMessage.sendScopeUsers'), value: 'USERS' },
@@ -102,7 +99,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
         required: (values) => values.sendScope === 'USERS',
       },
       componentProps: {
-        class: 'w-full',
         mode: 'multiple',
         allowClear: true,
         showSearch: true,
@@ -124,7 +120,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
       rules: 'selectRequired',
       formItemClass: 'col-span-2 md:col-span-2',
       componentProps: {
-        class: 'w-full',
         placeholder: $t('ui.placeholder.select'),
         numberToString: true,
         showSearch: true,

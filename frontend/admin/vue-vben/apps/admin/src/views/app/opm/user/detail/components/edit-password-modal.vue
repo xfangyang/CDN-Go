@@ -16,12 +16,6 @@ const { mutateAsync: editUserPassword } = useEditUserPassword();
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
   // 所有表单项共用，可单独在表单内覆盖
-  commonConfig: {
-    // 所有表单项
-    componentProps: {
-      class: 'w-full',
-    },
-  },
   schema: [
     {
       component: 'VbenInputPassword',

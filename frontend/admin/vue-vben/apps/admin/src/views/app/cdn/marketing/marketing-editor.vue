@@ -94,7 +94,6 @@ const ruleFields: VbenFormSchema[] = [
     label: $t('marketing.priority'),
     description: $t('marketing.priorityHint'),
     componentProps: {
-      class: 'w-full',
       min: -2_147_483_648,
       max: 2_147_483_647,
       precision: 0,
@@ -192,7 +191,6 @@ const editFields: VbenFormSchema[] = [
     label: $t(`marketing.${field}`),
     rules: 'required',
     componentProps: {
-      class: 'w-full',
       format: 'YYYY-MM-DD HH:mm:ss',
       showTime: true,
       valueFormat: 'YYYY-MM-DD HH:mm:ss',

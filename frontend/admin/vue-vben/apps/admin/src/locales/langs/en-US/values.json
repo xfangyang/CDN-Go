@@ -54,5 +54,36 @@
     "GLOBAL": "Global",
     "AREA": "Area",
     "NODE": "Node"
+  },
+  "upgradeReason": {
+    "NODE_OFFLINE": "Node is offline",
+    "NODE_UNAVAILABLE": "Node is disabled, deleted or its credential is revoked",
+    "HEALTH_TIMEOUT": "No health confirmation in time",
+    "HEALTH_VERSION_CHANGED": "Node version changed after health confirmation",
+    "VERSION_CHANGED": "Node version differs from the plan, or the release is no longer eligible",
+    "LOCAL_HEALTH_FAILED": "Local health check failed on the node",
+    "TARGET_TASK_CANCELLED": "The upgrade task of this node was cancelled or did not finish",
+    "UPGRADE_UNCONFIRMED": "The task finished but the node never confirmed health",
+    "DISPATCH_LEASE_LOST": "The node claimed the task but did not start in time",
+    "TARGET_LEASE_LOST": "The node stopped renewing its upgrade task",
+    "TASK_LEASE_LOST": "The task lease expired",
+    "TASK_CANCELLED": "The upgrade was cancelled",
+    "UPGRADE_STOPPED": "Later upgrades were stopped",
+    "UPGRADE_ROLLED_BACK": "Upgrade failed and was rolled back",
+    "CONTROLLER_TASK_FAILED": "The controller upgrade task failed"
+  },
+  "resourceType": {
+    "certificate": "Certificate",
+    "dns_orphan": "Orphan DNS record",
+    "dns_record": "DNS record",
+    "es_firewall": "Log store firewall",
+    "monitor": "Monitor",
+    "node": "Node",
+    "node_upgrade": "Node upgrade",
+    "notification_delivery": "Notification delivery",
+    "site": "Site",
+    "stream": "Stream forward",
+    "system_task": "Background task",
+    "user_package": "User package"
   }
 }

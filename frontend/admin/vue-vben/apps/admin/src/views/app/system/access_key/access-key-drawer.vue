@@ -25,11 +25,6 @@ const getTitle = computed(() =>
 
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
-  commonConfig: {
-    componentProps: {
-      class: 'w-full',
-    },
-  },
   schema: [
     {
       component: 'Input',

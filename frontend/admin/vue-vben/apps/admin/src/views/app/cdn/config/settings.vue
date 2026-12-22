@@ -159,6 +159,7 @@ const [Drawer, drawer] = useVbenDrawer({
   },
 });
 function display(value: unknown) {
+  if (typeof value === 'boolean') return $t(value ? 'nodes.yes' : 'nodes.no');
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
 async function edit(row: Row) {

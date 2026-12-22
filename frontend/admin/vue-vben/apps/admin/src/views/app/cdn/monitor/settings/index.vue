@@ -48,7 +48,7 @@ type RuleRow = {
   _revision: string;
 } & CdnMonitorNotificationRule;
 const [GateForm, gateForm] = useVbenForm({
-  commonConfig: { componentProps: { class: 'w-full' }, disabled: true },
+  commonConfig: { disabled: true },
   showDefaultActions: false,
   schema: [
     {
@@ -93,7 +93,7 @@ const [Gate, gate] = useVbenDrawer({
   },
 });
 const [RuleForm, ruleForm] = useVbenForm({
-  commonConfig: { componentProps: { class: 'w-full' }, disabled: true },
+  commonConfig: { disabled: true },
   showDefaultActions: false,
   schema: [
     {

@@ -45,7 +45,8 @@ const [Drawer, drawer] = useVbenDrawer({
 });
 function display(field: (typeof fields)[number], value: unknown) {
   if (field === 'status') return valueLabel('status', value);
-  return field === 'type' || field === 'name' || field === 'resourceType'
+  if (field === 'resourceType') return valueLabel('resourceType', value);
+  return field === 'type' || field === 'name'
     ? valueLabel('task', value)
     : value;
 }

@@ -10,6 +10,7 @@ import { h } from 'vue';
 
 import { ApiComponent, globalShareState, IconPicker } from '@vben/common-ui';
 import { $t } from '@vben/locales';
+import { cn } from '@vben/utils';
 
 import {
   AutoComplete,
@@ -47,6 +48,16 @@ const withDefaultPlaceholder = <T extends Component>(
   return (props: any, { attrs, slots }: Omit<SetupContext, 'expose'>) => {
     const placeholder = props?.placeholder || $t(`ui.placeholder.${type}`);
     return h(component, { ...props, ...attrs, placeholder }, slots);
+  };
+};
+
+// Ant Design 的选择类控件默认按内容收缩，表单里会窄到选项显示不全。在这里统一占满
+// 所在列，页面不必再写 w-full；调用方传了别的 w-* 时以调用方为准。不要用
+// commonConfig 给整个表单加 w-full：那样 Switch 也会被拉成整行。
+const withFullWidth = (component: Component) => {
+  return (props: any, { attrs, slots }: Omit<SetupContext, 'expose'>) => {
+    const className = cn('w-full', props?.class, attrs.class as string);
+    return h(component, { ...props, ...attrs, class: className }, slots);
   };
 };
 
@@ -88,7 +99,7 @@ async function initComponentAdapter() {
     // Button: () =>
     // import('xxx').then((res) => res.Button),
 
-    ApiSelect: (props, { attrs, slots }) => {
+    ApiSelect: withFullWidth((props, { attrs, slots }) => {
       return h(
         ApiComponent,
         {
@@ -102,8 +113,8 @@ async function initComponentAdapter() {
         },
         slots,
       );
-    },
-    ApiTreeSelect: (props, { attrs, slots }) => {
+    }),
+    ApiTreeSelect: withFullWidth((props, { attrs, slots }) => {
       return h(
         ApiComponent,
         {
@@ -119,11 +130,11 @@ async function initComponentAdapter() {
         },
         slots,
       );
-    },
-    AutoComplete,
+    }),
+    AutoComplete: withFullWidth(AutoComplete),
     Checkbox,
     CheckboxGroup,
-    DatePicker,
+    DatePicker: withFullWidth(DatePicker),
     // 自定义默认按钮
     DefaultButton: (props, { attrs, slots }) => {
       return h(Button, { ...props, attrs, type: 'default' }, slots);
@@ -137,7 +148,7 @@ async function initComponentAdapter() {
       );
     },
     Input: withDefaultPlaceholder(Input, 'input'),
-    InputNumber: withDefaultPlaceholder(InputNumber, 'input'),
+    InputNumber: withFullWidth(withDefaultPlaceholder(InputNumber, 'input')),
     InputPassword: withDefaultPlaceholder(InputPassword, 'input'),
     Mentions: withDefaultPlaceholder(Mentions, 'input'),
     // 自定义主要按钮
@@ -146,18 +157,18 @@ async function initComponentAdapter() {
     },
     Radio,
     RadioGroup,
-    RangePicker,
+    RangePicker: withFullWidth(RangePicker),
     Rate,
-    Select: withDefaultPlaceholder(Select, 'select'),
+    Select: withFullWidth(withDefaultPlaceholder(Select, 'select')),
     Space,
     Switch,
     Textarea: withDefaultPlaceholder(Textarea, 'input'),
-    TimePicker,
-    TreeSelect: withDefaultPlaceholder(TreeSelect, 'select'),
+    TimePicker: withFullWidth(TimePicker),
+    TreeSelect: withFullWidth(withDefaultPlaceholder(TreeSelect, 'select')),
     Upload,
     Editor,
-    CdnCustomerSelect,
-    ApiTree,
+    CdnCustomerSelect: withFullWidth(CdnCustomerSelect),
+    ApiTree: withFullWidth(ApiTree),
   };
 
   // 将组件注册到全局共享状态中

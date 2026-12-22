@@ -86,7 +86,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('page.menu.parentId'),
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
-        class: 'w-full',
         showSearch: true,
         treeDefaultExpandAll: true,
         numberToString: true,
@@ -172,7 +171,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
         allowClear: true,
         mode: 'tags',
         tokenSeparators: [','],
-        class: 'w-full',
       },
       dependencies: {
         show: (values) => !isCatalog(values.type),

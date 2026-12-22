@@ -23,6 +23,27 @@ describe('admin lists show words, not internal values', () => {
     expect(valueLabel('source', 'DEFAULT')).toBe('默认值');
   });
 
+  // R-NODE-07：升级进度里的原因码（node_upgrade_repo.go）都要有说明。
+  it('r-NODE-07 explains every node upgrade reason code', () => {
+    for (const code of [
+      'CONTROLLER_TASK_FAILED',
+      'DISPATCH_LEASE_LOST',
+      'HEALTH_TIMEOUT',
+      'HEALTH_VERSION_CHANGED',
+      'LOCAL_HEALTH_FAILED',
+      'NODE_OFFLINE',
+      'NODE_UNAVAILABLE',
+      'TARGET_LEASE_LOST',
+      'TARGET_TASK_CANCELLED',
+      'TASK_CANCELLED',
+      'UPGRADE_STOPPED',
+      'UPGRADE_UNCONFIRMED',
+      'VERSION_CHANGED',
+    ]) {
+      expect(valueLabel('upgradeReason', code)).not.toBe(code);
+    }
+  });
+
   it('keeps empty and unknown values as they came', () => {
     expect(valueLabel('task', 'M2-05 Test-only PENDING')).toBe(
       'M2-05 Test-only PENDING',

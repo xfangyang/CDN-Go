@@ -44,5 +44,10 @@
     "BAN_STATE_ACTIVE": "生效中",
     "BAN_STATE_EXPIRED": "已到期",
     "BAN_STATE_LIFTED": "已解封"
-  }
+  },
+  "siteId": "网站 ID",
+  "refWafAuto": "WAF 自动拉黑",
+  "refWaf": "WAF 规则 {id}",
+  "refSite": "网站自定义规则 {n}",
+  "refRule": "CC 规则 #{id}"
 }

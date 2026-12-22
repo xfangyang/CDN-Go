@@ -36,7 +36,6 @@ const [Form, form] = useVbenForm({
           value: r.version,
         })),
         'data-testid': 'upgrade-version',
-        class: 'w-full',
       }),
     },
   ],

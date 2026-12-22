@@ -21,6 +21,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueColumn } from '#/utils/value-label';
 
 const access = useAccess();
 const license = useMasterLicense();
@@ -38,10 +39,20 @@ const gridOptions: VxeGridProps<CdnDNSFailure> = {
   toolbarConfig: { refresh: true },
   columns: [
     { field: 'task.id', title: $t('dns.task'), minWidth: 130 },
-    { field: 'task.status', title: $t('tasks.fields.status'), minWidth: 110 },
+    {
+      field: 'task.status',
+      title: $t('tasks.fields.status'),
+      formatter: valueColumn('status'),
+      minWidth: 110,
+    },
     { field: 'fqdn', title: $t('dns.fqdn'), minWidth: 230 },
     { field: 'rootDomainId', title: $t('dns.domain'), minWidth: 120 },
-    { field: 'operation', title: $t('dns.operation'), width: 110 },
+    {
+      field: 'operation',
+      title: $t('dns.operation'),
+      formatter: valueColumn('dnsOperation'),
+      width: 110,
+    },
     { field: 'generation', title: $t('dns.desired'), width: 110 },
     { field: 'readbackGeneration', title: $t('dns.readback'), width: 110 },
     { field: 'task.failures', title: $t('tasks.fields.failures'), width: 100 },

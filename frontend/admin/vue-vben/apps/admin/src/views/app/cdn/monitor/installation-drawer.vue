@@ -34,7 +34,7 @@ const editable = computed(
 );
 const issue = useIssueMonitorInstallation();
 const [Form, form] = useVbenForm({
-  commonConfig: { componentProps: { class: 'w-full' }, disabled: true },
+  commonConfig: { disabled: true },
   showDefaultActions: false,
   schema: [
     {
@@ -59,7 +59,6 @@ const [Form, form] = useVbenForm({
   ],
 });
 const [Secret, secret] = useVbenForm({
-  commonConfig: { componentProps: { class: 'w-full' } },
   showDefaultActions: false,
   schema: [
     {

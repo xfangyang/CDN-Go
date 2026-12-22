@@ -240,7 +240,11 @@ function refreshAll() {
                     class="!mr-0"
                     :color="licenseModeColor(data.license.runtime?.mode)"
                   >
-                    {{ licenseModeName(data.license.runtime?.mode) }}
+                    {{
+                      $t(
+                        `license.modes.${licenseModeName(data.license.runtime?.mode)}`,
+                      )
+                    }}
                   </a-tag>
                   <span>
                     {{ $t('overview.expiresAt') }}

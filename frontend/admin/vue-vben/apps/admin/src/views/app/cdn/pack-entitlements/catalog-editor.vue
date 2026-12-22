@@ -77,7 +77,6 @@ const trafficSchema: VbenFormSchema[] = [
     description: $t('trafficPack.validDaysHint'),
     rules: 'required',
     componentProps: {
-      class: 'w-full',
       max: 4_294_967_295,
       min: 1,
       precision: 0,

@@ -398,7 +398,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div :class="cn('bg-card h-full rounded-md', className)">
+  <div :class="cn('vben-vxe-grid bg-card h-full rounded-md', className)">
     <VxeGrid
       ref="gridRef"
       :class="

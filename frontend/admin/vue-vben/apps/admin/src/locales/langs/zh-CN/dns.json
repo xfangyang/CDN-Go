@@ -27,7 +27,7 @@
   "recordID": "服务商原生记录 ID",
   "fqdn": "完整记录名",
   "kind": "用途",
-  "operation": "操作",
+  "operation": "动作",
   "desired": "期望代次",
   "written": "写入代次",
   "readback": "回读代次",

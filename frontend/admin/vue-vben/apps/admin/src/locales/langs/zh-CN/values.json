@@ -54,5 +54,36 @@
     "GLOBAL": "全局",
     "AREA": "区域",
     "NODE": "节点"
+  },
+  "upgradeReason": {
+    "NODE_OFFLINE": "节点离线",
+    "NODE_UNAVAILABLE": "节点已停用、删除或凭据已吊销",
+    "HEALTH_TIMEOUT": "超时未确认健康",
+    "HEALTH_VERSION_CHANGED": "健康确认后节点版本又发生变化",
+    "VERSION_CHANGED": "节点版本与创建计划时不一致，或发行版本不再可用",
+    "LOCAL_HEALTH_FAILED": "节点本地健康检查未通过",
+    "TARGET_TASK_CANCELLED": "该节点的升级任务已取消或未完成",
+    "UPGRADE_UNCONFIRMED": "升级任务已结束，但节点未确认健康",
+    "DISPATCH_LEASE_LOST": "节点领取任务后长时间没有开始执行",
+    "TARGET_LEASE_LOST": "节点执行任务超时失联",
+    "TASK_LEASE_LOST": "任务执行租约已失效",
+    "TASK_CANCELLED": "升级任务已取消",
+    "UPGRADE_STOPPED": "已停止后续升级",
+    "UPGRADE_ROLLED_BACK": "升级失败，已回退",
+    "CONTROLLER_TASK_FAILED": "主控的升级调度任务失败"
+  },
+  "resourceType": {
+    "certificate": "证书",
+    "dns_orphan": "DNS 孤儿记录",
+    "dns_record": "DNS 记录",
+    "es_firewall": "日志库防火墙",
+    "monitor": "监控",
+    "node": "节点",
+    "node_upgrade": "节点升级",
+    "notification_delivery": "通知投递",
+    "site": "网站",
+    "stream": "四层转发",
+    "system_task": "后台任务",
+    "user_package": "用户套餐"
   }
 }

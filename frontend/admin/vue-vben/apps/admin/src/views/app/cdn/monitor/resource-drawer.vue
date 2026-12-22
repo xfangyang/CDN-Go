@@ -117,7 +117,6 @@ function field(
         }
       : {}),
     componentProps: {
-      class: 'w-full',
       'data-testid': `monitor-field-${name}`,
       ...props,
     },

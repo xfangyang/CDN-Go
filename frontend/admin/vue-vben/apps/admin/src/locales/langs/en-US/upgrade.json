@@ -2,6 +2,8 @@
   "title": "Agent rolling upgrade",
   "progress": "Upgrade progress",
   "version": "Target / minimum source version",
+  "targetVersion": "Target version",
+  "refresh": "Refresh",
   "minimum": "Minimum source version",
   "targets": "Fixed target node IDs",
   "rules": "Confirmation fixes the selected nodes. Upgrade one canary, then observe it for five minutes after health confirmation. Subsequent batches use 20% of the original total, rounded up, capped at twenty. Any failure stops later batches and rolls back failed nodes.",

@@ -44,5 +44,10 @@
     "BAN_STATE_ACTIVE": "Active",
     "BAN_STATE_EXPIRED": "Expired",
     "BAN_STATE_LIFTED": "Lifted"
-  }
+  },
+  "siteId": "Site ID",
+  "refWafAuto": "WAF automatic block",
+  "refWaf": "WAF rule {id}",
+  "refSite": "Site custom rule {n}",
+  "refRule": "CC rule #{id}"
 }

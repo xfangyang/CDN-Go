@@ -29,6 +29,19 @@ const error = ref('');
 const removeAccount = useDeleteDNSAccount();
 const removeRoot = useDeleteRootDomain();
 const check = useTestDNSConnection();
+// 根域名只带账号编号，列表里换成账号名称 / roots carry the account id only.
+const accountNames = new Map<string, string>();
+async function loadAccountNames() {
+  try {
+    const result = await fetchDNSAccounts(new PaginationQuery({}));
+    for (const row of result.items ?? []) {
+      if (row.id && row.name) accountNames.set(row.id, row.name);
+    }
+  } catch (error_) {
+    // 名称只用于显示，取不到时仍显示编号，不挡住列表。
+    console.error(safeCdnRequestError(error_));
+  }
+}
 const columns: VxeGridProps<Row>['columns'] = [
   { field: 'id', title: $t('cdn.id'), minWidth: 100 },
   ...(props.kind === 'account'
@@ -44,7 +57,13 @@ const columns: VxeGridProps<Row>['columns'] = [
       ]
     : [
         { field: 'domain', title: $t('dns.domain'), minWidth: 210 },
-        { field: 'dnsAccountId', title: $t('dns.account'), minWidth: 120 },
+        {
+          field: 'dnsAccountId',
+          title: $t('dns.account'),
+          formatter: ({ cellValue }: { cellValue: string }) =>
+            accountNames.get(cellValue) ?? cellValue,
+          minWidth: 120,
+        },
         { field: 'zoneId', title: $t('dns.zone'), minWidth: 150 },
       ]),
   {
@@ -88,9 +107,11 @@ const [Grid, grid] = useVbenVxeGrid({
               formValues: values,
               orderBy: ['-id'],
             });
-            return props.kind === 'account'
-              ? await fetchDNSAccounts(query)
-              : await fetchRootDomains(query);
+            if (props.kind === 'account') {
+              return await fetchDNSAccounts(query);
+            }
+            await loadAccountNames();
+            return await fetchRootDomains(query);
           } catch (error_) {
             console.error(safeCdnRequestError(error_));
             error.value = $t('dns.failed');

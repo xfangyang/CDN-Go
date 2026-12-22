@@ -49,7 +49,6 @@ const fields = [
   'sampledAt',
 ];
 const [Choose, choose] = useVbenForm({
-  commonConfig: { componentProps: { class: 'w-full' } },
   handleSubmit(values) {
     nodeId.value = values.nodeId;
   },
@@ -73,7 +72,7 @@ const [Choose, choose] = useVbenForm({
   ],
 });
 const [Form, form] = useVbenForm({
-  commonConfig: { componentProps: { class: 'w-full' }, disabled: true },
+  commonConfig: { disabled: true },
   showDefaultActions: false,
   schema: [
     {

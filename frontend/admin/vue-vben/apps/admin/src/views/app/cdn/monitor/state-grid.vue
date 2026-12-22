@@ -127,7 +127,6 @@ const [Grid, grid] = useVbenVxeGrid({
     },
   },
   formOptions: {
-    commonConfig: { componentProps: { class: 'w-full' } },
     schema: [
       { fieldName: 'id', component: 'Input', label: $t('monitor.fields.id') },
       {

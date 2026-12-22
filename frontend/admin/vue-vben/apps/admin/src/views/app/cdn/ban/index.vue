@@ -18,6 +18,8 @@ import {
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
+import { formatRuleRef } from './rule-ref';
+
 // M7-07 / §9.12: the block log of every site, with unblocking and statistics.
 const error = ref('');
 const stats = ref<CdnBanStats>();
@@ -78,7 +80,12 @@ const gridOptions: VxeGridProps<CdnBan> = {
       width: 120,
       formatter: ({ cellValue }) => $t(`ban.enum.${cellValue}`),
     },
-    { field: 'ruleRef', title: $t('ban.rule'), width: 100 },
+    {
+      field: 'ruleRef',
+      title: $t('ban.rule'),
+      minWidth: 160,
+      formatter: ({ cellValue }) => formatRuleRef(cellValue, $t),
+    },
     {
       field: 'nodeIds',
       title: $t('ban.nodes'),
@@ -128,7 +135,7 @@ const [Grid, grid] = useVbenVxeGrid({
         },
       },
       { fieldName: 'userId', component: 'Input', label: $t('ban.userId') },
-      { fieldName: 'siteId', component: 'Input', label: $t('ban.site') },
+      { fieldName: 'siteId', component: 'Input', label: $t('ban.siteId') },
       { fieldName: 'ip', component: 'Input', label: $t('ban.ip') },
     ],
   },

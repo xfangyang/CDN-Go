@@ -93,7 +93,8 @@ const gridOptions: VxeGridProps<CdnSite> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      width: 260,
+      // 五个操作一行放得下 / room for all five actions on one row.
+      width: 330,
       slots: { default: 'action' },
     },
   ],

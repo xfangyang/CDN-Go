@@ -85,4 +85,13 @@ describe('page.vue', () => {
     expect(wrapper.text()).toContain('Description Slot Content');
     expect(wrapper.html()).not.toContain('Test Description');
   });
+
+  // vxe-table 的样式靠这个标记让表格只占页面剩余高度。
+  it('marks the content of a full height page', () => {
+    const full = mount(Page, { props: { autoContentHeight: true } });
+    const plain = mount(Page);
+
+    expect(full.find('[data-auto-content-height]').exists()).toBe(true);
+    expect(plain.find('[data-auto-content-height]').exists()).toBe(false);
+  });
 });
