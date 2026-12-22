@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -30,6 +31,10 @@ func TestM308UpgradePrepareFailureIsReported(t *testing.T) {
 	}))
 	defer server.Close()
 	root := t.TempDir()
+	// The state directory must be private; TempDir follows the umask.
+	if err := os.Chmod(root, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	store, err := state.Open(root)
 	if err != nil {
 		t.Fatal(err)
