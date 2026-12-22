@@ -5,6 +5,7 @@ import type { OverviewMetric, OverviewRange } from '#/api';
 
 import { computed, ref, watch } from 'vue';
 
+import { CardTitle } from '@vben/icons/cdn';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { overviewMetrics, trendOption, useUserNetwork } from '#/api';
@@ -55,7 +56,12 @@ watch(
 );
 </script>
 <template>
-  <a-card :title="$t('overview.trends')" data-testid="overview-trend">
+  <a-card data-testid="overview-trend">
+    <template #title>
+      <CardTitle icon="trend" tone="violet">
+        {{ $t('overview.trends') }}
+      </CardTitle>
+    </template>
     <template #extra>
       <RangeSwitch v-model="range" v-model:custom="custom" />
     </template>

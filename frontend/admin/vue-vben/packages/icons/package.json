@@ -14,6 +14,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./cdn": {
+      "types": "./src/cdn/index.ts",
+      "default": "./src/cdn/index.ts"
     }
   },
   "dependencies": {

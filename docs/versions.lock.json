@@ -171,7 +171,7 @@
     "frontend/admin/vue-vben/packages/effects/layouts/package.json": "a2d5e3467aea6a71ba57bc9d773d41fe24d6b71ccd5e77a4cbfd4810b50492b1",
     "frontend/admin/vue-vben/packages/effects/plugins/package.json": "918e2542af5246dcbb927fcda19295a80e9e5073f13c8c656b2d96468f0eb36d",
     "frontend/admin/vue-vben/packages/effects/request/package.json": "8d22eb185223f58a96b3b84f016101a1d84ec9a3932b1450e15ba73dc441405b",
-    "frontend/admin/vue-vben/packages/icons/package.json": "8af8bc40225cda70f80101545cf28f6cf98573f661599432b12449d9484baed8",
+    "frontend/admin/vue-vben/packages/icons/package.json": "58217dc39c384877ccfc22bf07f19727f2fe5ec5bf4f1cadbbb40d3e67467e39",
     "frontend/admin/vue-vben/packages/locales/package.json": "aae1bef571479e26193ab14f50b438d04f9253b506cde54d0a55fcbdc085eb3d",
     "frontend/admin/vue-vben/packages/preferences/package.json": "3d4da90ee4a697f75dbe19d424179ac09679a97bb4c4b6e4e807c10f34dd0b15",
     "frontend/admin/vue-vben/packages/stores/package.json": "a8b75cc03047bd4454f811526341ff13fff79b0e4baeefd0bab7f4747da92579",

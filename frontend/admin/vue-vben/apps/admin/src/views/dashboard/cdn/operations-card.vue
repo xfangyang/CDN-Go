@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import { CardTitle, IconChip, MetricTile } from '@vben/icons/cdn';
+
 import { moneyText, useOverviewOperations } from '#/api';
 import { $t } from '#/locales';
 
@@ -20,6 +22,11 @@ const colors = {
   registrations: '#1677ff',
 };
 const keys = ['registrations', 'packages', 'recharge'] as const;
+const looks = {
+  packages: { icon: 'box', tone: 'red' },
+  recharge: { icon: 'yen', tone: 'orange' },
+  registrations: { icon: 'users', tone: 'blue' },
+} as const;
 
 // 没有权限的指标后端不返回，对应卡片整个不显示。
 const series = computed(() => {
@@ -30,6 +37,7 @@ const series = computed(() => {
       const values = days.map((day) => Number(day[key] ?? 0));
       const sum = values.reduce((total, value) => total + value, 0);
       return {
+        ...looks[key],
         color: colors[key],
         dates: days.map((day) => day.date ?? ''),
         empty: sum === 0,
@@ -41,7 +49,12 @@ const series = computed(() => {
 });
 </script>
 <template>
-  <a-card :title="$t('overview.operations')" data-testid="overview-operations">
+  <a-card data-testid="overview-operations">
+    <template #title>
+      <CardTitle icon="bars" tone="blue">
+        {{ $t('overview.operations') }}
+      </CardTitle>
+    </template>
     <template #extra>
       <a-segmented v-model:value="range" :options="options" />
     </template>
@@ -52,17 +65,23 @@ const series = computed(() => {
     />
     <a-spin v-else :spinning="operations.isPending.value">
       <div class="grid min-h-44 grid-cols-1 gap-4 md:grid-cols-3">
-        <div
+        <MetricTile
           v-for="item in series"
           :key="item.key"
-          class="bg-accent/40 rounded-lg px-3 py-3"
+          :icon="item.icon"
+          :tone="item.tone"
           :data-testid="`overview-operation-${item.key}`"
         >
-          <div class="flex items-baseline justify-between">
-            <span class="text-muted-foreground text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="text-muted-foreground flex items-center gap-2.5 text-sm"
+            >
+              <IconChip :name="item.icon" :tone="item.tone" size="lg" solid />
               {{ $t(`overview.operation.${item.key}`) }}
             </span>
-            <span class="text-xl font-semibold">{{ item.total }}</span>
+            <span class="text-2xl font-semibold tabular-nums">
+              {{ item.total }}
+            </span>
           </div>
           <a-empty
             v-if="item.empty"
@@ -77,7 +96,7 @@ const series = computed(() => {
             :name="$t(`overview.operation.${item.key}`)"
             :values="item.values"
           />
-        </div>
+        </MetricTile>
       </div>
     </a-spin>
   </a-card>

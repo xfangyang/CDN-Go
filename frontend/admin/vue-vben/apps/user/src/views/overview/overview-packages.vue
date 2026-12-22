@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import { CardTitle, StatusPill } from '@vben/icons/cdn';
+
 import { amountText, byteAmount, useMyPackages, useUserDates } from '#/api';
 import { $t } from '#/locales';
 
@@ -18,6 +20,7 @@ const rows = computed(() =>
       id: item.id,
       name: item.name,
       percent: quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0,
+      limited: quota > 0,
       quota:
         quota > 0
           ? amountText(byteAmount(quota))
@@ -28,7 +31,10 @@ const rows = computed(() =>
 );
 </script>
 <template>
-  <a-card :title="$t('overview.packages')" data-testid="overview-packages">
+  <a-card data-testid="overview-packages">
+    <template #title>
+      <CardTitle icon="box" tone="red">{{ $t('overview.packages') }}</CardTitle>
+    </template>
     <a-spin v-if="packages.isPending.value" :spinning="true" />
     <a-alert
       v-else-if="packages.isError.value"
@@ -47,7 +53,12 @@ const rows = computed(() =>
       <div v-for="item in rows" :key="item.id" class="mb-4">
         <div class="flex justify-between gap-3 text-sm">
           <span class="font-medium">{{ item.name }}</span>
-          <span class="text-muted-foreground text-xs">{{ item.expires }}</span>
+          <StatusPill
+            v-if="item.limited"
+            :tone="item.percent >= 90 ? 'red' : 'blue'"
+          >
+            {{ item.percent }}%
+          </StatusPill>
         </div>
         <div class="text-muted-foreground mt-1 flex justify-between text-xs">
           <span>{{ $t('overview.used', { value: item.used }) }}</span>
@@ -57,8 +68,14 @@ const rows = computed(() =>
           :percent="item.percent"
           :show-info="false"
           :status="item.percent >= 90 ? 'exception' : 'normal'"
+          :stroke-color="
+            item.percent >= 90 ? undefined : { from: '#1668dc', to: '#4fb0f5' }
+          "
           size="small"
         />
+        <div class="text-muted-foreground text-right text-xs">
+          {{ item.expires }}
+        </div>
       </div>
       <RouterLink to="/packages/mine" class="text-primary text-sm">
         {{ $t('overview.details') }}

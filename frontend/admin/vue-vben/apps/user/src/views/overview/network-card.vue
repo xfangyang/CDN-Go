@@ -3,6 +3,8 @@ import type { OverviewRange } from '#/api';
 
 import { computed, ref } from 'vue';
 
+import { CardTitle, IconChip, MetricTile, StatusPill } from '@vben/icons/cdn';
+
 import {
   bandwidthAmount,
   byteAmount,
@@ -26,11 +28,15 @@ const figures = computed(() => {
   return [
     {
       key: 'bandwidth',
+      icon: 'gauge' as const,
+      tone: 'blue' as const,
       amount: bandwidthAmount(now?.peakBandwidthBps),
       move: change(now?.peakBandwidthBps, before?.peakBandwidthBps),
     },
     {
       key: 'requests',
+      icon: 'swap' as const,
+      tone: 'cyan' as const,
       amount: {
         value: String(now?.requests ?? 0),
         unit: $t('overview.times'),
@@ -39,11 +45,15 @@ const figures = computed(() => {
     },
     {
       key: 'bytes',
+      icon: 'bars' as const,
+      tone: 'violet' as const,
       amount: byteAmount(now?.bytes),
       move: change(now?.bytes, before?.bytes),
     },
     {
       key: 'bannedIps',
+      icon: 'lock' as const,
+      tone: 'red' as const,
       amount: {
         value: String(now?.bannedIps ?? 0),
         unit: $t('overview.items'),
@@ -52,6 +62,11 @@ const figures = computed(() => {
     },
   ];
 });
+// 上升和新增用蓝色，下降用绿色，持平用灰色。
+const moveTone = (kind: string) => {
+  if (kind === 'down') return 'green';
+  return kind === 'up' || kind === 'new' ? 'blue' : 'gray';
+};
 const versus = computed(() =>
   range.value === 'TODAY'
     ? $t('overview.versusYesterday')
@@ -59,7 +74,12 @@ const versus = computed(() =>
 );
 </script>
 <template>
-  <a-card :title="$t('overview.network')" data-testid="overview-network">
+  <a-card data-testid="overview-network">
+    <template #title>
+      <CardTitle icon="globe" tone="blue">
+        {{ $t('overview.network') }}
+      </CardTitle>
+    </template>
     <template #extra>
       <RangeSwitch v-model="range" v-model:custom="custom" />
     </template>
@@ -70,32 +90,30 @@ const versus = computed(() =>
     />
     <a-spin v-else :spinning="network.isFetching.value && !network.data.value">
       <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div
+        <MetricTile
           v-for="figure in figures"
           :key="figure.key"
-          class="bg-accent/40 rounded-lg px-4 py-3"
+          :icon="figure.icon"
+          :tone="figure.tone"
           :data-testid="`overview-network-${figure.key}`"
         >
-          <div class="text-muted-foreground text-xs">
+          <div class="text-muted-foreground flex items-center gap-2.5 text-sm">
+            <IconChip :name="figure.icon" :tone="figure.tone" size="lg" solid />
             {{ $t(`overview.metric.${figure.key}`) }}
           </div>
-          <div class="mt-1">
-            <span class="text-3xl font-semibold tracking-tight">
+          <div class="mt-2">
+            <span class="text-3xl font-semibold tabular-nums tracking-tight">
               {{ network.data.value ? figure.amount.value : '—' }}
             </span>
             <span class="text-muted-foreground ml-1 text-sm">
               {{ figure.amount.unit }}
             </span>
           </div>
-          <div class="text-muted-foreground mt-1 text-xs">
+          <div
+            class="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-xs"
+          >
             {{ versus }}
-            <span
-              :class="{
-                'text-primary':
-                  figure.move.kind === 'up' || figure.move.kind === 'new',
-                'text-green-600': figure.move.kind === 'down',
-              }"
-            >
+            <StatusPill :tone="moveTone(figure.move.kind)">
               <template v-if="figure.move.kind === 'up'">
                 ↑ {{ figure.move.percent }}
               </template>
@@ -105,9 +123,9 @@ const versus = computed(() =>
               <template v-else>
                 {{ $t(`overview.move.${figure.move.kind}`) }}
               </template>
-            </span>
+            </StatusPill>
           </div>
-        </div>
+        </MetricTile>
       </div>
       <div class="text-muted-foreground mt-3 text-right text-xs">
         <template v-if="network.data.value?.dataTime">
