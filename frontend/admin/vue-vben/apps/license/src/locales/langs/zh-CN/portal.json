@@ -34,8 +34,6 @@
   "menu": "菜单",
   "daysLeft": "剩 {days} 天",
   "expired": "已到期",
-  "sellerNote": "签发和管理授权，审核订单，发布版本。",
-  "storeNote": "购买或续费授权，绑定主控服务器，下载安装包。",
   "signIn": "客户登录",
   "buy": "购买授权",
   "readGuide": "查看安装指南",

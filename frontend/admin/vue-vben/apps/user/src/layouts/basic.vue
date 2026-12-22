@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { usePreferences } from '@vben/preferences';
+import { AuthShell } from '@vben/common-ui/auth';
+import { preferences, usePreferences } from '@vben/preferences';
 
 import {
   fetchUserNavigation,
@@ -13,7 +14,7 @@ import {
 import { $t, toggleLocale } from '#/locales';
 import { userMenuGroups, userPageCatalog } from '#/router/catalog';
 import { useUserAuth } from '#/stores/auth';
-import { setTheme } from '#/theme';
+import { savedTheme, setTheme } from '#/theme';
 
 import NavIcon from './nav-icon.vue';
 
@@ -22,6 +23,20 @@ const { isDark } = usePreferences();
 const license = useLicenseMode();
 const router = useRouter();
 const route = useRoute();
+// 登录相关页面用独立版式，默认浅色；用户选过深色才用深色。
+const isAuthPage = computed(() => route.path.startsWith('/auth/'));
+const authDark = ref(false);
+watch(
+  () => route.path,
+  () => {
+    authDark.value = savedTheme() === 'dark';
+  },
+  { immediate: true },
+);
+function toggleAuthTheme() {
+  authDark.value = !authDark.value;
+  setTheme(authDark.value ? 'dark' : 'light');
+}
 const menus = computed(() =>
   userPageCatalog.filter((item) => auth.menuKeys.includes(item.key)),
 );
@@ -71,7 +86,24 @@ async function logout() {
 </script>
 
 <template>
-  <a-layout class="min-h-screen">
+  <!-- 两个汉字的按钮不自动加空格 -->
+  <a-config-provider v-if="isAuthPage" :auto-insert-space-in-button="false">
+    <AuthShell
+      :dark="authDark"
+      portal="user"
+      @toggle-locale="toggleLocale"
+      @toggle-theme="toggleAuthTheme"
+    >
+      <template #tools>
+        <RouterLink to="/about" class="cdn-auth-tool" data-testid="nav-about">
+          {{ $t('portal.about') }}
+        </RouterLink>
+      </template>
+      <!-- 语言切换后重建页面，让写在 setup 里的文案跟着换 -->
+      <RouterView :key="preferences.app.locale" />
+    </AuthShell>
+  </a-config-provider>
+  <a-layout v-else class="min-h-screen">
     <a-layout-header
       class="!bg-card border-border sticky top-0 z-20 flex !h-14 items-center justify-between gap-3 border-b !px-5 !leading-none"
     >

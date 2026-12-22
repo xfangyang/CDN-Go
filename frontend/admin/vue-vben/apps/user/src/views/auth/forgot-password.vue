@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { Page } from '@vben/common-ui';
+import { AuthHeading } from '@vben/common-ui/auth';
 
 import { useVbenForm } from '#/adapter/form';
 import { useForgotPassword } from '#/api';
@@ -11,14 +11,21 @@ const send = useForgotPassword();
 const error = ref('');
 const sent = ref(false);
 const [Form, form] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
       fieldName: 'email',
+      formItemClass: 'is-mail',
       component: 'Input',
       label: $t('registration.email'),
       rules: 'required',
-      componentProps: { 'data-testid': 'forgot-email', autocomplete: 'email' },
+      componentProps: {
+        placeholder: $t('cdnAuth.emailTip'),
+        'data-testid': 'forgot-email',
+        autocomplete: 'email',
+      },
     },
   ],
 });
@@ -39,42 +46,39 @@ async function submit() {
 </script>
 
 <template>
-  <Page auto-content-height>
-    <a-card
-      class="mx-auto mt-12 max-w-lg"
-      :title="$t('registration.forgot')"
-      data-testid="user-forgot"
+  <div data-testid="user-forgot">
+    <AuthHeading :title="$t('registration.forgot')" />
+    <a-alert
+      v-if="error"
+      type="error"
+      :message="error"
+      data-testid="forgot-error"
+    />
+
+    <a-alert
+      v-if="sent"
+      type="success"
+      :message="$t('registration.forgotPending')"
+      data-testid="forgot-sent"
+    />
+
+    <Form />
+
+    <a-button
+      type="primary"
+      block
+      :loading="send.isPending.value"
+      data-testid="forgot-submit"
+      @click="submit"
     >
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="error"
-        data-testid="forgot-error"
-      />
+      {{ $t('registration.sendCode') }}
+    </a-button>
 
-      <a-alert
-        v-if="sent"
-        type="success"
-        :message="$t('registration.forgotPending')"
-        data-testid="forgot-sent"
-      />
-
-      <Form />
-
-      <a-button
-        type="primary"
-        :loading="send.isPending.value"
-        data-testid="forgot-submit"
-        @click="submit"
-      >
-        {{ $t('registration.sendCode') }}
-      </a-button>
-
+    <div class="cdn-auth-foot">
       <router-link to="/auth/reset-password">
         {{ $t('registration.reset') }}
       </router-link>
-
       <router-link to="/auth/login">{{ $t('account.login') }}</router-link>
-    </a-card>
-  </Page>
+    </div>
+  </div>
 </template>

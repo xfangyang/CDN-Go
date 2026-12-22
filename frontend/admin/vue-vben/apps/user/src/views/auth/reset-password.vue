@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { AuthHeading } from '@vben/common-ui/auth';
 
 import { useVbenForm } from '#/adapter/form';
 import { useResetPassword } from '#/api';
@@ -12,31 +12,42 @@ const reset = useResetPassword();
 const router = useRouter();
 const error = ref('');
 const [Form, form] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
       fieldName: 'email',
+      formItemClass: 'is-mail',
       component: 'Input',
       label: $t('registration.email'),
       rules: 'required',
-      componentProps: { 'data-testid': 'reset-email', autocomplete: 'email' },
+      componentProps: {
+        placeholder: $t('cdnAuth.emailTip'),
+        'data-testid': 'reset-email',
+        autocomplete: 'email',
+      },
     },
     {
       fieldName: 'code',
+      formItemClass: 'is-shield',
       component: 'Input',
       label: $t('registration.code'),
       rules: 'required',
       componentProps: {
+        placeholder: $t('cdnAuth.codeTip'),
         'data-testid': 'reset-code',
         autocomplete: 'one-time-code',
       },
     },
     {
       fieldName: 'newPassword',
+      formItemClass: 'is-lock',
       component: 'InputPassword',
       label: $t('account.newPassword'),
       rules: 'required',
       componentProps: {
+        placeholder: $t('cdnAuth.newPasswordTip'),
         'data-testid': 'reset-password',
         autocomplete: 'new-password',
       },
@@ -60,33 +71,32 @@ async function submit() {
 </script>
 
 <template>
-  <Page auto-content-height>
-    <a-card
-      class="mx-auto mt-12 max-w-lg"
-      :title="$t('registration.reset')"
-      data-testid="user-reset"
+  <div data-testid="user-reset">
+    <AuthHeading :title="$t('registration.reset')" />
+    <a-alert
+      v-if="error"
+      type="error"
+      :message="error"
+      data-testid="reset-error"
+    />
+
+    <Form />
+
+    <a-button
+      type="primary"
+      block
+      :loading="reset.isPending.value"
+      data-testid="reset-submit"
+      @click="submit"
     >
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="error"
-        data-testid="reset-error"
-      />
+      {{ $t('registration.reset') }}
+    </a-button>
 
-      <Form />
-
-      <a-button
-        type="primary"
-        :loading="reset.isPending.value"
-        data-testid="reset-submit"
-        @click="submit"
-      >
-        {{ $t('registration.reset') }}
-      </a-button>
-
+    <div class="cdn-auth-foot">
       <router-link to="/auth/forgot-password">
         {{ $t('registration.forgot') }}
       </router-link>
-    </a-card>
-  </Page>
+      <router-link to="/auth/login">{{ $t('account.login') }}</router-link>
+    </div>
+  </div>
 </template>

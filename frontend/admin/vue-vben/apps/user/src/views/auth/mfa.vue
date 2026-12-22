@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { AuthHeading } from '@vben/common-ui/auth';
 
 import { useVbenForm } from '#/adapter/form';
 import { useUserMfa } from '#/api';
@@ -14,14 +14,18 @@ const router = useRouter();
 const mutation = useUserMfa();
 const error = ref('');
 const [MfaForm, form] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
       fieldName: 'code',
+      formItemClass: 'is-shield',
       component: 'Input',
       label: $t('account.totp'),
       rules: 'required',
       componentProps: {
+        placeholder: $t('cdnAuth.totpTip'),
         maxlength: 6,
         autocomplete: 'one-time-code',
         'data-testid': 'user-mfa-code',
@@ -52,32 +56,28 @@ async function cancel() {
 }
 </script>
 <template>
-  <Page auto-content-height>
-    <a-card
-      class="mx-auto mt-12 max-w-lg"
-      :title="$t('account.mfa')"
-      data-testid="user-mfa"
-    >
-      <a-alert
-        v-if="error"
-        type="error"
-        :message="error"
-        data-testid="user-auth-error"
-      />
-      <MfaForm />
-      <a-space>
-        <a-button
-          type="primary"
-          :loading="mutation.isPending.value"
-          data-testid="user-mfa-submit"
-          @click="submit"
-        >
-          {{ $t('account.verify') }}
-        </a-button>
-        <a-button @click="cancel">
-          {{ $t('account.back') }}
-        </a-button>
-      </a-space>
-    </a-card>
-  </Page>
+  <div data-testid="user-mfa">
+    <AuthHeading :title="$t('account.mfa')" />
+    <a-alert
+      v-if="error"
+      type="error"
+      :message="error"
+      data-testid="user-auth-error"
+    />
+    <MfaForm />
+    <div class="cdn-auth-actions">
+      <a-button
+        type="primary"
+        block
+        :loading="mutation.isPending.value"
+        data-testid="user-mfa-submit"
+        @click="submit"
+      >
+        {{ $t('account.verify') }}
+      </a-button>
+      <a-button block @click="cancel">
+        {{ $t('account.back') }}
+      </a-button>
+    </div>
+  </div>
 </template>

@@ -1,0 +1,54 @@
+{
+  "light": "浅色",
+  "dark": "深色",
+  "language": "English",
+  "route": {
+    "visitor": "访客",
+    "edge": "边缘节点",
+    "origin": "源站",
+    "hit": "缓存命中，就近返回",
+    "miss": "未命中才回源"
+  },
+  "admin": {
+    "portal": "主控管理端",
+    "headline1": "一处管好",
+    "headline2": "全部边缘节点",
+    "description": "管理节点、套餐、网站和用户"
+  },
+  "user": {
+    "portal": "用户中心",
+    "headline1": "让网站",
+    "headline2": "从离访客最近的地方响应",
+    "description": "管理你的域名、证书、套餐和用量"
+  },
+  "seller": {
+    "portal": "授权销售管理",
+    "headline1": "授权、订单与版本",
+    "headline2": "在这里签发",
+    "description": "签发和管理授权，审核订单，发布版本"
+  },
+  "store": {
+    "portal": "授权中心与商店",
+    "headline1": "购买授权",
+    "headline2": "部署你自己的 CDN",
+    "description": "购买或续费授权，绑定主控服务器，下载安装包"
+  },
+  "signIn": "登录",
+  "signInHint": "输入账号信息继续",
+  "welcome": "欢迎使用",
+  "welcomeHint": "用邮箱登录或注册",
+  "register": "注册",
+  "resetPassword": "重置密码",
+  "captchaRefresh": "看不清？换一张",
+  "usernameTip": "输入用户名",
+  "accountTip": "输入账号",
+  "passwordTip": "输入密码",
+  "newPasswordTip": "设置新密码",
+  "confirmTip": "再输入一次新密码",
+  "captchaTip": "输入右图字符",
+  "emailTip": "name{'@'}example.com",
+  "codeTip": "输入验证码",
+  "totpTip": "输入 6 位动态验证码",
+  "noAccount": "还没有账号？",
+  "home": "返回首页"
+}

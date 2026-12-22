@@ -1,0 +1,531 @@
+/*
+ * 三个端共用的登录版式（方案 B：回源链路）。全部以 .cdn-auth 为前缀，只影响登录相关页面。
+ * The shared sign-in layout; every rule is scoped under .cdn-auth.
+ */
+.cdn-auth {
+  --a1: #2f6bff;
+  --a2: #5b8cff;
+  --deep1: #1b5cf2;
+  --deep2: #0a2b85;
+  --a-link: #1d55e0;
+  --a-bg: #eef3fd;
+  --a-card: #fff;
+  --a-input: #fff;
+  --a-line: #dbe4f6;
+  --a-text: #0a1a3a;
+  --a-label: #5f7092;
+  --a-bad: #d13438;
+  --a-tabs: #eef3fd;
+  --a-tab-on: #fff;
+  --cdngo-primary-text: var(--a-link);
+
+  /* 组件库变量：让 Vben 组件跟随本版式，而不是全局主题 */
+  --primary: 222 100% 59%;
+  --primary-foreground: 0 0% 100%;
+  --background: 0 0% 100%;
+  --card: 0 0% 100%;
+  --foreground: 220 70% 13%;
+  --card-foreground: 220 70% 13%;
+  --muted-foreground: 220 21% 47%;
+  --border: 219 57% 91%;
+  --input: 219 57% 91%;
+  --accent: 220 70% 96%;
+  --accent-foreground: 220 70% 13%;
+  --ring: 222 100% 59%;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  font-size: 14px;
+  color: var(--a-text);
+  color-scheme: light;
+  background: var(--a-bg);
+}
+
+.cdn-auth.is-user {
+  --a1: #0884c9;
+  --a2: #10b5cf;
+  --deep1: #0780bd;
+  --deep2: #054a73;
+  --a-link: #0670ab;
+  --primary: 201 92% 41%;
+  --ring: 201 92% 41%;
+}
+
+.cdn-auth.is-seller,
+.cdn-auth.is-store {
+  --a1: #6a4dff;
+  --a2: #8b6cff;
+  --deep1: #5a3ee8;
+  --deep2: #281a80;
+  --a-link: #5436e6;
+  --primary: 250 100% 65%;
+  --ring: 250 100% 65%;
+}
+
+.cdn-auth.is-dark {
+  --a-link: #8fb4ff;
+  --a-bg: #070b18;
+  --a-card: #0e1630;
+  --a-input: #0a1126;
+  --a-line: rgb(132 164 255 / 22%);
+  --a-text: #e8eeff;
+  --a-label: #98a5ca;
+  --a-bad: #ff7b88;
+  --a-tabs: #0a1126;
+  --a-tab-on: #1d2a55;
+  --background: 224 55% 12%;
+  --card: 224 55% 12%;
+  --foreground: 224 100% 95%;
+  --card-foreground: 224 100% 95%;
+  --muted-foreground: 224 30% 70%;
+  --border: 224 40% 24%;
+  --input: 224 40% 24%;
+  --accent: 224 45% 20%;
+  --accent-foreground: 224 100% 95%;
+
+  color-scheme: dark;
+}
+
+.cdn-auth.is-user.is-dark {
+  --a-link: #63d9ee;
+}
+
+.cdn-auth.is-seller.is-dark,
+.cdn-auth.is-store.is-dark {
+  --a-link: #b7a5ff;
+}
+
+/* 背景点阵，只在卡片四周露出 */
+.cdn-auth::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background-image: radial-gradient(
+    rgb(70 110 200 / 18%) 1px,
+    transparent 1.4px
+  );
+  background-size: 22px 22px;
+  mask-image: radial-gradient(
+    900px 620px at 50% 45%,
+    transparent 45%,
+    #000 100%
+  );
+}
+
+.cdn-auth-tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+  padding: 18px 24px;
+  color: var(--a-label);
+}
+
+.cdn-auth-tool {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--a-label);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.cdn-auth-tool:hover {
+  color: var(--a-text);
+  background: rgb(127 150 200 / 14%);
+}
+
+.cdn-auth-tool svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.cdn-auth-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px 56px;
+}
+
+.cdn-auth-card {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 440px);
+  min-height: 590px;
+  overflow: hidden;
+  background: var(--a-card);
+  border-radius: 24px;
+  box-shadow:
+    0 40px 90px -50px rgb(18 60 150 / 55%),
+    0 0 0 1px rgb(90 130 220 / 12%);
+}
+
+.cdn-auth-side {
+  display: flex;
+  flex-direction: column;
+  padding: 34px 38px 40px;
+  color: #fff;
+  background: linear-gradient(160deg, var(--deep1), var(--deep2));
+}
+
+.cdn-auth-brand {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  font-size: 17px;
+}
+
+.cdn-auth-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: rgb(255 255 255 / 16%);
+  border-radius: 10px;
+}
+
+.cdn-auth-mark svg {
+  width: 36px;
+  height: 36px;
+  fill: #fff;
+}
+
+.cdn-auth-mark path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.cdn-auth-side h2 {
+  margin: 40px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.cdn-auth-side p {
+  margin: 10px 0 24px;
+  line-height: 1.8;
+  color: rgb(255 255 255 / 78%);
+}
+
+.cdn-auth-side .cdn-auth-route {
+  margin-top: auto;
+}
+
+.cdn-auth-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 44px 46px;
+}
+
+.cdn-auth-heading h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cdn-auth-heading {
+  margin-bottom: 24px;
+}
+
+.cdn-auth-heading p {
+  margin: 6px 0 0;
+  line-height: 1.7;
+  color: var(--a-label);
+}
+
+/* ---------- 表单：标签在上，输入框带图标 ---------- */
+.cdn-auth-form form .pb-6 {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.cdn-auth-form form .pb-6 > label {
+  justify-content: flex-start;
+  width: auto !important;
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--a-label);
+}
+
+.cdn-auth-form form input:not([type='checkbox']),
+.cdn-auth-form form .ant-input-affix-wrapper {
+  width: 100%;
+  height: 46px;
+  padding: 0 13px;
+  font-size: 14px;
+  color: var(--a-text);
+  background-color: var(--a-input);
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+}
+
+.cdn-auth-form form input:not([type='checkbox'])::placeholder {
+  color: var(--a-label);
+  opacity: 0.7;
+}
+
+.cdn-auth-form form input:not([type='checkbox']):focus,
+.cdn-auth-form form .ant-input-affix-wrapper:focus-within {
+  border-color: var(--a1);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--a1) 24%, transparent);
+}
+
+.cdn-auth-form form .is-user input:not([type='checkbox']),
+.cdn-auth-form form .is-user .ant-input-affix-wrapper {
+  padding-left: 40px;
+  background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%238492b3%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%223.6%22/%3E%3Cpath d=%22M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4%22/%3E%3C/svg%3E');
+  background-repeat: no-repeat;
+  background-position: 13px center;
+  background-size: 18px;
+}
+
+.cdn-auth-form form .is-lock input:not([type='checkbox']),
+.cdn-auth-form form .is-lock .ant-input-affix-wrapper {
+  padding-left: 40px;
+  background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%238492b3%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%225%22 y=%2210.5%22 width=%2214%22 height=%229.5%22 rx=%222.2%22/%3E%3Cpath d=%22M8 10.5V8a4 4 0 0 1 8 0v2.5%22/%3E%3C/svg%3E');
+  background-repeat: no-repeat;
+  background-position: 13px center;
+  background-size: 18px;
+}
+
+.cdn-auth-form form .is-mail input:not([type='checkbox']),
+.cdn-auth-form form .is-mail .ant-input-affix-wrapper {
+  padding-left: 40px;
+  background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%238492b3%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223.5%22 y=%225.5%22 width=%2217%22 height=%2213%22 rx=%222.4%22/%3E%3Cpath d=%22m4.5 7.5 7.5 6 7.5-6%22/%3E%3C/svg%3E');
+  background-repeat: no-repeat;
+  background-position: 13px center;
+  background-size: 18px;
+}
+
+.cdn-auth-form form .is-shield input:not([type='checkbox']),
+.cdn-auth-form form .is-shield .ant-input-affix-wrapper {
+  padding-left: 40px;
+  background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%238492b3%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3.5 19 6v5.5c0 4.4-2.9 7.5-7 9-4.1-1.5-7-4.6-7-9V6z%22/%3E%3Cpath d=%22m9 12 2.2 2.2L15.5 10%22/%3E%3C/svg%3E');
+  background-repeat: no-repeat;
+  background-position: 13px center;
+  background-size: 18px;
+}
+
+.cdn-auth-form form .ant-input-affix-wrapper input.ant-input {
+  height: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cdn-auth-form form .ant-input-affix-wrapper .ant-input-password-icon.anticon {
+  color: var(--a-label);
+}
+
+.cdn-auth-form form .form-valid-error input:not([type='checkbox']),
+.cdn-auth-form form .form-valid-error .ant-input-affix-wrapper {
+  border-color: var(--a-bad);
+}
+
+.cdn-auth-form form .form-valid-error .ant-input-affix-wrapper input.ant-input {
+  border: 0;
+}
+
+/* ---------- 验证码 ---------- */
+.cdn-auth-captcha {
+  position: relative;
+  margin-left: 6px;
+}
+
+.cdn-auth-captcha-action {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 7px);
+  white-space: nowrap;
+}
+
+.cdn-auth-form .cdn-auth-captcha-action .ant-btn.ant-btn,
+.cdn-auth-form .cdn-auth-captcha-action button {
+  height: 20px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--a-link);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.cdn-auth-captcha-box {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 46px;
+  overflow: hidden;
+  color: #33507d;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+}
+
+.cdn-auth-captcha-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------- 按钮与链接 ---------- */
+.cdn-auth-form .ant-btn-primary,
+.cdn-auth-form button[aria-label='login'] {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(95deg, var(--a1), var(--a2));
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px -14px var(--a1);
+}
+
+.cdn-auth-form .ant-btn-primary:hover,
+.cdn-auth-form button[aria-label='login']:hover {
+  filter: brightness(1.08);
+}
+
+.cdn-auth-form .ant-btn-primary:disabled {
+  color: #fff;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cdn-auth-form .ant-btn-default,
+.cdn-auth-secondary {
+  width: 100%;
+  height: 44px;
+  color: var(--a-text);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+}
+
+.cdn-auth-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.cdn-auth-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  justify-content: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--a-label);
+}
+
+.cdn-auth-form a,
+.cdn-auth-form .vben-link {
+  color: var(--a-link);
+}
+
+/* ---------- 登录 / 注册 / 找回的分段切换 ---------- */
+.cdn-auth-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 22px;
+  background: var(--a-tabs);
+  border-radius: 11px;
+}
+
+.cdn-auth-tabs button {
+  flex: 1;
+  padding: 8px 4px;
+  color: var(--a-label);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.cdn-auth-tabs button.is-current {
+  font-weight: 600;
+  color: var(--a-text);
+  background: var(--a-tab-on);
+  box-shadow: 0 2px 8px -4px rgb(0 0 0 / 35%);
+}
+
+/* ---------- 提示条 ---------- */
+.cdn-auth-form .ant-alert {
+  margin-bottom: 16px;
+  color: var(--a-text);
+  border-radius: 10px;
+}
+
+.cdn-auth-form .ant-alert .ant-alert-message {
+  color: var(--a-text);
+}
+
+.cdn-auth-form .ant-alert-error {
+  background: color-mix(in srgb, var(--a-bad) 10%, var(--a-card));
+  border-color: color-mix(in srgb, var(--a-bad) 40%, var(--a-card));
+}
+
+.cdn-auth-form .ant-alert-info {
+  background: color-mix(in srgb, var(--a1) 8%, var(--a-card));
+  border-color: color-mix(in srgb, var(--a1) 30%, var(--a-card));
+}
+
+.cdn-auth-form .ant-alert-success {
+  background: color-mix(in srgb, #12a56f 10%, var(--a-card));
+  border-color: color-mix(in srgb, #12a56f 38%, var(--a-card));
+}
+
+/* 窄屏：左侧收成一条品牌栏 */
+@media (max-width: 1040px) {
+  .cdn-auth-card {
+    grid-template-columns: minmax(0, 460px);
+    justify-content: center;
+    width: min(460px, 100%);
+    min-height: 0;
+  }
+
+  .cdn-auth-side {
+    padding: 20px 28px;
+  }
+
+  .cdn-auth-side h2,
+  .cdn-auth-side p,
+  .cdn-auth-side .cdn-auth-route {
+    display: none;
+  }
+
+  .cdn-auth-form {
+    padding: 32px 28px 36px;
+  }
+}

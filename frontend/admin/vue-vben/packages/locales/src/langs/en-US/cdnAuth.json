@@ -1,0 +1,54 @@
+{
+  "light": "Light",
+  "dark": "Dark",
+  "language": "简体中文",
+  "route": {
+    "visitor": "Visitor",
+    "edge": "Edge node",
+    "origin": "Origin",
+    "hit": "Cache hit, served nearby",
+    "miss": "Only misses go back"
+  },
+  "admin": {
+    "portal": "Master console",
+    "headline1": "Every edge node,",
+    "headline2": "managed in one place",
+    "description": "Manage nodes, packages, websites and users."
+  },
+  "user": {
+    "portal": "User centre",
+    "headline1": "Answer visitors",
+    "headline2": "from the closest edge",
+    "description": "Manage your domains, certificates, packages and usage."
+  },
+  "seller": {
+    "portal": "Licence sales",
+    "headline1": "Licences, orders",
+    "headline2": "and releases",
+    "description": "Issue and manage licences, review orders, publish releases."
+  },
+  "store": {
+    "portal": "Licence store",
+    "headline1": "Buy a licence,",
+    "headline2": "run your own CDN",
+    "description": "Buy or renew licences, bind your master server, download packages."
+  },
+  "signIn": "Sign in",
+  "signInHint": "Enter your account to continue",
+  "welcome": "Welcome",
+  "welcomeHint": "Sign in or register with your email",
+  "register": "Register",
+  "resetPassword": "Reset password",
+  "captchaRefresh": "New image",
+  "usernameTip": "Your username",
+  "accountTip": "Your account",
+  "passwordTip": "Your password",
+  "newPasswordTip": "Choose a new password",
+  "confirmTip": "Repeat the new password",
+  "captchaTip": "Type the characters",
+  "emailTip": "name{'@'}example.com",
+  "codeTip": "Verification code",
+  "totpTip": "6-digit code",
+  "noAccount": "No account yet?",
+  "home": "Back to home"
+}

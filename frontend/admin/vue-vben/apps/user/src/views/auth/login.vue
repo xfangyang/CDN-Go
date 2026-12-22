@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { h, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { AuthCaptcha, AuthHeading } from '@vben/common-ui/auth';
+
+import { Button } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { userApi, useUserLogin } from '#/api';
@@ -19,37 +21,74 @@ const captchaId = ref('');
 const loading = ref(false);
 const error = ref('');
 const [LoginForm, form] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
       fieldName: 'username',
+      formItemClass: 'is-user',
       component: 'Input',
       label: $t('account.username'),
       rules: 'required',
       componentProps: {
+        placeholder: $t('cdnAuth.usernameTip'),
         autocomplete: 'username',
         'data-testid': 'user-username',
       },
     },
     {
       fieldName: 'password',
+      formItemClass: 'is-lock',
       component: 'InputPassword',
       label: $t('account.password'),
       rules: 'required',
       componentProps: {
+        placeholder: $t('cdnAuth.passwordTip'),
         autocomplete: 'current-password',
         'data-testid': 'user-password',
       },
     },
     {
       fieldName: 'captcha',
+      formItemClass: 'is-shield',
       component: 'Input',
       label: $t('account.captcha'),
       rules: 'required',
-      componentProps: { 'data-testid': 'user-captcha-value' },
+      componentProps: {
+        placeholder: $t('cdnAuth.captchaTip'),
+        autocomplete: 'off',
+        'data-testid': 'user-captcha-value',
+      },
+      suffix: () => renderCaptcha(),
     },
   ],
 });
+// 图片放在“换一张”按钮之外：固定高度的按钮会把它裁掉（S9 D1）。
+function renderCaptcha() {
+  return h(
+    AuthCaptcha,
+    {
+      alt: $t('account.captcha'),
+      image: image.value,
+      testid: 'user-captcha',
+      onRefresh: captcha,
+    },
+    {
+      default: () =>
+        h(
+          Button,
+          {
+            type: 'link',
+            loading: loading.value,
+            'data-testid': 'user-captcha-refresh',
+            onClick: captcha,
+          },
+          () => $t('cdnAuth.captchaRefresh'),
+        ),
+    },
+  );
+}
 async function captcha() {
   loading.value = true;
   captchaId.value = '';
@@ -99,70 +138,47 @@ onMounted(captcha);
 </script>
 
 <template>
-  <Page auto-content-height>
-    <a-card
-      class="mx-auto mt-12 max-w-lg"
-      :title="$t('account.login')"
-      data-testid="user-login"
+  <div data-testid="user-login">
+    <AuthHeading
+      :subtitle="$t('cdnAuth.signInHint')"
+      :title="$t('cdnAuth.signIn')"
+    />
+    <a-alert
+      v-if="error"
+      type="error"
+      :message="error"
+      data-testid="user-auth-error"
+    />
+    <a-alert
+      v-if="$route.query.registered || $route.query.reset || $route.query.bound"
+      type="success"
+      :message="$t('registration.signInAgain')"
+      data-testid="user-auth-success"
+    />
+
+    <LoginForm />
+
+    <a-button
+      type="primary"
+      block
+      :loading="mutation.isPending.value"
+      :disabled="!captchaId || loading"
+      data-testid="user-login-submit"
+      @click="submit"
     >
-      <a-alert
-        v-if="error"
-        class="mb-4"
-        type="error"
-        :message="error"
-        data-testid="user-auth-error"
-      />
+      {{ $t('cdnAuth.signIn') }}
+    </a-button>
 
-      <LoginForm />
-
-      <a-alert
-        v-if="
-          $route.query.registered || $route.query.reset || $route.query.bound
-        "
-        type="success"
-        :message="$t('registration.signInAgain')"
-        data-testid="user-auth-success"
-      />
-
-      <!-- D1：验证码图片放在固定高度的按钮之外，避免撑出卡片。 -->
-      <div class="mb-4 flex flex-wrap items-center gap-3">
-        <img
-          v-if="image"
-          :src="image"
-          :alt="$t('account.captcha')"
-          class="h-20 max-w-full rounded"
-          data-testid="user-captcha"
-        />
-        <a-button
-          type="link"
-          :loading="loading"
-          data-testid="user-captcha-refresh"
-          @click="captcha"
-        >
-          {{ $t('account.refreshCaptcha') }}
-        </a-button>
-      </div>
-
-      <a-button
-        type="primary"
-        block
-        :loading="mutation.isPending.value"
-        :disabled="!captchaId || loading"
-        data-testid="user-login-submit"
-        @click="submit"
-      >
-        {{ $t('account.login') }}
-      </a-button>
-
-      <a-space class="mt-4">
+    <div class="cdn-auth-foot">
+      <span>
+        {{ $t('cdnAuth.noAccount') }}
         <router-link to="/auth/register" data-testid="user-register-link">
           {{ $t('registration.register') }}
         </router-link>
-
-        <router-link to="/auth/forgot-password" data-testid="user-forgot-link">
-          {{ $t('registration.forgot') }}
-        </router-link>
-      </a-space>
-    </a-card>
-  </Page>
+      </span>
+      <router-link to="/auth/forgot-password" data-testid="user-forgot-link">
+        {{ $t('registration.forgot') }}
+      </router-link>
+    </div>
+  </div>
 </template>

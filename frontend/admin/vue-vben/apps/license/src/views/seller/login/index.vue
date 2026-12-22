@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { onMounted, ref } from 'vue';
+import { h, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { notification } from 'ant-design-vue';
+import { AuthCaptcha, AuthHeading } from '@vben/common-ui/auth';
+import { preferences } from '@vben/preferences';
+
+import { Button, notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { sellerApi, useSellerAuth } from '#/api';
@@ -25,32 +28,52 @@ const enrollment = ref('');
 const changePassword = ref(false);
 const busy = ref(false);
 const error = ref('');
-const [LoginForm, loginForm] = useVbenForm({
-  layout: 'vertical',
-  showDefaultActions: false,
-  schema: [
+function loginSchema(): VbenFormSchema[] {
+  return [
     {
       fieldName: 'username',
-      componentProps: { 'data-testid': 'seller-username' },
+      formItemClass: 'is-user',
+      componentProps: {
+        autocomplete: 'username',
+        'data-testid': 'seller-username',
+        placeholder: $t('cdnAuth.accountTip'),
+      },
       component: 'Input',
       label: $t('seller.username'),
       rules: 'required',
     },
     {
       fieldName: 'password',
-      componentProps: { 'data-testid': 'seller-password' },
+      formItemClass: 'is-lock',
+      componentProps: {
+        autocomplete: 'current-password',
+        'data-testid': 'seller-password',
+        placeholder: $t('cdnAuth.passwordTip'),
+      },
       component: 'InputPassword',
       label: $t('seller.password'),
       rules: 'required',
     },
     {
       fieldName: 'captchaValue',
-      componentProps: { 'data-testid': 'seller-captcha-value' },
+      formItemClass: 'is-shield',
+      componentProps: {
+        autocomplete: 'off',
+        'data-testid': 'seller-captcha-value',
+        placeholder: $t('cdnAuth.captchaTip'),
+      },
       component: 'Input',
       label: $t('seller.captcha'),
       rules: 'required',
+      suffix: () => renderCaptcha(),
     },
-  ],
+  ];
+}
+const [LoginForm, loginForm] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
+  layout: 'vertical',
+  showDefaultActions: false,
+  schema: loginSchema(),
 });
 function verificationSchema(mustChange: boolean): VbenFormSchema[] {
   const fields: VbenFormSchema[] = [
@@ -59,7 +82,9 @@ function verificationSchema(mustChange: boolean): VbenFormSchema[] {
       component: 'Input',
       label: $t('seller.totp'),
       rules: 'required',
+      formItemClass: 'is-shield',
       componentProps: {
+        placeholder: $t('cdnAuth.totpTip'),
         maxlength: 6,
         autocomplete: 'one-time-code',
         'data-testid': 'seller-code',
@@ -69,7 +94,12 @@ function verificationSchema(mustChange: boolean): VbenFormSchema[] {
   if (mustChange)
     fields.push({
       fieldName: 'newPassword',
-      componentProps: { 'data-testid': 'seller-new-password' },
+      formItemClass: 'is-lock',
+      componentProps: {
+        autocomplete: 'new-password',
+        'data-testid': 'seller-new-password',
+        placeholder: $t('cdnAuth.newPasswordTip'),
+      },
       component: 'InputPassword',
       label: $t('seller.newPassword'),
       rules: 'required',
@@ -77,10 +107,43 @@ function verificationSchema(mustChange: boolean): VbenFormSchema[] {
   return fields;
 }
 const [VerifyForm, verifyForm] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
   layout: 'vertical',
   showDefaultActions: false,
   schema: verificationSchema(false),
 });
+function renderCaptcha() {
+  return h(
+    AuthCaptcha,
+    {
+      alt: $t('seller.captcha'),
+      image: image.value,
+      testid: 'seller-captcha',
+      onRefresh: captcha,
+    },
+    {
+      default: () =>
+        h(
+          Button,
+          {
+            type: 'link',
+            loading: captchaLoading.value,
+            'data-testid': 'captcha-refresh',
+            onClick: captcha,
+          },
+          () => $t('cdnAuth.captchaRefresh'),
+        ),
+    },
+  );
+}
+// 切换语言后重新生成字段文案。
+watch(
+  () => preferences.app.locale,
+  () => {
+    loginForm.setState({ schema: loginSchema() });
+    verifyForm.setState({ schema: verificationSchema(changePassword.value) });
+  },
+);
 async function captcha() {
   captchaLoading.value = true;
   captchaFailed.value = false;
@@ -146,15 +209,14 @@ async function submit() {
 onMounted(captcha);
 </script>
 <template>
-  <AuthFrame :title="$t('seller.brand')" :note="$t('portal.sellerNote')">
+  <AuthFrame portal="seller">
     <div data-testid="seller-login">
-      <h2 class="lc-serif lc-form-title">{{ $t('seller.login') }}</h2>
+      <AuthHeading :title="$t('seller.login')" />
       <a-alert
         v-if="error"
         type="error"
         :message="error"
         show-icon
-        class="mb-4"
         data-testid="seller-auth-error"
       />
       <template v-if="ticket">
@@ -162,14 +224,8 @@ onMounted(captcha);
           v-if="changePassword"
           :message="$t('seller.passwordPolicy')"
           type="info"
-          class="mb-4"
         />
-        <a-alert
-          v-if="enrollment"
-          :message="$t('seller.enroll')"
-          type="info"
-          class="mb-4"
-        />
+        <a-alert v-if="enrollment" :message="$t('seller.enroll')" type="info" />
         <TotpQr v-if="enrollment" :uri="enrollment" />
         <VerifyForm />
       </template>
@@ -178,47 +234,20 @@ onMounted(captcha);
           v-if="captchaFailed"
           type="error"
           :message="$t('seller.failed')"
-          class="mb-4"
           data-testid="captcha-error"
         />
         <LoginForm />
-        <!-- 验证码单独成行：放在按钮里会被按钮高度裁到卡片外。 -->
-        <div class="mb-6 flex flex-wrap items-center gap-3">
-          <img
-            v-if="image"
-            class="border-border h-14 max-w-full cursor-pointer rounded border bg-white"
-            :src="image"
-            :alt="$t('seller.captcha')"
-            data-testid="seller-captcha"
-            @click="captcha"
-          />
-          <a-button
-            type="link"
-            :loading="captchaLoading"
-            data-testid="captcha-refresh"
-            @click="captcha"
-          >
-            {{ $t('seller.refreshCaptcha') }}
-          </a-button>
-        </div>
       </template>
       <a-button
         block
-        size="large"
         type="primary"
         :loading="busy"
         :disabled="!ticket && (!captchaId || captchaLoading)"
         data-testid="seller-submit"
         @click="submit"
       >
-        {{ $t(ticket ? 'seller.verify' : 'seller.login') }}
+        {{ $t(ticket ? 'seller.verify' : 'cdnAuth.signIn') }}
       </a-button>
     </div>
   </AuthFrame>
 </template>
-<style scoped>
-.lc-form-title {
-  margin: 0 0 20px;
-  font-size: 22px;
-}
-</style>

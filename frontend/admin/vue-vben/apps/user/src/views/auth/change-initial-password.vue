@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { AuthHeading } from '@vben/common-ui/auth';
 
 import { useVbenForm } from '#/adapter/form';
 import { useInitialPassword } from '#/api';
@@ -15,24 +15,30 @@ const router = useRouter();
 const mutation = useInitialPassword();
 const error = ref('');
 const [PasswordForm, form] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
       fieldName: 'password',
+      formItemClass: 'is-lock',
       component: 'InputPassword',
       label: $t('account.newPassword'),
       rules: 'required',
       componentProps: {
+        placeholder: $t('cdnAuth.newPasswordTip'),
         autocomplete: 'new-password',
         'data-testid': 'user-initial-password',
       },
     },
     {
       fieldName: 'confirm',
+      formItemClass: 'is-lock',
       component: 'InputPassword',
       label: $t('account.confirmPassword'),
       rules: 'required',
       componentProps: {
+        placeholder: $t('cdnAuth.confirmTip'),
         autocomplete: 'new-password',
         'data-testid': 'user-initial-confirm',
       },
@@ -61,22 +67,19 @@ async function submit() {
 }
 </script>
 <template>
-  <Page auto-content-height>
-    <a-card
-      class="mx-auto mt-12 max-w-lg"
-      :title="$t('account.initialPassword')"
-      data-testid="user-initial"
+  <div data-testid="user-initial">
+    <AuthHeading :title="$t('account.initialPassword')" />
+    <a-alert type="info" :message="$t('account.initialHint')" />
+    <a-alert v-if="error" type="error" :message="error" />
+    <PasswordForm />
+    <a-button
+      type="primary"
+      block
+      :loading="mutation.isPending.value"
+      data-testid="user-initial-submit"
+      @click="submit"
     >
-      <a-alert class="mb-4" type="info" :message="$t('account.initialHint')" />
-      <a-alert v-if="error" type="error" :message="error" />
-      <PasswordForm /><a-button
-        type="primary"
-        :loading="mutation.isPending.value"
-        data-testid="user-initial-submit"
-        @click="submit"
-      >
-        {{ $t('account.save') }}
-      </a-button>
-    </a-card>
-  </Page>
+      {{ $t('account.save') }}
+    </a-button>
+  </div>
 </template>

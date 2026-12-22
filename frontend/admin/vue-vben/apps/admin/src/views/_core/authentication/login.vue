@@ -4,6 +4,7 @@ import type { VbenFormSchema } from '@vben/common-ui';
 import { computed, h, onMounted, ref } from 'vue';
 
 import { AuthenticationLogin, z } from '@vben/common-ui';
+import { AuthCaptcha, AuthHeading } from '@vben/common-ui/auth';
 import { $t } from '@vben/locales';
 
 import { fetchGenerateCaptcha } from '#/api/composables';
@@ -35,49 +36,23 @@ onMounted(() => {
   refreshCaptcha();
 });
 
-// 验证码图片渲染函数（响应式读取 captchaImage / captchaLoading）
+// 验证码图片与“换一张”（响应式读取 captchaImage / captchaLoading）
 // 作为函数式组件传入 suffix，由 VbenRenderContent 通过 h() 渲染
-const renderCaptchaImage = () =>
+function reload() {
+  if (!captchaLoading.value) refreshCaptcha();
+}
+const renderCaptcha = () =>
   h(
-    'div',
+    AuthCaptcha,
+    { alt: 'captcha', image: captchaImage.value, onRefresh: reload },
     {
-      title: $t('authentication.captchaRefresh'),
-      onClick: () => {
-        if (!captchaLoading.value) refreshCaptcha();
-      },
-      style: {
-        height: '36px',
-        width: '110px',
-        flexShrink: '0',
-        cursor: 'pointer',
-        borderRadius: '6px',
-        overflow: 'hidden',
-        border: '1px solid hsl(var(--border))',
-        background: 'hsl(var(--input))',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      },
+      default: () =>
+        h(
+          'button',
+          { type: 'button', onClick: reload },
+          $t('cdnAuth.captchaRefresh'),
+        ),
     },
-    captchaImage.value
-      ? [
-          h('img', {
-            src: captchaImage.value,
-            alt: 'captcha',
-            style: {
-              height: '100%',
-              width: '100%',
-              objectFit: 'cover',
-            },
-          }),
-        ]
-      : [
-          h(
-            'span',
-            { style: { color: 'var(--muted-foreground)', fontSize: '12px' } },
-            captchaLoading.value ? '...' : $t('authentication.captchaRefresh'),
-          ),
-        ],
   );
 
 const formSchema = computed((): VbenFormSchema[] => {
@@ -89,6 +64,8 @@ const formSchema = computed((): VbenFormSchema[] => {
         autocomplete: 'username',
       },
       fieldName: 'username',
+      formItemClass: 'is-user',
+      hideLabel: false,
       label: $t('authentication.username'),
       rules: z.string().min(1, { message: $t('authentication.usernameTip') }),
     },
@@ -99,6 +76,8 @@ const formSchema = computed((): VbenFormSchema[] => {
         autocomplete: 'current-password',
       },
       fieldName: 'password',
+      formItemClass: 'is-lock',
+      hideLabel: false,
       label: $t('authentication.password'),
       rules: z.string().min(1, { message: $t('authentication.passwordTip') }),
     },
@@ -110,9 +89,11 @@ const formSchema = computed((): VbenFormSchema[] => {
         class: 'w-auto flex-1 min-w-0',
       },
       fieldName: 'captchaValue',
+      formItemClass: 'is-shield',
+      hideLabel: false,
       label: $t('authentication.captcha'),
       rules: z.string().min(1, { message: $t('authentication.captchaTip') }),
-      suffix: renderCaptchaImage,
+      suffix: renderCaptcha,
     },
   ];
 });
@@ -131,35 +112,21 @@ async function handleSubmit(values: Record<string, any>) {
 </script>
 
 <template>
-  <!-- 对齐 react：标题/描述在卡片外，登录表单包一张 24px 圆角卡片（边框 + 主色柔影） -->
-  <div>
-    <div class="mb-7">
-      <h2
-        class="text-foreground mb-3 text-3xl font-bold leading-9 tracking-tight lg:text-4xl"
-      >
-        {{ $t('authentication.welcomeBack') }} 👋🏻
-      </h2>
-      <p class="text-muted-foreground lg:text-md text-sm">
-        {{ $t('authentication.loginSubtitle') }}
-      </p>
-    </div>
-
-    <div
-      class="border-border bg-card rounded-3xl border p-8 shadow-[0_12px_40px_-8px_rgba(0,107,230,0.18)]"
-    >
-      <AuthenticationLogin
-        :form-schema="formSchema"
-        :loading="authStore.loginLoading"
-        :show-code-login="false"
-        :show-forget-password="false"
-        :show-qrcode-login="false"
-        :show-register="false"
-        :show-third-party-login="false"
-        @submit="handleSubmit"
-      >
-        <!-- 内置标题已移到卡片外，置空默认标题块 -->
-        <template #title><span class="hidden"></span></template>
-      </AuthenticationLogin>
-    </div>
-  </div>
+  <AuthenticationLogin
+    :form-schema="formSchema"
+    :loading="authStore.loginLoading"
+    :show-code-login="false"
+    :show-forget-password="false"
+    :show-qrcode-login="false"
+    :show-register="false"
+    :show-third-party-login="false"
+    @submit="handleSubmit"
+  >
+    <template #title>
+      <AuthHeading
+        :subtitle="$t('cdnAuth.signInHint')"
+        :title="$t('cdnAuth.signIn')"
+      />
+    </template>
+  </AuthenticationLogin>
 </template>

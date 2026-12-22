@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+
+import { AuthHeading } from '@vben/common-ui/auth';
+import { preferences } from '@vben/preferences';
 
 import { notification } from 'ant-design-vue';
 
@@ -12,7 +15,8 @@ import AuthFrame from '#/components/ui/auth-frame.vue';
 import { $t } from '#/locales';
 import { afterLoginPath } from '#/router/navigation';
 
-const mode = ref('login');
+const mode = ref<'login' | 'register' | 'reset'>('login');
+const modes = ['login', 'register', 'reset'] as const;
 const busy = ref(false);
 const error = ref(false);
 const ticket = ref('');
@@ -25,11 +29,21 @@ function schema(): VbenFormSchema[] {
   else if (mode.value !== 'login') fields.push('code');
   return fields.map((field) => ({
     fieldName: field,
+    formItemClass: { code: 'is-shield', email: 'is-mail', password: 'is-lock' }[
+      field
+    ],
     component: field === 'password' ? 'InputPassword' : 'Input',
     label: $t(`store.${field}`),
     rules: 'required',
     componentProps: {
       'data-testid': `store-${field}`,
+      placeholder: $t(
+        `cdnAuth.${
+          field === 'password' && mode.value !== 'login'
+            ? 'newPasswordTip'
+            : `${field}Tip`
+        }`,
+      ),
       autocomplete: {
         password: mode.value === 'login' ? 'current-password' : 'new-password',
         code: 'one-time-code',
@@ -39,11 +53,22 @@ function schema(): VbenFormSchema[] {
   }));
 }
 const [Form, form] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
   layout: 'vertical',
   showDefaultActions: false,
   schema: schema(),
 });
-async function change(value: string) {
+// 切换语言后重新生成字段文案。
+watch(
+  () => preferences.app.locale,
+  () => form.setState({ schema: schema() }),
+);
+const submitKey = {
+  login: 'cdnAuth.signIn',
+  register: 'cdnAuth.register',
+  reset: 'cdnAuth.resetPassword',
+};
+async function change(value: 'login' | 'register' | 'reset') {
   ticket.value = '';
   mode.value = value;
   form.setState({ schema: schema() });
@@ -116,15 +141,18 @@ async function submit() {
 }
 </script>
 <template>
-  <AuthFrame :title="$t('portal.title')" :note="$t('portal.storeNote')">
+  <AuthFrame portal="store">
     <div data-testid="store-login">
-      <div class="lc-modes">
+      <AuthHeading
+        :subtitle="$t('cdnAuth.welcomeHint')"
+        :title="$t('cdnAuth.welcome')"
+      />
+      <div class="cdn-auth-tabs">
         <button
-          v-for="item in ['login', 'register', 'reset']"
+          v-for="item in modes"
           :key="item"
           type="button"
-          class="lc-serif"
-          :class="[{ 'is-current': mode === item }]"
+          :class="{ 'is-current': mode === item }"
           :data-testid="`store-mode-${item}`"
           :aria-pressed="mode === item"
           @click="change(item)"
@@ -137,25 +165,17 @@ async function submit() {
         type="error"
         :message="$t('seller.authFailed')"
         data-testid="store-auth-error"
-        class="mb-4"
       />
-      <a-alert
-        v-if="ticket"
-        type="info"
-        :message="$t('store.totpTicket')"
-        class="mb-4"
-      />
+      <a-alert v-if="ticket" type="info" :message="$t('store.totpTicket')" />
       <a-alert
         v-if="mode !== 'login'"
         type="info"
         :message="$t('seller.passwordPolicy')"
-        class="mb-4"
       />
       <Form />
-      <div class="lc-actions">
+      <div class="cdn-auth-actions">
         <a-button
           v-if="mode !== 'login'"
-          size="large"
           block
           :loading="busy"
           data-testid="store-send-code"
@@ -165,51 +185,17 @@ async function submit() {
         </a-button>
         <a-button
           type="primary"
-          size="large"
           block
           :loading="busy"
           data-testid="store-submit"
           @click="submit"
         >
-          {{ $t('seller.confirm') }}
+          {{ $t(ticket ? 'seller.verify' : submitKey[mode]) }}
         </a-button>
       </div>
-      <p class="lc-back">
-        <RouterLink to="/">{{ $t('portal.home') }}</RouterLink>
-      </p>
+      <div class="cdn-auth-foot">
+        <RouterLink to="/">{{ $t('cdnAuth.home') }}</RouterLink>
+      </div>
     </div>
   </AuthFrame>
 </template>
-<style scoped>
-.lc-modes {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--lc-rule);
-}
-
-.lc-modes button {
-  padding: 0 0 10px;
-  font-size: 17px;
-  color: var(--lc-muted);
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-}
-
-.lc-modes button.is-current {
-  color: var(--lc-text);
-  border-bottom-color: var(--lc-engrave);
-}
-
-.lc-actions {
-  display: grid;
-  gap: 10px;
-}
-
-.lc-back {
-  margin: 20px 0 0;
-  text-align: center;
-}
-</style>

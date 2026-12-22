@@ -2,6 +2,8 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { AuthHeading } from '@vben/common-ui/auth';
+
 import { useVbenForm } from '#/adapter/form';
 import { cdnApiClient } from '#/api/cdn-client';
 import { $t } from '#/locales';
@@ -13,10 +15,13 @@ const router = useRouter();
 const busy = ref(false);
 const error = ref('');
 const [PasswordForm, form] = useVbenForm({
+  commonConfig: { hideRequiredMark: true },
+  layout: 'vertical',
   showDefaultActions: false,
   schema: [
     {
       fieldName: 'password',
+      formItemClass: 'is-lock',
       component: 'InputPassword',
       label: $t('authentication.initialNewPassword'),
       rules: 'required',
@@ -27,6 +32,7 @@ const [PasswordForm, form] = useVbenForm({
     },
     {
       fieldName: 'confirm',
+      formItemClass: 'is-lock',
       component: 'InputPassword',
       label: $t('authentication.initialConfirmPassword'),
       rules: 'required',
@@ -64,8 +70,8 @@ async function submit() {
 }
 </script>
 <template>
-  <div class="w-full max-w-md" data-testid="admin-initial">
-    <h2 class="mb-4 text-2xl">{{ $t('authentication.initialPassword') }}</h2>
+  <div data-testid="admin-initial">
+    <AuthHeading :title="$t('authentication.initialPassword')" />
     <a-alert
       class="mb-4"
       type="info"

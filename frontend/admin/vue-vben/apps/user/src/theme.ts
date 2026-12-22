@@ -7,7 +7,7 @@ export type PortalTheme = 'dark' | 'light';
 
 export const THEME_STORAGE_KEY = 'cdn-user-theme';
 
-function savedTheme(): PortalTheme | undefined {
+export function savedTheme(): PortalTheme | undefined {
   try {
     const value = window.localStorage.getItem(THEME_STORAGE_KEY);
     return value === 'dark' || value === 'light' ? value : undefined;

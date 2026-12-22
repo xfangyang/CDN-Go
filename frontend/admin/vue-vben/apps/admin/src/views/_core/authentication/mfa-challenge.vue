@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '@vben/common-ui';
 
-import { computed, h, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { AuthenticationLogin, z } from '@vben/common-ui';
+import { AuthHeading } from '@vben/common-ui/auth';
 import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
 
@@ -17,9 +18,6 @@ const authStore = useAuthStore();
 const accessStore = useAccessStore();
 const route = useRoute();
 
-// 顶部标题与说明（AuthenticationLogin 自带 header 插槽能力有限，用副标题提示）
-const subtitle = ref($t('authentication.mfaDesc'));
-
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
@@ -31,6 +29,8 @@ const formSchema = computed((): VbenFormSchema[] => {
         maxlength: 6,
       },
       fieldName: 'totpCode',
+      formItemClass: 'is-shield',
+      hideLabel: false,
       label: $t('authentication.mfaCodeLabel'),
       rules: z
         .string()
@@ -69,27 +69,6 @@ async function handleCancel() {
   await router.push({ name: 'Login' });
 }
 
-// 取消按钮：通过 footer 插槽注入（AuthenticationLogin 不原生提供取消）
-const renderCancel = () =>
-  h(
-    'button',
-    {
-      type: 'button',
-      onClick: handleCancel,
-      style: {
-        marginTop: '8px',
-        width: '100%',
-        padding: '8px 0',
-        borderRadius: '6px',
-        border: '1px solid hsl(var(--border))',
-        background: 'transparent',
-        color: 'hsl(var(--muted-foreground))',
-        cursor: 'pointer',
-      },
-    },
-    $t('authentication.mfaCancel'),
-  );
-
 onMounted(() => {
   // 直接访问挑战页但无待验证状态时，回登录页
   if (!accessStore.mfaOperationId) {
@@ -109,12 +88,23 @@ onMounted(() => {
     :show-remember-me="false"
     :show-third-party-login="false"
     :submit-button-text="$t('authentication.mfaVerify')"
-    :sub-title="subtitle"
-    :title="$t('authentication.mfaTitle')"
     @submit="handleSubmit"
   >
+    <template #title>
+      <AuthHeading
+        :subtitle="$t('authentication.mfaDesc')"
+        :title="$t('authentication.mfaTitle')"
+      />
+    </template>
+    <!-- AuthenticationLogin 不原生提供取消按钮 -->
     <template #to-register>
-      <component :is="renderCancel" />
+      <button
+        type="button"
+        class="cdn-auth-secondary mt-2"
+        @click="handleCancel"
+      >
+        {{ $t('authentication.mfaCancel') }}
+      </button>
     </template>
   </AuthenticationLogin>
 </template>

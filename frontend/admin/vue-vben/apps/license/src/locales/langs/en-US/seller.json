@@ -4,7 +4,7 @@
   "logout": "Sign out",
   "username": "Username",
   "password": "Password",
-  "captcha": "Captcha (click to refresh)",
+  "captcha": "Captcha",
   "refreshCaptcha": "Refresh captcha",
   "totp": "Six digit code",
   "newPassword": "New password",

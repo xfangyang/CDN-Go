@@ -14,17 +14,29 @@ vi.mock('#/api', () => ({
   },
   useUserLogin: () => ({ isPending: { value: false } }),
 }));
-vi.mock('#/adapter/form', () => ({
-  useVbenForm: () => [{ template: '<form />' }, {}],
-}));
+// 表单替身只渲染各字段的后缀，验证码图片就在那里。
+vi.mock('#/adapter/form', async () => {
+  const { h } = await import('vue');
+  return {
+    useVbenForm: (options: { schema: { suffix?: () => unknown }[] }) => [
+      {
+        render: () =>
+          h(
+            'form',
+            options.schema.map((field) =>
+              field.suffix ? h(field.suffix) : null,
+            ),
+          ),
+      },
+      {},
+    ],
+  };
+});
 vi.mock('#/stores/auth', () => ({ useUserAuth: () => ({}) }));
 vi.mock('#/transport/rest/client', () => ({ setCaptchaHeaders: vi.fn() }));
 vi.mock('#/utils/crypto', () => ({ encryptPassword: vi.fn() }));
 vi.mock('#/locales', () => ({ $t: (key: string) => key }));
 vi.mock('vue-router', () => ({ useRouter: () => ({}) }));
-vi.mock('@vben/common-ui', () => ({
-  Page: { template: '<main><slot /></main>' },
-}));
 
 describe('user login captcha layout (S9 D1)', () => {
   it('keeps the captcha image outside the fixed-height refresh button', async () => {
