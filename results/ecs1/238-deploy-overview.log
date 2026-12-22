@@ -1,0 +1,8 @@
+9675f769 M8-06: 两端服务概览对齐参考功能（运营数据、网络概览、趋势、TOP10，§9.1）
+6975a02d M7: 授权中心整体重新设计：深空风格官网，浅色后台与客户中心（§14.1）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+rc=0 admin=200 user=200
+DEPLOY_DONE
+DEPLOY_END
