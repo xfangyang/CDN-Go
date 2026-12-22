@@ -50,6 +50,9 @@ func Launch(ctx context.Context, cfg config.Config, j *Journal) error {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	unit := "cdn-agent-upgrade-" + strconv.FormatUint(j.Payload.TargetID, 10) + ".service"
+	// A recovery unit that systemd gave up on refuses to start again until its failure is
+	// cleared, which would leave the upgrade unfinished for good. Fails when there is no unit. / R-NODE-07
+	_ = exec.CommandContext(ctx, "systemctl", "reset-failed", unit).Run()
 	output, e := exec.CommandContext(ctx, "systemctl", "show", unit, "--property=LoadState", "--value").Output()
 	if e != nil {
 		return fmt.Errorf("AGENT_UPGRADE_SYSTEMD_REQUIRED: %w", e)
