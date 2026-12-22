@@ -273,7 +273,17 @@ func TestM308LinuxAgentUpgradeRecovery(t *testing.T) {
 	last := waitPlan(third.Id, "FAILED", 75*time.Second)
 	require.Equal(t, "ROLLED_BACK", last.Targets[0].Status)
 	require.Equal(t, "1.10.0", last.Targets[0].RollbackVersion)
-	require.Equal(t, identity, m308FixtureRead(t, id, "agent/state/identity.json"))
+	// R-NODE-07: the one healthy upgrade republishes the configuration so the new edge
+	// scripts run, which moves applied_version on; everything naming the node stays.
+	require.Eventually(t, func() bool { p, e := configs.GetPublication(ctx, n.ID); return e == nil && p.AppliedVersion == 2 }, 15*time.Second, 100*time.Millisecond)
+	var before, after map[string]any
+	require.NoError(t, json.Unmarshal(identity, &before))
+	require.NoError(t, json.Unmarshal(m308FixtureRead(t, id, "agent/state/identity.json"), &after))
+	require.Equal(t, "1", before["applied_version"])
+	require.Equal(t, "2", after["applied_version"])
+	delete(before, "applied_version")
+	delete(after, "applied_version")
+	require.Equal(t, before, after)
 	require.True(t, bytes.Equal(credential, m308FixtureRead(t, id, "agent/conf/credential")), "credential retained; bytes are never printed")
 	require.Equal(t, 1, c.Node.Query().CountX(ctx))
 	require.Equal(t, 1, c.NodeAgent.Query().CountX(ctx))
