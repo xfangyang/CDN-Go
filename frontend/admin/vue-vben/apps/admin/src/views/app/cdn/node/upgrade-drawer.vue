@@ -22,6 +22,8 @@ let saving = false;
 const create = useCreateNodeUpgrade();
 const [Form, form] = useVbenForm({
   showDefaultActions: false,
+  // The label is long: keep it on one line and let the list use the rest of the row.
+  commonConfig: { labelWidth: 180 },
   schema: [
     {
       fieldName: 'version',
@@ -34,6 +36,7 @@ const [Form, form] = useVbenForm({
           value: r.version,
         })),
         'data-testid': 'upgrade-version',
+        class: 'w-full',
       }),
     },
   ],
