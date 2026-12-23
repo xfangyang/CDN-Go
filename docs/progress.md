@@ -221,3 +221,4 @@
 | 2026-12-23 | M7 登录提示、弹层间距、网站列表信息 | 三端登录错误显示具体原因；抽屉弹窗间距与重叠修复；两端网站列表增加证书等信息；未部署 | `go test`、`vitest run apps packages`、三端类型检查与构建、本地页面目检 | 明细见 `docs/validation/M7-login-layout.md` |
 | 2026-12-23 | M9-06 演练：监控切换 | 监控自动切换两轮通过；修复阿里云未变记录被重写并卡住（U-110） | `go test ./pkg/dnsprovider/ ./tools/s8release/`；线上停节点两轮 | 明细见 `docs/validation/rehearsal-full.md` |
 | 2026-12-23 | M9-06 演练：节点升级与修复 | 两节点 Agent 升至 0.8.1、单节点修复通过 | 线上操作，见明细 | 明细见 `docs/validation/rehearsal-full.md` |
+| 2026-12-23 | M4-06 演练：二级回源 | 原先未接通，修复后线上通过；概览重复计数待修（R14） | `go test -tags integration ./app/admin/service/internal/data/`、`go test ./app/admin/... ./pkg/...`、节点 busted 453/453 | 明细见 `docs/validation/rehearsal-full.md` |
