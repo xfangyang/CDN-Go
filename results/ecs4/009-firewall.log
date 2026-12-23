@@ -1,0 +1,8 @@
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+Status: inactive
+nft drop or reject rules: 0
+sessions logged on 20001: 1
+      1 127.0.0.1
+FW_DONE
