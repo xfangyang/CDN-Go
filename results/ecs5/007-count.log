@@ -1,0 +1,7 @@
+now 2026-12-23T16:43:09
+access.json error.log stream.json waf.json 
+/var/log/cdn-go/access.json demo_requests=193
+/var/log/cdn-go/stream.json demo_requests=0
+/var/log/cdn-go/waf.json demo_requests=3
+     92 200       2 400       5 403      82 404      12 501 
+COUNT_DONE
