@@ -1,0 +1,4 @@
+sets: 
+del on cdn_ban exit=1
+access.json error.log stream.json waf.json 
+CHECK_DONE
