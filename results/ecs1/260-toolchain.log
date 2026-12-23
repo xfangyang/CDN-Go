@@ -1,0 +1,22 @@
+export PATH=/usr/local/go/bin:/opt/node/bin:/root/go/bin:$PATH
+/usr/local/go/bin/go
+/opt/node/bin/node
+/opt/node/bin/pnpm
+/usr/bin/docker
+/opt/node/bin/corepack
+go version go1.26.4 linux/amd64
+v24.12.0
+11.18.0
+29.1.3
+build-essential 12.10ubuntu1
+certbot 2.9.0-1ubuntu0.1
+containerd 2.2.1-0ubuntu1~24.04.4
+docker.io 29.1.3-0ubuntu3~24.04.2
+git 1:2.43.0-1ubuntu7.5
+cache.json
+cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz
+SHA256SUMS
+tools
+NAME      TYPE SIZE   USED PRIO
+/swapfile file   4G 841.9M   -2
+TOOLCHAIN_END
