@@ -1,0 +1,6 @@
+71e9600c M9-06: 发布工具支持更换密钥和发布监控点，演练安装保存发布私钥
+go: downloading golang.org/x/net v0.58.0
+go: downloading golang.org/x/sys v0.47.0
+go: downloading golang.org/x/text v0.41.0
+go: updates to go.mod needed; to update it:
+	go mod tidy
