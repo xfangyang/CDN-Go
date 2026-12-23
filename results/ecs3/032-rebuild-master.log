@@ -1,1 +1,8 @@
 c8567c2e M6-06: 已指向线路地址的解析记录算作正确（R-SITE-13）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=1
+active active 
+admin api code=200
+REBUILD_DONE
