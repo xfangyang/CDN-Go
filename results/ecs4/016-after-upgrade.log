@@ -1,0 +1,7 @@
+0.8.1
+cdn-agent=active cdn-edge=active cdn-filebeat=active 
+[('agent', '0.8.1'), ('filebeat', '0.8.0'), ('openresty', '0.8.0')]
+2026/12/23 21:03:58 Agent operation failed: Get "https://172.31.192.5:18443/agent/v1/tasks?wait=25&known_version=11": dial tcp 172.31.192.5:18443: connect: connection refused
+2026/12/23 21:03:59 Agent operation failed: Get "https://172.31.192.5:18443/agent/v1/tasks?wait=25&known_version=11": dial tcp 172.31.192.5:18443: connect: connection refused
+2026/12/23 21:04:00 Agent operation failed: Get "https://172.31.192.5:18443/agent/v1/tasks?wait=25&known_version=11": dial tcp 172.31.192.5:18443: connect: connection refused
+CHECK_DONE
