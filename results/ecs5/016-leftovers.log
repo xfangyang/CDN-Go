@@ -1,0 +1,30 @@
+drwxr-xr-x 23 root   root    4096 Dec 23 12:38 /
+drwxr-xr-x 13 root   root    4096 Nov 23 10:59 /var
+drwxr-xr-x 18 root   root    4096 Dec 23 15:56 /var/cache
+drwx------  4 nobody nogroup 4096 Dec 23 22:19 /var/cache/cdn-go
+drwxr-xr-x  4 root   root    4096 Dec 23 16:20 /var/cache/cdn-go-data
+drwxrwxr-x 13 root   syslog  4096 Dec 23 15:56 /var/log
+drwx--x--x  2 root   root    4096 Dec 23 15:56 /var/log/cdn-go
+total 576
+-rw------- 1 root root 571303 Dec 23 22:18 access.json
+-rw------- 1 root root      0 Dec 23 15:56 error.log
+-rw------- 1 root root   5217 Dec 23 17:03 stream.json
+-rw------- 1 root root   3989 Dec 23 16:50 waf.json
+/var/cache/cdn-go entries=7 files=5
+-rw------- nobody nogroup /var/cache/cdn-go/1c94160953a347c7bbaedda1027a911d
+-rw------- nobody nogroup /var/cache/cdn-go/246d09ba8313d94259c0818bdcb30e54
+drwx------ nobody root /var/cache/cdn-go/client_body_temp
+drwx------ nobody root /var/cache/cdn-go/proxy_temp
+/var/cache/cdn-go-data entries=410 files=404
+drwxr-xr-x root root /var/cache/cdn-go-data/acme
+drwxr-xr-x root root /var/cache/cdn-go-data/cc
+drwxr-xr-x root root /var/cache/cdn-go-data/cc/CLICK
+drwxr-xr-x root root /var/cache/cdn-go-data/cc/ROTATE
+phase UNINSTALL_PARTIAL files 6 dirs 6
+journal /opt/cdn-go/agent/install/installer.lock exists inode=same uid=0 mode=600
+journal /opt/cdn-go/agent/install/ownership.json.lock exists inode=same uid=0 mode=600
+journal /var/log/cdn-go/access.json exists inode=same uid=0 mode=600
+journal /var/log/cdn-go/error.log exists inode=same uid=0 mode=600
+journal /var/log/cdn-go/stream.json exists inode=same uid=0 mode=600
+journal /var/log/cdn-go/waf.json exists inode=same uid=0 mode=600
+DONE
