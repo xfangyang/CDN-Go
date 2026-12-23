@@ -71,6 +71,16 @@ def read_json(path):
     return json.loads(private_read(path, 16 << 20))
 
 
+def unsafe_component(info):
+    """Links and world-writable entries never pass. Group write passes only on a root-owned directory of a
+    system group: stock Ubuntu ships /var/log as root:syslog 0775, and the Agent accepts the same. / U-111"""
+    if stat.S_ISLNK(info.st_mode) or info.st_mode & 0o002:
+        return True
+    if not info.st_mode & 0o020:
+        return False
+    return not (stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and info.st_gid < 1000)
+
+
 def safe_path(path):
     path = Path(path)
     if not path.is_absolute() or str(path) != os.path.normpath(path):
@@ -82,7 +92,7 @@ def safe_path(path):
             info = current.lstat()
         except FileNotFoundError:
             continue
-        if stat.S_ISLNK(info.st_mode) or info.st_mode & 0o022:
+        if unsafe_component(info):
             fail("NODE_PATH_UNSAFE")
     return path
 
@@ -847,6 +857,48 @@ def remove_network(installation, errors):
             errors.append("NODE_IPSET_RETAINED:" + str(record.get("name", "unknown")))
 
 
+def cache_directories(installation):
+    """The Agent creates a cache directory and its "-data" sibling, and records a directory only when it created
+    it. --purge-data empties exactly those; a directory that existed before is never listed. A directory that
+    holds the journal, units or rotation file is never a cache. / U-111"""
+    directories = installation.journal["directories"]
+    found = []
+    for path in directories:
+        twin = path[:-5] if path.endswith("-data") else None
+        if (twin and (twin in directories or Path(twin).is_dir())) or path + "-data" in directories:
+            if not any(Path(path) in protected.parents for protected in (MANIFEST, UNITS / "unit", ROTATION)):
+                found.append(path)
+    return sorted(found)
+
+
+def empty_directory(path, entry):
+    """Remove everything below an owned cache directory without following a link or crossing a mount."""
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+    def walk(directory, device):
+        for name in os.listdir(directory):
+            if not stat.S_ISDIR(os.stat(name, dir_fd=directory, follow_symlinks=False).st_mode):
+                os.unlink(name, dir_fd=directory)
+                continue
+            child = os.open(name, flags, dir_fd=directory)
+            try:
+                if os.fstat(child).st_dev != device:
+                    fail("NODE_CACHE_MOUNT_RETAINED")
+                walk(child, device)
+            finally:
+                os.close(child)
+            os.rmdir(name, dir_fd=directory)
+
+    root = os.open(safe_path(path), flags)
+    try:
+        info = os.fstat(root)
+        if (info.st_dev, info.st_ino) != (entry["device"], entry["inode"]):
+            fail("NODE_DIRECTORY_OWNERSHIP_CHANGED")
+        walk(root, info.st_dev)
+    finally:
+        os.close(root)
+
+
 def uninstall(purge=False):
     master_guard()
     if not MANIFEST.exists():
@@ -905,7 +957,16 @@ def uninstall(purge=False):
             print(("DATA " if record["retain"] else "DEPLOYMENT ") + path)
         for path in sorted(installation.journal["directories"]):
             print("DIRECTORY " + path)
+        for path in cache_directories(installation):
+            print("CACHE_CONTENTS " + path)
     remove_network(installation, errors)
+    if purge and not running:
+        for path in cache_directories(installation):
+            try:
+                if os.path.lexists(path):
+                    empty_directory(path, installation.journal["directories"][path])
+            except (Failure, OSError) as error:
+                errors.append(str(error) + ":" + path)
     # No recursive delete: foreign files and symlink targets are never adopted.
     for path, record in list(installation.journal["files"].items()):
         if Path(path) in (Path(str(MANIFEST) + ".lock"), MANIFEST.parent / "installer.lock"):

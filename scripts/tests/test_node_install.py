@@ -9,6 +9,7 @@ import io
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import tarfile
 import tempfile
@@ -113,6 +114,44 @@ class NodeInstallTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
             self.failure("NODE_UNINSTALL_PARTIAL",n.uninstall,True)
         self.assertTrue(foreign.exists());self.assertTrue(self.manifest.exists())
+
+    # U-111: stock Ubuntu ships /var/log as root:syslog 0775; the Agent already accepts exactly this.
+    def test_M310_U111_only_root_owned_system_group_directories_may_be_group_writable(self):
+        def info(kind,mode,uid=0,gid=110):
+            return argparse.Namespace(st_mode=kind|mode,st_uid=uid,st_gid=gid)
+        self.assertFalse(n.unsafe_component(info(stat.S_IFDIR,0o775)))
+        self.assertFalse(n.unsafe_component(info(stat.S_IFDIR,0o755,uid=65534,gid=65534)))
+        for bad in (info(stat.S_IFDIR,0o777),info(stat.S_IFDIR,0o775,uid=1000),info(stat.S_IFDIR,0o775,gid=1000),
+                    info(stat.S_IFREG,0o660),info(stat.S_IFLNK,0o755)):
+            with self.subTest(mode=oct(bad.st_mode),uid=bad.st_uid,gid=bad.st_gid):
+                self.assertTrue(n.unsafe_component(bad))
+
+    # U-111 (owner 2026-12-23): purge empties the cache directories this installation created.
+    def test_M310_U111_purge_empties_owned_cache_directories_without_leaving_them(self):
+        cache=self.root/"var/cache/cdn-go";data=self.root/"var/cache/cdn-go-data"
+        self.install.mkdir(cache);self.install.mkdir(data)
+        outside=self.private(self.root/"other-product/keep",b"TEST_ONLY_FOREIGN")
+        self.private(cache/"0a1b2c",b"TEST_ONLY_CACHED");self.private(cache/"proxy_temp/1/part",b"x")
+        self.private(data/"cc/CLICK/1.png",b"x");(cache/"link").symlink_to(outside.parent)
+        with contextlib.redirect_stdout(io.StringIO()) as out:n.uninstall(True)
+        self.assertIn("CACHE_CONTENTS "+str(cache),out.getvalue())
+        self.assertFalse(cache.exists());self.assertFalse(data.exists());self.assertFalse(self.manifest.exists())
+        self.assertEqual(outside.read_bytes(),b"TEST_ONLY_FOREIGN")
+
+    def test_M310_U111_purge_leaves_preexisting_and_replaced_cache_directories_alone(self):
+        shared=self.root/"srv/shared";mine=self.private(shared/"mine",b"TEST_ONLY_FOREIGN")
+        data=self.root/"srv/shared-data";self.install.mkdir(data);self.private(data/"cc/pool",b"x")
+        replaced=self.root/"var/replaced";twin=self.root/"var/replaced-data"
+        self.install.mkdir(replaced);self.install.mkdir(twin)
+        replaced.rename(self.root/"var/moved");foreign=self.private(replaced/"foreign",b"TEST_ONLY_FOREIGN")
+        with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+            self.failure("NODE_UNINSTALL_PARTIAL",n.uninstall,True)
+        self.assertTrue(mine.exists());self.assertTrue(foreign.exists())
+        self.assertFalse(data.exists());self.assertFalse(twin.exists())
+
+    def test_M310_U111_purge_never_empties_the_directory_holding_the_journal(self):
+        self.install.mkdir(self.agent);self.install.mkdir(self.base/"agent-data")
+        self.assertNotIn(str(self.agent),n.cache_directories(n.Installation()))
 
     def test_M310_U044_unconfirmed_spool_deadline_cannot_be_reset(self):
         minute=int(time.time())//60*60-120
