@@ -1,2 +1,5 @@
 stop at 20:51:22
 edge=inactive
+edge before start=inactive
+started at 20:55:27 edge=active
+EDGE_OUTAGE_DONE
