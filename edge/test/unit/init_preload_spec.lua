@@ -36,4 +36,24 @@ describe("cdn.init preload", function()
         local init = read("lua/cdn/init.lua")
         assert.is_truthy(init:find("pcall(require, 'ngx.ssl')", 1, true))
     end)
+
+    -- §9.4 (found on a real node): the second layer failed with "module 'ngx.balancer' not found".
+    it("preloads every resty and ngx library required inside a function", function()
+        local init = read("lua/cdn/init.lua")
+        local list = assert(io.popen("find lua/cdn -name '*.lua'"))
+        local count = 0
+        for path in list:lines() do
+            for line in (read(path) .. "\n"):gmatch("([^\n]*)\n") do
+                local module = line:match("^%s+.-require%(?%s*'(resty%.[%w_%.]+)'")
+                    or line:match("^%s+.-require%(?%s*'(ngx%.[%w_%.]+)'")
+                if module and path ~= "lua/cdn/init.lua" then
+                    count = count + 1
+                    assert.is_truthy(init:find("'" .. module .. "'", 1, true),
+                        module .. " (" .. path .. ") is required while serving but not preloaded by cdn.init")
+                end
+            end
+        end
+        list:close()
+        assert.is_true(count >= 4)
+    end)
 end)

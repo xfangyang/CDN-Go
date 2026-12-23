@@ -27,6 +27,10 @@ function M.load(path, version, digest, page, runtime_home, geo_path)
     require('cdn.l2_select')
     require('cdn.l2')
     require('cdn.proxy')
+    -- §9.4 (real node): the second layer loads these while serving, when a worker can no longer read them.
+    if ngx.config.subsystem == 'http' then
+        pcall(require, 'ngx.balancer'); pcall(require, 'resty.sha256'); pcall(require, 'resty.string')
+    end
     require('cdn.health')
     -- S8: these are required lazily from site locations; a worker cannot read the root-only runtime.
     require('cdn.acme')
