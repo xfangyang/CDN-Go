@@ -231,4 +231,4 @@
 | 2026-12-24 | M6-05 缓存规则强制缓存、忽略 Vary（R8） | 线上两节点强制缓存超过源站 60 秒仍命中；节点需 Agent 0.8.4 起 | `cd agent && go test ./...`、`busted test/unit`（edge/） | 分片回源未实现：节点运行包未编入分片模块；忽略 Vary 只有单元测试 |
 | 2026-12-24 | M3-10 更换发布公钥（R12，R-NODE-08） | 安装器支持 `--rotate-release-key` | `sh scripts/check-node-install.sh --fixtures` | 未在实机执行换钥 |
 | 2026-12-24 | M6-06 DNS 验证查域名修复与自动解析（R-CERT-03、R-SITE-13） | 修复解析商账号做证书验证必然失败；用户端可用 DNS API 添加解析 | `go test -tags integration ./app/admin/service/internal/data/` | 演示账号无 DNS API，真实解析商写入与泛域名签发未线上验证；U-112 待确认 |
-| 2026-12-24 | M7-07 解封任务修复（R-CC-02） | 未启用内核拉黑的节点上解封任务不再反复失败；发布 Agent 0.8.5 | `cd agent && go test ./internal/ipsetban/ ./internal/unblock/` | 线上验收时发现 |
+| 2026-12-24 | M7-07 解封任务修复（R-CC-02） | 未启用内核拉黑的节点上解封任务不再反复失败；发布 Agent 0.8.5 | `cd agent && go test ./internal/ipsetban/ ./internal/unblock/` | 线上验收时发现；升级节点后积压的解封任务重试成功 |
