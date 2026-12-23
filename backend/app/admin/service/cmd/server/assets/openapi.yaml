@@ -27093,6 +27093,12 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SiteCacheBypass'
+                force:
+                    type: boolean
+                    description: Cache for the rule's TTL even when the origin sends Cache-Control or Expires.
+                ignoreVary:
+                    type: boolean
+                    description: Keep one copy per URL whatever Vary the origin sends.
         SiteCertificate:
             type: object
             properties:

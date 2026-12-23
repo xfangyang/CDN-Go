@@ -4830,7 +4830,11 @@ export type cdnservicev1_SiteHealthCheck = {
 
 export type cdnservicev1_SiteCacheRule = {
   bypass: cdnservicev1_SiteCacheBypass[] | undefined;
+  // Cache for the rule's TTL even when the origin sends Cache-Control or Expires.
+  force: boolean | undefined;
   ignoreQuery: boolean | undefined;
+  // Keep one copy per URL whatever Vary the origin sends.
+  ignoreVary: boolean | undefined;
   scope: cdnservicev1_SiteCacheScope | undefined;
   ttlSeconds: number | undefined;
   // Empty for ALL/HOME; "/dir/" for DIRECTORY; ".jpg" for SUFFIX; "/a/b" for PATH.

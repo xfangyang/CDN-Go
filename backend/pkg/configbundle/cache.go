@@ -17,6 +17,9 @@ type CacheRule struct {
 	TTLSeconds  uint32        `json:"ttl_seconds"`
 	IgnoreQuery bool          `json:"ignore_query"`
 	Bypass      []CacheBypass `json:"bypass"`
+	// Omitted when off so that rules without them stay readable by older Agents.
+	Force      bool `json:"force,omitempty"`
+	IgnoreVary bool `json:"ignore_vary,omitempty"`
 }
 type CacheBypass struct {
 	Field   string `json:"field"`

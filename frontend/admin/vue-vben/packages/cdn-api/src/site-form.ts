@@ -241,10 +241,15 @@ export function formatCacheRule(rule: SiteCacheRule): string {
     rule.value || undefined,
     formatTTL(rule.ttlSeconds ?? 0),
     rule.ignoreQuery ? 'ignore-query' : undefined,
+    rule.force ? 'force' : undefined,
+    rule.ignoreVary ? 'ignore-vary' : undefined,
   ]
     .filter(Boolean)
     .join(' ');
 }
+
+// 时长后面的开关词，顺序不限。
+const cacheFlags = new Set(['force', 'ignore-query', 'ignore-vary']);
 
 function parseCacheRules(text: string, previous: SiteCacheRule[]) {
   return lines(text).map((line, index): SiteCacheRule => {
@@ -253,15 +258,26 @@ function parseCacheRules(text: string, previous: SiteCacheRule[]) {
     if (kept) return kept;
     const parts = words(line);
     const scope = scopes[(parts.shift() ?? '').toUpperCase()];
-    const ignore = parts.at(-1)?.toLowerCase() === 'ignore-query';
-    if (ignore) parts.pop();
+    const flags = new Set<string>();
+    while (cacheFlags.has(parts.at(-1)?.toLowerCase() ?? '')) {
+      flags.add((parts.pop() ?? '').toLowerCase());
+    }
     const ttl = parseTTL(parts.pop() ?? '');
     const value = parts.join(' ');
     const needsValue =
       scope !== 'SITE_CACHE_SCOPE_ALL' && scope !== 'SITE_CACHE_SCOPE_HOME';
     if (!scope || !ttl || needsValue !== !!value || parts.length > 1)
       throw new SiteFormError('cacheRules', index + 1);
-    return { bypass: [], ignoreQuery: ignore, scope, ttlSeconds: ttl, value };
+    return {
+      bypass: [],
+      // 没开的开关留空，与接口省略 false 一致。
+      force: flags.has('force') || undefined,
+      ignoreQuery: flags.has('ignore-query'),
+      ignoreVary: flags.has('ignore-vary') || undefined,
+      scope,
+      ttlSeconds: ttl,
+      value,
+    };
   });
 }
 

@@ -44,7 +44,10 @@ server {
         proxy_cache_valid 200 {{.TTL}}s;
         proxy_cache_bypass $cdn_cache_bypass;
         proxy_no_cache $cdn_cache_bypass;
-        {{else}}proxy_cache off;
+        {{if or .Force .IgnoreVary}}proxy_ignore_headers{{if .Force}} Cache-Control Expires X-Accel-Expires{{end}}{{if .IgnoreVary}} Vary{{end}};
+        {{end}}{{if .IgnoreVary}}# One copy serves every visitor, so ask the origin for it uncompressed.
+        proxy_set_header Accept-Encoding "";
+        {{end}}{{else}}proxy_cache off;
         {{end}}{{if $.WebSocket}}proxy_http_version 1.1;
         proxy_set_header Upgrade $cdn_ws_upgrade;
         proxy_set_header Connection $cdn_ws_connection;

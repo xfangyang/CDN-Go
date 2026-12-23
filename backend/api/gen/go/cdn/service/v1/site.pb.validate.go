@@ -2831,6 +2831,10 @@ func (m *SiteCacheRule) validate(all bool) error {
 
 	}
 
+	// no validation rules for Force
+
+	// no validation rules for IgnoreVary
+
 	if len(errors) > 0 {
 		return SiteCacheRuleMultiError(errors)
 	}

@@ -49,7 +49,7 @@ func NormalizeSiteCache(in []*pb.SiteCacheRule) ([]configbundle.CacheRule, error
 			}
 		}
 		rule := configbundle.CacheRule{Scope: scope, Value: value, TTLSeconds: r.GetTtlSeconds(),
-			IgnoreQuery: r.GetIgnoreQuery(), Bypass: []configbundle.CacheBypass{}}
+			IgnoreQuery: r.GetIgnoreQuery(), Force: r.GetForce(), IgnoreVary: r.GetIgnoreVary(), Bypass: []configbundle.CacheBypass{}}
 		for _, b := range r.GetBypass() {
 			field, ok := siteCacheBypassFields[b.GetField()]
 			if b == nil || !ok {
@@ -76,7 +76,7 @@ func SiteCacheDTO(rules []configbundle.CacheRule) []*pb.SiteCacheRule {
 	}
 	out := make([]*pb.SiteCacheRule, 0, len(rules))
 	for _, r := range rules {
-		rule := &pb.SiteCacheRule{Scope: scopes[r.Scope], Value: r.Value, TtlSeconds: r.TTLSeconds, IgnoreQuery: r.IgnoreQuery}
+		rule := &pb.SiteCacheRule{Scope: scopes[r.Scope], Value: r.Value, TtlSeconds: r.TTLSeconds, IgnoreQuery: r.IgnoreQuery, Force: r.Force, IgnoreVary: r.IgnoreVary}
 		for _, b := range r.Bypass {
 			rule.Bypass = append(rule.Bypass, &pb.SiteCacheBypass{Field: fields[b.Field], Name: b.Name, Pattern: b.Pattern})
 		}

@@ -2331,10 +2331,14 @@ type SiteCacheRule struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Scope SiteCacheScope         `protobuf:"varint,1,opt,name=scope,proto3,enum=cdn.service.v1.SiteCacheScope" json:"scope,omitempty"`
 	// Empty for ALL/HOME; "/dir/" for DIRECTORY; ".jpg" for SUFFIX; "/a/b" for PATH.
-	Value         string             `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
-	TtlSeconds    uint32             `protobuf:"varint,3,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
-	IgnoreQuery   bool               `protobuf:"varint,4,opt,name=ignore_query,json=ignoreQuery,proto3" json:"ignore_query,omitempty"`
-	Bypass        []*SiteCacheBypass `protobuf:"bytes,5,rep,name=bypass,proto3" json:"bypass,omitempty"`
+	Value       string             `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	TtlSeconds  uint32             `protobuf:"varint,3,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
+	IgnoreQuery bool               `protobuf:"varint,4,opt,name=ignore_query,json=ignoreQuery,proto3" json:"ignore_query,omitempty"`
+	Bypass      []*SiteCacheBypass `protobuf:"bytes,5,rep,name=bypass,proto3" json:"bypass,omitempty"`
+	// Cache for the rule's TTL even when the origin sends Cache-Control or Expires.
+	Force bool `protobuf:"varint,6,opt,name=force,proto3" json:"force,omitempty"`
+	// Keep one copy per URL whatever Vary the origin sends.
+	IgnoreVary    bool `protobuf:"varint,7,opt,name=ignore_vary,json=ignoreVary,proto3" json:"ignore_vary,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2402,6 +2406,20 @@ func (x *SiteCacheRule) GetBypass() []*SiteCacheBypass {
 		return x.Bypass
 	}
 	return nil
+}
+
+func (x *SiteCacheRule) GetForce() bool {
+	if x != nil {
+		return x.Force
+	}
+	return false
+}
+
+func (x *SiteCacheRule) GetIgnoreVary() bool {
+	if x != nil {
+		return x.IgnoreVary
+	}
+	return false
 }
 
 type ListSitesResponse struct {
@@ -4063,14 +4081,17 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\x0fSiteCacheBypass\x12:\n" +
 	"\x05field\x18\x01 \x01(\x0e2$.cdn.service.v1.SiteCacheBypassFieldR\x05field\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
-	"\apattern\x18\x03 \x01(\tR\apattern\"\xd8\x01\n" +
+	"\apattern\x18\x03 \x01(\tR\apattern\"\x8f\x02\n" +
 	"\rSiteCacheRule\x124\n" +
 	"\x05scope\x18\x01 \x01(\x0e2\x1e.cdn.service.v1.SiteCacheScopeR\x05scope\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x1f\n" +
 	"\vttl_seconds\x18\x03 \x01(\rR\n" +
 	"ttlSeconds\x12!\n" +
 	"\fignore_query\x18\x04 \x01(\bR\vignoreQuery\x127\n" +
-	"\x06bypass\x18\x05 \x03(\v2\x1f.cdn.service.v1.SiteCacheBypassR\x06bypass\"U\n" +
+	"\x06bypass\x18\x05 \x03(\v2\x1f.cdn.service.v1.SiteCacheBypassR\x06bypass\x12\x14\n" +
+	"\x05force\x18\x06 \x01(\bR\x05force\x12\x1f\n" +
+	"\vignore_vary\x18\a \x01(\bR\n" +
+	"ignoreVary\"U\n" +
 	"\x11ListSitesResponse\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.cdn.service.v1.SiteR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\" \n" +

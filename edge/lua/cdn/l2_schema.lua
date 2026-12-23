@@ -154,7 +154,10 @@ local function cache(value)
         scheme = true, remote_addr = true, http_user_agent = true, http_referer = true,
         http_cookie = true, http_authorization = true }
     for _, rule in ipairs(value.rules) do
-        keys(rule, { scope = true, value = true, ttl_seconds = true, ignore_query = true, bypass = true })
+        keys(rule, { scope = true, value = true, ttl_seconds = true, ignore_query = true, bypass = true,
+            force = true, ignore_vary = true })
+        assert((rule.force == nil or type(rule.force) == 'boolean')
+            and (rule.ignore_vary == nil or type(rule.ignore_vary) == 'boolean'), 'CACHE_RULE_INVALID')
         assert(integer(rule.ttl_seconds, 4294967295) and type(rule.ignore_query) == 'boolean'
             and type(rule.value) == 'string' and type(rule.bypass) == 'table', 'CACHE_RULE_INVALID')
         if rule.scope == 'ALL' or rule.scope == 'HOME' then assert(rule.value == '', 'CACHE_VALUE_INVALID')

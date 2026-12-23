@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applySiteTemplate,
   emptySiteForm,
+  formatCacheRule,
   formatTTL,
   formToSite,
   formToSiteBatch,
@@ -65,6 +66,21 @@ describe('site form (M6-slice S7)', () => {
       'origins',
       1,
     ]);
+  });
+
+  it('keeps the force and ignore-vary switches through a round trip (R-SITE-06)', () => {
+    const line = 'SUFFIX .jpg 7d ignore-query force ignore-vary';
+    const rule = formToSite(form({ cacheRules: line })).cacheRules?.[0];
+    expect(rule).toMatchObject({
+      force: true,
+      ignoreQuery: true,
+      ignoreVary: true,
+    });
+    expect(formatCacheRule(rule ?? {})).toBe(line);
+    expect(
+      formToSite(form({ cacheRules: 'ALL 1h ignore-vary force' }))
+        .cacheRules?.[0],
+    ).toMatchObject({ force: true, ignoreQuery: false, ignoreVary: true });
   });
 
   it('parses cache rules and rejects malformed lines (R-SITE-06)', () => {

@@ -44,8 +44,9 @@ var balanceDirectives = map[string]string{"IP_HASH": "ip_hash;", "URL_HASH": "ha
 	"LEAST_CONN": "least_conn;", "RANDOM": "random;"}
 
 type proxyLocation struct {
-	Index int
-	TTL   uint32
+	Index             int
+	TTL               uint32
+	Force, IgnoreVary bool
 }
 type httpSiteData struct {
 	Directory, TrustedCA          string
@@ -195,7 +196,7 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 			value.Origins = append(value.Origins, originPool(site.Origin, port))
 		}
 		for i, rule := range site.Cache.Rules {
-			value.Locations = append(value.Locations, proxyLocation{Index: i + 1, TTL: rule.TTLSeconds})
+			value.Locations = append(value.Locations, proxyLocation{Index: i + 1, TTL: rule.TTLSeconds, Force: rule.Force, IgnoreVary: rule.IgnoreVary})
 		}
 		var out bytes.Buffer
 		if e = parsed.Execute(&out, value); e != nil {

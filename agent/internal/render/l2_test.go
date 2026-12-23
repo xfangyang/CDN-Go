@@ -151,3 +151,48 @@ func TestM406RenderTypedOriginCacheAndConditionPool(t *testing.T) {
 		t.Fatal("recursive L2 routing accepted")
 	}
 }
+
+// R-SITE-06：强制缓存忽略源站缓存头，忽略 Vary 只留一份副本并向源站要未压缩内容；
+// 没开这两项的网站配置不变。
+func TestCacheRuleForceAndIgnoreVary(t *testing.T) {
+	work := t.TempDir()
+	r := Renderer{EdgeRoot: filepath.Join(work, "edge"), RuntimeHome: filepath.Join(work, "runtime")}
+	render := func(name string, change func(*configbundle.HTTPSitePolicy)) string {
+		b := m406Bundle(t)
+		site, err := configbundle.ParseV2Site(b.Sites[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		change(&site)
+		raw, err := json.Marshal(site)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.Sites = []json.RawMessage{raw}
+		dir := filepath.Join(work, name)
+		if _, err := r.Render(dir, b, configbundle.Metadata{NodeID: 7, Version: 1, Schema: 2, SHA256: strings.Repeat("a", 64)}); err != nil {
+			t.Fatal(err)
+		}
+		conf, err := os.ReadFile(filepath.Join(dir, "conf/sites/5.conf"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(conf)
+	}
+	plain := render("plain", func(*configbundle.HTTPSitePolicy) {})
+	if strings.Contains(plain, "proxy_ignore_headers") || strings.Contains(plain, "Accept-Encoding") {
+		t.Fatal("untouched rule changed", plain)
+	}
+	forced := render("forced", func(s *configbundle.HTTPSitePolicy) { s.Cache.Rules[0].Force = true })
+	if !strings.Contains(forced, "proxy_ignore_headers Cache-Control Expires X-Accel-Expires;") {
+		t.Fatal("force cache missing", forced)
+	}
+	both := render("both", func(s *configbundle.HTTPSitePolicy) {
+		s.Cache.Rules[0].Force, s.Cache.Rules[0].IgnoreVary = true, true
+	})
+	for _, want := range []string{"proxy_ignore_headers Cache-Control Expires X-Accel-Expires Vary;", `proxy_set_header Accept-Encoding "";`} {
+		if !strings.Contains(both, want) {
+			t.Fatal("missing", want, both)
+		}
+	}
+}
