@@ -1,0 +1,10 @@
+9c9d9c30 M9-06: 对齐监控点依赖版本，恢复可编译
+built
+release key replaced
+monitor 0.8.0 published
+curl: (7) Failed to connect to admin.8-219-112-231.sslip.io port 443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to admin.8-219-112-231.sslip.io port 443 after 0 ms: Couldn't connect to server
+active active 
+key file mode -rw-------
+monitor install script code=200
+REKEY_DONE
