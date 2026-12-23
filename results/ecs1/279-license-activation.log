@@ -1,1 +1,7 @@
 21b4742a M6-06: 用客户的 DNS API 为网站添加解析（R-SITE-13）
+active
+/healthz 200
+/ 200
+/seller/login 200
+<title>CDN-Go 授权中心</title>
+DEPLOYLIC_DONE
