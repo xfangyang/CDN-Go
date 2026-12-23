@@ -152,5 +152,25 @@
     "role": "Role",
     "api": "API",
     "menu": "Menu"
+  },
+  "licenseReason": {
+    "LICENSE_UNACTIVATED": "Not activated yet",
+    "LICENSE_CLOCK_ROLLBACK": "The server clock was set back; correct the time",
+    "LICENSE_GRANT_INVALID": "The license grant could not be verified",
+    "LICENSE_NOT_YET_VALID": "The license is not valid yet",
+    "LICENSE_EXPIRED": "The license has expired",
+    "LICENSE_LEASE_EXPIRED": "The license center has been unreachable too long",
+    "LICENSE_COMMERCIAL_GRACE": "Expired, within the grace period",
+    "LICENSE_LEASE_WARNING": "The license center is unreachable; check the network",
+    "SUSPENDED": "The license is suspended",
+    "REVOKED": "The license is revoked",
+    "EXPIRED": "The license has expired",
+    "IP_MISMATCH": "The server IP differs from the bound one",
+    "MACHINE_MISMATCH": "This is not the bound machine"
+  },
+  "nodeWaiting": {
+    "CONFIG_NOT_APPLIED": "Waiting for the node to apply the new configuration; this continues by itself.",
+    "DNS_READBACK_PENDING": "Waiting for DNS to be confirmed; this continues by itself.",
+    "LIFECYCLE_STAGE_FAILED": "This step did not succeed yet and will be retried; use Resume if it stays."
   }
 }

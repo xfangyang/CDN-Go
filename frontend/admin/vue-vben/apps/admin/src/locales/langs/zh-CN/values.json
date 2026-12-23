@@ -152,5 +152,25 @@
     "role": "角色",
     "api": "接口",
     "menu": "菜单"
+  },
+  "licenseReason": {
+    "LICENSE_UNACTIVATED": "软件还没有激活",
+    "LICENSE_CLOCK_ROLLBACK": "服务器时间被调早过，请校准时间",
+    "LICENSE_GRANT_INVALID": "授权信息校验失败",
+    "LICENSE_NOT_YET_VALID": "授权还没到生效时间",
+    "LICENSE_EXPIRED": "授权已过期",
+    "LICENSE_LEASE_EXPIRED": "太久没能连上授权中心",
+    "LICENSE_COMMERCIAL_GRACE": "授权已到期，处于宽限期",
+    "LICENSE_LEASE_WARNING": "暂时连不上授权中心，请检查网络",
+    "SUSPENDED": "授权已暂停",
+    "REVOKED": "授权已吊销",
+    "EXPIRED": "授权已过期",
+    "IP_MISMATCH": "服务器 IP 与授权绑定的不一致",
+    "MACHINE_MISMATCH": "服务器与授权绑定的机器不一致"
+  },
+  "nodeWaiting": {
+    "CONFIG_NOT_APPLIED": "正在等节点应用新配置，会自动继续。",
+    "DNS_READBACK_PENDING": "正在等解析生效确认，会自动继续。",
+    "LIFECYCLE_STAGE_FAILED": "这一步暂时没成功，系统会自动重试；长时间不动可以点“继续”。"
   }
 }

@@ -15,6 +15,7 @@ import { notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  fetchCdnAreas,
   fetchLineGroups,
   lineMemberStats,
   lineValidationName,
@@ -29,6 +30,18 @@ import MembersDrawer from './members-drawer.vue';
 
 const error = ref('');
 const removeGroup = useDeleteLineGroup();
+// 列表显示区域名称；取不到名称时仍显示编号。
+const areaNames = new Map<string, string>();
+async function loadAreaNames() {
+  try {
+    const areas = await fetchCdnAreas(new PaginationQuery({}));
+    for (const area of areas.items ?? []) {
+      areaNames.set(String(area.id), area.name ?? '');
+    }
+  } catch (error_) {
+    console.error(safeCdnRequestError(error_));
+  }
+}
 const options: VxeGridProps<CdnLineGroup> = {
   height: 'auto',
   rowConfig: { keyField: 'id' },
@@ -37,7 +50,13 @@ const options: VxeGridProps<CdnLineGroup> = {
   columns: [
     { field: 'id', title: $t('cdn.id'), minWidth: 70 },
     { field: 'name', title: $t('cdn.name'), minWidth: 150 },
-    { field: 'areaId', title: $t('lines.area'), minWidth: 90 },
+    {
+      field: 'areaId',
+      title: $t('lines.area'),
+      minWidth: 110,
+      formatter: ({ cellValue }: { cellValue: unknown }) =>
+        areaNames.get(String(cellValue)) || String(cellValue ?? ''),
+    },
     { field: 'resolveLabel', title: $t('lines.label'), minWidth: 170 },
     {
       field: 'memberStats',
@@ -66,6 +85,7 @@ const options: VxeGridProps<CdnLineGroup> = {
       query: async ({ page }, values) => {
         error.value = '';
         try {
+          await loadAreaNames();
           return await fetchLineGroups(
             new PaginationQuery({
               paging: { page: page.currentPage, pageSize: page.pageSize },

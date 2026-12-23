@@ -16,6 +16,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueLabel } from '#/utils/value-label';
 
 import { canResumeNodeOperation } from './lifecycle-form';
 
@@ -124,9 +125,11 @@ async function resume() {
             class="my-4"
           />
           <a-alert
-            v-if="state.data.value.lastError"
-            type="error"
-            :message="state.data.value.lastError"
+            v-if="
+              state.data.value.lastError && state.data.value.status !== 'DONE'
+            "
+            type="warning"
+            :message="valueLabel('nodeWaiting', state.data.value.lastError)"
             data-testid="lifecycle-error"
             class="my-4"
           />

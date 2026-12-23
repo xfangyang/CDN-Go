@@ -15,6 +15,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
+import { valueLabel } from '#/utils/value-label';
 
 import ActivateLicense from './activate.vue';
 
@@ -104,7 +105,10 @@ async function checkNow() {
         />
         <a-descriptions bordered :column="1" class="my-4">
           <a-descriptions-item :label="$t('license.reason')">
-            {{ state.data.value.runtime?.reason || '—' }}
+            {{
+              valueLabel('licenseReason', state.data.value.runtime?.reason) ||
+              '—'
+            }}
           </a-descriptions-item>
           <a-descriptions-item :label="$t('license.deployment')">
             {{ state.data.value.deploymentId }}
