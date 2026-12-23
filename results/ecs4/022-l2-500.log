@@ -1,0 +1,14 @@
+bundle.gz metadata.json plan.json runtime timing.json 
+client_body_temp conf fastcgi_temp logs lua pages policy proxy_temp scgi_temp uwsgi_temp 
+config.json l2-runtime.json 
+== /var/log/cdn-go/error.log
+	no file '/opt/cdn-openresty/lualib/ngx.so'
+	no file './ngx.so'
+	no file '/usr/local/lib/lua/5.1/ngx.so'
+	no file '/usr/local/lib/lua/5.1/loadall.so'
+stack traceback:
+	[C]: in function 'require'
+	/opt/cdn-go/agent/bundles/17/runtime/lua/cdn/proxy.lua:100: in function 'balance'
+	balancer_by_lua(.../bundles/17/runtime/conf/sites/1.conf:6):1: in main chunk while connecting to upstream, client: 212.68.181.108, server: demo.pulsescdn.com, request: "GET /l2-1798033981 HTTP/2.0", host: "demo.pulsescdn.com"
+== /opt/cdn-go/edge/logs/error.log
+DONE
