@@ -4,7 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadMenuTitles, menuTitle, withMenuTitles } from './menu-title';
 
 vi.mock('#/locales', () => ({
-  $t: (key: string) => (key === 'menu.opm.moduleName' ? '组织人员' : key),
+  $t: (key: string, args?: { action: string; resource: string }) =>
+    args
+      ? `${args.action}${args.resource}`
+      : ({
+          'menu.opm.moduleName': '组织人员',
+          'page.permissionCode.action.edit': '编辑',
+          'page.permissionCode.resource.org-unit': '组织架构',
+        }[key] ?? key),
 }));
 vi.mock('#/api', () => ({
   PaginationQuery: vi.fn(),
@@ -33,5 +40,12 @@ describe('menu titles for permission names', () => {
     expect(source[0]?.children[0]?.name).toBe(
       'OrganizationalPersonnelManagement',
     );
+  });
+
+  it('names points that were generated from an API code', () => {
+    expect(menuTitle('OrgUnitEdit', 'org-unit:edit')).toBe('编辑组织架构');
+    // 人工起的名称保持原样。 / Hand-written names stay.
+    expect(menuTitle('修改部门', 'org-unit:edit')).toBe('修改部门');
+    expect(menuTitle('ThingEdit', 'thing:edit')).toBe('ThingEdit');
   });
 });

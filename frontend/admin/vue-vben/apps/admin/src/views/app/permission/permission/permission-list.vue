@@ -111,7 +111,7 @@ const gridOptions: VxeGridProps<Permission> = {
       field: 'name',
       fixed: 'left',
       align: 'left',
-      formatter: ({ cellValue }) => menuTitle(cellValue),
+      formatter: ({ cellValue, row }) => menuTitle(cellValue, row.code),
     },
     {
       title: $t('page.permission.code'),

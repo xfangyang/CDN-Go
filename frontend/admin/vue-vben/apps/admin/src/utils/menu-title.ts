@@ -40,16 +40,34 @@ export async function loadMenuTitles() {
   }
 }
 
-export const menuTitle = (name?: null | string) =>
-  name ? (titles[name] ?? name) : '';
+// 没有对应菜单的权限点按接口编码自动起名（user:edit → UserEdit）。
+function codeTitle(name: string, code: string) {
+  const plain = code.replaceAll(/[^\da-z]/gi, '').toLowerCase();
+  if (name.toLowerCase() !== plain) return;
+  const at = code.lastIndexOf(':');
+  const action = `page.permissionCode.action.${code.slice(at + 1)}`;
+  const resource = `page.permissionCode.resource.${code.slice(0, at).replaceAll(':', '_')}`;
+  if ($t(action) === action || $t(resource) === resource) return;
+  return $t('page.permissionCode.format', {
+    action: $t(action),
+    resource: $t(resource),
+  });
+}
 
-type Named = { children?: Named[]; name?: string };
+export function menuTitle(name?: null | string, code?: null | string) {
+  if (!name) return '';
+  // 菜单分组 System 与预置的“系统管理”分组同名，另起一个名称区分。
+  if (name === 'System') return $t('page.permissionCode.systemGroup');
+  return titles[name] ?? (code ? codeTitle(name, code) : undefined) ?? name;
+}
+
+type Named = { children?: Named[]; code?: string; name?: string };
 
 /** 返回改过显示名称的副本。 / Copies with display names. */
 export function withMenuTitles<T extends Named>(items: T[]): T[] {
   return items.map((item) => ({
     ...item,
-    name: menuTitle(item.name),
+    name: menuTitle(item.name, item.code),
     ...(item.children ? { children: withMenuTitles(item.children) } : {}),
   }));
 }
