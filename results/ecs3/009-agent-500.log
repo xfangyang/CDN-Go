@@ -1,0 +1,9 @@
+== cdn-s8-master-api
+== cdn-s8-master-task
+ERROR:  column "node_type" does not exist
+LINE 1: ...ode '||id||' status='||status||' type='||coalesce(node_type:...
+                                                             ^
+ERROR:  column "status" does not exist
+LINE 1: select 'task '||id||' '||type||' '||status||' '||coalesce(le...
+                                            ^
+WHY_DONE
