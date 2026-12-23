@@ -83,3 +83,5 @@ Not activated: sign in, change the initial password, then enter an activation co
 Node communication URL: https://172.31.192.5:18443
 Communication CA SHA-256: <masked>
 Node bootstrap files: /opt/cdn-go-s8/node-bootstrap/ (communication-ca.pem, release-public.pem; both public)
+Elasticsearch is running at https://172.31.192.5:9200 and the master was restarted (TEST ONLY).
+PREPARE_DONE
