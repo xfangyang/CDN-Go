@@ -231,6 +231,9 @@ export const mySiteToolsApi = {
       updateMask: request.paths.join(','),
     }),
   checkDns: (id: string) => userApi.mySiteService.CheckDns({ id }),
+  // R-SITE-13：用本人的 DNS API 添加解析，只新增不改不删。
+  resolveDns: (id: string) =>
+    userApi.myDNSAPIService.ResolveSite({ siteId: id }),
 };
 /** Every own site, for 导出; at most 10000. */
 export async function fetchAllMySites() {

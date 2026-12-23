@@ -26,6 +26,7 @@ const OperationMyDNSAPIServiceCreate = "/cdn.user.service.v1.MyDNSAPIService/Cre
 const OperationMyDNSAPIServiceDelete = "/cdn.user.service.v1.MyDNSAPIService/Delete"
 const OperationMyDNSAPIServiceGet = "/cdn.user.service.v1.MyDNSAPIService/Get"
 const OperationMyDNSAPIServiceList = "/cdn.user.service.v1.MyDNSAPIService/List"
+const OperationMyDNSAPIServiceResolveSite = "/cdn.user.service.v1.MyDNSAPIService/ResolveSite"
 const OperationMyDNSAPIServiceUpdate = "/cdn.user.service.v1.MyDNSAPIService/Update"
 
 type MyDNSAPIServiceHTTPServer interface {
@@ -33,6 +34,8 @@ type MyDNSAPIServiceHTTPServer interface {
 	Delete(context.Context, *v11.DeleteUserDNSAPIRequest) (*emptypb.Empty, error)
 	Get(context.Context, *v11.GetUserDNSAPIRequest) (*v11.UserDNSAPI, error)
 	List(context.Context, *v1.PagingRequest) (*v11.ListUserDNSAPIsResponse, error)
+	// ResolveSite Adds the site's CNAME records with the caller's DNS APIs; creates only.
+	ResolveSite(context.Context, *v11.ResolveSiteDNSRequest) (*v11.ResolveSiteDNSResponse, error)
 	Update(context.Context, *v11.UpdateUserDNSAPIRequest) (*v11.UserDNSAPI, error)
 }
 
@@ -42,6 +45,7 @@ func RegisterMyDNSAPIServiceHTTPServer(s *http.Server, srv MyDNSAPIServiceHTTPSe
 	r.GET("/api/user/v1/dns-apis/{id}", _MyDNSAPIService_Get6_HTTP_Handler(srv))
 	r.POST("/api/user/v1/dns-apis", _MyDNSAPIService_Create5_HTTP_Handler(srv))
 	r.PUT("/api/user/v1/dns-apis/{id}", _MyDNSAPIService_Update5_HTTP_Handler(srv))
+	r.POST("/api/user/v1/sites/{site_id}/dns-records", _MyDNSAPIService_ResolveSite0_HTTP_Handler(srv))
 	r.POST("/api/user/v1/dns-apis/{id}/delete", _MyDNSAPIService_Delete4_HTTP_Handler(srv))
 }
 
@@ -133,6 +137,31 @@ func _MyDNSAPIService_Update5_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(c
 	}
 }
 
+func _MyDNSAPIService_ResolveSite0_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.ResolveSiteDNSRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationMyDNSAPIServiceResolveSite)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ResolveSite(ctx, req.(*v11.ResolveSiteDNSRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ResolveSiteDNSResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _MyDNSAPIService_Delete4_HTTP_Handler(srv MyDNSAPIServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in v11.DeleteUserDNSAPIRequest
@@ -163,6 +192,8 @@ type MyDNSAPIServiceHTTPClient interface {
 	Delete(ctx context.Context, req *v11.DeleteUserDNSAPIRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	Get(ctx context.Context, req *v11.GetUserDNSAPIRequest, opts ...http.CallOption) (rsp *v11.UserDNSAPI, err error)
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListUserDNSAPIsResponse, err error)
+	// ResolveSite Adds the site's CNAME records with the caller's DNS APIs; creates only.
+	ResolveSite(ctx context.Context, req *v11.ResolveSiteDNSRequest, opts ...http.CallOption) (rsp *v11.ResolveSiteDNSResponse, err error)
 	Update(ctx context.Context, req *v11.UpdateUserDNSAPIRequest, opts ...http.CallOption) (rsp *v11.UserDNSAPI, err error)
 }
 
@@ -220,6 +251,20 @@ func (c *MyDNSAPIServiceHTTPClientImpl) List(ctx context.Context, in *v1.PagingR
 	opts = append(opts, http.Operation(OperationMyDNSAPIServiceList))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ResolveSite Adds the site's CNAME records with the caller's DNS APIs; creates only.
+func (c *MyDNSAPIServiceHTTPClientImpl) ResolveSite(ctx context.Context, in *v11.ResolveSiteDNSRequest, opts ...http.CallOption) (*v11.ResolveSiteDNSResponse, error) {
+	var out v11.ResolveSiteDNSResponse
+	pattern := "/api/user/v1/sites/{site_id}/dns-records"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationMyDNSAPIServiceResolveSite))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

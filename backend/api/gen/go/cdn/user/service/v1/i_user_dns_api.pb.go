@@ -28,12 +28,13 @@ var File_cdn_user_service_v1_i_user_dns_api_proto protoreflect.FileDescriptor
 
 const file_cdn_user_service_v1_i_user_dns_api_proto_rawDesc = "" +
 	"\n" +
-	"(cdn/user/service/v1/i_user_dns_api.proto\x12\x13cdn.user.service.v1\x1a!cdn/service/v1/user_dns_api.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto2\xc9\x04\n" +
+	"(cdn/user/service/v1/i_user_dns_api.proto\x12\x13cdn.user.service.v1\x1a!cdn/service/v1/user_dns_api.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto2\xdd\x05\n" +
 	"\x0fMyDNSAPIService\x12i\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a'.cdn.service.v1.ListUserDNSAPIsResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/user/v1/dns-apis\x12k\n" +
 	"\x03Get\x12$.cdn.service.v1.GetUserDNSAPIRequest\x1a\x1a.cdn.service.v1.UserDNSAPI\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/user/v1/dns-apis/{id}\x12o\n" +
 	"\x06Create\x12'.cdn.service.v1.CreateUserDNSAPIRequest\x1a\x1a.cdn.service.v1.UserDNSAPI\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/user/v1/dns-apis\x12t\n" +
-	"\x06Update\x12'.cdn.service.v1.UpdateUserDNSAPIRequest\x1a\x1a.cdn.service.v1.UserDNSAPI\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/user/v1/dns-apis/{id}\x12w\n" +
+	"\x06Update\x12'.cdn.service.v1.UpdateUserDNSAPIRequest\x1a\x1a.cdn.service.v1.UserDNSAPI\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/user/v1/dns-apis/{id}\x12\x91\x01\n" +
+	"\vResolveSite\x12%.cdn.service.v1.ResolveSiteDNSRequest\x1a&.cdn.service.v1.ResolveSiteDNSResponse\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/api/user/v1/sites/{site_id}/dns-records\x12w\n" +
 	"\x06Delete\x12'.cdn.service.v1.DeleteUserDNSAPIRequest\x1a\x16.google.protobuf.Empty\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/user/v1/dns-apis/{id}/deleteB\xcb\x01\n" +
 	"\x17com.cdn.user.service.v1B\x10IUserDnsApiProtoP\x01Z/cdn-go/api/gen/go/cdn/user/service/v1;servicev1\xa2\x02\x03CUS\xaa\x02\x13Cdn.User.Service.V1\xca\x02\x13Cdn\\User\\Service\\V1\xe2\x02\x1fCdn\\User\\Service\\V1\\GPBMetadata\xea\x02\x16Cdn::User::Service::V1b\x06proto3"
 
@@ -42,24 +43,28 @@ var file_cdn_user_service_v1_i_user_dns_api_proto_goTypes = []any{
 	(*v11.GetUserDNSAPIRequest)(nil),    // 1: cdn.service.v1.GetUserDNSAPIRequest
 	(*v11.CreateUserDNSAPIRequest)(nil), // 2: cdn.service.v1.CreateUserDNSAPIRequest
 	(*v11.UpdateUserDNSAPIRequest)(nil), // 3: cdn.service.v1.UpdateUserDNSAPIRequest
-	(*v11.DeleteUserDNSAPIRequest)(nil), // 4: cdn.service.v1.DeleteUserDNSAPIRequest
-	(*v11.ListUserDNSAPIsResponse)(nil), // 5: cdn.service.v1.ListUserDNSAPIsResponse
-	(*v11.UserDNSAPI)(nil),              // 6: cdn.service.v1.UserDNSAPI
-	(*emptypb.Empty)(nil),               // 7: google.protobuf.Empty
+	(*v11.ResolveSiteDNSRequest)(nil),   // 4: cdn.service.v1.ResolveSiteDNSRequest
+	(*v11.DeleteUserDNSAPIRequest)(nil), // 5: cdn.service.v1.DeleteUserDNSAPIRequest
+	(*v11.ListUserDNSAPIsResponse)(nil), // 6: cdn.service.v1.ListUserDNSAPIsResponse
+	(*v11.UserDNSAPI)(nil),              // 7: cdn.service.v1.UserDNSAPI
+	(*v11.ResolveSiteDNSResponse)(nil),  // 8: cdn.service.v1.ResolveSiteDNSResponse
+	(*emptypb.Empty)(nil),               // 9: google.protobuf.Empty
 }
 var file_cdn_user_service_v1_i_user_dns_api_proto_depIdxs = []int32{
 	0, // 0: cdn.user.service.v1.MyDNSAPIService.List:input_type -> pagination.PagingRequest
 	1, // 1: cdn.user.service.v1.MyDNSAPIService.Get:input_type -> cdn.service.v1.GetUserDNSAPIRequest
 	2, // 2: cdn.user.service.v1.MyDNSAPIService.Create:input_type -> cdn.service.v1.CreateUserDNSAPIRequest
 	3, // 3: cdn.user.service.v1.MyDNSAPIService.Update:input_type -> cdn.service.v1.UpdateUserDNSAPIRequest
-	4, // 4: cdn.user.service.v1.MyDNSAPIService.Delete:input_type -> cdn.service.v1.DeleteUserDNSAPIRequest
-	5, // 5: cdn.user.service.v1.MyDNSAPIService.List:output_type -> cdn.service.v1.ListUserDNSAPIsResponse
-	6, // 6: cdn.user.service.v1.MyDNSAPIService.Get:output_type -> cdn.service.v1.UserDNSAPI
-	6, // 7: cdn.user.service.v1.MyDNSAPIService.Create:output_type -> cdn.service.v1.UserDNSAPI
-	6, // 8: cdn.user.service.v1.MyDNSAPIService.Update:output_type -> cdn.service.v1.UserDNSAPI
-	7, // 9: cdn.user.service.v1.MyDNSAPIService.Delete:output_type -> google.protobuf.Empty
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
+	4, // 4: cdn.user.service.v1.MyDNSAPIService.ResolveSite:input_type -> cdn.service.v1.ResolveSiteDNSRequest
+	5, // 5: cdn.user.service.v1.MyDNSAPIService.Delete:input_type -> cdn.service.v1.DeleteUserDNSAPIRequest
+	6, // 6: cdn.user.service.v1.MyDNSAPIService.List:output_type -> cdn.service.v1.ListUserDNSAPIsResponse
+	7, // 7: cdn.user.service.v1.MyDNSAPIService.Get:output_type -> cdn.service.v1.UserDNSAPI
+	7, // 8: cdn.user.service.v1.MyDNSAPIService.Create:output_type -> cdn.service.v1.UserDNSAPI
+	7, // 9: cdn.user.service.v1.MyDNSAPIService.Update:output_type -> cdn.service.v1.UserDNSAPI
+	8, // 10: cdn.user.service.v1.MyDNSAPIService.ResolveSite:output_type -> cdn.service.v1.ResolveSiteDNSResponse
+	9, // 11: cdn.user.service.v1.MyDNSAPIService.Delete:output_type -> google.protobuf.Empty
+	6, // [6:12] is the sub-list for method output_type
+	0, // [0:6] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

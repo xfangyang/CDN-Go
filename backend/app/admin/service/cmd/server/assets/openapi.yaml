@@ -16737,6 +16737,31 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Certificate'
+    /api/user/v1/sites/{siteId}/dns-records:
+        post:
+            tags:
+                - MyDNSAPIService
+            description: Adds the site's CNAME records with the caller's DNS APIs; creates only.
+            operationId: MyDNSAPIService_ResolveSite
+            parameters:
+                - name: siteId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ResolveSiteDNSRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ResolveSiteDNSResponse'
     /api/user/v1/statistics/port-ranking:
         get:
             tags:
@@ -26498,6 +26523,21 @@ components:
                     type: string
                     description: 新密码
             description: 凭验证码重置密码 - 请求
+        ResolveSiteDNSRequest:
+            type: object
+            properties:
+                siteId:
+                    type: string
+            description: Points a site's domains at its package CNAME with the caller's own DNS APIs.
+        ResolveSiteDNSResponse:
+            type: object
+            properties:
+                target:
+                    type: string
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteDNSRecord'
         ResumeNodeOperationRequest:
             type: object
             properties:
@@ -27150,6 +27190,22 @@ components:
                     type: integer
                     description: Preflight cache in seconds, at most 86400.
                     format: uint32
+        SiteDNSRecord:
+            type: object
+            properties:
+                domain:
+                    type: string
+                result:
+                    enum:
+                        - SITE_DNS_RESOLVE_RESULT_UNSPECIFIED
+                        - SITE_DNS_RESOLVE_RESULT_CREATED
+                        - SITE_DNS_RESOLVE_RESULT_ALREADY
+                        - SITE_DNS_RESOLVE_RESULT_EXISTS
+                        - SITE_DNS_RESOLVE_RESULT_NO_ZONE
+                        - SITE_DNS_RESOLVE_RESULT_APEX
+                        - SITE_DNS_RESOLVE_RESULT_FAILED
+                    type: string
+                    format: enum
         SiteDefaults:
             type: object
             properties:

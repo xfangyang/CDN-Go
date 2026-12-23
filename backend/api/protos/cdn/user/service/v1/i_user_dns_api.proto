@@ -19,6 +19,10 @@ service MyDNSAPIService {
   rpc Update(cdn.service.v1.UpdateUserDNSAPIRequest) returns (cdn.service.v1.UserDNSAPI) {
     option (google.api.http) = {put: "/api/user/v1/dns-apis/{id}" body: "*"};
   }
+  // Adds the site's CNAME records with the caller's DNS APIs; creates only.
+  rpc ResolveSite(cdn.service.v1.ResolveSiteDNSRequest) returns (cdn.service.v1.ResolveSiteDNSResponse) {
+    option (google.api.http) = {post: "/api/user/v1/sites/{site_id}/dns-records" body: "*"};
+  }
   rpc Delete(cdn.service.v1.DeleteUserDNSAPIRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {post: "/api/user/v1/dns-apis/{id}/delete" body: "*"};
   }

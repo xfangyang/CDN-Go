@@ -22,11 +22,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MyDNSAPIService_List_FullMethodName   = "/cdn.user.service.v1.MyDNSAPIService/List"
-	MyDNSAPIService_Get_FullMethodName    = "/cdn.user.service.v1.MyDNSAPIService/Get"
-	MyDNSAPIService_Create_FullMethodName = "/cdn.user.service.v1.MyDNSAPIService/Create"
-	MyDNSAPIService_Update_FullMethodName = "/cdn.user.service.v1.MyDNSAPIService/Update"
-	MyDNSAPIService_Delete_FullMethodName = "/cdn.user.service.v1.MyDNSAPIService/Delete"
+	MyDNSAPIService_List_FullMethodName        = "/cdn.user.service.v1.MyDNSAPIService/List"
+	MyDNSAPIService_Get_FullMethodName         = "/cdn.user.service.v1.MyDNSAPIService/Get"
+	MyDNSAPIService_Create_FullMethodName      = "/cdn.user.service.v1.MyDNSAPIService/Create"
+	MyDNSAPIService_Update_FullMethodName      = "/cdn.user.service.v1.MyDNSAPIService/Update"
+	MyDNSAPIService_ResolveSite_FullMethodName = "/cdn.user.service.v1.MyDNSAPIService/ResolveSite"
+	MyDNSAPIService_Delete_FullMethodName      = "/cdn.user.service.v1.MyDNSAPIService/Delete"
 )
 
 // MyDNSAPIServiceClient is the client API for MyDNSAPIService service.
@@ -37,6 +38,8 @@ type MyDNSAPIServiceClient interface {
 	Get(ctx context.Context, in *v11.GetUserDNSAPIRequest, opts ...grpc.CallOption) (*v11.UserDNSAPI, error)
 	Create(ctx context.Context, in *v11.CreateUserDNSAPIRequest, opts ...grpc.CallOption) (*v11.UserDNSAPI, error)
 	Update(ctx context.Context, in *v11.UpdateUserDNSAPIRequest, opts ...grpc.CallOption) (*v11.UserDNSAPI, error)
+	// Adds the site's CNAME records with the caller's DNS APIs; creates only.
+	ResolveSite(ctx context.Context, in *v11.ResolveSiteDNSRequest, opts ...grpc.CallOption) (*v11.ResolveSiteDNSResponse, error)
 	Delete(ctx context.Context, in *v11.DeleteUserDNSAPIRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
@@ -88,6 +91,16 @@ func (c *myDNSAPIServiceClient) Update(ctx context.Context, in *v11.UpdateUserDN
 	return out, nil
 }
 
+func (c *myDNSAPIServiceClient) ResolveSite(ctx context.Context, in *v11.ResolveSiteDNSRequest, opts ...grpc.CallOption) (*v11.ResolveSiteDNSResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.ResolveSiteDNSResponse)
+	err := c.cc.Invoke(ctx, MyDNSAPIService_ResolveSite_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *myDNSAPIServiceClient) Delete(ctx context.Context, in *v11.DeleteUserDNSAPIRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
@@ -106,6 +119,8 @@ type MyDNSAPIServiceServer interface {
 	Get(context.Context, *v11.GetUserDNSAPIRequest) (*v11.UserDNSAPI, error)
 	Create(context.Context, *v11.CreateUserDNSAPIRequest) (*v11.UserDNSAPI, error)
 	Update(context.Context, *v11.UpdateUserDNSAPIRequest) (*v11.UserDNSAPI, error)
+	// Adds the site's CNAME records with the caller's DNS APIs; creates only.
+	ResolveSite(context.Context, *v11.ResolveSiteDNSRequest) (*v11.ResolveSiteDNSResponse, error)
 	Delete(context.Context, *v11.DeleteUserDNSAPIRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedMyDNSAPIServiceServer()
 }
@@ -128,6 +143,9 @@ func (UnimplementedMyDNSAPIServiceServer) Create(context.Context, *v11.CreateUse
 }
 func (UnimplementedMyDNSAPIServiceServer) Update(context.Context, *v11.UpdateUserDNSAPIRequest) (*v11.UserDNSAPI, error) {
 	return nil, status.Error(codes.Unimplemented, "method Update not implemented")
+}
+func (UnimplementedMyDNSAPIServiceServer) ResolveSite(context.Context, *v11.ResolveSiteDNSRequest) (*v11.ResolveSiteDNSResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResolveSite not implemented")
 }
 func (UnimplementedMyDNSAPIServiceServer) Delete(context.Context, *v11.DeleteUserDNSAPIRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
@@ -225,6 +243,24 @@ func _MyDNSAPIService_Update_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MyDNSAPIService_ResolveSite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.ResolveSiteDNSRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyDNSAPIServiceServer).ResolveSite(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyDNSAPIService_ResolveSite_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyDNSAPIServiceServer).ResolveSite(ctx, req.(*v11.ResolveSiteDNSRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _MyDNSAPIService_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(v11.DeleteUserDNSAPIRequest)
 	if err := dec(in); err != nil {
@@ -265,6 +301,10 @@ var MyDNSAPIService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Update",
 			Handler:    _MyDNSAPIService_Update_Handler,
+		},
+		{
+			MethodName: "ResolveSite",
+			Handler:    _MyDNSAPIService_ResolveSite_Handler,
 		},
 		{
 			MethodName: "Delete",

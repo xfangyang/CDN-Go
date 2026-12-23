@@ -102,6 +102,17 @@ func (s *redactedMyDNSAPIServiceServer) Delete(ctx context.Context, in *DeleteUs
 	return res, err
 }
 
+// ResolveSite is the redacted wrapper for the actual MyDNSAPIServiceServer.ResolveSite method
+// Unary RPC
+func (s *redactedMyDNSAPIServiceServer) ResolveSite(ctx context.Context, in *ResolveSiteDNSRequest) (*ResolveSiteDNSResponse, error) {
+	res, err := s.srv.ResolveSite(ctx, in)
+	if !s.bypass.CheckInternal(ctx) {
+		// Apply redaction to the response
+		redact.Apply(res)
+	}
+	return res, err
+}
+
 // Ensure UserDNSAPI implements the Redactor interface at compile time.
 var _ redact.Redactor = (*UserDNSAPI)(nil)
 
@@ -200,4 +211,44 @@ func (x *DeleteUserDNSAPIRequest) Redact() {
 	// Safe field: Id
 
 	// Safe field: Revision
+}
+
+// Ensure ResolveSiteDNSRequest implements the Redactor interface at compile time.
+var _ redact.Redactor = (*ResolveSiteDNSRequest)(nil)
+
+// Redact method implementation for ResolveSiteDNSRequest
+func (x *ResolveSiteDNSRequest) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: SiteId
+}
+
+// Ensure SiteDNSRecord implements the Redactor interface at compile time.
+var _ redact.Redactor = (*SiteDNSRecord)(nil)
+
+// Redact method implementation for SiteDNSRecord
+func (x *SiteDNSRecord) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Domain
+
+	// Safe field: Result
+}
+
+// Ensure ResolveSiteDNSResponse implements the Redactor interface at compile time.
+var _ redact.Redactor = (*ResolveSiteDNSResponse)(nil)
+
+// Redact method implementation for ResolveSiteDNSResponse
+func (x *ResolveSiteDNSResponse) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Target
+
+	// Safe field: Records
 }

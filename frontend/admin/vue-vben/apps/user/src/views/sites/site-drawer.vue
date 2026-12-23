@@ -16,7 +16,7 @@ import {
   siteUpdatePaths,
 } from '@cdn/api';
 
-import { fetchMySiteChoices, mySiteApi } from '#/api';
+import { fetchMySiteChoices, myDNSAPIApi, mySiteApi } from '#/api';
 import { $t } from '#/locales';
 
 import SiteEditor from './site-editor.vue';
@@ -31,6 +31,9 @@ const acls = ref<Option[]>([]);
 const ccGroups = ref<Option[]>([]);
 const wafLibraries = ref<Option[]>([]);
 const error = ref('');
+// R-SITE-13：有 DNS API 时，新建网站默认顺带添加解析。
+const hasDnsApi = ref(false);
+const autoResolve = ref(true);
 
 const [Drawer, drawer] = useVbenDrawer({
   onConfirm: save,
@@ -60,6 +63,14 @@ watch(
 
 async function load(id?: string) {
   error.value = '';
+  hasDnsApi.value = false;
+  autoResolve.value = true;
+  if (!id) {
+    myDNSAPIApi
+      .listAll()
+      .then((apis) => (hasDnsApi.value = apis.length > 0))
+      .catch((error_) => console.error(error_));
+  }
   drawer.setState({ loading: true, showConfirmButton: false });
   try {
     const [site, choices] = await Promise.all([
@@ -100,10 +111,17 @@ async function save() {
     const site = formToSite(values.value, original.value);
     if (site.httpsEnabled && !values.value.certificateId)
       throw new SiteFormError('certificateId');
-    await (original.value
-      ? mySiteApi.update(site, siteUpdatePaths(site, original.value))
-      : mySiteApi.create(site));
+    if (original.value) {
+      await mySiteApi.update(site, siteUpdatePaths(site, original.value));
+      drawer.close();
+      return;
+    }
+    const created = await mySiteApi.create(site);
+    const { onCreated } =
+      drawer.getData<{ onCreated?: (id: string) => void }>() ?? {};
     drawer.close();
+    if (hasDnsApi.value && autoResolve.value && created.id)
+      onCreated?.(created.id);
   } catch (error_) {
     error.value = formMessage(error_);
   } finally {
@@ -124,6 +142,17 @@ async function save() {
       :message="error"
       data-testid="user-site-drawer-error"
     />
+    <div v-if="!original && hasDnsApi" class="mb-4">
+      <a-checkbox
+        v-model:checked="autoResolve"
+        data-testid="user-site-auto-dns"
+      >
+        {{ $t('site.dnsResolve.auto') }}
+      </a-checkbox>
+      <div class="text-muted-foreground ml-6 text-xs">
+        {{ $t('site.dnsResolve.autoHelp') }}
+      </div>
+    </div>
     <SiteEditor
       v-model="values"
       :acls="acls"

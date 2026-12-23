@@ -15,6 +15,7 @@ service MyDNSAPIService {
   rpc Create(CreateUserDNSAPIRequest) returns (UserDNSAPI) {}
   rpc Update(UpdateUserDNSAPIRequest) returns (UserDNSAPI) {}
   rpc Delete(DeleteUserDNSAPIRequest) returns (google.protobuf.Empty) {}
+  rpc ResolveSite(ResolveSiteDNSRequest) returns (ResolveSiteDNSResponse) {}
 }
 
 message UserDNSAPI {
@@ -50,4 +51,29 @@ message UpdateUserDNSAPIRequest {
 message DeleteUserDNSAPIRequest {
   uint64 id = 1;
   uint64 revision = 2;
+}
+
+// Points a site's domains at its package CNAME with the caller's own DNS APIs.
+message ResolveSiteDNSRequest {
+  uint64 site_id = 1;
+}
+enum SiteDNSResolveResult {
+  SITE_DNS_RESOLVE_RESULT_UNSPECIFIED = 0;
+  SITE_DNS_RESOLVE_RESULT_CREATED = 1;
+  // The name already points at the package CNAME.
+  SITE_DNS_RESOLVE_RESULT_ALREADY = 2;
+  // The name has other records; they are left as they are.
+  SITE_DNS_RESOLVE_RESULT_EXISTS = 3;
+  SITE_DNS_RESOLVE_RESULT_NO_ZONE = 4;
+  // A zone root cannot take a CNAME.
+  SITE_DNS_RESOLVE_RESULT_APEX = 5;
+  SITE_DNS_RESOLVE_RESULT_FAILED = 6;
+}
+message SiteDNSRecord {
+  string domain = 1;
+  SiteDNSResolveResult result = 2;
+}
+message ResolveSiteDNSResponse {
+  string target = 1;
+  repeated SiteDNSRecord records = 2;
 }

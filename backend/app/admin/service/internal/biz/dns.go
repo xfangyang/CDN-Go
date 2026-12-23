@@ -19,6 +19,10 @@ func DNSError(reason string) error {
 	switch reason {
 	case "NOT_FOUND":
 		return kerrors.NotFound("DNS_"+reason, "DNS 资源不存在")
+	case "NO_DNS_API":
+		return kerrors.BadRequest("DNS_"+reason, "还没有添加 DNS API，请先在“DNS API”页面添加解析商账号")
+	case "NO_CNAME":
+		return kerrors.BadRequest("DNS_"+reason, "套餐的 CNAME 地址还没有生成，请稍后再试")
 	case "IN_USE", "CONFLICT_REVISION", "TARGET_CHANGED", "FOREIGN_RECORD", "UNCERTAIN_EFFECT":
 		return kerrors.Conflict("DNS_"+reason, "DNS 资源仍被引用、已变更或外部效果待核实")
 	// 服务商侧问题用 4xx：5xx 会被传输层统一改写成“服务内部错误”，操作者无从下手。

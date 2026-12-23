@@ -51,6 +51,7 @@ const batchSites = ref<MySite[]>([]);
 const batchGroups = ref<{ label: string; value: string }[]>([]);
 const dnsOpen = ref(false);
 const dnsSiteId = ref('');
+const dnsAutoResolve = ref(false);
 
 // M6-05 批量修改, 解析检测 and 导出.
 async function openBatchUpdate() {
@@ -67,7 +68,13 @@ async function openBatchUpdate() {
   batchUpdateOpen.value = true;
 }
 function checkDns(row: MySite) {
+  dnsAutoResolve.value = false;
   dnsSiteId.value = row.id ?? '';
+  dnsOpen.value = true;
+}
+function resolveNewSite(id: string) {
+  dnsAutoResolve.value = true;
+  dnsSiteId.value = id;
   dnsOpen.value = true;
 }
 async function exportSites() {
@@ -176,7 +183,7 @@ const locked = (row: MySite) =>
   (row.disableReasons ?? []).includes('SITE_DISABLE_REASON_ADMIN_LOCK');
 
 function edit(id?: string) {
-  drawer.setData({ id });
+  drawer.setData({ id, onCreated: resolveNewSite });
   drawer.open();
 }
 const notice = ref('');
@@ -437,6 +444,7 @@ async function run(action: () => Promise<unknown>) {
     <SiteDns
       v-model:open="dnsOpen"
       :api="mySiteToolsApi"
+      :auto-resolve="dnsAutoResolve"
       :site-id="dnsSiteId"
     />
   </Page>

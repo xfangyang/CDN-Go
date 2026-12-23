@@ -56,6 +56,15 @@ func (s *MyDNSAPIService) Update(ctx context.Context, q *pb.UpdateUserDNSAPIRequ
 	}
 	return s.Repo.Update(ctx, owner, q)
 }
+
+// ResolveSite adds the site's CNAME records with the caller's DNS APIs. / R-SITE-13
+func (s *MyDNSAPIService) ResolveSite(ctx context.Context, q *pb.ResolveSiteDNSRequest) (*pb.ResolveSiteDNSResponse, error) {
+	owner, err := s.writer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.Repo.ResolveSite(ctx, owner, q.GetSiteId())
+}
 func (s *MyDNSAPIService) Delete(ctx context.Context, q *pb.DeleteUserDNSAPIRequest) (*emptypb.Empty, error) {
 	owner, err := s.writer(ctx)
 	if err != nil {

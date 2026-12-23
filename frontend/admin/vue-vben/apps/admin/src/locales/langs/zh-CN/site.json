@@ -303,5 +303,17 @@
     "expired": "证书已过期",
     "failed": "证书申请失败",
     "unbound": "已签发未启用"
+  },
+  "dnsResolve": {
+    "action": "用我的 DNS API 添加解析",
+    "help": "只新增 CNAME，不修改、不删除已有记录；生效通常需要几分钟。",
+    "auto": "保存后自动添加解析",
+    "autoHelp": "用我的 DNS API 为上面的域名添加 CNAME，只新增、不改不删。",
+    "SITE_DNS_RESOLVE_RESULT_CREATED": "已添加解析",
+    "SITE_DNS_RESOLVE_RESULT_ALREADY": "解析已经正确",
+    "SITE_DNS_RESOLVE_RESULT_EXISTS": "已有其他记录，未改动，请到解析商处手动处理",
+    "SITE_DNS_RESOLVE_RESULT_NO_ZONE": "你的 DNS API 里没有这个域名",
+    "SITE_DNS_RESOLVE_RESULT_APEX": "根域名不能自动添加，请到解析商处手动设置",
+    "SITE_DNS_RESOLVE_RESULT_FAILED": "添加失败，请检查 DNS API 的密钥和权限"
   }
 }

@@ -26,6 +26,70 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type SiteDNSResolveResult int32
+
+const (
+	SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_UNSPECIFIED SiteDNSResolveResult = 0
+	SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_CREATED     SiteDNSResolveResult = 1
+	// The name already points at the package CNAME.
+	SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_ALREADY SiteDNSResolveResult = 2
+	// The name has other records; they are left as they are.
+	SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_EXISTS  SiteDNSResolveResult = 3
+	SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_NO_ZONE SiteDNSResolveResult = 4
+	// A zone root cannot take a CNAME.
+	SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_APEX   SiteDNSResolveResult = 5
+	SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_FAILED SiteDNSResolveResult = 6
+)
+
+// Enum value maps for SiteDNSResolveResult.
+var (
+	SiteDNSResolveResult_name = map[int32]string{
+		0: "SITE_DNS_RESOLVE_RESULT_UNSPECIFIED",
+		1: "SITE_DNS_RESOLVE_RESULT_CREATED",
+		2: "SITE_DNS_RESOLVE_RESULT_ALREADY",
+		3: "SITE_DNS_RESOLVE_RESULT_EXISTS",
+		4: "SITE_DNS_RESOLVE_RESULT_NO_ZONE",
+		5: "SITE_DNS_RESOLVE_RESULT_APEX",
+		6: "SITE_DNS_RESOLVE_RESULT_FAILED",
+	}
+	SiteDNSResolveResult_value = map[string]int32{
+		"SITE_DNS_RESOLVE_RESULT_UNSPECIFIED": 0,
+		"SITE_DNS_RESOLVE_RESULT_CREATED":     1,
+		"SITE_DNS_RESOLVE_RESULT_ALREADY":     2,
+		"SITE_DNS_RESOLVE_RESULT_EXISTS":      3,
+		"SITE_DNS_RESOLVE_RESULT_NO_ZONE":     4,
+		"SITE_DNS_RESOLVE_RESULT_APEX":        5,
+		"SITE_DNS_RESOLVE_RESULT_FAILED":      6,
+	}
+)
+
+func (x SiteDNSResolveResult) Enum() *SiteDNSResolveResult {
+	p := new(SiteDNSResolveResult)
+	*p = x
+	return p
+}
+
+func (x SiteDNSResolveResult) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SiteDNSResolveResult) Descriptor() protoreflect.EnumDescriptor {
+	return file_cdn_service_v1_user_dns_api_proto_enumTypes[0].Descriptor()
+}
+
+func (SiteDNSResolveResult) Type() protoreflect.EnumType {
+	return &file_cdn_service_v1_user_dns_api_proto_enumTypes[0]
+}
+
+func (x SiteDNSResolveResult) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SiteDNSResolveResult.Descriptor instead.
+func (SiteDNSResolveResult) EnumDescriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_dns_api_proto_rawDescGZIP(), []int{0}
+}
+
 type UserDNSAPI struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	Id                  uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -394,6 +458,155 @@ func (x *DeleteUserDNSAPIRequest) GetRevision() uint64 {
 	return 0
 }
 
+// Points a site's domains at its package CNAME with the caller's own DNS APIs.
+type ResolveSiteDNSRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SiteId        uint64                 `protobuf:"varint,1,opt,name=site_id,json=siteId,proto3" json:"site_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveSiteDNSRequest) Reset() {
+	*x = ResolveSiteDNSRequest{}
+	mi := &file_cdn_service_v1_user_dns_api_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveSiteDNSRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveSiteDNSRequest) ProtoMessage() {}
+
+func (x *ResolveSiteDNSRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_dns_api_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveSiteDNSRequest.ProtoReflect.Descriptor instead.
+func (*ResolveSiteDNSRequest) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_dns_api_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ResolveSiteDNSRequest) GetSiteId() uint64 {
+	if x != nil {
+		return x.SiteId
+	}
+	return 0
+}
+
+type SiteDNSRecord struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Domain        string                 `protobuf:"bytes,1,opt,name=domain,proto3" json:"domain,omitempty"`
+	Result        SiteDNSResolveResult   `protobuf:"varint,2,opt,name=result,proto3,enum=cdn.service.v1.SiteDNSResolveResult" json:"result,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteDNSRecord) Reset() {
+	*x = SiteDNSRecord{}
+	mi := &file_cdn_service_v1_user_dns_api_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteDNSRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteDNSRecord) ProtoMessage() {}
+
+func (x *SiteDNSRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_dns_api_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteDNSRecord.ProtoReflect.Descriptor instead.
+func (*SiteDNSRecord) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_dns_api_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SiteDNSRecord) GetDomain() string {
+	if x != nil {
+		return x.Domain
+	}
+	return ""
+}
+
+func (x *SiteDNSRecord) GetResult() SiteDNSResolveResult {
+	if x != nil {
+		return x.Result
+	}
+	return SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_UNSPECIFIED
+}
+
+type ResolveSiteDNSResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Target        string                 `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	Records       []*SiteDNSRecord       `protobuf:"bytes,2,rep,name=records,proto3" json:"records,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveSiteDNSResponse) Reset() {
+	*x = ResolveSiteDNSResponse{}
+	mi := &file_cdn_service_v1_user_dns_api_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveSiteDNSResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveSiteDNSResponse) ProtoMessage() {}
+
+func (x *ResolveSiteDNSResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cdn_service_v1_user_dns_api_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveSiteDNSResponse.ProtoReflect.Descriptor instead.
+func (*ResolveSiteDNSResponse) Descriptor() ([]byte, []int) {
+	return file_cdn_service_v1_user_dns_api_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ResolveSiteDNSResponse) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
+func (x *ResolveSiteDNSResponse) GetRecords() []*SiteDNSRecord {
+	if x != nil {
+		return x.Records
+	}
+	return nil
+}
+
 var File_cdn_service_v1_user_dns_api_proto protoreflect.FileDescriptor
 
 const file_cdn_service_v1_user_dns_api_proto_rawDesc = "" +
@@ -433,13 +646,30 @@ const file_cdn_service_v1_user_dns_api_proto_rawDesc = "" +
 	"\brevision\x18\x04 \x01(\x04R\brevision\"E\n" +
 	"\x17DeleteUserDNSAPIRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1a\n" +
-	"\brevision\x18\x02 \x01(\x04R\brevision2\x99\x03\n" +
+	"\brevision\x18\x02 \x01(\x04R\brevision\"0\n" +
+	"\x15ResolveSiteDNSRequest\x12\x17\n" +
+	"\asite_id\x18\x01 \x01(\x04R\x06siteId\"e\n" +
+	"\rSiteDNSRecord\x12\x16\n" +
+	"\x06domain\x18\x01 \x01(\tR\x06domain\x12<\n" +
+	"\x06result\x18\x02 \x01(\x0e2$.cdn.service.v1.SiteDNSResolveResultR\x06result\"i\n" +
+	"\x16ResolveSiteDNSResponse\x12\x16\n" +
+	"\x06target\x18\x01 \x01(\tR\x06target\x127\n" +
+	"\arecords\x18\x02 \x03(\v2\x1d.cdn.service.v1.SiteDNSRecordR\arecords*\x98\x02\n" +
+	"\x14SiteDNSResolveResult\x12'\n" +
+	"#SITE_DNS_RESOLVE_RESULT_UNSPECIFIED\x10\x00\x12#\n" +
+	"\x1fSITE_DNS_RESOLVE_RESULT_CREATED\x10\x01\x12#\n" +
+	"\x1fSITE_DNS_RESOLVE_RESULT_ALREADY\x10\x02\x12\"\n" +
+	"\x1eSITE_DNS_RESOLVE_RESULT_EXISTS\x10\x03\x12#\n" +
+	"\x1fSITE_DNS_RESOLVE_RESULT_NO_ZONE\x10\x04\x12 \n" +
+	"\x1cSITE_DNS_RESOLVE_RESULT_APEX\x10\x05\x12\"\n" +
+	"\x1eSITE_DNS_RESOLVE_RESULT_FAILED\x10\x062\xf9\x03\n" +
 	"\x0fMyDNSAPIService\x12L\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a'.cdn.service.v1.ListUserDNSAPIsResponse\"\x00\x12I\n" +
 	"\x03Get\x12$.cdn.service.v1.GetUserDNSAPIRequest\x1a\x1a.cdn.service.v1.UserDNSAPI\"\x00\x12O\n" +
 	"\x06Create\x12'.cdn.service.v1.CreateUserDNSAPIRequest\x1a\x1a.cdn.service.v1.UserDNSAPI\"\x00\x12O\n" +
 	"\x06Update\x12'.cdn.service.v1.UpdateUserDNSAPIRequest\x1a\x1a.cdn.service.v1.UserDNSAPI\"\x00\x12K\n" +
-	"\x06Delete\x12'.cdn.service.v1.DeleteUserDNSAPIRequest\x1a\x16.google.protobuf.Empty\"\x00B\xab\x01\n" +
+	"\x06Delete\x12'.cdn.service.v1.DeleteUserDNSAPIRequest\x1a\x16.google.protobuf.Empty\"\x00\x12^\n" +
+	"\vResolveSite\x12%.cdn.service.v1.ResolveSiteDNSRequest\x1a&.cdn.service.v1.ResolveSiteDNSResponse\"\x00B\xab\x01\n" +
 	"\x12com.cdn.service.v1B\x0fUserDnsApiProtoP\x01Z*cdn-go/api/gen/go/cdn/service/v1;servicev1\xa2\x02\x03CSX\xaa\x02\x0eCdn.Service.V1\xca\x02\x0eCdn\\Service\\V1\xe2\x02\x1aCdn\\Service\\V1\\GPBMetadata\xea\x02\x10Cdn::Service::V1b\x06proto3"
 
 var (
@@ -454,43 +684,52 @@ func file_cdn_service_v1_user_dns_api_proto_rawDescGZIP() []byte {
 	return file_cdn_service_v1_user_dns_api_proto_rawDescData
 }
 
-var file_cdn_service_v1_user_dns_api_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_cdn_service_v1_user_dns_api_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_cdn_service_v1_user_dns_api_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_cdn_service_v1_user_dns_api_proto_goTypes = []any{
-	(*UserDNSAPI)(nil),              // 0: cdn.service.v1.UserDNSAPI
-	(*ListUserDNSAPIsResponse)(nil), // 1: cdn.service.v1.ListUserDNSAPIsResponse
-	(*GetUserDNSAPIRequest)(nil),    // 2: cdn.service.v1.GetUserDNSAPIRequest
-	(*CreateUserDNSAPIRequest)(nil), // 3: cdn.service.v1.CreateUserDNSAPIRequest
-	(*UpdateUserDNSAPIRequest)(nil), // 4: cdn.service.v1.UpdateUserDNSAPIRequest
-	(*DeleteUserDNSAPIRequest)(nil), // 5: cdn.service.v1.DeleteUserDNSAPIRequest
-	nil,                             // 6: cdn.service.v1.UserDNSAPI.CredentialsLastFourEntry
-	(*timestamppb.Timestamp)(nil),   // 7: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),   // 8: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),        // 9: pagination.PagingRequest
-	(*emptypb.Empty)(nil),           // 10: google.protobuf.Empty
+	(SiteDNSResolveResult)(0),       // 0: cdn.service.v1.SiteDNSResolveResult
+	(*UserDNSAPI)(nil),              // 1: cdn.service.v1.UserDNSAPI
+	(*ListUserDNSAPIsResponse)(nil), // 2: cdn.service.v1.ListUserDNSAPIsResponse
+	(*GetUserDNSAPIRequest)(nil),    // 3: cdn.service.v1.GetUserDNSAPIRequest
+	(*CreateUserDNSAPIRequest)(nil), // 4: cdn.service.v1.CreateUserDNSAPIRequest
+	(*UpdateUserDNSAPIRequest)(nil), // 5: cdn.service.v1.UpdateUserDNSAPIRequest
+	(*DeleteUserDNSAPIRequest)(nil), // 6: cdn.service.v1.DeleteUserDNSAPIRequest
+	(*ResolveSiteDNSRequest)(nil),   // 7: cdn.service.v1.ResolveSiteDNSRequest
+	(*SiteDNSRecord)(nil),           // 8: cdn.service.v1.SiteDNSRecord
+	(*ResolveSiteDNSResponse)(nil),  // 9: cdn.service.v1.ResolveSiteDNSResponse
+	nil,                             // 10: cdn.service.v1.UserDNSAPI.CredentialsLastFourEntry
+	(*timestamppb.Timestamp)(nil),   // 11: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),   // 12: google.protobuf.FieldMask
+	(*v1.PagingRequest)(nil),        // 13: pagination.PagingRequest
+	(*emptypb.Empty)(nil),           // 14: google.protobuf.Empty
 }
 var file_cdn_service_v1_user_dns_api_proto_depIdxs = []int32{
-	6,  // 0: cdn.service.v1.UserDNSAPI.credentials_last_four:type_name -> cdn.service.v1.UserDNSAPI.CredentialsLastFourEntry
-	7,  // 1: cdn.service.v1.UserDNSAPI.created_at:type_name -> google.protobuf.Timestamp
-	7,  // 2: cdn.service.v1.UserDNSAPI.updated_at:type_name -> google.protobuf.Timestamp
-	0,  // 3: cdn.service.v1.ListUserDNSAPIsResponse.items:type_name -> cdn.service.v1.UserDNSAPI
-	0,  // 4: cdn.service.v1.CreateUserDNSAPIRequest.data:type_name -> cdn.service.v1.UserDNSAPI
-	0,  // 5: cdn.service.v1.UpdateUserDNSAPIRequest.data:type_name -> cdn.service.v1.UserDNSAPI
-	8,  // 6: cdn.service.v1.UpdateUserDNSAPIRequest.update_mask:type_name -> google.protobuf.FieldMask
-	9,  // 7: cdn.service.v1.MyDNSAPIService.List:input_type -> pagination.PagingRequest
-	2,  // 8: cdn.service.v1.MyDNSAPIService.Get:input_type -> cdn.service.v1.GetUserDNSAPIRequest
-	3,  // 9: cdn.service.v1.MyDNSAPIService.Create:input_type -> cdn.service.v1.CreateUserDNSAPIRequest
-	4,  // 10: cdn.service.v1.MyDNSAPIService.Update:input_type -> cdn.service.v1.UpdateUserDNSAPIRequest
-	5,  // 11: cdn.service.v1.MyDNSAPIService.Delete:input_type -> cdn.service.v1.DeleteUserDNSAPIRequest
-	1,  // 12: cdn.service.v1.MyDNSAPIService.List:output_type -> cdn.service.v1.ListUserDNSAPIsResponse
-	0,  // 13: cdn.service.v1.MyDNSAPIService.Get:output_type -> cdn.service.v1.UserDNSAPI
-	0,  // 14: cdn.service.v1.MyDNSAPIService.Create:output_type -> cdn.service.v1.UserDNSAPI
-	0,  // 15: cdn.service.v1.MyDNSAPIService.Update:output_type -> cdn.service.v1.UserDNSAPI
-	10, // 16: cdn.service.v1.MyDNSAPIService.Delete:output_type -> google.protobuf.Empty
-	12, // [12:17] is the sub-list for method output_type
-	7,  // [7:12] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	10, // 0: cdn.service.v1.UserDNSAPI.credentials_last_four:type_name -> cdn.service.v1.UserDNSAPI.CredentialsLastFourEntry
+	11, // 1: cdn.service.v1.UserDNSAPI.created_at:type_name -> google.protobuf.Timestamp
+	11, // 2: cdn.service.v1.UserDNSAPI.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 3: cdn.service.v1.ListUserDNSAPIsResponse.items:type_name -> cdn.service.v1.UserDNSAPI
+	1,  // 4: cdn.service.v1.CreateUserDNSAPIRequest.data:type_name -> cdn.service.v1.UserDNSAPI
+	1,  // 5: cdn.service.v1.UpdateUserDNSAPIRequest.data:type_name -> cdn.service.v1.UserDNSAPI
+	12, // 6: cdn.service.v1.UpdateUserDNSAPIRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,  // 7: cdn.service.v1.SiteDNSRecord.result:type_name -> cdn.service.v1.SiteDNSResolveResult
+	8,  // 8: cdn.service.v1.ResolveSiteDNSResponse.records:type_name -> cdn.service.v1.SiteDNSRecord
+	13, // 9: cdn.service.v1.MyDNSAPIService.List:input_type -> pagination.PagingRequest
+	3,  // 10: cdn.service.v1.MyDNSAPIService.Get:input_type -> cdn.service.v1.GetUserDNSAPIRequest
+	4,  // 11: cdn.service.v1.MyDNSAPIService.Create:input_type -> cdn.service.v1.CreateUserDNSAPIRequest
+	5,  // 12: cdn.service.v1.MyDNSAPIService.Update:input_type -> cdn.service.v1.UpdateUserDNSAPIRequest
+	6,  // 13: cdn.service.v1.MyDNSAPIService.Delete:input_type -> cdn.service.v1.DeleteUserDNSAPIRequest
+	7,  // 14: cdn.service.v1.MyDNSAPIService.ResolveSite:input_type -> cdn.service.v1.ResolveSiteDNSRequest
+	2,  // 15: cdn.service.v1.MyDNSAPIService.List:output_type -> cdn.service.v1.ListUserDNSAPIsResponse
+	1,  // 16: cdn.service.v1.MyDNSAPIService.Get:output_type -> cdn.service.v1.UserDNSAPI
+	1,  // 17: cdn.service.v1.MyDNSAPIService.Create:output_type -> cdn.service.v1.UserDNSAPI
+	1,  // 18: cdn.service.v1.MyDNSAPIService.Update:output_type -> cdn.service.v1.UserDNSAPI
+	14, // 19: cdn.service.v1.MyDNSAPIService.Delete:output_type -> google.protobuf.Empty
+	9,  // 20: cdn.service.v1.MyDNSAPIService.ResolveSite:output_type -> cdn.service.v1.ResolveSiteDNSResponse
+	15, // [15:21] is the sub-list for method output_type
+	9,  // [9:15] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_cdn_service_v1_user_dns_api_proto_init() }
@@ -504,13 +743,14 @@ func file_cdn_service_v1_user_dns_api_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cdn_service_v1_user_dns_api_proto_rawDesc), len(file_cdn_service_v1_user_dns_api_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   7,
+			NumEnums:      1,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_cdn_service_v1_user_dns_api_proto_goTypes,
 		DependencyIndexes: file_cdn_service_v1_user_dns_api_proto_depIdxs,
+		EnumInfos:         file_cdn_service_v1_user_dns_api_proto_enumTypes,
 		MessageInfos:      file_cdn_service_v1_user_dns_api_proto_msgTypes,
 	}.Build()
 	File_cdn_service_v1_user_dns_api_proto = out.File

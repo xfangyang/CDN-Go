@@ -5737,6 +5737,10 @@ export interface MyDNSAPIService {
   Update(
     request: cdnservicev1_UpdateUserDNSAPIRequest,
   ): Promise<cdnservicev1_UserDNSAPI>;
+  // Adds the site's CNAME records with the caller's DNS APIs; creates only.
+  ResolveSite(
+    request: cdnservicev1_ResolveSiteDNSRequest,
+  ): Promise<cdnservicev1_ResolveSiteDNSResponse>;
   Delete(
     request: cdnservicev1_DeleteUserDNSAPIRequest,
   ): Promise<wellKnownEmpty>;
@@ -5846,6 +5850,19 @@ export function createMyDNSAPIServiceClient(
         method: 'Update',
       }) as Promise<cdnservicev1_UserDNSAPI>;
     },
+    ResolveSite(request) {
+      if (request.siteId === undefined || request.siteId === null) {
+        throw new Error('missing required field request.site_id');
+      }
+      const path = `/api/user/v1/sites/${request.siteId}/dns-records`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["siteId"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'MyDNSAPIService',
+        method: 'ResolveSite',
+      }) as Promise<cdnservicev1_ResolveSiteDNSResponse>;
+    },
     Delete(request) {
       if (request.id === undefined || request.id === null) {
         throw new Error('missing required field request.id');
@@ -5893,6 +5910,32 @@ export type cdnservicev1_UpdateUserDNSAPIRequest = {
   updateMask: undefined | wellKnownFieldMask;
 };
 
+// Points a site's domains at its package CNAME with the caller's own DNS APIs.
+export type cdnservicev1_ResolveSiteDNSRequest = {
+  siteId: string | undefined;
+};
+
+export type cdnservicev1_ResolveSiteDNSResponse = {
+  records: cdnservicev1_SiteDNSRecord[] | undefined;
+  target: string | undefined;
+};
+
+export type cdnservicev1_SiteDNSRecord = {
+  domain: string | undefined;
+  result: cdnservicev1_SiteDNSResolveResult | undefined;
+};
+
+export type cdnservicev1_SiteDNSResolveResult =
+  // The name already points at the package CNAME.
+  | 'SITE_DNS_RESOLVE_RESULT_ALREADY'
+  // A zone root cannot take a CNAME.
+  | 'SITE_DNS_RESOLVE_RESULT_APEX'
+  | 'SITE_DNS_RESOLVE_RESULT_CREATED'
+  // The name has other records; they are left as they are.
+  | 'SITE_DNS_RESOLVE_RESULT_EXISTS'
+  | 'SITE_DNS_RESOLVE_RESULT_FAILED'
+  | 'SITE_DNS_RESOLVE_RESULT_NO_ZONE'
+  | 'SITE_DNS_RESOLVE_RESULT_UNSPECIFIED';
 export type cdnservicev1_DeleteUserDNSAPIRequest = {
   id: string | undefined;
   revision: string | undefined;

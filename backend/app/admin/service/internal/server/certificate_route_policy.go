@@ -28,6 +28,7 @@ func certificateRoutePolicies() []routepolicy.Route {
 		// User DNS APIs share the certificate permissions: they exist only for DNS-01.
 		{Method: "GET", Path: "/api/user/v1/dns-apis", Operation: user.OperationMyDNSAPIServiceList, Permission: "cdn:my-certificate:view", Portal: u, License: read},
 		{Method: "GET", Path: "/api/user/v1/dns-apis/{id}", Operation: user.OperationMyDNSAPIServiceGet, Permission: "cdn:my-certificate:view", Portal: u, License: read},
+		{Method: "POST", Path: "/api/user/v1/sites/{site_id}/dns-records", Operation: user.OperationMyDNSAPIServiceResolveSite, Permission: "cdn:my-site:manage", Portal: u, License: write},
 		{Method: "POST", Path: "/api/user/v1/dns-apis", Operation: user.OperationMyDNSAPIServiceCreate, Permission: "cdn:my-certificate:manage", Portal: u, License: write},
 		{Method: "PUT", Path: "/api/user/v1/dns-apis/{id}", Operation: user.OperationMyDNSAPIServiceUpdate, Permission: "cdn:my-certificate:manage", Portal: u, License: write},
 		{Method: "POST", Path: "/api/user/v1/dns-apis/{id}/delete", Operation: user.OperationMyDNSAPIServiceDelete, Permission: "cdn:my-certificate:manage", Portal: u, License: write},

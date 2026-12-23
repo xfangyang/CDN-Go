@@ -854,3 +854,349 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = DeleteUserDNSAPIRequestValidationError{}
+
+// Validate checks the field values on ResolveSiteDNSRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ResolveSiteDNSRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ResolveSiteDNSRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ResolveSiteDNSRequestMultiError, or nil if none found.
+func (m *ResolveSiteDNSRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ResolveSiteDNSRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for SiteId
+
+	if len(errors) > 0 {
+		return ResolveSiteDNSRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ResolveSiteDNSRequestMultiError is an error wrapping multiple validation
+// errors returned by ResolveSiteDNSRequest.ValidateAll() if the designated
+// constraints aren't met.
+type ResolveSiteDNSRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ResolveSiteDNSRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ResolveSiteDNSRequestMultiError) AllErrors() []error { return m }
+
+// ResolveSiteDNSRequestValidationError is the validation error returned by
+// ResolveSiteDNSRequest.Validate if the designated constraints aren't met.
+type ResolveSiteDNSRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ResolveSiteDNSRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ResolveSiteDNSRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ResolveSiteDNSRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ResolveSiteDNSRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ResolveSiteDNSRequestValidationError) ErrorName() string {
+	return "ResolveSiteDNSRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ResolveSiteDNSRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sResolveSiteDNSRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ResolveSiteDNSRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ResolveSiteDNSRequestValidationError{}
+
+// Validate checks the field values on SiteDNSRecord with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *SiteDNSRecord) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteDNSRecord with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in SiteDNSRecordMultiError, or
+// nil if none found.
+func (m *SiteDNSRecord) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteDNSRecord) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Domain
+
+	// no validation rules for Result
+
+	if len(errors) > 0 {
+		return SiteDNSRecordMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteDNSRecordMultiError is an error wrapping multiple validation errors
+// returned by SiteDNSRecord.ValidateAll() if the designated constraints
+// aren't met.
+type SiteDNSRecordMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteDNSRecordMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteDNSRecordMultiError) AllErrors() []error { return m }
+
+// SiteDNSRecordValidationError is the validation error returned by
+// SiteDNSRecord.Validate if the designated constraints aren't met.
+type SiteDNSRecordValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteDNSRecordValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteDNSRecordValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteDNSRecordValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteDNSRecordValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteDNSRecordValidationError) ErrorName() string { return "SiteDNSRecordValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteDNSRecordValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteDNSRecord.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteDNSRecordValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteDNSRecordValidationError{}
+
+// Validate checks the field values on ResolveSiteDNSResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ResolveSiteDNSResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ResolveSiteDNSResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ResolveSiteDNSResponseMultiError, or nil if none found.
+func (m *ResolveSiteDNSResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ResolveSiteDNSResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Target
+
+	for idx, item := range m.GetRecords() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ResolveSiteDNSResponseValidationError{
+						field:  fmt.Sprintf("Records[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ResolveSiteDNSResponseValidationError{
+						field:  fmt.Sprintf("Records[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ResolveSiteDNSResponseValidationError{
+					field:  fmt.Sprintf("Records[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return ResolveSiteDNSResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ResolveSiteDNSResponseMultiError is an error wrapping multiple validation
+// errors returned by ResolveSiteDNSResponse.ValidateAll() if the designated
+// constraints aren't met.
+type ResolveSiteDNSResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ResolveSiteDNSResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ResolveSiteDNSResponseMultiError) AllErrors() []error { return m }
+
+// ResolveSiteDNSResponseValidationError is the validation error returned by
+// ResolveSiteDNSResponse.Validate if the designated constraints aren't met.
+type ResolveSiteDNSResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ResolveSiteDNSResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ResolveSiteDNSResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ResolveSiteDNSResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ResolveSiteDNSResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ResolveSiteDNSResponseValidationError) ErrorName() string {
+	return "ResolveSiteDNSResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ResolveSiteDNSResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sResolveSiteDNSResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ResolveSiteDNSResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ResolveSiteDNSResponseValidationError{}

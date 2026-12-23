@@ -309,5 +309,17 @@
     "expired": "Certificate expired",
     "failed": "Issuance failed",
     "unbound": "Issued, not enabled"
+  },
+  "dnsResolve": {
+    "action": "Add records with my DNS API",
+    "help": "Only adds CNAME records; existing records are never changed or removed. Allow a few minutes to take effect.",
+    "auto": "Add DNS records after saving",
+    "autoHelp": "Adds CNAME records for the domains above with my DNS API; creates only.",
+    "SITE_DNS_RESOLVE_RESULT_CREATED": "Record added",
+    "SITE_DNS_RESOLVE_RESULT_ALREADY": "Already correct",
+    "SITE_DNS_RESOLVE_RESULT_EXISTS": "Other records exist and were left unchanged; edit them at your DNS host",
+    "SITE_DNS_RESOLVE_RESULT_NO_ZONE": "None of your DNS APIs hosts this domain",
+    "SITE_DNS_RESOLVE_RESULT_APEX": "A root domain cannot be added automatically; set it at your DNS host",
+    "SITE_DNS_RESOLVE_RESULT_FAILED": "Failed; check the DNS API key and permissions"
   }
 }
