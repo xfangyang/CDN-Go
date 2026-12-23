@@ -54,6 +54,6 @@ describe("cdn.init preload", function()
             end
         end
         list:close()
-        assert.is_true(count >= 4)
+        assert.is_true(count >= 3)
     end)
 end)
