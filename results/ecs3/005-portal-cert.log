@@ -14,3 +14,16 @@ If you like Certbot, please consider supporting our work by:
   admin_domain: "admin.8-219-112-231.sslip.io"
   user_domain: "user.8-219-112-231.sslip.io"
   tls_cert_file: "/opt/cdn-go-s8/portal-tls/fullchain.pem"
+activating
+activating
+admin.8-219-112-231.sslip.io/admin/ code=000 verify=0
+user.8-219-112-231.sslip.io/ code=000 verify=0
+license_id=0 blocked=
+cdn-s8-es Up 2 minutes
+cdn-s8-redis Up 22 minutes
+cdn-s8-postgres Up 22 minutes
+               total        used        free      shared  buff/cache   available
+Mem:           7.4Gi       2.2Gi       372Mi        38Mi       5.1Gi       5.1Gi
+Swap:          4.0Gi          0B       4.0Gi
+/dev/vda3        99G   21G   74G  22% /
+CERT_DONE
