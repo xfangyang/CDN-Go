@@ -64,13 +64,15 @@ func (r *UserDNSAPIRepo) ResolveSite(ctx context.Context, owner uint64, siteID u
 	result := &pb.ResolveSiteDNSResponse{Target: target}
 	for _, domain := range domains {
 		result.Records = append(result.Records, &pb.SiteDNSRecord{
-			Domain: domain, Result: resolveDomain(ctx, providers, broken, domain, target),
+			Domain: domain, Result: resolveDomain(ctx, providers, broken, domain, target, pkg.LineFqdn),
 		})
 	}
 	return result, nil
 }
 
-func resolveDomain(ctx context.Context, providers []dnsprovider.Provider, broken bool, domain, target string) pb.SiteDNSResolveResult {
+// resolveDomain adds target for one name. A record that already points at the
+// package's line CNAME counts as correct too, as it does in 解析检测.
+func resolveDomain(ctx context.Context, providers []dnsprovider.Provider, broken bool, domain, target, line string) pb.SiteDNSResolveResult {
 	const failed = pb.SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_FAILED
 	name := strings.TrimSuffix(strings.ToLower(domain), ".")
 	var provider dnsprovider.Provider
@@ -105,7 +107,7 @@ func resolveDomain(ctx context.Context, providers []dnsprovider.Provider, broken
 	}
 	if len(rows) > 0 {
 		if !slices.ContainsFunc(rows, func(r dnsprovider.Record) bool {
-			return r.Type != "CNAME" || len(r.Values) != 1 || !strings.EqualFold(strings.TrimSuffix(r.Values[0], "."), target)
+			return r.Type != "CNAME" || len(r.Values) != 1 || !biz.CNAMEReady(r.Values[0], target, line)
 		}) {
 			return pb.SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_ALREADY
 		}

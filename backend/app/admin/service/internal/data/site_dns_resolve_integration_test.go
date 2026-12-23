@@ -62,4 +62,12 @@ func TestRSITE13PostgresResolveSiteDNS(t *testing.T) {
 	require.Equal(t, []string{"192.0.2.9"}, store.rows["old"].Values)
 	require.Equal(t, pb.SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_ALREADY, results()["www.example.test"])
 	require.Equal(t, 1, writes())
+	// A record on the line CNAME is correct as well.
+	line := f.c.UserPackage.GetX(f.ctx, pkg.ID).LineFqdn
+	require.NotEmpty(t, line)
+	old := store.rows["old"]
+	old.Type, old.Values = "CNAME", []string{line}
+	store.rows["old"] = old
+	require.Equal(t, pb.SiteDNSResolveResult_SITE_DNS_RESOLVE_RESULT_ALREADY, results()["shop.example.test"])
+	require.Equal(t, 1, writes())
 }
