@@ -282,6 +282,17 @@
   "listNone": "Off",
   "listOriginMore": "{n} more",
   "listCertUntil": "Valid until {date}",
+  "certFailedTitle": "Certificate request did not succeed",
+  "certError": {
+    "noNodes": "No enabled node serves this domain. Check that the package line has a node.",
+    "nodeToken": "A node could not store the validation file. Check that nodes are online and retry.",
+    "autoBind": "The certificate was issued but could not be attached to the site. Choose it in the site HTTPS settings.",
+    "rolledBack": "Nodes could not apply the new certificate; the previous one stays in use.",
+    "rateLimited": "The certificate authority rate limit was reached. Try again later.",
+    "caa": "The domain CAA record does not allow this authority.",
+    "dns": "The certificate authority cannot resolve this domain. Point it to the package CNAME first.",
+    "http": "The certificate authority could not fetch the validation file. Check DNS and port 80."
+  },
   "listCert": {
     "none": "No certificate",
     "bound": "Certificate bound",

@@ -42,6 +42,7 @@ func TestM606ACMESettingValidation(t *testing.T) {
 
 func TestM606ACMEErrorSummary(t *testing.T) {
 	require.Empty(t, ACMEErrorSummary(nil))
+	require.Equal(t, "网站域名的 CNAME 尚未指向本套餐，请先完成解析", ACMEErrorSummary(ACMEError("CNAME_NOT_READY")))
 	require.Equal(t, "a b", ACMEErrorSummary(errors.New("a\n  b")))
 	require.Len(t, ACMEErrorSummary(errors.New(strings.Repeat("x", 900))), 500)
 }

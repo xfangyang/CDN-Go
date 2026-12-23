@@ -11,6 +11,7 @@ import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 import { formatDate } from '@vben/utils';
 
 import {
+  certificateFailureText,
   siteCertificateSummary,
   siteOriginSummary,
   siteProtections,
@@ -332,7 +333,9 @@ async function applyCertificate(row: CdnSite) {
           </a-tag>
           <a-tag
             :color="certificateColors[siteCertificateSummary(row).kind]"
-            :title="siteCertificateSummary(row).error"
+            :title="
+              certificateFailureText(siteCertificateSummary(row).error, $t)
+            "
             :data-testid="`site-certificate-state-${row.id}`"
           >
             {{ $t(`site.listCert.${siteCertificateSummary(row).kind}`) }}
@@ -340,6 +343,13 @@ async function applyCertificate(row: CdnSite) {
         </div>
         <div v-if="certificateUntil(row)" class="text-muted-foreground text-xs">
           {{ certificateUntil(row) }}
+        </div>
+        <div
+          v-if="siteCertificateSummary(row).error"
+          class="text-xs text-red-500"
+          :data-testid="`site-certificate-error-${row.id}`"
+        >
+          {{ certificateFailureText(siteCertificateSummary(row).error, $t) }}
         </div>
       </template>
       <template #origin="{ row }">

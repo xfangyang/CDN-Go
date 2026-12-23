@@ -45,6 +45,15 @@ export function useMySites(page: Ref<number>, pageSize: number) {
       page.value,
       pageSize,
     ]),
+    // 证书在后台签发：有申请中的就每 5 秒刷新一次，结果和失败原因自动出现。
+    refetchInterval: (query) =>
+      query.state.data?.items.some((site) =>
+        ['CERTIFICATE_STATUS_ISSUING', 'CERTIFICATE_STATUS_PENDING'].includes(
+          site.certificate?.status ?? '',
+        ),
+      )
+        ? 5000
+        : false,
     refetchOnWindowFocus: false,
     retry: false,
   });

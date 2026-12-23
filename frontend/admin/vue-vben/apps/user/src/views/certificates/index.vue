@@ -7,6 +7,8 @@ import { ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
+import { certificateFailureText } from '@cdn/api';
+
 import {
   myCertificateApi,
   myDNSAPIApi,
@@ -152,7 +154,7 @@ async function remove(row: Parameters<typeof myCertificateApi.remove>[0]) {
             <template v-else-if="column.dataIndex === 'status'">
               <a-tag>{{ $t(`site.enum.${record.status}`) }}</a-tag>
               <div v-if="record.lastError" class="text-xs text-red-500">
-                {{ record.lastError }}
+                {{ certificateFailureText(record.lastError, $t) }}
               </div>
             </template>
             <a-space v-else-if="column.dataIndex === 'action'">

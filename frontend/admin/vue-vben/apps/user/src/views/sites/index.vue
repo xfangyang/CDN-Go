@@ -3,12 +3,13 @@ import type { SiteCertificateKind } from '@cdn/api';
 
 import type { MySite } from '#/api';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { formatDate } from '@vben/utils';
 
 import {
+  certificateFailureText,
   siteCertificateSummary,
   siteOriginSummary,
   siteProtections,
@@ -154,6 +155,21 @@ const certificateUntil = (row: MySite) => {
     ? $t('site.listCertUntil', { date: formatDate(notAfter, 'YYYY-MM-DD') })
     : '';
 };
+// 失败原因直接列在表格上方，不用把鼠标移到标签上才能看到。
+const certificateFailures = computed(() =>
+  (sites.data.value?.items ?? []).flatMap((row) => {
+    const { error: raw } = siteCertificateSummary(row);
+    return raw
+      ? [
+          {
+            domain: (row.domains ?? []).join(', '),
+            id: row.id,
+            text: certificateFailureText(raw, $t),
+          },
+        ]
+      : [];
+  }),
+);
 const enabled = (row: MySite) => row.status === 'SITE_STATUS_ENABLED';
 // The administrator lock is not the customer's to lift. / R-SITE-12
 const locked = (row: MySite) =>
@@ -224,6 +240,21 @@ async function run(action: () => Promise<unknown>) {
         :message="error"
         data-testid="user-sites-action-error"
       />
+      <a-alert
+        v-if="certificateFailures.length > 0"
+        class="mb-4"
+        type="error"
+        show-icon
+        :message="$t('site.certFailedTitle')"
+        data-testid="user-sites-certificate-failures"
+      >
+        <template #description>
+          <div v-for="failure in certificateFailures" :key="failure.id">
+            <span class="font-medium">{{ failure.domain }}</span>
+            {{ failure.text }}
+          </div>
+        </template>
+      </a-alert>
       <PackageListState
         :empty="!sites.data.value?.items.length"
         :empty-text="$t('site.empty')"
@@ -268,7 +299,12 @@ async function run(action: () => Promise<unknown>) {
                   :color="
                     certificateColors[siteCertificateSummary(record).kind]
                   "
-                  :title="siteCertificateSummary(record).error"
+                  :title="
+                    certificateFailureText(
+                      siteCertificateSummary(record).error,
+                      $t,
+                    )
+                  "
                   :data-testid="`site-certificate-state-${record.id}`"
                 >
                   {{

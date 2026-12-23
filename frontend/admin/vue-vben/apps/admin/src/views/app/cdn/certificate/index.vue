@@ -9,6 +9,8 @@ import { h, ref } from 'vue';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 
+import { certificateFailureText } from '@cdn/api';
+
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   createCdnCertificate,
@@ -205,7 +207,7 @@ async function remove(row: CdnCertificate) {
           {{ $t(`site.enum.${row.status}`) }}
         </a-tag>
         <div v-if="row.lastError" class="text-xs text-red-500">
-          {{ row.lastError }}
+          {{ certificateFailureText(row.lastError, $t) }}
         </div>
       </template>
       <template #action="{ row }">

@@ -40,6 +40,30 @@ export function siteCertificateSummary(site: Site): SiteCertificateSummary {
   };
 }
 
+/** 证书失败原因的归类；页面按 site.certError.<key> 显示说明。 */
+const certificateFailureKinds: [RegExp, string][] = [
+  [/ACME_NO_NODES/, 'noNodes'],
+  [/ACME_TOKEN_(?:NODE_FAILED|TIMEOUT)/, 'nodeToken'],
+  [/AUTO_BIND_FAILED/, 'autoBind'],
+  [/CANDIDATE_ROLLED_BACK/, 'rolledBack'],
+  [/rateLimited|too many/i, 'rateLimited'],
+  [/urn:ietf:params:acme:error:caa|CAA record/i, 'caa'],
+  [/NXDOMAIN|DNS problem|no valid A|urn:ietf:params:acme:error:dns/i, 'dns'],
+  [/unauthorized|invalid response|timeout during connect|:connection/i, 'http'],
+];
+
+/** 把保存的失败原因变成用户能看懂的一句话；认不出的原样显示。 */
+export function certificateFailureText(
+  raw: string | undefined,
+  t: (key: string) => string,
+): string {
+  if (!raw) return '';
+  const kind = certificateFailureKinds.find(([pattern]) => pattern.test(raw));
+  if (kind) return t(`site.certError.${kind[1]}`);
+  // 旧记录保存的是整段内部错误，只取其中给人看的那句。
+  return /message = (.*?) metadata = /.exec(raw)?.[1] ?? raw;
+}
+
 /** 访问协议和端口；默认端口（80、443）不重复写出来。 */
 export function siteProtocols(
   site: Site,

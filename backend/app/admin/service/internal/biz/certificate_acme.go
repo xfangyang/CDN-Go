@@ -1,6 +1,7 @@
 package biz
 
 import (
+	"errors"
 	"net/mail"
 	"slices"
 	"strings"
@@ -83,7 +84,14 @@ func ACMEErrorSummary(err error) string {
 	if err == nil {
 		return ""
 	}
-	s := strings.Join(strings.Fields(err.Error()), " ")
+	text := err.Error()
+	// Platform errors carry a sentence meant for people; keep only that.
+	// 平台自身的错误只保存给人看的那句，不带内部编码。
+	var known *kerrors.Error
+	if errors.As(err, &known) && known.Message != "" {
+		text = known.Message
+	}
+	s := strings.Join(strings.Fields(text), " ")
 	if len(s) > 500 {
 		s = s[:500]
 	}

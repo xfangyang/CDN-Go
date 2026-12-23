@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  certificateFailureText,
   siteCertificateSummary,
   siteOriginSummary,
   siteProtections,
@@ -43,5 +44,28 @@ describe('网站列表信息', () => {
     expect(
       siteProtections({ cc: { groupId: '2' }, waf: { enabled: true } }),
     ).toEqual(['CC', 'WAF']);
+  });
+});
+
+describe('证书失败原因（R-CERT-04）', () => {
+  const t = (key: string) => key;
+  it('按原因归类，旧格式只留给人看的话，认不出的原样显示', () => {
+    expect(certificateFailureText('ACME_TOKEN_TIMEOUT: 1 of 2', t)).toBe(
+      'site.certError.nodeToken',
+    );
+    expect(
+      certificateFailureText(
+        'acme: error: 429 :: urn:ietf:params:acme:error:rateLimited',
+        t,
+      ),
+    ).toBe('site.certError.rateLimited');
+    expect(
+      certificateFailureText(
+        'error: code = 400 reason = CERTIFICATE_CNAME_NOT_READY message = 请先完成解析 metadata = map[] cause = <nil>',
+        t,
+      ),
+    ).toBe('请先完成解析');
+    expect(certificateFailureText('something else', t)).toBe('something else');
+    expect(certificateFailureText(undefined, t)).toBe('');
   });
 });
