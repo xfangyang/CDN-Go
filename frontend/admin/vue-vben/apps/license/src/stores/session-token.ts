@@ -1,4 +1,4 @@
-// 会话令牌存 localStorage：关掉标签页或应用后，在服务端一小时有效期内不用重新登录。
+// 会话令牌存 localStorage：关掉标签页或应用后，在服务端会话有效期内不用重新登录。
 // Session tokens live in localStorage so closing the tab or app keeps the sign-in
 // for as long as the server session lasts.
 export function readSessionToken(key: string): string {

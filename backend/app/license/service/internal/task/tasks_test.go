@@ -1,6 +1,7 @@
 package task
 
 import (
+	"cdn-go/app/license/service/internal/auth"
 	"cdn-go/app/license/service/internal/biz"
 	"context"
 	"errors"
@@ -100,5 +101,5 @@ func TestM105TaskConfigRejectsInvalidRetention(t *testing.T) {
 	t.Setenv("CDN_LICENSE_TASK_BATCH_SIZE", "2")
 	cfg, err := LoadConfig()
 	require.NoError(t, err)
-	require.Equal(t, Config{48 * time.Hour, time.Hour, 720 * time.Hour, 2}, cfg)
+	require.Equal(t, Config{OrderTimeout: 48 * time.Hour, CodeTTL: time.Hour, EventRetention: 720 * time.Hour, BatchSize: 2, SessionIdle: auth.SessionIdle, SessionMax: auth.SessionMax}, cfg)
 }

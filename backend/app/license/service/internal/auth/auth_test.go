@@ -10,7 +10,10 @@ import (
 	"time"
 )
 
-type storeFake struct{ m map[string][]byte }
+type storeFake struct {
+	m       map[string][]byte
+	touched []string
+}
 
 func (s *storeFake) Put(_ context.Context, k string, b []byte, _ time.Duration) error {
 	s.m[k] = b
@@ -27,6 +30,10 @@ func (s *storeFake) Attempt(context.Context, string, int64, time.Duration) (int6
 	return 1, nil
 }
 func (s *storeFake) Once(context.Context, string, time.Duration) (bool, error) { return true, nil }
+func (s *storeFake) Touch(_ context.Context, k string, _ time.Duration) error {
+	s.touched = append(s.touched, k)
+	return nil
+}
 
 // M1-04/R-AUTH-01/02：64 位身份、严格受众和算法、过期/撤销、固定 TOTP 窗口。
 func TestM104ClaimsAndTOTPSecurity(t *testing.T) {
@@ -62,9 +69,16 @@ func TestM104ClaimsAndTOTPSecurity(t *testing.T) {
 	require.Error(t, err)
 	token, err = tokens.Issue(t.Context(), 1, 1)
 	require.NoError(t, err)
+	// R-LIC-12：使用即续期，超过最长有效期后必须重新登录。
+	store.touched = nil
 	now = now.Add(2 * time.Hour)
 	_, err = tokens.Validate(t.Context(), token)
+	require.NoError(t, err)
+	require.Len(t, store.touched, 1)
+	now = now.Add(SessionMax)
+	_, err = tokens.Validate(t.Context(), token)
 	require.Error(t, err)
+	require.Error(t, tokens.SetLifetime(time.Hour, time.Minute))
 	secret, uri, err := NewTOTP("test-only")
 	require.NoError(t, err)
 	require.NotEmpty(t, uri)

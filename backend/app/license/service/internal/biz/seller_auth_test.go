@@ -48,6 +48,7 @@ func (c *authMemory) Attempt(ctx context.Context, k string, _ int64, ttl time.Du
 	n++
 	return n, c.Put(ctx, k, []byte(fmt.Sprint(n)), ttl)
 }
+func (c *authMemory) Touch(context.Context, string, time.Duration) error { return nil }
 func (c *authMemory) Once(ctx context.Context, k string, ttl time.Duration) (bool, error) {
 	v, e := c.Get(ctx, k)
 	if e != nil {

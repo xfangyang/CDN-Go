@@ -3,7 +3,6 @@
 package data
 
 import (
-	"os"
 	"bytes"
 	"context"
 	"database/sql"
@@ -41,27 +40,6 @@ import (
 
 func modelDatabase(t *testing.T) (context.Context, *sql.DB, *Data) {
 	t.Helper()
-	if admin := os.Getenv("LOCAL_PG"); admin != "" {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-		t.Cleanup(cancel)
-		root, err := sql.Open("postgres", admin)
-		require.NoError(t, err)
-		name := fmt.Sprintf("lic_local_%d", time.Now().UnixNano())
-		_, err = root.ExecContext(ctx, "CREATE DATABASE "+name)
-		require.NoError(t, err)
-		db, err := sql.Open("postgres", strings.Replace(admin, "/postgres?", "/"+name+"?", 1))
-		require.NoError(t, err)
-		t.Cleanup(func() {
-			_ = db.Close()
-			_, _ = root.ExecContext(context.Background(), "DROP DATABASE "+name+" WITH (FORCE)")
-			_ = root.Close()
-		})
-		keys, err := crypto.NewKeyring("test-only", map[string][]byte{"test-only": bytes.Repeat([]byte{0x45}, 32)})
-		require.NoError(t, err)
-		d, err := New(entsql.OpenDB(dialect.Postgres, db), keys)
-		require.NoError(t, err)
-		return ctx, db, d
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	t.Cleanup(cancel)
 	port := network.MustParsePort("5432/tcp")

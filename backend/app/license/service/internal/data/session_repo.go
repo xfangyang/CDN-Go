@@ -28,6 +28,9 @@ func (r *SessionRepo) Take(ctx context.Context, key string) ([]byte, error) {
 	return b, err
 }
 func (r *SessionRepo) Delete(ctx context.Context, key string) error { return r.rdb.Del(ctx, key).Err() }
+func (r *SessionRepo) Touch(ctx context.Context, key string, ttl time.Duration) error {
+	return r.rdb.Expire(ctx, key, ttl).Err()
+}
 func (r *SessionRepo) Once(ctx context.Context, key string, ttl time.Duration) (bool, error) {
 	return r.rdb.SetNX(ctx, key, "1", ttl).Result()
 }
