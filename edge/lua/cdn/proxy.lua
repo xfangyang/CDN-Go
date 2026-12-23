@@ -40,10 +40,17 @@ function M.dispatch()
     return ngx.exec('@cdn_site_' .. site.id .. '_' .. (decision and decision.index or 0))
 end
 
+-- R-PKG-08: billed traffic is what visitors receive. A second layer only answers entry nodes, so
+-- its transfer stays in the raw counters and out of the billed bytes.
+function M.account(node)
+    if node.type == 'L2' then ngx.ctx.cdn_billable = false end
+end
+
 function M.access(site)
     if policy.value.schema_version ~= 2 then return end
     local request, node = M.request(), policy.value.node
     if not request then return require('cdn.error_page').respond('403') end
+    M.account(node)
     request.raw_host, request.sni = ngx.var.http_host, ngx.var.ssl_server_name
     ngx.req.clear_header('X-CDN-L1')
     ngx.req.clear_header('X-CDN-Client-IP')

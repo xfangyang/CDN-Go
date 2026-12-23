@@ -228,5 +228,10 @@ func recordPackageChangeConfig(ctx context.Context, tx *ent.Tx, previous, next *
 	if err := tx.LineMember.Query().Where(linemember.LineGroupIDIn(groups...)).Select(linemember.FieldNodeID).Scan(ctx, &nodes); err != nil {
 		return err
 	}
+	behind, err := lineL2Members(ctx, tx.Client(), groups)
+	if err != nil {
+		return err
+	}
+	nodes = unionDNSIDs(nodes, behind)
 	return RecordConfigChangeTx(ctx, tx, "user_package", next.ID, "PACKAGE_CHANGED", nodes, now)
 }

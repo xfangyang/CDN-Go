@@ -218,7 +218,7 @@ func (r *CertificateRepo) republishSiteTargets(ctx context.Context, tx *ent.Tx, 
 		if err != nil {
 			return nil, err
 		}
-		nodes, err := placement.nodes(ctx, tx.Client())
+		nodes, err := placement.deliveryNodes(ctx, tx.Client(), pkg.ID)
 		if err != nil {
 			return nil, err
 		}

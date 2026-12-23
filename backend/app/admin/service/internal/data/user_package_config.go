@@ -122,7 +122,7 @@ func (r *UserPackageRepo) recordConfig(ctx context.Context, tx *ent.Tx, p *ent.U
 	if err != nil {
 		return err
 	}
-	nodes, err := placement.nodes(ctx, tx.Client())
+	nodes, err := placement.deliveryNodes(ctx, tx.Client(), p.ID)
 	if err != nil {
 		return err
 	}

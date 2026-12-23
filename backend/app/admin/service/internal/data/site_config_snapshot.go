@@ -172,6 +172,28 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 			return nil, err
 		}
 		policy, ok := siteBundlePolicy(row, hosts, settings)
+		// §9.4: entry nodes point at the site's pool; pool nodes serve the site and point nowhere.
+		var pkg *ent.UserPackage
+		inPool := false
+		if ok {
+			pkg, err = readUserPackage(ctx, c, row.UserPackageID, uint32(row.UserID))
+			if kerrors.Reason(err) == "USER_PACKAGE_NOT_FOUND" {
+				continue // A dangling package must not stop the node's other sites.
+			}
+			if err != nil {
+				return nil, err
+			}
+			pool, members, err := siteL2(ctx, c, pkg, row.L2ConfigID)
+			if err != nil {
+				return nil, err
+			}
+			policy.L2ConfigID = ""
+			if b.Node.Type == "L2" {
+				inPool = slices.Contains(members, nodeID)
+			} else if pool != 0 {
+				policy.L2ConfigID = strconv.FormatUint(pool, 10)
+			}
+		}
 		if ok && row.ACLID != nil {
 			if policy.ACL, err = siteACLPolicy(ctx, c, *row.ACLID); err != nil {
 				return nil, err
@@ -220,15 +242,23 @@ func (s SiteSnapshotSource) Snapshot(ctx context.Context, c *ent.Client, b *conf
 			func(v configbundle.L2Config) bool { return v.ID == policy.L2ConfigID })) {
 			continue
 		}
-		on, err := s.Packages.ProjectPackageHTTPSite(ctx, c, nodeID, &policy, now)
-		if kerrors.Reason(err) == "USER_PACKAGE_NOT_FOUND" {
-			continue // A dangling package must not stop the node's other sites.
-		}
-		if err != nil {
-			return nil, err
+		on := inPool
+		if inPool {
+			policy.DisableReasons = biz.PackageResourceReasons(policy.DisableReasons, packageEffectiveReasons(pkg, now))
+		} else {
+			on, err = s.Packages.ProjectPackageHTTPSite(ctx, c, nodeID, &policy, now)
+			if kerrors.Reason(err) == "USER_PACKAGE_NOT_FOUND" {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
 		}
 		if !on {
 			continue
+		}
+		if b.Node.Type == "L2" {
+			policy.PackageConnectionLimit = 0 // Visitor connections are limited at the entry node.
 		}
 		raw, err := json.Marshal(policy)
 		if err != nil {

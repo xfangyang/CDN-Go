@@ -14,7 +14,6 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/cachequotausage"
 	"cdn-go/app/admin/service/internal/data/ent/cachetask"
 	"cdn-go/app/admin/service/internal/data/ent/cachetasknode"
-	"cdn-go/app/admin/service/internal/data/ent/l2member"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/app/admin/service/internal/data/ent/outbox"
 	"cdn-go/app/admin/service/internal/data/ent/site"
@@ -142,16 +141,9 @@ func siteServingNodes(ctx context.Context, c *ent.Client, row *ent.Site, now tim
 	if err != nil {
 		return nil, err
 	}
-	ids, err := placement.nodes(ctx, c)
+	ids, err := placement.deliveryNodes(ctx, c, pkg.ID)
 	if err != nil {
 		return nil, err
-	}
-	if row.L2ConfigID != 0 {
-		var l2 []uint64
-		if err = c.L2Member.Query().Where(l2member.L2ConfigIDEQ(row.L2ConfigID)).Select(l2member.FieldNodeID).Scan(ctx, &l2); err != nil {
-			return nil, err
-		}
-		ids = unionDNSIDs(ids, l2)
 	}
 	if len(ids) == 0 {
 		return nil, nil

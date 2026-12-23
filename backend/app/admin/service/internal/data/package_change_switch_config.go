@@ -108,17 +108,17 @@ func (r *LineGroupRepo) rememberPackageSwitchMembers(ctx context.Context, c *ent
 // The caller saves the state in this inventory-fenced transaction.
 func refreshPackageSwitchConfigTx(ctx context.Context, tx *ent.Tx, change *ent.PackageChange, state *packageSwitchState, now time.Time) error {
 	c := tx.Client()
-	oldNodes, err := packageConfigLineNodes(ctx, c, packageConfigLineIDs(change.OldLineGroupID, change.OldBackupLineGroupID))
+	oldNodes, err := packageDeliveryLineNodes(ctx, c, packageConfigLineIDs(change.OldLineGroupID, change.OldBackupLineGroupID))
 	if err != nil {
 		return err
 	}
-	newNodes, err := packageConfigLineNodes(ctx, c, packageConfigLineIDs(change.NewLineGroupID, change.NewBackupLineGroupID))
+	newNodes, err := packageDeliveryLineNodes(ctx, c, packageConfigLineIDs(change.NewLineGroupID, change.NewBackupLineGroupID))
 	if err != nil {
 		return err
 	}
 	waitNodes := newNodes
 	if change.Mode == packagechange.ModeBACKUP && !state.RestoreCNAME {
-		waitNodes, err = packageConfigLineNodes(ctx, c, []uint64{backupLineValue(change.NewBackupLineGroupID)})
+		waitNodes, err = packageDeliveryLineNodes(ctx, c, []uint64{backupLineValue(change.NewBackupLineGroupID)})
 		if err != nil {
 			return err
 		}
@@ -178,11 +178,11 @@ func refreshPackageSwitchConfigTx(ctx context.Context, tx *ent.Tx, change *ent.P
 // keeps its original withdrawal floor until it applies a current snapshot.
 func withdrawPackageSwitchConfigTx(ctx context.Context, tx *ent.Tx, change *ent.PackageChange, state *packageSwitchState, cancelled bool, now time.Time) error {
 	c := tx.Client()
-	oldNodes, err := packageConfigLineNodes(ctx, c, packageConfigLineIDs(change.OldLineGroupID, change.OldBackupLineGroupID))
+	oldNodes, err := packageDeliveryLineNodes(ctx, c, packageConfigLineIDs(change.OldLineGroupID, change.OldBackupLineGroupID))
 	if err != nil {
 		return err
 	}
-	newNodes, err := packageConfigLineNodes(ctx, c, packageConfigLineIDs(change.NewLineGroupID, change.NewBackupLineGroupID))
+	newNodes, err := packageDeliveryLineNodes(ctx, c, packageConfigLineIDs(change.NewLineGroupID, change.NewBackupLineGroupID))
 	if err != nil {
 		return err
 	}

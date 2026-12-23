@@ -163,3 +163,24 @@ describe('M3-05 consistent completion-minute counters', function()
         assert.same({}, a:minutes())
     end)
 end)
+
+describe('R-PKG-08 second layer transfer is not billed', function()
+    it('counts visitor bytes on the entry node only and keeps the raw counters', function()
+        local previous, instance, seen = _G.ngx, metering.instance, nil
+        _G.ngx = { config = { subsystem = 'http' }, ctx = {}, var = {} }
+        local proxy = require('cdn.proxy')
+        metering.instance = function()
+            return { record = function(_, _, _, values) seen = values; return true end }
+        end
+        for _, case in ipairs({ { type = 'L1', billed = 10 }, { type = 'L2', billed = 0 } }) do
+            _G.ngx = { config = { subsystem = 'http' }, ctx = {}, var = { body_bytes_sent = '10',
+                bytes_sent = '20', request_length = '5', status = '200', cdn_metering_resource = '1:2',
+                cdn_metering_reservation = '' } }
+            proxy.account({ type = case.type })
+            metering.log()
+            assert.equal(case.billed, seen.body_bytes_out, case.type)
+            assert.equal(20, seen.bytes_out, case.type)
+        end
+        _G.ngx, metering.instance = previous, instance
+    end)
+end)

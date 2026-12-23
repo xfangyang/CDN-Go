@@ -205,7 +205,7 @@ func recordSiteConfigTx(ctx context.Context, tx *ent.Tx, pkg *ent.UserPackage, s
 	if err != nil {
 		return err
 	}
-	nodes, err := placement.nodes(ctx, tx.Client())
+	nodes, err := placement.deliveryNodes(ctx, tx.Client(), pkg.ID)
 	if err != nil {
 		return err
 	}

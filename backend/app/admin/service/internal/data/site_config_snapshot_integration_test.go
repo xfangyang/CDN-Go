@@ -5,13 +5,18 @@ package data
 import (
 	"bytes"
 	"encoding/base64"
+	"strconv"
 	"testing"
 	"time"
 
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/changeoutbox"
+	"cdn-go/app/admin/service/internal/data/ent/l2config"
+	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/pkg/configbundle"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
@@ -90,4 +95,70 @@ func TestS3PostgresSiteSnapshot(t *testing.T) {
 	b = snapshot(f.nodes[0])
 	require.Empty(t, b.Sites)
 	require.Equal(t, configbundle.SchemaVersion, b.SchemaVersion)
+}
+
+// M4-06 / §9.4: the line's L2 choice reaches the websites sold on it. The entry node points at
+// the pool, the pool node gets the site without pointing anywhere, and only plans with L2 use it.
+func TestM406PostgresSiteUsesLineL2(t *testing.T) {
+	for _, allowed := range []bool{true, false} {
+		t.Run(strconv.FormatBool(allowed), func(t *testing.T) {
+			f := newM506(t)
+			sites := NewSiteRepo(f.repo, NewPackageEntitlementsRepo(f.dns.repo.Nodes))
+			configs := &NodeConfigRepo{Store: f.dns.repo.Nodes, System: f.dns.repo.System,
+				Sources: []ConfigSnapshotSource{ScopedSnapshot{}, L2SnapshotSource{}, SiteSnapshotSource{Packages: f.repo}}}
+			require.NoError(t, f.c.PackagePlan.UpdateOneID(f.plan.Id).SetL2(allowed).Exec(f.ctx))
+
+			// A second-layer node that belongs to no line, in the pool the package's line selects.
+			pool, err := f.c.Node.UpdateOneID(f.nodes[2].ID).SetType(node.TypeL2).SetStatus(node.StatusENABLED).Save(f.ctx)
+			require.NoError(t, err)
+			config := f.c.L2Config.Create().SetName("FAKE M406 site pool").SetAreaID(pool.AreaID).SetMode(l2config.ModeGLOBAL).
+				SetLoadMethod(l2config.LoadMethodROUND_ROBIN).SaveX(f.ctx)
+			f.c.L2Member.Create().SetL2ConfigID(config.ID).SetNodeID(pool.ID).SetConditionID(0).SetWeight(1).SaveX(f.ctx)
+			require.NoError(t, f.c.LineGroup.UpdateOneID(f.group.Id).SetL2ConfigID(config.ID).Exec(f.ctx))
+
+			pkg := f.open(t, m506Customer, 72*time.Hour)
+			f.publish(t, pkg)
+			created, err := sites.Create(f.ctx, m506Customer, s2Site(pkg, "l2.example.test"))
+			require.NoError(t, err)
+
+			snapshot := func(n *ent.Node) configbundle.Bundle {
+				t.Helper()
+				row, err := nodeRow(f.ctx, f.c, n.ID)
+				require.NoError(t, err)
+				b, _, err := configs.snapshotInputs(f.ctx, f.c, row, configbundle.Keys{})
+				require.NoError(t, err)
+				b.Keys = configbundle.Keys{Day: "2026-12-23", Current: base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{0x54}, 32))} // Test-only key.
+				require.NoError(t, b.Validate())
+				return b
+			}
+			event := f.c.ChangeOutbox.Query().Where(changeoutbox.ResourceTypeEQ("site"),
+				changeoutbox.ResourceIDEQ(strconv.FormatUint(created.Id, 10))).OnlyX(f.ctx)
+			// Publishing may over-include; it must never miss a pool node that serves the site.
+			if allowed {
+				assert.Contains(t, event.NodeIds, pool.ID, "publication targets")
+				row := f.c.Site.GetX(f.ctx, created.Id)
+				serving, err := siteServingNodes(f.ctx, f.c, row, f.dns.repo.Nodes.Now())
+				require.NoError(t, err)
+				assert.Contains(t, serving, pool.ID, "cache purge reaches the second layer")
+			}
+
+			entry := snapshot(f.nodes[0])
+			require.Len(t, entry.Sites, 1)
+			site, err := configbundle.ParseV2Site(entry.Sites[0])
+			require.NoError(t, err)
+			second := snapshot(pool)
+			if !allowed {
+				assert.Empty(t, site.L2ConfigID)
+				assert.Empty(t, second.Sites)
+				return
+			}
+			assert.Equal(t, strconv.FormatUint(config.ID, 10), site.L2ConfigID)
+			require.Len(t, second.Sites, 1)
+			inner, err := configbundle.ParseV2Site(second.Sites[0])
+			require.NoError(t, err)
+			assert.Equal(t, []string{"l2.example.test"}, inner.Hosts)
+			assert.Empty(t, inner.L2ConfigID, "a second layer never forwards to another one")
+			assert.Zero(t, inner.PackageConnectionLimit, "visitor connections are limited at the entry node")
+		})
+	}
 }
