@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
+# Messages are Chinese: keep UTF-8 whatever the shell locale is.
+export PYTHONUTF8=1
 command -v python3 >/dev/null 2>&1 || { echo MONITOR_PYTHON_3_9_REQUIRED >&2; exit 1; }
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,9) else 1)' || { echo MONITOR_PYTHON_3_9_REQUIRED >&2; exit 1; }
 exec python3 - --uninstall "$@" <<'CDN_MONITOR_PYTHON'
@@ -186,6 +188,39 @@ def preflight():
         if not shutil.which(command):
             fail("MONITOR_PREREQUISITE_MISSING:" + command)
     # The binary proves CAP_NET_RAW before any registration request.
+
+
+def say(text):
+    """Progress for the person running the command; machine codes stay in English."""
+    print(text, flush=True)
+
+
+# 失败代码保持不变，便于排查；下面是给操作人看的说明。按前缀匹配。
+HINTS = (
+    ("MONITOR_LINUX_ROOT_REQUIRED", "请在 Linux 上用 root 账号执行。"),
+    ("MONITOR_UNSUPPORTED_SYSTEM", "不支持这个操作系统或处理器架构。"),
+    ("MONITOR_SYSTEM_VERSION_TOO_OLD", "操作系统版本太旧。"),
+    ("MONITOR_PYTHON_3_9_REQUIRED", "Python 版本太旧（至少 3.9）。"),
+    ("MONITOR_SYSTEMD_REQUIRED", "需要使用 systemd 的系统。"),
+    ("MONITOR_PREREQUISITE_MISSING", "缺少上面列出的命令，请先用系统包管理器安装。"),
+    ("MONITOR_EXISTING_INSTALLATION_REQUIRES_REPAIR", "这台机器已经装过监控点；修复安装请使用 --repair。"),
+    ("MONITOR_MASTER_INSTALLED", "这台机器装有主控，请换一台机器安装监控点。"),
+    ("MONITOR_EXPLICIT_INSTALL_PARAMETERS_REQUIRED", "参数不全，请完整复制主控页面给出的安装命令。"),
+    ("MONITOR_INSTALL_TOKEN_INVALID", "安装令牌不对，请从主控页面重新复制安装命令。"),
+    ("MONITOR_CA", "主控通信证书与指纹不一致，请重新复制证书和安装命令。"),
+    ("MONITOR_DOWNLOAD", "连不上主控或主控拒绝下载，请检查网络和安装命令是否过期。"),
+    ("MONITOR_RELEASE_KEY", "发布公钥不正确。"),
+    ("MONITOR_SIGNATURE_INVALID", "安装包签名校验失败，请确认发布公钥是否正确。"),
+    ("MONITOR_PARTIAL_UNINSTALL", "部分内容没能删除，详情见安装报告。"),
+)
+
+
+def explain(code, uninstalling=False):
+    action = "卸载" if uninstalling else "安装"
+    for prefix, hint in HINTS:
+        if code.startswith(prefix):
+            return action + "没有完成：" + hint
+    return action + "没有完成，请把上面的错误代码发给管理员。"
 
 
 @contextmanager
@@ -403,9 +438,11 @@ class Installer:
                 fail("MONITOR_INSTALL_TOKEN_INVALID")
             if len(decoded) != 32 or base64.urlsafe_b64encode(decoded).decode().rstrip("=") != token:
                 fail("MONITOR_INSTALL_TOKEN_INVALID")
+            say("[2/5] 连接主控并核对安装信息")
             channel = channel or Channel(args.master_url, args.ca_file, args.ca_sha256, token)
             binding = strict(channel.get("/monitor/v1/installation", 1 << 20))
             size = verify_binding(binding, args.release_public_key_file, args.release_public_key_sha256, args.version, self.runner)
+            say("[3/5] 下载并校验监控程序（%.1f MB）" % (size / 1048576))
             raw = read(args.artifact_file, size, private=False) if args.artifact_file else channel.get("/monitor/v1/artifacts/" + binding["name"], size)
             verify_artifact(raw, binding)
             # Trust, manifest and bytes are verified before the first execution.
@@ -415,6 +452,7 @@ class Installer:
                 if self.runner([str(candidate), "version"]).decode().strip() != binding["version"]:
                     fail("MONITOR_ARTIFACT_VERSION_MISMATCH")
                 self.runner([str(candidate), "check-capability"])
+            say("[4/5] 写入配置并向主控登记")
             ca, key = read(args.ca_file), read(args.release_public_key_file)
             self.root.mkdir(parents=True, mode=0o700)
             cfg = dict(binding["runtime"], master_url=args.master_url.rstrip("/"), root=str(self.root),
@@ -435,6 +473,7 @@ class Installer:
             self.runner([str(self.binary), "prepare", "--config", str(self.config)], env=environment)
             # The original token is now encrypted in the original registration intent.
             self.runner([str(self.binary), "register", "--config", str(self.config), "--repair"])
+        say("[5/5] 启动监控服务")
         self.runner(["systemctl", "enable", "--now", UNIT])
         atomic(self.root / "install/report.json", encode({"status": "INSTALLED", "retained": owner["retained"]}))
         return owner
@@ -494,6 +533,8 @@ def main():
     parser.add_argument("--artifact-file", type=Path)
     args = parser.parse_args()
     args._token = os.environ.pop("CDN_MONITOR_INSTALL_TOKEN", "")
+    if not args.uninstall:
+        say("[1/5] 检查系统环境")
     preflight()
     with installer_lock():
         installer = Installer()
@@ -501,9 +542,12 @@ def main():
             if args.repair or args._token or any((args.master_url, args.ca_file, args.ca_sha256, args.release_public_key_file,
                                                 args.release_public_key_sha256, args.version, args.artifact_file)):
                 fail("MONITOR_UNINSTALL_ARGUMENT_INVALID")
+            say("停止并删除监控服务（保留配置和数据）")
             report = installer.uninstall()
+            say("卸载完成。")
         else:
             report = installer.install(args)
+            say("安装完成。请到主控“监控点”页面确认它已在线。")
     print(json.dumps({"status": report.get("status", "INSTALLED"), "retained": report.get("retained", [])}))
 
 
@@ -512,9 +556,11 @@ if __name__ == "__main__":
         main()
     except Failure as error:
         print(str(error) + "; preserved installation data/report", file=sys.stderr)
+        print(explain(str(error), "--uninstall" in sys.argv), file=sys.stderr, flush=True)
         sys.exit(1)
     except (OSError, ValueError, TypeError, KeyError):
         print("MONITOR_INSTALLATION_FAILED; preserved installation data/report", file=sys.stderr)
+        print(explain("MONITOR_INSTALLATION_FAILED", "--uninstall" in sys.argv), file=sys.stderr, flush=True)
         sys.exit(1)
 
 CDN_MONITOR_PYTHON

@@ -12,6 +12,8 @@ def generate(output, uninstall=False):
     prefix = " --uninstall" if uninstall else ""
     shell = '''#!/bin/sh
 set -eu
+# Messages are Chinese: keep UTF-8 whatever the shell locale is.
+export PYTHONUTF8=1
 command -v python3 >/dev/null 2>&1 || { echo MONITOR_PYTHON_3_9_REQUIRED >&2; exit 1; }
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,9) else 1)' || { echo MONITOR_PYTHON_3_9_REQUIRED >&2; exit 1; }
 exec python3 -''' + prefix + ''' "$@" <<'CDN_MONITOR_PYTHON'
