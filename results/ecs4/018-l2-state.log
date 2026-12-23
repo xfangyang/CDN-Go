@@ -1,0 +1,7 @@
+lrwxrwxrwx 1 root root 36 Dec 23 21:24 /opt/cdn-go/edge/current -> /opt/cdn-go/agent/bundles/15/runtime
+config.json /sites[0]/l2_config_id ""
+config.json /l2 {"configs": [{"id": "1", "mode": "GLOBAL", "load_method": "ROUND_ROBIN", "members": []}], "nodes": []}
+config.json /digests/l2 "7fc8e68a777538d62a8fcccf6cda6f6e44dfe71f87d75e048c5cfbcbb163f96c"
+matches 3
+probe tcp ecs5:80 ok
+STATE_DONE
