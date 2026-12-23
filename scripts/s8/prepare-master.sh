@@ -3,6 +3,11 @@
 # Usage: sh scripts/s8/prepare-master.sh <public-ip> <private-ip>
 # Generates every key, certificate, password and activation code locally;
 # nothing secret is printed. Refuses to run twice on the same state directory.
+#
+# Rehearsal of a customer install: set CDN_S8_VENDOR_LICENSE_URL and
+# CDN_S8_VENDOR_LICENSE_KEY (the public verification key, base64url) to use an
+# existing license center. No local license center is started, the master stays
+# unactivated and the administrator keeps the initial password.
 set -eu
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
@@ -17,6 +22,15 @@ dashed=$(printf '%s' "$public_ip" | tr . -)
 admin_domain=${CDN_S8_ADMIN_DOMAIN:-admin.$dashed.sslip.io}
 user_domain=${CDN_S8_USER_DOMAIN:-user.$dashed.sslip.io}
 comm_url=${CDN_S8_COMM_URL:-https://$private_ip:18443}
+vendor_url=${CDN_S8_VENDOR_LICENSE_URL:-}
+if [ -n "$vendor_url" ]; then
+  [ -n "${CDN_S8_VENDOR_LICENSE_KEY:-}" ] || { echo "CDN_S8_VENDOR_LICENSE_KEY is required with CDN_S8_VENDOR_LICENSE_URL" >&2; exit 2; }
+  databases=cdn_master
+  units="cdn-s8-master-api cdn-s8-master-task"
+else
+  databases="cdn_master cdn_license"
+  units="cdn-s8-license-api cdn-s8-master-api cdn-s8-master-task"
+fi
 [ -f /etc/profile.d/cdn-go.sh ] && . /etc/profile.d/cdn-go.sh
 
 if [ -e "$state/admin-login.txt" ]; then
@@ -69,7 +83,7 @@ until docker exec cdn-s8-postgres pg_isready -U cdn -d cdn_master >/dev/null 2>&
 done
 sleep 2
 # Never prepared (no login file): recreate both TEST ONLY databases empty.
-for db in cdn_master cdn_license; do
+for db in $databases; do
   docker exec cdn-s8-postgres psql -U cdn -d postgres -qc "DROP DATABASE IF EXISTS $db WITH (FORCE)"
   docker exec cdn-s8-postgres psql -U cdn -d postgres -qc "CREATE DATABASE $db"
 done
@@ -93,7 +107,7 @@ echo "== Build, sign node release, migrate, activate (takes several minutes)"
 export GOGC=${GOGC:-20} GOFLAGS="${GOFLAGS:-} -p=1"
 export CDN_S8_STATE="$state" CDN_S8_SOURCE_ROOT="$repo_dir" CDN_S8_VERSION="$version"
 export CDN_S8_DSN="postgres://cdn:$pg_password@127.0.0.1:5432/cdn_master?sslmode=disable"
-export CDN_S8_LICENSE_DSN="postgres://cdn:$pg_password@127.0.0.1:5432/cdn_license?sslmode=disable"
+[ -n "$vendor_url" ] || export CDN_S8_LICENSE_DSN="postgres://cdn:$pg_password@127.0.0.1:5432/cdn_license?sslmode=disable"
 export CDN_S8_REDIS=127.0.0.1:6379 CDN_S8_ADMIN_DOMAIN="$admin_domain" CDN_S8_USER_DOMAIN="$user_domain"
 export CDN_S8_COMM_URL="$comm_url" CDN_S8_CERT_IPS="$public_ip,$private_ip"
 export CDN_S8_RUNTIME="$runtime" CDN_S8_FILEBEAT="$filebeat"
@@ -102,11 +116,12 @@ export CDN_S8_RUNTIME="$runtime" CDN_S8_FILEBEAT="$filebeat"
 unset CDN_S8_DSN CDN_S8_LICENSE_DSN
 
 echo "== systemd services"
-for unit in cdn-s8-license-api cdn-s8-master-api cdn-s8-master-task; do
+for unit in $units; do
   install -m 0644 "$state/systemd/$unit.service" "/etc/systemd/system/$unit.service"
 done
 systemctl daemon-reload
-systemctl enable --now cdn-s8-license-api cdn-s8-master-api cdn-s8-master-task
+# shellcheck disable=SC2086
+systemctl enable --now $units
 i=0
 until curl -fsS --noproxy '*' -o /dev/null --cacert "$state/master-tls/test-only-ca.pem" --resolve "$admin_domain:443:127.0.0.1" "https://$admin_domain/api/admin/v1/captcha"; do
   i=$((i + 1)); [ "$i" -lt 60 ] || { echo "master did not become ready; see: journalctl -u cdn-s8-master-api" >&2; exit 1; }; sleep 2
@@ -118,6 +133,7 @@ echo "S8 master is running (TEST ONLY)."
 echo "Admin portal:  https://$admin_domain/admin/"
 echo "User portal:   https://$user_domain/"
 echo "Login details: cat $state/admin-login.txt   (root only; do not paste the password anywhere)"
+[ -z "$vendor_url" ] || echo "Not activated: sign in, change the initial password, then enter an activation code from $vendor_url"
 echo "Node communication URL: $comm_url"
 echo "Communication CA SHA-256: $ca_sha"
 echo "Node bootstrap files: $state/node-bootstrap/ (communication-ca.pem, release-public.pem; both public)"

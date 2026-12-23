@@ -53,6 +53,9 @@ type s8Settings struct {
 	CertIPs                               []net.IP
 	HTTPSListen, HTTPListen, CommListen   string
 	Runtime, Filebeat, Version            string
+	// Vendor* point a rehearsal install at an existing license center, which plays the seller;
+	// the master is then left unactivated. Empty: the environment brings and activates its own.
+	VendorURL, VendorKey, VendorCA string
 }
 
 func s8Env(t *testing.T, name, fallback string) string {
@@ -69,12 +72,22 @@ func s8Load(t *testing.T) s8Settings {
 	t.Helper()
 	s := s8Settings{
 		State: filepath.Clean(s8Env(t, "CDN_S8_STATE", "")), Source: filepath.Clean(s8Env(t, "CDN_S8_SOURCE_ROOT", "")),
-		DSN: s8Env(t, "CDN_S8_DSN", ""), LicenseDSN: s8Env(t, "CDN_S8_LICENSE_DSN", ""), Redis: s8Env(t, "CDN_S8_REDIS", ""),
+		DSN: s8Env(t, "CDN_S8_DSN", ""), Redis: s8Env(t, "CDN_S8_REDIS", ""),
 		AdminDomain: s8Env(t, "CDN_S8_ADMIN_DOMAIN", ""), UserDomain: s8Env(t, "CDN_S8_USER_DOMAIN", ""), CommURL: s8Env(t, "CDN_S8_COMM_URL", ""),
 		HTTPSListen: s8Env(t, "CDN_S8_HTTPS_LISTEN", "0.0.0.0:443"), HTTPListen: s8Env(t, "CDN_S8_HTTP_LISTEN", "0.0.0.0:80"),
 		CommListen: s8Env(t, "CDN_S8_COMM_LISTEN", "0.0.0.0:18443"),
 		Runtime:    filepath.Clean(s8Env(t, "CDN_S8_RUNTIME", "")), Filebeat: filepath.Clean(s8Env(t, "CDN_S8_FILEBEAT", "")),
 		Version: s8Env(t, "CDN_S8_VERSION", "0.8.0"),
+	}
+	s.VendorURL = strings.TrimSpace(os.Getenv("CDN_S8_VENDOR_LICENSE_URL"))
+	if s.VendorURL == "" {
+		s.LicenseDSN = s8Env(t, "CDN_S8_LICENSE_DSN", "")
+	} else {
+		s.VendorKey, s.VendorCA = s8Env(t, "CDN_S8_VENDOR_LICENSE_KEY", ""), os.Getenv("CDN_S8_VENDOR_LICENSE_CA_FILE")
+		key, e := base64.RawURLEncoding.DecodeString(s.VendorKey)
+		require.NoError(t, e, "CDN_S8_VENDOR_LICENSE_KEY must be base64url")
+		require.Len(t, key, ed25519.PublicKeySize)
+		require.True(t, strings.HasPrefix(s.VendorURL, "https://"), "the license center must be https")
 	}
 	for _, path := range []string{s.State, s.Source, s.Runtime, s.Filebeat} {
 		require.True(t, filepath.IsAbs(path), "absolute paths only")
@@ -99,8 +112,9 @@ func s8Load(t *testing.T) s8Settings {
 	return s
 }
 
-// TestS8PrepareTestEnvironment prepares a fresh master + license center for the
-// S8 real-server test. It refuses to reuse a state directory or a non-empty database.
+// TestS8PrepareTestEnvironment prepares a fresh master (and, unless an existing one is
+// named, a license center) for the real-server test. It refuses to reuse a state
+// directory or a non-empty database.
 func TestS8PrepareTestEnvironment(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 150*time.Minute)
 	defer cancel()
@@ -109,7 +123,12 @@ func TestS8PrepareTestEnvironment(t *testing.T) {
 	require.ErrorIs(t, err, os.ErrNotExist, "an S8 environment already exists here; never prepare it twice")
 	require.NoError(t, os.MkdirAll(s.State, 0700))
 	require.NoError(t, os.Chmod(s.State, 0700))
-	for _, dsn := range []string{s.DSN, s.LicenseDSN} {
+	external := s.VendorURL != ""
+	databases := []string{s.DSN, s.LicenseDSN}
+	if external {
+		databases = databases[:1]
+	}
+	for _, dsn := range databases {
 		db, e := pgx.Connect(ctx, dsn)
 		require.NoError(t, e)
 		var tables int
@@ -120,6 +139,9 @@ func TestS8PrepareTestEnvironment(t *testing.T) {
 	binDir := filepath.Join(s.State, "bin")
 	require.NoError(t, os.MkdirAll(binDir, 0700))
 	f := &fixture{root: s.Source, temp: s.State, runID: "s8", binaryDir: binDir, preserveDatabases: true, licenseCenter: "https://127.0.0.1:7855"}
+	if external {
+		f.licenseCenter = s.VendorURL
+	}
 	t.Cleanup(func() {
 		for i := len(f.children) - 1; i >= 0; i-- {
 			if e := stopChild(f.children[i], 20*time.Second, syscall.Kill); e != nil {
@@ -143,19 +165,26 @@ func TestS8PrepareTestEnvironment(t *testing.T) {
 		"AUDIT_ARCHIVE_DIR": filepath.Join(s.State, "audit"), "CDN_MASTER_NODE_CATALOG_FILE": catalog,
 		"CDN_MASTER_RELEASE_PUBLIC_KEY_FILE": releasePublic,
 	})
-	licenseEnv := s8LicenseEnvironment(t, f, s, env, releaseKey)
+	var licenseEnv []string
+	if external {
+		// An empty CA file means the system roots.
+		env = s8Set(env, map[string]string{"CDN_MASTER_LICENSE_CA_FILE": s.VendorCA})
+	} else {
+		licenseEnv = s8LicenseEnvironment(t, f, s, env, releaseKey)
+	}
 	s8Build(t, ctx, f, s, binDir)
 
 	masterConfig, licenseConfig := filepath.Join(s.State, "master-configs"), filepath.Join(s.State, "license-configs")
 	require.NoError(t, f.writeMasterConfig(masterConfig, s.DSN, s.Redis, s.HTTPSListen, "127.0.0.1:0", s.AdminDomain, s.UserDomain))
 	s8Listeners(t, filepath.Join(masterConfig, "fixture.yaml"), s.HTTPListen, s.CommListen)
-	require.NoError(t, writeLicenseConfig(licenseConfig, s.LicenseDSN, "127.0.0.1:7855", filepath.Join(s.State, "license-tls")))
 	require.NoError(t, f.migrate(ctx, filepath.Join(binDir, "cdn-master"), masterConfig, env))
-	require.NoError(t, f.migrate(ctx, filepath.Join(binDir, "cdn-license"), licenseConfig, licenseEnv))
-
-	licenseProcess, err := f.start("license api", binDir, licenseEnv, filepath.Join(binDir, "cdn-license"), "api", "--conf", licenseConfig)
-	require.NoError(t, err)
-	require.NoError(t, waitFrontend(ctx, licenseProcess, "https://127.0.0.1:7855/healthz", f.licenseRoots))
+	if !external {
+		require.NoError(t, writeLicenseConfig(licenseConfig, s.LicenseDSN, "127.0.0.1:7855", filepath.Join(s.State, "license-tls")))
+		require.NoError(t, f.migrate(ctx, filepath.Join(binDir, "cdn-license"), licenseConfig, licenseEnv))
+		licenseProcess, e := f.start("license api", binDir, licenseEnv, filepath.Join(binDir, "cdn-license"), "api", "--conf", licenseConfig)
+		require.NoError(t, e)
+		require.NoError(t, waitFrontend(ctx, licenseProcess, "https://127.0.0.1:7855/healthz", f.licenseRoots))
+	}
 	master, err := f.start("master api", binDir, env, filepath.Join(binDir, "cdn-master"), "api", "--conf", masterConfig)
 	require.NoError(t, err)
 	client := s8Client(f.masterTLS.Roots, s.HTTPSListen)
@@ -176,15 +205,25 @@ func TestS8PrepareTestEnvironment(t *testing.T) {
 		}
 		return e
 	}))
-	password := s8Random(t, 20) + "-S8a!"
-	require.NoError(t, s8InitialPassword(ctx, f, client, endpoint, s.Redis, password))
-	require.NoError(t, s8Activate(ctx, f, s.DSN, s.LicenseDSN))
+	// A rehearsal install keeps the generated initial password and stays unactivated,
+	// so the owner goes through first sign-in and activation in the portal.
+	var account string
+	if external {
+		_, err = os.Stat(f.masterInitialFile)
+		require.NoError(t, err, "the initial administrator file")
+		account = "initial password (changed at first sign-in): cat " + f.masterInitialFile
+	} else {
+		password := s8Random(t, 20) + "-S8a!"
+		require.NoError(t, s8InitialPassword(ctx, f, client, endpoint, s.Redis, password))
+		require.NoError(t, s8Activate(ctx, f, s.DSN, s.LicenseDSN))
+		account = "password: " + password
+	}
 	f.recordReviewService("master task", binDir, env, filepath.Join(binDir, "cdn-master"), []string{"task", "--conf", masterConfig})
 
 	s8Units(t, s, f.reviewServices)
 	s8Bootstrap(t, s, releasePublic)
-	login := fmt.Sprintf("TEST ONLY S8 environment, never production.\nadmin portal: https://%s/admin/\nuser portal:  https://%s/\nusername: admin\npassword: %s\nnode communication: %s\ntest CA (import to trust the portals): %s\n",
-		s.AdminDomain, s.UserDomain, password, s.CommURL, f.masterTLS.CAFile)
+	login := fmt.Sprintf("TEST ONLY S8 environment, never production.\nadmin portal: https://%s/admin/\nuser portal:  https://%s/\nusername: admin\n%s\nnode communication: %s\ntest CA (import to trust the portals): %s\n",
+		s.AdminDomain, s.UserDomain, account, s.CommURL, f.masterTLS.CAFile)
 	require.NoError(t, os.WriteFile(filepath.Join(s.State, "admin-login.txt"), []byte(login), 0600))
 	t.Log("S8 test environment prepared; install the generated systemd units to run it")
 }
@@ -332,7 +371,12 @@ func s8Copy(source, target string) (err error) {
 // s8Build compiles production portals and binaries with the TEST ONLY license verification key.
 func s8Build(t *testing.T, ctx context.Context, f *fixture, s s8Settings, binDir string) {
 	t.Helper()
-	public := base64.RawURLEncoding.EncodeToString(f.masterLicenseKey.Public().(ed25519.PublicKey))
+	public := s.VendorKey
+	if public == "" {
+		public = base64.RawURLEncoding.EncodeToString(f.masterLicenseKey.Public().(ed25519.PublicKey))
+	}
+	// Public key: rebuild-master.sh reads it back.
+	require.NoError(t, os.WriteFile(filepath.Join(s.State, "license-verify-key"), []byte(public), 0600))
 	// CDN_S8_NATIVE=1 builds for this machine (for example arm64 without Docker) with the same embedded portals.
 	args, dist := []string{}, filepath.Join(s.Source, "dist")
 	if os.Getenv("CDN_S8_NATIVE") == "1" {
@@ -481,6 +525,9 @@ func s8Units(t *testing.T, s s8Settings, services map[string]reviewService) {
 	dir := filepath.Join(s.State, "systemd")
 	require.NoError(t, os.MkdirAll(dir, 0700))
 	units := map[string]string{"license api": "cdn-s8-license-api", "master api": "cdn-s8-master-api", "master task": "cdn-s8-master-task"}
+	if s.VendorURL != "" {
+		delete(units, "license api")
+	}
 	for name, unit := range units {
 		service, ok := services[name]
 		require.True(t, ok, "missing service "+name)
@@ -498,7 +545,7 @@ func s8Units(t *testing.T, s s8Settings, services map[string]reviewService) {
 		envFile := filepath.Join(s.State, unit+".env")
 		require.NoError(t, os.WriteFile(envFile, []byte(env.String()), 0600))
 		after := "docker.service"
-		if strings.HasPrefix(name, "master") {
+		if strings.HasPrefix(name, "master") && s.VendorURL == "" {
 			after += " cdn-s8-license-api.service"
 		}
 		body := fmt.Sprintf("[Unit]\nDescription=CDN-Go S8 TEST ONLY %s\nAfter=network-online.target %s\nWants=network-online.target\n\n[Service]\nType=simple\nWorkingDirectory=%s\nEnvironmentFile=%s\nExecStart=%s %s\nRestart=always\nRestartSec=5\nLimitNOFILE=65536\n\n[Install]\nWantedBy=multi-user.target\n",

@@ -216,3 +216,4 @@
 | 2026-12-23 | M7 权限点中文名 | 部署核对通过；另补 9 项（`d82db590`）未部署 | `vitest run --dom apps packages`；线上页面核对 | 明细见 `docs/validation/M7-s8-review.md` |
 | 2026-12-23 | M7 权限点中文名补齐部署 | 主控已部署（`d82db590`），健康检查通过，页面未再目检 | 线上健康检查 | 明细见 `docs/validation/M7-s8-review.md` |
 | 2026-12-23 | M7 权限点中文名线上核对 | 9 项在角色权限树中显示中文 | 线上页面核对 | 明细见 `docs/validation/M7-s8-review.md` |
+| 2026-12-23 | M9-06 全流程演练准备 | 安装脚本支持连接现有授权中心且不自动激活；新增主机工具脚本与演练计划 | `go vet -tags integration,s8_testenv ./tools/e2e/`；`TestS8PrepareTestEnvironment` 两种方式 | 明细见 `docs/validation/rehearsal-full.md` |

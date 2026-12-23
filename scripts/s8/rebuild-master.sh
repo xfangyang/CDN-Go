@@ -9,8 +9,12 @@ export GOGC=${GOGC:-20} GOFLAGS=${GOFLAGS:--p=1}
 # Rebuild the web portals first, otherwise the binary embeds the previous (stale) pages.
 "$repo_dir/scripts/build.sh" --prepare-web > "$state/web-build.log" 2>&1 ||
   { tail -n 30 "$state/web-build.log" >&2; echo "frontend build failed; log: $state/web-build.log" >&2; exit 1; }
-# The verification key is public: derive it from the TEST ONLY signing key.
-pub=$(openssl pkey -in "$state/license-test-only-signing.pem" -pubout -outform DER | tail -c 32 | base64 | tr '+/' '-_' | tr -d '=\n')
+# The verification key is public: saved at preparation, or derived from the TEST ONLY signing key.
+if [ -f "$state/license-verify-key" ]; then
+  pub=$(cat "$state/license-verify-key")
+else
+  pub=$(openssl pkey -in "$state/license-test-only-signing.pem" -pubout -outform DER | tail -c 32 | base64 | tr '+/' '-_' | tr -d '=\n')
+fi
 tmp=$(mktemp "$state/bin/.cdn-master.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go -C "$repo_dir/backend" build -tags=production -trimpath \

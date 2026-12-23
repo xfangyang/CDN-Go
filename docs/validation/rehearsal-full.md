@@ -1,0 +1,9 @@
+# 全流程演练记录
+
+计划见 [rehearsal-full](../plans/rehearsal-full.md)。
+
+## 准备（2026-12-23，本机 arm64，`CDN_S8_NATIVE=1`）
+- `go vet -tags integration,s8_testenv ./tools/e2e/`、`sh -n scripts/s8/{prepare-master,rebuild-master,setup-host}.sh`：通过。
+- `go test -tags integration,s8_testenv -run '^TestS8PrepareTestEnvironment$' ./tools/e2e/`：自带授权中心方式通过；指向已有授权中心方式通过。
+- 后者装出的主控实际启动：api、task 存活，验证码接口 200，授权未激活。
+- 未运行：`setup-host.sh`（需全新 x86_64 主机，将在 ecs3 首次执行）；界面激活（在演练第 2 步验证）。
