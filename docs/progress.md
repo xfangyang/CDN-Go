@@ -215,3 +215,4 @@
 | 2026-12-23 | M7 剩余小问题部署与核对 | 主控已部署并核对；权限点自动英文名补齐（`ed1bbcda`）未部署 | 线上页面核对；`vitest run --dom apps packages` | 明细见 `docs/validation/M7-s8-review.md` |
 | 2026-12-23 | M7 权限点中文名 | 部署核对通过；另补 9 项（`d82db590`）未部署 | `vitest run --dom apps packages`；线上页面核对 | 明细见 `docs/validation/M7-s8-review.md` |
 | 2026-12-23 | M7 权限点中文名补齐部署 | 主控已部署（`d82db590`），健康检查通过，页面未再目检 | 线上健康检查 | 明细见 `docs/validation/M7-s8-review.md` |
+| 2026-12-23 | M7 权限点中文名线上核对 | 9 项在角色权限树中显示中文 | 线上页面核对 | 明细见 `docs/validation/M7-s8-review.md` |
