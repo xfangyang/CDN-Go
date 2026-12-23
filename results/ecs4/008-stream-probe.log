@@ -1,0 +1,20 @@
+nginx: master process /opt/cdn-go/edge/runtime/nginx/sbin/nginx -p /opt/cdn-go/edge/ -c conf/nginx.conf
+prefix=/opt/cdn-go/edge/ conf=conf/nginx.conf
+28 total 28
+bin 23
+bundles 23
+conf 23
+geo 23
+install 23
+state 23
+usage-spool 23
+== files with 20001
+== error_log directives
+* Connected to 127.0.0.1 (127.0.0.1) port 20001
+> GET / HTTP/1.1
+< HTTP/1.0 200 OK
+< Server: SimpleHTTP/0.6 Python/3.12.3
+== new error.log lines
+== new stream.json lines
+{"@timestamp":"2026-12-23T16:40:03+08:00","node_id":"1","stream_id":"1","user_id":"2","user_package_id":"1","config_version":"9","worker_pid":"16653","protocol":"TCP","server_port":20001,"client_ip":"127.0.0.1","country":"未知","province":"未知","city":"未知","isp":"未知","layer":"L1","bytes_sent":254,"bytes_received":78,"session_time":0.003,"upstream_addr":"47.236.66.47:8081","upstream_by
+PROBE_DONE
