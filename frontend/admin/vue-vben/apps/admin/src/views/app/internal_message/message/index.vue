@@ -126,6 +126,9 @@ const gridOptions: VxeGridProps<InternalMessage> = {
               pageSize: page.pageSize,
             },
             formValues,
+            // 旧消息没有创建时间；按时间倒序会把它们排到最前，按编号才是新的在前。
+            // Old rows have no creation time and would sort first by time.
+            orderBy: ['-id'],
           }),
         );
       },
@@ -178,7 +181,7 @@ const gridOptions: VxeGridProps<InternalMessage> = {
 
 const exportFetcher = (page: number, pageSize: number) =>
   fetchListInternalMessages(
-    new PaginationQuery({ paging: { page, pageSize } }),
+    new PaginationQuery({ paging: { page, pageSize }, orderBy: ['-id'] }),
   );
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });

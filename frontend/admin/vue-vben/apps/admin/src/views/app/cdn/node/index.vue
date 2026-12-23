@@ -86,6 +86,7 @@ const gridOptions: VxeGridProps<CdnNode> = {
     {
       field: 'online',
       title: $t('nodes.online'),
+      minWidth: 120,
       slots: { default: 'online' },
     },
     {

@@ -147,6 +147,13 @@ func runM205TaskLifecycle(t *testing.T, r *SystemRepo) {
 	list, err := r.ListSystemTasks(ctx, &paging.PagingRequest{Page: ptr(uint32(1)), PageSize: ptr(uint32(100))})
 	require.NoError(t, err)
 	require.NotEmpty(t, list.Items)
+	// R-TASK-01: 页面要求“新的在前”时，默认的优先级排序不能盖过它。
+	newest, err := r.ListSystemTasks(ctx, &paging.PagingRequest{Page: ptr(uint32(1)), PageSize: ptr(uint32(100)), OrderBy: ptr(`["-id"]`)})
+	require.NoError(t, err)
+	require.Greater(t, len(newest.Items), 1)
+	for i := 1; i < len(newest.Items); i++ {
+		require.Greater(t, newest.Items[i-1].Id, newest.Items[i].Id)
+	}
 	_, err = r.GetSystemTask(ctx, 999999)
 	require.Error(t, err)
 	// Invalid dependencies and duplicate idempotency keys roll the entire transaction back.

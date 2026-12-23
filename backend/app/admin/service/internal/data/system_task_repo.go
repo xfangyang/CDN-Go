@@ -589,7 +589,12 @@ func (r *SystemRepo) listSystemTasks(ctx context.Context, req *paging.PagingRequ
 		return nil, err
 	}
 	repo := crud.NewRepository[ent.SystemTaskQuery, ent.SystemTaskSelect, ent.SystemTaskCreate, ent.SystemTaskCreateBulk, ent.SystemTaskUpdate, ent.SystemTaskUpdateOne, ent.SystemTaskDelete, predicate.SystemTask, pb.CdnSystemTask, ent.SystemTask](systemMapper[pb.CdnSystemTask, ent.SystemTask]())
-	q := r.client.SystemTask.Query().Where(scope...).Order(ent.Desc(systemtask.FieldPriority), ent.Asc(systemtask.FieldID))
+	q := r.client.SystemTask.Query().Where(scope...)
+	// 默认顺序只在请求没有指定排序时使用：先加上它会盖过页面要求的顺序。
+	// The default order applies only when the request asks for none; adding it first would override the request.
+	if checked.GetOrderBy() == "" && len(checked.GetSorting()) == 0 {
+		q.Order(ent.Desc(systemtask.FieldPriority), ent.Asc(systemtask.FieldID))
+	}
 	ret, err := repo.ListWithPaging(ctx, q, q.Clone(), checked)
 	if err != nil {
 		return nil, err
