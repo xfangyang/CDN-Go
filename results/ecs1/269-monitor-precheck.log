@@ -1,0 +1,10 @@
+os=ubuntu 24.04
+python 3.12.3
+/opt/cdn-go-s8 
+cdn-relay.service active cdn-s8-front.service active cdn-s8-license-api.service active cdn-s8-master-api.service active cdn-s8-master-task.service active cdn-s9-origin-b.service active cdn-s9-origin.service active 
+disk free 45G
+mem available MB 12990
+eth0 172.31.192.1/20
+docker0 172.17.0.1/16
+new master comm port code=404 
+PRECHECK_DONE
