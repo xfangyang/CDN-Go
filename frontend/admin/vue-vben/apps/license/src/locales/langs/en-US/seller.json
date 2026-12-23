@@ -32,6 +32,7 @@
   "actions": "Actions",
   "confirmAction": "Confirm license change",
   "actionWarning": "This changes license state, entitlements or binding. Revocation is permanent. Unbinding revokes credentials and releases deployment occupancy. Verify the target and reason.",
+  "codeWarning": "Issues a one-time activation code for this licence; earlier unused codes stop working.",
   "confirm": "Confirm",
   "cancel": "Cancel",
   "syncApis": "Sync APIs",

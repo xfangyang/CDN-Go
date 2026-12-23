@@ -548,8 +548,21 @@ function actions(row: Record<string, unknown>) {
     return true;
   });
 }
+// 申请激活码不改授权状态，不能套用吊销、解绑的警告。
+function warningKey(name: string) {
+  return name === 'activation_code'
+    ? 'seller.codeWarning'
+    : 'seller.actionWarning';
+}
 async function openAction(name: string, row: Record<string, unknown>) {
   action.value = name;
+  actionDrawer.setState({
+    title: $t(
+      name === 'activation_code'
+        ? 'seller.activation_code'
+        : 'seller.confirmAction',
+    ),
+  });
   original.value = row;
   actionForm.setState({ schema: actionSchema(name) });
   actionDrawer.open();
@@ -687,7 +700,7 @@ onMounted(() => form.setState({ schema: schema.value }));
             <a-popconfirm
               v-for="name in mode === 'licenses' ? actions(row) : []"
               :key="name"
-              :title="$t('seller.actionWarning')"
+              :title="$t(warningKey(name))"
               :ok-text="$t('seller.confirm')"
               :cancel-text="$t('seller.cancel')"
               @confirm="openAction(name, row)"
@@ -710,11 +723,7 @@ onMounted(() => form.setState({ schema: schema.value }));
       <Form />
     </Drawer>
     <ActionDrawer>
-      <a-alert
-        :message="$t('seller.actionWarning')"
-        type="warning"
-        class="mb-4"
-      />
+      <a-alert :message="$t(warningKey(action))" type="warning" class="mb-4" />
       <ActionForm />
     </ActionDrawer>
   </Page>
