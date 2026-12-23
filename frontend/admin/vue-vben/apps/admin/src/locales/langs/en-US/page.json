@@ -286,7 +286,8 @@
       "delete": "Delete",
       "manage": "Manage",
       "download": "Download",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "read": "Mark read"
     },
     "format": "{action} {resource}",
     "resource": {
@@ -329,7 +330,13 @@
       "role": "roles",
       "route": "routes",
       "server-monitor": "server monitor",
-      "user": "users"
+      "user": "users",
+      "cdn_announcement": "announcements",
+      "cdn_message": "customer messages",
+      "cdn_notification": "notification tasks",
+      "cdn_my-announcement": "own announcements",
+      "cdn_my-message": "own messages",
+      "cdn_my-subscription": "own subscriptions"
     },
     "systemGroup": "System features"
   },

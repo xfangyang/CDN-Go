@@ -286,7 +286,8 @@
       "delete": "删除",
       "manage": "管理",
       "download": "下载",
-      "cancel": "取消"
+      "cancel": "取消",
+      "read": "标记已读"
     },
     "format": "{action}{resource}",
     "resource": {
@@ -329,7 +330,13 @@
       "role": "角色",
       "route": "路由",
       "server-monitor": "服务监控",
-      "user": "用户"
+      "user": "用户",
+      "cdn_announcement": "公告",
+      "cdn_message": "客户消息",
+      "cdn_notification": "通知任务",
+      "cdn_my-announcement": "本人公告",
+      "cdn_my-message": "本人消息",
+      "cdn_my-subscription": "本人订阅设置"
     },
     "systemGroup": "系统功能"
   },

@@ -1,5 +1,5 @@
 // 每个按接口编码自动命名的权限点都要有中英文资源名与动作名。
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -10,10 +10,15 @@ const codes = (text: string, pattern: RegExp) =>
   [...text.matchAll(pattern)].map((match) => match[1] ?? '');
 
 describe('permission code names', () => {
-  const routes = codes(
-    read('backend/app/admin/service/internal/server/route_policy.go'),
-    /"([\w-]+(?::[\w-]+)+)"/g,
-  );
+  // 权限编码分散在几个路由登记文件里。 / Codes live in several policy files.
+  const server = 'backend/app/admin/service/internal/server';
+  const routes = readdirSync(resolve(root, server))
+    .filter(
+      (name) => name.endsWith('route_policy.go') && !name.endsWith('_test.go'),
+    )
+    .flatMap((name) =>
+      codes(read(`${server}/${name}`), /"([\w-]+(?::[\w-]+)+)"/g),
+    );
   const preset = new Set(
     codes(
       read('backend/pkg/constants/default_data.go'),
