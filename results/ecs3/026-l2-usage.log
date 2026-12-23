@@ -1,0 +1,8 @@
+minute
+ node_id | resource_type | requests | billed | raw  | rows 
+---------+---------------+----------+--------+------+------
+       1 | site          |        7 |   1260 | 2251 |    2
+       2 | site          |        3 |      0 | 1461 |    1
+(2 rows)
+
+DONE
