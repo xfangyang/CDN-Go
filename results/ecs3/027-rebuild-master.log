@@ -1,0 +1,5 @@
+1853e07c M3-10: 彻底清理能删掉系统日志目录下的日志和自建缓存（U-111）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=0
