@@ -137,7 +137,7 @@ func (p *dnsTXT01) Present(ctx context.Context, domain, _, keyAuth string) error
 
 func (p *dnsTXT01) present(ctx context.Context, fqdn, value string) error {
 	name := strings.TrimSuffix(strings.ToLower(fqdn), ".")
-	zone, err := p.provider.FindZone(ctx, name)
+	zone, err := findManagingZone(ctx, p.provider, name)
 	if err != nil {
 		return err
 	}
