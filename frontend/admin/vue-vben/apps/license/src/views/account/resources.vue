@@ -26,6 +26,7 @@ import { $t } from '#/locales';
 
 import { actionColumn, columnWidth, type GridColumn } from '../columns';
 import { formatCell } from '../seller/format';
+import { groupActivationCode } from './activation-code';
 import BindingDrawer from './binding-drawer.vue';
 
 const props = defineProps<{ resource: 'licenses' | 'orders' }>();
@@ -200,8 +201,7 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
     } else {
       const result = await claimStoreCode(id, kind === 'reclaim');
       if (request !== generation) return;
-      code.value =
-        (result.activationCode || '').match(/.{1,6}/g)?.join('-') || '';
+      code.value = groupActivationCode(result.activationCode || '');
       expires.value = result.expiresAt || '';
     }
     key.value = crypto.randomUUID();

@@ -404,7 +404,7 @@ test('M1-05 purchase, proof, real seller approval, one-time claim and A/B isolat
   await shown(page, `store-order-${created.id}`).click();
   await page.getByTestId('store-claim').click();
   await expect(page.getByTestId('store-activation-code')).toHaveText(
-    /^[A-Z2-7]{6}(?:-[A-Z2-7]{6}){3}$/,
+    /^[A-Z2-7]{4}(?:-[A-Z2-7]{4}){5}$/,
   );
   const original = await page
     .getByTestId('store-activation-code')
