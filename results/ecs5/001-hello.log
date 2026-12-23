@@ -1,0 +1,7 @@
+private=172.31.192.4 public=47.237.123.50
+Ubuntu 24.04.5 LTS x86_64 cpus=2
+               total        used        free      shared  buff/cache   available
+Mem:           3.5Gi       556Mi       2.4Gi       2.5Mi       852Mi       3.0Gi
+/dev/vda3        40G  6.5G   31G  18% /
+127.0.0.54:53 127.0.0.53%lo:53 0.0.0.0:22 [::]:22 
+HELLO_DONE
