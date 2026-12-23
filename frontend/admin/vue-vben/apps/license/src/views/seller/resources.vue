@@ -12,6 +12,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   fetchResource,
   fetchSellerOptions,
+  issueActivationCode,
   licenseAction,
   PaginationQuery,
   saveResource,
@@ -23,10 +24,12 @@ import StatusChip from '#/components/ui/status-chip.vue';
 import ValidityTrack from '#/components/ui/validity-track.vue';
 import { $t, $te } from '#/locales';
 
+import ActivationCodePanel from '../account/activation-code-panel.vue';
 import { actionColumn, columnWidth, type GridColumn } from '../columns';
 import { formatCell, formatIds } from './format';
 
 const props = defineProps<{ resource: string }>();
+const codePanel = ref<InstanceType<typeof ActivationCodePanel>>();
 const mode = ref(props.resource);
 const store = useSellerAuth();
 const error = ref(false);
@@ -233,7 +236,7 @@ function gridColumns(value: string) {
   const operations: Record<string, number> = {
     accounts: 100,
     customers: 100,
-    licenses: 330,
+    licenses: 400,
     'payment-wallets': 100,
     roles: 100,
     'store-packages': 100,
@@ -492,6 +495,19 @@ const [ActionDrawer, actionDrawer] = useVbenDrawer({
     actionDrawer.setState({ confirmLoading: true, loading: true });
     try {
       const value = await actionForm.getValues();
+      if (action.value === 'activation_code') {
+        const issued = await issueActivationCode({
+          id: original.value?.id as string,
+          revision: original.value?.revision as string,
+          reason: value.reason,
+          days: undefined,
+          nodeLimit: undefined,
+        });
+        await actionDrawer.close();
+        codePanel.value?.show(issued.activationCode, issued.expiresAt);
+        notification.success({ message: $t('seller.success') });
+        return;
+      }
       await licenseAction(action.value, {
         id: original.value?.id as string,
         revision: original.value?.revision as string,
@@ -512,6 +528,7 @@ const [ActionDrawer, actionDrawer] = useVbenDrawer({
 });
 function actions(row: Record<string, unknown>) {
   return [
+    'activation_code',
     'extend',
     'suspend',
     'resume',
@@ -522,6 +539,10 @@ function actions(row: Record<string, unknown>) {
     if (!store.can(`cdn:license_license:${name}`)) return false;
     if (name === 'unbind') return !!row.bound;
     if (row.status === 'LICENSE_STATUS_REVOKED') return false;
+    // 只有正常且未绑定的授权能发激活码。
+    if (name === 'activation_code') {
+      return row.status === 'LICENSE_STATUS_ACTIVE' && !row.bound;
+    }
     if (name === 'resume') return row.status === 'LICENSE_STATUS_SUSPENDED';
     if (name === 'suspend') return row.status === 'LICENSE_STATUS_ACTIVE';
     return true;
@@ -556,6 +577,7 @@ onMounted(() => form.setState({ schema: schema.value }));
 </script>
 <template>
   <Page auto-content-height>
+    <ActivationCodePanel ref="codePanel" />
     <div :data-testid="`seller-${mode}`">
       <PageHeader
         :title="$t(`seller.${mode}`)"

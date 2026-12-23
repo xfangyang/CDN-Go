@@ -192,6 +192,10 @@ export async function saveResource(
     }
   }
 }
+/** 销售方发放激活码；明文只在这次响应里返回。 */
+export function issueActivationCode(request: ActionRequest) {
+  return sellerApi.licenseService.IssueActivationCode(request);
+}
 export async function licenseAction(action: string, request: ActionRequest) {
   switch (action) {
     case 'extend': {

@@ -24,6 +24,7 @@ const _ = http.SupportPackageIsVersion1
 const OperationLicenseServiceCreate = "/license.admin.service.v1.LicenseService/Create"
 const OperationLicenseServiceExtend = "/license.admin.service.v1.LicenseService/Extend"
 const OperationLicenseServiceGet = "/license.admin.service.v1.LicenseService/Get"
+const OperationLicenseServiceIssueActivationCode = "/license.admin.service.v1.LicenseService/IssueActivationCode"
 const OperationLicenseServiceList = "/license.admin.service.v1.LicenseService/List"
 const OperationLicenseServiceResume = "/license.admin.service.v1.LicenseService/Resume"
 const OperationLicenseServiceRevoke = "/license.admin.service.v1.LicenseService/Revoke"
@@ -35,6 +36,7 @@ type LicenseServiceHTTPServer interface {
 	Create(context.Context, *v11.CreateLicenseRequest) (*v11.License, error)
 	Extend(context.Context, *v11.LicenseActionRequest) (*v11.License, error)
 	Get(context.Context, *v11.GetLicenseRequest) (*v11.License, error)
+	IssueActivationCode(context.Context, *v11.LicenseActionRequest) (*v11.ClaimActivationResponse, error)
 	List(context.Context, *v1.PagingRequest) (*v11.ListLicenseResponse, error)
 	Resume(context.Context, *v11.LicenseActionRequest) (*v11.License, error)
 	Revoke(context.Context, *v11.LicenseActionRequest) (*v11.License, error)
@@ -54,6 +56,7 @@ func RegisterLicenseServiceHTTPServer(s *http.Server, srv LicenseServiceHTTPServ
 	r.POST("/license/admin/v1/licenses/{id}/revoke", _LicenseService_Revoke0_HTTP_Handler(srv))
 	r.POST("/license/admin/v1/licenses/{id}/node-limit", _LicenseService_SetNodeLimit0_HTTP_Handler(srv))
 	r.POST("/license/admin/v1/licenses/{id}/unbind", _LicenseService_Unbind0_HTTP_Handler(srv))
+	r.POST("/license/admin/v1/licenses/{id}/activation-code", _LicenseService_IssueActivationCode0_HTTP_Handler(srv))
 }
 
 func _LicenseService_List3_HTTP_Handler(srv LicenseServiceHTTPServer) func(ctx http.Context) error {
@@ -269,10 +272,36 @@ func _LicenseService_Unbind0_HTTP_Handler(srv LicenseServiceHTTPServer) func(ctx
 	}
 }
 
+func _LicenseService_IssueActivationCode0_HTTP_Handler(srv LicenseServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v11.LicenseActionRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationLicenseServiceIssueActivationCode)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.IssueActivationCode(ctx, req.(*v11.LicenseActionRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ClaimActivationResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type LicenseServiceHTTPClient interface {
 	Create(ctx context.Context, req *v11.CreateLicenseRequest, opts ...http.CallOption) (rsp *v11.License, err error)
 	Extend(ctx context.Context, req *v11.LicenseActionRequest, opts ...http.CallOption) (rsp *v11.License, err error)
 	Get(ctx context.Context, req *v11.GetLicenseRequest, opts ...http.CallOption) (rsp *v11.License, err error)
+	IssueActivationCode(ctx context.Context, req *v11.LicenseActionRequest, opts ...http.CallOption) (rsp *v11.ClaimActivationResponse, err error)
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListLicenseResponse, err error)
 	Resume(ctx context.Context, req *v11.LicenseActionRequest, opts ...http.CallOption) (rsp *v11.License, err error)
 	Revoke(ctx context.Context, req *v11.LicenseActionRequest, opts ...http.CallOption) (rsp *v11.License, err error)
@@ -322,6 +351,19 @@ func (c *LicenseServiceHTTPClientImpl) Get(ctx context.Context, in *v11.GetLicen
 	opts = append(opts, http.Operation(OperationLicenseServiceGet))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *LicenseServiceHTTPClientImpl) IssueActivationCode(ctx context.Context, in *v11.LicenseActionRequest, opts ...http.CallOption) (*v11.ClaimActivationResponse, error) {
+	var out v11.ClaimActivationResponse
+	pattern := "/license/admin/v1/licenses/{id}/activation-code"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationLicenseServiceIssueActivationCode))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

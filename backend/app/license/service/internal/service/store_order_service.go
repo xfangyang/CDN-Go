@@ -62,6 +62,16 @@ func (s *StoreOrderService) Claim(ctx context.Context, r *pb.ClaimActivationRequ
 	return out, s.S.Error(err)
 }
 
+// ClaimActivation gives a code for one of the customer's licences.
+func (s *SelfService) ClaimActivation(ctx context.Context, r *pb.ClaimActivationRequest) (*pb.ClaimActivationResponse, error) {
+	who, err := storeIdentity(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out, err := biz.ClaimLicenseActivation(ctx, s.S.Repo, who.Identity, r, s.S.Now().UTC(), s.S.CodeTTL)
+	return out, s.S.Error(err)
+}
+
 type StoreLicenseService struct{ S *StoreServices }
 
 func (s *StoreLicenseService) List(ctx context.Context, r *paging.PagingRequest) (*pb.ListLicenseResponse, error) {

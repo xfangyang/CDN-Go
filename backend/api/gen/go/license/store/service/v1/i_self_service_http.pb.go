@@ -21,11 +21,13 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationSelfServiceChangeIP = "/license.store.service.v1.SelfService/ChangeIP"
+const OperationSelfServiceClaimActivation = "/license.store.service.v1.SelfService/ClaimActivation"
 const OperationSelfServiceClearMachine = "/license.store.service.v1.SelfService/ClearMachine"
 const OperationSelfServiceGetBinding = "/license.store.service.v1.SelfService/GetBinding"
 
 type SelfServiceHTTPServer interface {
 	ChangeIP(context.Context, *v1.ChangeLicenseIPRequest) (*v1.SelfServiceBinding, error)
+	ClaimActivation(context.Context, *v1.ClaimActivationRequest) (*v1.ClaimActivationResponse, error)
 	ClearMachine(context.Context, *v1.GetSelfServiceRequest) (*v1.SelfServiceBinding, error)
 	GetBinding(context.Context, *v1.GetSelfServiceRequest) (*v1.SelfServiceBinding, error)
 }
@@ -35,6 +37,7 @@ func RegisterSelfServiceHTTPServer(s *http.Server, srv SelfServiceHTTPServer) {
 	r.GET("/license/store/v1/licenses/{id}/binding", _SelfService_GetBinding0_HTTP_Handler(srv))
 	r.POST("/license/store/v1/licenses/{id}/binding/ip", _SelfService_ChangeIP0_HTTP_Handler(srv))
 	r.POST("/license/store/v1/licenses/{id}/binding/clear-machine", _SelfService_ClearMachine0_HTTP_Handler(srv))
+	r.POST("/license/store/v1/licenses/{id}/claim", _SelfService_ClaimActivation0_HTTP_Handler(srv))
 }
 
 func _SelfService_GetBinding0_HTTP_Handler(srv SelfServiceHTTPServer) func(ctx http.Context) error {
@@ -109,8 +112,34 @@ func _SelfService_ClearMachine0_HTTP_Handler(srv SelfServiceHTTPServer) func(ctx
 	}
 }
 
+func _SelfService_ClaimActivation0_HTTP_Handler(srv SelfServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in v1.ClaimActivationRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSelfServiceClaimActivation)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ClaimActivation(ctx, req.(*v1.ClaimActivationRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.ClaimActivationResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type SelfServiceHTTPClient interface {
 	ChangeIP(ctx context.Context, req *v1.ChangeLicenseIPRequest, opts ...http.CallOption) (rsp *v1.SelfServiceBinding, err error)
+	ClaimActivation(ctx context.Context, req *v1.ClaimActivationRequest, opts ...http.CallOption) (rsp *v1.ClaimActivationResponse, err error)
 	ClearMachine(ctx context.Context, req *v1.GetSelfServiceRequest, opts ...http.CallOption) (rsp *v1.SelfServiceBinding, err error)
 	GetBinding(ctx context.Context, req *v1.GetSelfServiceRequest, opts ...http.CallOption) (rsp *v1.SelfServiceBinding, err error)
 }
@@ -128,6 +157,19 @@ func (c *SelfServiceHTTPClientImpl) ChangeIP(ctx context.Context, in *v1.ChangeL
 	pattern := "/license/store/v1/licenses/{id}/binding/ip"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationSelfServiceChangeIP))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *SelfServiceHTTPClientImpl) ClaimActivation(ctx context.Context, in *v1.ClaimActivationRequest, opts ...http.CallOption) (*v1.ClaimActivationResponse, error) {
+	var out v1.ClaimActivationResponse
+	pattern := "/license/store/v1/licenses/{id}/claim"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationSelfServiceClaimActivation))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

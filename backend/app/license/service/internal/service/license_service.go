@@ -76,3 +76,16 @@ func (s *LicenseService) Unbind(ctx context.Context, r *pb.LicenseActionRequest)
 	out, err := s.S.Licenses.Action(ctx, id, "unbind", r)
 	return out, s.S.Error(err)
 }
+
+// IssueActivationCode returns a new code once; it is never stored or logged.
+func (s *LicenseService) IssueActivationCode(ctx context.Context, r *pb.LicenseActionRequest) (*pb.ClaimActivationResponse, error) {
+	id, err := actor(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if s.S.Activations == nil || s.S.Now == nil {
+		return nil, biz.AdminError("UNAVAILABLE")
+	}
+	out, err := biz.IssueActivation(ctx, s.S.Activations, id, r, s.S.Now().UTC(), s.S.CodeTTL)
+	return out, s.S.Error(err)
+}

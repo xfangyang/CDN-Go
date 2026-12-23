@@ -121,7 +121,7 @@ func initLicenseAPI(ctx *bootstrap.Context, cfg *conf.Bootstrap, repositories *d
 		return nil, nil, err
 	}
 	cap := captcha.NewCaptcha(redisClient, captcha.WithKeyPrefix("cdn-license:seller:captcha"))
-	sellers := &service.SellerServices{Repo: adminRepo, Auth: biz.NewSellerAuth(adminRepo, cache, tokens, cap, time.Now), Licenses: biz.NewLicenseAdmin(adminRepo, time.Now), Authorizer: enforcer, CaptchaClient: cap, SyncAPIs: syncAPIs, Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "license seller operation failed", "error", err) }}
+	sellers := &service.SellerServices{Repo: adminRepo, Auth: biz.NewSellerAuth(adminRepo, cache, tokens, cap, time.Now), Licenses: biz.NewLicenseAdmin(adminRepo, time.Now), Activations: adminRepo, Now: time.Now, CodeTTL: settings.CodeTTL, Authorizer: enforcer, CaptchaClient: cap, SyncAPIs: syncAPIs, Report: func(err error) { ctx.GetLogger().Error(ctx.Context(), "license seller operation failed", "error", err) }}
 	storeRepo := data.NewStoreRepo(repositories)
 	storeKey, err := storeRepo.StoreSessionKey(ctx.Context())
 	if err != nil {

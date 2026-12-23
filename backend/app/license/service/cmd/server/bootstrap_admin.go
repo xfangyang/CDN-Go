@@ -42,6 +42,9 @@ func bootstrapLicense(ctx context.Context, repo *data.AdminRepo, registry *route
 	if err = repo.InitializeReleases(ctx, registry); err != nil {
 		return nil, err
 	}
+	if err = repo.InitializeActivation(ctx, registry); err != nil {
+		return nil, err
+	}
 	if err = repo.SyncBindings(ctx, registry, assets.OpenAPI); err != nil {
 		return nil, err
 	}

@@ -44,6 +44,10 @@ export function cancelStoreOrder(id: string, key: string) {
 export function claimStoreCode(id: string, reclaim: boolean) {
   return storeClient.storeOrderService.Claim({ id, reclaim });
 }
+/** 按授权申请激活码（含销售方手工建立、没有订单的授权）；旧码作废。 */
+export function claimLicenseCode(id: string) {
+  return storeClient.selfService.ClaimActivation({ id, reclaim: true });
+}
 export function formatStoreAmount(raw?: string) {
   const [integer = '0', fraction = ''] = (raw || '0').split('.');
   let cents =

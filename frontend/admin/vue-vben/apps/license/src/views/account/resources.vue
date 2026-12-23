@@ -13,6 +13,7 @@ import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   cancelStoreOrder,
+  claimLicenseCode,
   claimStoreCode,
   fetchStoreResource,
   PaginationQuery,
@@ -27,10 +28,12 @@ import { $t } from '#/locales';
 import { actionColumn, columnWidth, type GridColumn } from '../columns';
 import { formatCell } from '../seller/format';
 import { groupActivationCode } from './activation-code';
+import ActivationCodePanel from './activation-code-panel.vue';
 import BindingDrawer from './binding-drawer.vue';
 
 const props = defineProps<{ resource: 'licenses' | 'orders' }>();
 const router = useRouter();
+const codePanel = ref<InstanceType<typeof ActivationCodePanel>>();
 const bindingManagement = ref<InstanceType<typeof BindingDrawer>>();
 const error = ref(false);
 const empty = ref(false);
@@ -104,7 +107,7 @@ const [Grid, grid] = useVbenVxeGrid({
             ]
           : chip;
       }),
-      actionColumn(props.resource === 'orders' ? 100 : 200),
+      actionColumn(props.resource === 'orders' ? 100 : 320),
     ],
     proxyConfig: {
       ajax: {
@@ -179,6 +182,15 @@ async function detail(id: string) {
     notification.error({ message: $t('seller.failed') });
   } finally {
     if (request === generation) drawer.setState({ loading: false });
+  }
+}
+async function applyCode(id: string) {
+  try {
+    const result = await claimLicenseCode(id);
+    codePanel.value?.show(result.activationCode, result.expiresAt);
+  } catch (error_) {
+    console.error('[StoreLicenseCode]', error_);
+    notification.error({ message: $t('seller.failed') });
   }
 }
 async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
@@ -273,6 +285,25 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
             >
               {{ $t('store.binding.title') }}
             </a-button>
+            <a-popconfirm
+              v-if="
+                resource === 'licenses' &&
+                row.status === 'LICENSE_STATUS_ACTIVE' &&
+                !row.bound
+              "
+              :ok-text="$t('seller.confirm')"
+              :cancel-text="$t('seller.cancel')"
+              :title="$t('store.applyCodeWarning')"
+              @confirm="applyCode(row.id)"
+            >
+              <a-button
+                class="lc-row-action"
+                size="small"
+                :data-testid="`store-code-${row.id}`"
+              >
+                {{ $t('store.applyCode') }}
+              </a-button>
+            </a-popconfirm>
             <a-button
               v-if="resource === 'orders'"
               class="lc-row-action"
@@ -398,6 +429,7 @@ async function action(kind: 'cancel' | 'claim' | 'proof' | 'reclaim') {
         </a-alert>
       </template>
     </Drawer>
+    <ActivationCodePanel ref="codePanel" />
     <BindingDrawer ref="bindingManagement" @changed="grid.reload()" />
   </Page>
 </template>

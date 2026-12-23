@@ -897,6 +897,9 @@ export interface SelfService {
   ClearMachine(
     request: licenseservicev1_GetSelfServiceRequest,
   ): Promise<licenseservicev1_SelfServiceBinding>;
+  ClaimActivation(
+    request: licenseservicev1_ClaimActivationRequest,
+  ): Promise<licenseservicev1_ClaimActivationResponse>;
 }
 
 export function createSelfServiceClient(
@@ -939,6 +942,19 @@ export function createSelfServiceClient(
         service: 'SelfService',
         method: 'ClearMachine',
       }) as Promise<licenseservicev1_SelfServiceBinding>;
+    },
+    ClaimActivation(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/store/v1/licenses/${request.id}/claim`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'SelfService',
+        method: 'ClaimActivation',
+      }) as Promise<licenseservicev1_ClaimActivationResponse>;
     },
   };
 }

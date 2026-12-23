@@ -26,28 +26,33 @@ var File_license_store_service_v1_i_self_service_proto protoreflect.FileDescript
 
 const file_license_store_service_v1_i_self_service_proto_rawDesc = "" +
 	"\n" +
-	"-license/store/service/v1/i_self_service.proto\x12\x18license.store.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a%license/service/v1/self_service.proto2\xde\x03\n" +
+	"-license/store/service/v1/i_self_service.proto\x12\x18license.store.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1elicense/service/v1/order.proto\x1a%license/service/v1/self_service.proto2\xfd\x04\n" +
 	"\vSelfService\x12\x90\x01\n" +
 	"\n" +
 	"GetBinding\x12).license.service.v1.GetSelfServiceRequest\x1a&.license.service.v1.SelfServiceBinding\"/\x82\xd3\xe4\x93\x02)\x12'/license/store/v1/licenses/{id}/binding\x12\x95\x01\n" +
 	"\bChangeIP\x12*.license.service.v1.ChangeLicenseIPRequest\x1a&.license.service.v1.SelfServiceBinding\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/license/store/v1/licenses/{id}/binding/ip\x12\xa3\x01\n" +
-	"\fClearMachine\x12).license.service.v1.GetSelfServiceRequest\x1a&.license.service.v1.SelfServiceBinding\"@\x82\xd3\xe4\x93\x02::\x01*\"5/license/store/v1/licenses/{id}/binding/clear-machineB\xea\x01\n" +
+	"\fClearMachine\x12).license.service.v1.GetSelfServiceRequest\x1a&.license.service.v1.SelfServiceBinding\"@\x82\xd3\xe4\x93\x02::\x01*\"5/license/store/v1/licenses/{id}/binding/clear-machine\x12\x9c\x01\n" +
+	"\x0fClaimActivation\x12*.license.service.v1.ClaimActivationRequest\x1a+.license.service.v1.ClaimActivationResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/license/store/v1/licenses/{id}/claimB\xea\x01\n" +
 	"\x1ccom.license.store.service.v1B\x11ISelfServiceProtoP\x01Z4cdn-go/api/gen/go/license/store/service/v1;servicev1\xa2\x02\x03LSS\xaa\x02\x18License.Store.Service.V1\xca\x02\x18License\\Store\\Service\\V1\xe2\x02$License\\Store\\Service\\V1\\GPBMetadata\xea\x02\x1bLicense::Store::Service::V1b\x06proto3"
 
 var file_license_store_service_v1_i_self_service_proto_goTypes = []any{
-	(*v1.GetSelfServiceRequest)(nil),  // 0: license.service.v1.GetSelfServiceRequest
-	(*v1.ChangeLicenseIPRequest)(nil), // 1: license.service.v1.ChangeLicenseIPRequest
-	(*v1.SelfServiceBinding)(nil),     // 2: license.service.v1.SelfServiceBinding
+	(*v1.GetSelfServiceRequest)(nil),   // 0: license.service.v1.GetSelfServiceRequest
+	(*v1.ChangeLicenseIPRequest)(nil),  // 1: license.service.v1.ChangeLicenseIPRequest
+	(*v1.ClaimActivationRequest)(nil),  // 2: license.service.v1.ClaimActivationRequest
+	(*v1.SelfServiceBinding)(nil),      // 3: license.service.v1.SelfServiceBinding
+	(*v1.ClaimActivationResponse)(nil), // 4: license.service.v1.ClaimActivationResponse
 }
 var file_license_store_service_v1_i_self_service_proto_depIdxs = []int32{
 	0, // 0: license.store.service.v1.SelfService.GetBinding:input_type -> license.service.v1.GetSelfServiceRequest
 	1, // 1: license.store.service.v1.SelfService.ChangeIP:input_type -> license.service.v1.ChangeLicenseIPRequest
 	0, // 2: license.store.service.v1.SelfService.ClearMachine:input_type -> license.service.v1.GetSelfServiceRequest
-	2, // 3: license.store.service.v1.SelfService.GetBinding:output_type -> license.service.v1.SelfServiceBinding
-	2, // 4: license.store.service.v1.SelfService.ChangeIP:output_type -> license.service.v1.SelfServiceBinding
-	2, // 5: license.store.service.v1.SelfService.ClearMachine:output_type -> license.service.v1.SelfServiceBinding
-	3, // [3:6] is the sub-list for method output_type
-	0, // [0:3] is the sub-list for method input_type
+	2, // 3: license.store.service.v1.SelfService.ClaimActivation:input_type -> license.service.v1.ClaimActivationRequest
+	3, // 4: license.store.service.v1.SelfService.GetBinding:output_type -> license.service.v1.SelfServiceBinding
+	3, // 5: license.store.service.v1.SelfService.ChangeIP:output_type -> license.service.v1.SelfServiceBinding
+	3, // 6: license.store.service.v1.SelfService.ClearMachine:output_type -> license.service.v1.SelfServiceBinding
+	4, // 7: license.store.service.v1.SelfService.ClaimActivation:output_type -> license.service.v1.ClaimActivationResponse
+	4, // [4:8] is the sub-list for method output_type
+	0, // [0:4] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

@@ -21,15 +21,16 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	LicenseService_List_FullMethodName         = "/license.admin.service.v1.LicenseService/List"
-	LicenseService_Get_FullMethodName          = "/license.admin.service.v1.LicenseService/Get"
-	LicenseService_Create_FullMethodName       = "/license.admin.service.v1.LicenseService/Create"
-	LicenseService_Extend_FullMethodName       = "/license.admin.service.v1.LicenseService/Extend"
-	LicenseService_Suspend_FullMethodName      = "/license.admin.service.v1.LicenseService/Suspend"
-	LicenseService_Resume_FullMethodName       = "/license.admin.service.v1.LicenseService/Resume"
-	LicenseService_Revoke_FullMethodName       = "/license.admin.service.v1.LicenseService/Revoke"
-	LicenseService_SetNodeLimit_FullMethodName = "/license.admin.service.v1.LicenseService/SetNodeLimit"
-	LicenseService_Unbind_FullMethodName       = "/license.admin.service.v1.LicenseService/Unbind"
+	LicenseService_List_FullMethodName                = "/license.admin.service.v1.LicenseService/List"
+	LicenseService_Get_FullMethodName                 = "/license.admin.service.v1.LicenseService/Get"
+	LicenseService_Create_FullMethodName              = "/license.admin.service.v1.LicenseService/Create"
+	LicenseService_Extend_FullMethodName              = "/license.admin.service.v1.LicenseService/Extend"
+	LicenseService_Suspend_FullMethodName             = "/license.admin.service.v1.LicenseService/Suspend"
+	LicenseService_Resume_FullMethodName              = "/license.admin.service.v1.LicenseService/Resume"
+	LicenseService_Revoke_FullMethodName              = "/license.admin.service.v1.LicenseService/Revoke"
+	LicenseService_SetNodeLimit_FullMethodName        = "/license.admin.service.v1.LicenseService/SetNodeLimit"
+	LicenseService_Unbind_FullMethodName              = "/license.admin.service.v1.LicenseService/Unbind"
+	LicenseService_IssueActivationCode_FullMethodName = "/license.admin.service.v1.LicenseService/IssueActivationCode"
 )
 
 // LicenseServiceClient is the client API for LicenseService service.
@@ -45,6 +46,7 @@ type LicenseServiceClient interface {
 	Revoke(ctx context.Context, in *v11.LicenseActionRequest, opts ...grpc.CallOption) (*v11.License, error)
 	SetNodeLimit(ctx context.Context, in *v11.LicenseActionRequest, opts ...grpc.CallOption) (*v11.License, error)
 	Unbind(ctx context.Context, in *v11.LicenseActionRequest, opts ...grpc.CallOption) (*v11.License, error)
+	IssueActivationCode(ctx context.Context, in *v11.LicenseActionRequest, opts ...grpc.CallOption) (*v11.ClaimActivationResponse, error)
 }
 
 type licenseServiceClient struct {
@@ -145,6 +147,16 @@ func (c *licenseServiceClient) Unbind(ctx context.Context, in *v11.LicenseAction
 	return out, nil
 }
 
+func (c *licenseServiceClient) IssueActivationCode(ctx context.Context, in *v11.LicenseActionRequest, opts ...grpc.CallOption) (*v11.ClaimActivationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.ClaimActivationResponse)
+	err := c.cc.Invoke(ctx, LicenseService_IssueActivationCode_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // LicenseServiceServer is the server API for LicenseService service.
 // All implementations must embed UnimplementedLicenseServiceServer
 // for forward compatibility.
@@ -158,6 +170,7 @@ type LicenseServiceServer interface {
 	Revoke(context.Context, *v11.LicenseActionRequest) (*v11.License, error)
 	SetNodeLimit(context.Context, *v11.LicenseActionRequest) (*v11.License, error)
 	Unbind(context.Context, *v11.LicenseActionRequest) (*v11.License, error)
+	IssueActivationCode(context.Context, *v11.LicenseActionRequest) (*v11.ClaimActivationResponse, error)
 	mustEmbedUnimplementedLicenseServiceServer()
 }
 
@@ -194,6 +207,9 @@ func (UnimplementedLicenseServiceServer) SetNodeLimit(context.Context, *v11.Lice
 }
 func (UnimplementedLicenseServiceServer) Unbind(context.Context, *v11.LicenseActionRequest) (*v11.License, error) {
 	return nil, status.Error(codes.Unimplemented, "method Unbind not implemented")
+}
+func (UnimplementedLicenseServiceServer) IssueActivationCode(context.Context, *v11.LicenseActionRequest) (*v11.ClaimActivationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method IssueActivationCode not implemented")
 }
 func (UnimplementedLicenseServiceServer) mustEmbedUnimplementedLicenseServiceServer() {}
 func (UnimplementedLicenseServiceServer) testEmbeddedByValue()                        {}
@@ -378,6 +394,24 @@ func _LicenseService_Unbind_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _LicenseService_IssueActivationCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v11.LicenseActionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LicenseServiceServer).IssueActivationCode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LicenseService_IssueActivationCode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LicenseServiceServer).IssueActivationCode(ctx, req.(*v11.LicenseActionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // LicenseService_ServiceDesc is the grpc.ServiceDesc for LicenseService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -420,6 +454,10 @@ var LicenseService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Unbind",
 			Handler:    _LicenseService_Unbind_Handler,
+		},
+		{
+			MethodName: "IssueActivationCode",
+			Handler:    _LicenseService_IssueActivationCode_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -8,12 +8,16 @@ import (
 	"context"
 	"github.com/tx7do/go-utils/captcha"
 	"google.golang.org/protobuf/types/known/emptypb"
+	"time"
 )
 
 type SellerServices struct {
 	Repo          biz.AdminRepository
 	Auth          *biz.SellerAuth
 	Licenses      *biz.LicenseAdmin
+	Activations   biz.ActivationIssueRepository
+	Now           func() time.Time
+	CodeTTL       time.Duration
 	Authorizer    *authorizer.Authorizer
 	CaptchaClient *captcha.Captcha
 	SyncAPIs      func(context.Context) error

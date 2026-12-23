@@ -1,3 +1,5 @@
+import { formatDateTime } from '@vben/utils';
+
 import { $t } from '#/locales';
 
 const flags = new Set([
@@ -48,6 +50,7 @@ const actions = new Set([
   'binding:clear-machine',
   'customer:create',
   'customer:update',
+  'license:activation-code',
   'license:create',
   'license:extend',
   'license:node-limit',
@@ -80,9 +83,11 @@ const detailKeys = new Set([
   'before_status',
   'binding_id',
   'channel',
+  'expires_at',
   'id',
   'order_id',
   'previous_customer_id',
+  'purpose',
   'signing_key_id',
   'smtp_password_changed',
   'status',
@@ -101,6 +106,10 @@ function word(field: string, value: unknown): string {
   if (field.endsWith('status') && statuses.has(text)) {
     return $t(`store.status_${text}`);
   }
+  if (field === 'purpose' && (text === 'INITIAL' || text === 'REBIND')) {
+    return $t(`seller.purpose_${text}`);
+  }
+  if (field === 'expires_at' && text) return formatDateTime(text);
   if (field === 'kind' && kinds.has(text)) return $t(`store.kind_${text}`);
   if (field === 'smtp_password_changed') {
     return $t(text === 'true' ? 'seller.yes' : 'seller.no');

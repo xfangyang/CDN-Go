@@ -89,3 +89,52 @@ func (r *AdminRepo) InitializeStore(ctx context.Context, registry *routepolicy.R
 		return tx.Setting.Create().SetKey("store-seed-v1").Exec(ctx)
 	})
 }
+
+// InitializeActivation adds the permission for issuing activation codes to an
+// existing installation, once; grants removed later stay removed.
+// 版本化补种“发放激活码”权限点。
+func (r *AdminRepo) InitializeActivation(ctx context.Context, registry *routepolicy.Registry) error {
+	const point = "cdn:license_license:activation_code"
+	return r.transaction(ctx, func(tx *ent.Tx) error {
+		if err := advisory(ctx, tx, "license:activation-seed-v1"); err != nil {
+			return err
+		}
+		exists, err := tx.Setting.Query().Where(setting.KeyEQ("activation-seed-v1")).Exist(ctx)
+		if err != nil || exists {
+			return err
+		}
+		registered := false
+		for _, route := range registry.Routes() {
+			registered = registered || route.Permission == point
+		}
+		if !registered {
+			return nil
+		}
+		p, err := tx.Permission.Query().Where(permission.CodeEQ(point)).Only(ctx)
+		if ent.IsNotFound(err) {
+			p, err = tx.Permission.Create().SetCode(point).SetName(point).Save(ctx)
+		}
+		if err != nil {
+			return err
+		}
+		roles, err := tx.Role.Query().Where(role.CodeIn("super_admin", "cdn_operator", "cdn_finance", "cdn_viewer")).All(ctx)
+		if err != nil {
+			return err
+		}
+		for _, granted := range roles {
+			if !defaultGrant(granted.Code, point) {
+				continue
+			}
+			has, err := tx.RolePermission.Query().Where(rolepermission.RoleIDEQ(granted.ID), rolepermission.PermissionIDEQ(p.ID)).Exist(ctx)
+			if err != nil {
+				return err
+			}
+			if !has {
+				if err = tx.RolePermission.Create().SetRoleID(granted.ID).SetPermissionID(p.ID).Exec(ctx); err != nil {
+					return err
+				}
+			}
+		}
+		return tx.Setting.Create().SetKey("activation-seed-v1").Exec(ctx)
+	})
+}

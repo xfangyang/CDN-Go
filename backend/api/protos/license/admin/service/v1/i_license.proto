@@ -2,6 +2,7 @@ syntax = "proto3";
 package license.admin.service.v1;
 import "google/api/annotations.proto";
 import "license/service/v1/license.proto";
+import "license/service/v1/order.proto";
 
 import "pagination/v1/pagination.proto";
 
@@ -15,4 +16,5 @@ service LicenseService {
   rpc Revoke(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/revoke" body: "*" }; }
   rpc SetNodeLimit(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/node-limit" body: "*" }; }
   rpc Unbind(license.service.v1.LicenseActionRequest) returns (license.service.v1.License) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/unbind" body: "*" }; }
+  rpc IssueActivationCode(license.service.v1.LicenseActionRequest) returns (license.service.v1.ClaimActivationResponse) { option (google.api.http) = { post: "/license/admin/v1/licenses/{id}/activation-code" body: "*" }; }
 }

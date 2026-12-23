@@ -20,9 +20,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	SelfService_GetBinding_FullMethodName   = "/license.store.service.v1.SelfService/GetBinding"
-	SelfService_ChangeIP_FullMethodName     = "/license.store.service.v1.SelfService/ChangeIP"
-	SelfService_ClearMachine_FullMethodName = "/license.store.service.v1.SelfService/ClearMachine"
+	SelfService_GetBinding_FullMethodName      = "/license.store.service.v1.SelfService/GetBinding"
+	SelfService_ChangeIP_FullMethodName        = "/license.store.service.v1.SelfService/ChangeIP"
+	SelfService_ClearMachine_FullMethodName    = "/license.store.service.v1.SelfService/ClearMachine"
+	SelfService_ClaimActivation_FullMethodName = "/license.store.service.v1.SelfService/ClaimActivation"
 )
 
 // SelfServiceClient is the client API for SelfService service.
@@ -32,6 +33,7 @@ type SelfServiceClient interface {
 	GetBinding(ctx context.Context, in *v1.GetSelfServiceRequest, opts ...grpc.CallOption) (*v1.SelfServiceBinding, error)
 	ChangeIP(ctx context.Context, in *v1.ChangeLicenseIPRequest, opts ...grpc.CallOption) (*v1.SelfServiceBinding, error)
 	ClearMachine(ctx context.Context, in *v1.GetSelfServiceRequest, opts ...grpc.CallOption) (*v1.SelfServiceBinding, error)
+	ClaimActivation(ctx context.Context, in *v1.ClaimActivationRequest, opts ...grpc.CallOption) (*v1.ClaimActivationResponse, error)
 }
 
 type selfServiceClient struct {
@@ -72,6 +74,16 @@ func (c *selfServiceClient) ClearMachine(ctx context.Context, in *v1.GetSelfServ
 	return out, nil
 }
 
+func (c *selfServiceClient) ClaimActivation(ctx context.Context, in *v1.ClaimActivationRequest, opts ...grpc.CallOption) (*v1.ClaimActivationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.ClaimActivationResponse)
+	err := c.cc.Invoke(ctx, SelfService_ClaimActivation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SelfServiceServer is the server API for SelfService service.
 // All implementations must embed UnimplementedSelfServiceServer
 // for forward compatibility.
@@ -79,6 +91,7 @@ type SelfServiceServer interface {
 	GetBinding(context.Context, *v1.GetSelfServiceRequest) (*v1.SelfServiceBinding, error)
 	ChangeIP(context.Context, *v1.ChangeLicenseIPRequest) (*v1.SelfServiceBinding, error)
 	ClearMachine(context.Context, *v1.GetSelfServiceRequest) (*v1.SelfServiceBinding, error)
+	ClaimActivation(context.Context, *v1.ClaimActivationRequest) (*v1.ClaimActivationResponse, error)
 	mustEmbedUnimplementedSelfServiceServer()
 }
 
@@ -97,6 +110,9 @@ func (UnimplementedSelfServiceServer) ChangeIP(context.Context, *v1.ChangeLicens
 }
 func (UnimplementedSelfServiceServer) ClearMachine(context.Context, *v1.GetSelfServiceRequest) (*v1.SelfServiceBinding, error) {
 	return nil, status.Error(codes.Unimplemented, "method ClearMachine not implemented")
+}
+func (UnimplementedSelfServiceServer) ClaimActivation(context.Context, *v1.ClaimActivationRequest) (*v1.ClaimActivationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClaimActivation not implemented")
 }
 func (UnimplementedSelfServiceServer) mustEmbedUnimplementedSelfServiceServer() {}
 func (UnimplementedSelfServiceServer) testEmbeddedByValue()                     {}
@@ -173,6 +189,24 @@ func _SelfService_ClearMachine_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SelfService_ClaimActivation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(v1.ClaimActivationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SelfServiceServer).ClaimActivation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SelfService_ClaimActivation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SelfServiceServer).ClaimActivation(ctx, req.(*v1.ClaimActivationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SelfService_ServiceDesc is the grpc.ServiceDesc for SelfService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -191,6 +225,10 @@ var SelfService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ClearMachine",
 			Handler:    _SelfService_ClearMachine_Handler,
+		},
+		{
+			MethodName: "ClaimActivation",
+			Handler:    _SelfService_ClaimActivation_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

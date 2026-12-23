@@ -47,6 +47,8 @@
   "confirmProof": "确认已付款并提交该交易哈希？提交后等待人工审核，不能自行取消。",
   "submitProof": "提交交易哈希",
   "confirmCancel": "确认取消未付款订单？此操作不可撤销。",
+  "applyCode": "申请激活码",
+  "applyCodeWarning": "会生成一个新激活码，以前未使用的激活码立即作废。继续？",
   "claim": "首次领取激活码",
   "reclaim": "重新领取",
   "reclaimWarning": "重新领取会立即作废旧码。确认授权未绑定，仍需替换旧码？",

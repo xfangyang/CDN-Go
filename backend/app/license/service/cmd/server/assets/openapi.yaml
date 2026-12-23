@@ -624,6 +624,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/License'
+    /license/admin/v1/licenses/{id}/activation-code:
+        post:
+            tags:
+                - LicenseService
+            operationId: LicenseService_IssueActivationCode
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LicenseActionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ClaimActivationResponse'
     /license/admin/v1/licenses/{id}/extend:
         post:
             tags:
@@ -2335,6 +2359,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/SelfServiceBinding'
+    /license/store/v1/licenses/{id}/claim:
+        post:
+            tags:
+                - SelfService
+            operationId: SelfService_ClaimActivation
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ClaimActivationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ClaimActivationResponse'
     /license/store/v1/orders:
         get:
             tags:

@@ -3,6 +3,7 @@
 package data
 
 import (
+	"os"
 	"bytes"
 	"context"
 	"crypto/ed25519"
@@ -43,6 +44,12 @@ import (
 
 func clientRedis(t *testing.T, ctx context.Context) *redis.Client {
 	t.Helper()
+	if addr := os.Getenv("LOCAL_REDIS"); addr != "" {
+		r := redis.NewClient(&redis.Options{Addr: addr, MaxRetries: -1})
+		require.NoError(t, r.FlushAll(ctx).Err())
+		t.Cleanup(func() { _ = r.Close() })
+		return r
+	}
 	port := network.MustParsePort("6379/tcp")
 	c, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{ContainerRequest: testcontainers.ContainerRequest{Image: "redis:7.2.16-alpine@sha256:29e8589c3f9ba699b5f7aa4b3c7733c58852a3626439e619aa0ee78de08c6ca0", ExposedPorts: []string{"6379/tcp"}, Cmd: []string{"redis-server", "--save", "", "--appendonly", "no"}, HostConfigModifier: func(h *container.HostConfig) {
 		h.PortBindings = network.PortMap{port: {{HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: "0"}}}

@@ -192,8 +192,10 @@ func TestM105StoreTransactionsAndHTTP(t *testing.T) {
 	client := biz.NewClient(NewClientRepo(d), func(g licenseproto.Grant) (licenseproto.SignedGrant, error) {
 		return licenseproto.SignGrant(g, signing)
 	}, NewNonceRepo(redisClient), now)
-	storeServices := &service.StoreServices{Repo: repo, Auth: storeAuth, Orders: orders, Now: now, CodeTTL: 24 * time.Hour, Authorizer: enforcer}
-	rest, err := server.NewRestServer(appctx, service.NewHealthService(), fstest.MapFS{"web/license/index.html": {Data: []byte("test-only")}}, server.ClientOptions{Service: service.NewClientService(client, nil), Seller: &service.SellerServices{Repo: admin, Auth: biz.NewSellerAuth(admin, cache, sellerTokens, cap, now), Licenses: biz.NewLicenseAdmin(admin, now), Authorizer: enforcer, CaptchaClient: cap}, Store: storeServices})
+	selfService, err := biz.NewSelfService(repo, now)
+	require.NoError(t, err)
+	storeServices := &service.StoreServices{Repo: repo, Auth: storeAuth, Orders: orders, SelfService: selfService, Now: now, CodeTTL: 24 * time.Hour, Authorizer: enforcer}
+	rest, err := server.NewRestServer(appctx, service.NewHealthService(), fstest.MapFS{"web/license/index.html": {Data: []byte("test-only")}}, server.ClientOptions{Service: service.NewClientService(client, nil), Seller: &service.SellerServices{Repo: admin, Auth: biz.NewSellerAuth(admin, cache, sellerTokens, cap, now), Licenses: biz.NewLicenseAdmin(admin, now), Activations: admin, Now: now, CodeTTL: 24 * time.Hour, Authorizer: enforcer, CaptchaClient: cap}, Store: storeServices})
 	require.NoError(t, err)
 	tls := httptest.NewTLSServer(rest)
 	defer tls.Close()
@@ -403,6 +405,54 @@ func TestM105StoreTransactionsAndHTTP(t *testing.T) {
 		require.NoError(t, d.Client.Template.UpdateOneID(template.ID).SetNodeLimit(5).Exec(ctx))
 	})
 	require.NotNil(t, approved)
+	t.Run("R-LIC-11 seller issues and owner claims a code for a hand-made licence", func(t *testing.T) {
+		require.NoError(t, admin.InitializeActivation(ctx, registry))
+		require.NoError(t, admin.InitializeActivation(ctx, registry))
+		require.NoError(t, enforcer.ResetPolicies(ctx))
+		made, err := admin.CreateLicense(ctx, seller.ID, a.CustomerID, template.ID)
+		require.NoError(t, err)
+		path := "/license/admin/v1/licenses/" + uintString(made.Id) + "/activation-code"
+		action := map[string]any{"id": uintString(made.Id), "revision": uintString(made.Revision), "reason": "test-only issue"}
+		status, raw, headers := send("POST", path, sellerToken, "", action)
+		require.Equal(t, 200, status, string(raw))
+		require.Equal(t, "no-store", headers.Get("Cache-Control"))
+		var issued pb.ClaimActivationResponse
+		require.NoError(t, protojson.Unmarshal(raw, &issued))
+		require.Len(t, issued.ActivationCode, 24)
+		require.Equal(t, "INITIAL", issued.Purpose)
+		// The store token is not a seller token, and a stale revision is refused.
+		status, _, _ = send("POST", path, tokenA, "", action)
+		require.NotEqual(t, 200, status)
+		_, err = biz.IssueActivation(ctx, admin, seller.ID, &pb.LicenseActionRequest{Id: made.Id, Revision: made.Revision + 1, Reason: "test-only"}, clock, time.Hour)
+		require.Equal(t, 409, httpErrorCode(err))
+		// Another customer cannot see it; the owner can replace the open code.
+		_, err = biz.ClaimLicenseActivation(ctx, repo, b, &pb.ClaimActivationRequest{Id: made.Id, Reclaim: true}, clock, time.Hour)
+		require.Equal(t, 404, httpErrorCode(err))
+		_, err = biz.ClaimLicenseActivation(ctx, repo, a, &pb.ClaimActivationRequest{Id: made.Id}, clock, time.Hour)
+		require.Equal(t, 409, httpErrorCode(err))
+		status, raw, _ = send("POST", "/license/store/v1/licenses/"+uintString(made.Id)+"/claim", tokenA, "", map[string]any{"id": uintString(made.Id), "reclaim": true})
+		require.Equal(t, 200, status, string(raw))
+		var claimed pb.ClaimActivationResponse
+		require.NoError(t, protojson.Unmarshal(raw, &claimed))
+		credential := sha256.Sum256([]byte("TEST ONLY hand-made credential"))
+		in := biz.ActivateInput{Code: issued.ActivationCode, Deployment: "22345678-1234-4234-8234-123456789abc", MachineCode: testDigest("TEST ONLY hand-made machine"), Credential: base64.RawURLEncoding.EncodeToString(credential[:]), Version: "test-only", SourceIP: "127.0.0.1"}
+		_, err = client.Activate(ctx, in)
+		require.Error(t, err)
+		in.Code = claimed.ActivationCode
+		_, err = client.Activate(ctx, in)
+		require.NoError(t, err)
+		// A bound licence gets no further code.
+		_, err = biz.IssueActivation(ctx, admin, seller.ID, &pb.LicenseActionRequest{Id: made.Id, Revision: made.Revision, Reason: "test-only"}, clock, time.Hour)
+		require.Equal(t, 409, httpErrorCode(err))
+		logs, err := d.Client.ChangeLog.Query().Where(changelog.ActionEQ("license:activation-code")).All(ctx)
+		require.NoError(t, err)
+		require.Len(t, logs, 1)
+		var leaked int
+		for _, code := range []string{issued.ActivationCode, claimed.ActivationCode} {
+			require.NoError(t, db.QueryRowContext(ctx, "SELECT count(*) FROM lic_change_logs WHERE details::text LIKE $1 OR reason LIKE $1", "%"+code+"%").Scan(&leaked))
+			require.Zero(t, leaked)
+		}
+	})
 	t.Run("U-008 claim reclaim hashed only and R-LIC-09 renewals", func(t *testing.T) {
 		_, err := biz.ClaimActivation(ctx, repo, b, &pb.ClaimActivationRequest{Id: approved.Id}, clock, time.Hour)
 		require.Equal(t, 404, httpErrorCode(err))

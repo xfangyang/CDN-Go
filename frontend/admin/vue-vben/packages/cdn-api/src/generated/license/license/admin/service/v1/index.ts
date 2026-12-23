@@ -694,6 +694,9 @@ export interface LicenseService {
   Unbind(
     request: licenseservicev1_LicenseActionRequest,
   ): Promise<licenseservicev1_License>;
+  IssueActivationCode(
+    request: licenseservicev1_LicenseActionRequest,
+  ): Promise<licenseservicev1_ClaimActivationResponse>;
 }
 
 export function createLicenseServiceClient(
@@ -865,6 +868,19 @@ export function createLicenseServiceClient(
         method: 'Unbind',
       }) as Promise<licenseservicev1_License>;
     },
+    IssueActivationCode(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/license/admin/v1/licenses/${request.id}/activation-code`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'LicenseService',
+        method: 'IssueActivationCode',
+      }) as Promise<licenseservicev1_ClaimActivationResponse>;
+    },
   };
 }
 export type licenseservicev1_ListLicenseResponse = {
@@ -912,6 +928,12 @@ export type licenseservicev1_LicenseActionRequest = {
   nodeLimit: number | undefined;
   reason: string | undefined;
   revision: string | undefined;
+};
+
+export type licenseservicev1_ClaimActivationResponse = {
+  activationCode: string | undefined;
+  expiresAt: undefined | wellKnownTimestamp;
+  purpose: string | undefined;
 };
 
 export interface MenuService {

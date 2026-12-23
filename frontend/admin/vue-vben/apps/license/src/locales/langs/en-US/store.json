@@ -47,6 +47,8 @@
   "confirmProof": "Confirm payment and submit this hash? Pending review orders cannot be cancelled.",
   "submitProof": "Submit transaction hash",
   "confirmCancel": "Cancel this unpaid order? This cannot be undone.",
+  "applyCode": "Get activation code",
+  "applyCodeWarning": "This creates a new code and voids any unused one. Continue?",
   "claim": "Claim activation code",
   "reclaim": "Replace activation code",
   "reclaimWarning": "Replacement immediately revokes the previous code. Continue for this unbound license?",

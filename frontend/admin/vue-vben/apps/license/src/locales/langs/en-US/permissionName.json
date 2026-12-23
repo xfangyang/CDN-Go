@@ -6,6 +6,7 @@
   "customer__create": "Create customers",
   "customer__read": "View customers",
   "customer__update": "Edit customers",
+  "license__activation_code": "Issue activation codes",
   "license__create": "Issue licenses",
   "license__extend": "Extend licenses",
   "license__node_limit": "Change node limit",

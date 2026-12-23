@@ -6,6 +6,7 @@
   "customer__create": "新增客户",
   "customer__read": "查看客户",
   "customer__update": "修改客户",
+  "license__activation_code": "发放激活码",
   "license__create": "签发授权",
   "license__extend": "授权续期",
   "license__node_limit": "调整节点上限",
