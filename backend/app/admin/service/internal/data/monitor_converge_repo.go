@@ -116,6 +116,12 @@ func (r *MonitorRepo) queueConvergenceTx(ctx context.Context, tx *ent.Tx, t *ent
 	if e != nil {
 		return e
 	}
+	if event == "RECONCILE" {
+		waiting, e := convergenceWaitingTx(ctx, tx, t, setting.ConfigurationVersion)
+		if e != nil || waiting {
+			return e
+		}
+	}
 	log, e := tx.MonitorSwitchLog.Create().SetTargetID(t.ID).SetNodeID(t.NodeID).SetNodeIPID(t.NodeIPID).SetIP(t.IP).SetEvent(event).SetPauseReasons(monitorReasons(t)).SetDesiredPaused(desired).SetConfigurationVersion(setting.ConfigurationVersion).SetTargetRevision(t.Revision).Save(ctx)
 	if e != nil {
 		return e

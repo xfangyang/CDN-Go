@@ -120,18 +120,9 @@ func (r *MonitorRepo) ensurePendingConvergenceTx(ctx context.Context, tx *ent.Tx
 	if e != nil {
 		return e
 	}
-	logs, e := tx.MonitorSwitchLog.Query().Where(monitorswitchlog.TargetIDEQ(t.ID), monitorswitchlog.TargetRevisionEQ(t.Revision), monitorswitchlog.ConfigurationVersionEQ(s.ConfigurationVersion), monitorswitchlog.DesiredPausedEQ(t.AvailabilityPaused || t.BandwidthPaused), monitorswitchlog.OutboxIDNotNil()).All(ctx)
-	if e != nil {
+	waiting, e := convergenceWaitingTx(ctx, tx, t, s.ConfigurationVersion)
+	if e != nil || waiting {
 		return e
-	}
-	for _, log := range logs {
-		task, e := tx.Outbox.Get(ctx, *log.OutboxID)
-		if e != nil {
-			return e
-		}
-		if task.Status == outbox.StatusPENDING || task.Status == outbox.StatusRETRY || task.Status == outbox.StatusRUNNING {
-			return nil
-		}
 	}
 	event := "RECONCILE"
 	if t.Withdrawn {
@@ -140,4 +131,23 @@ func (r *MonitorRepo) ensurePendingConvergenceTx(ctx context.Context, tx *ent.Tx
 		event = "BANDWIDTH_WITHDRAWN"
 	}
 	return r.queueConvergenceTx(ctx, tx, t, event)
+}
+
+// convergenceWaitingTx reports whether this judgement already has a task that will still run.
+// R-MON-03：同一判断已有待执行的切换任务时，不再每轮追加一条切换记录。
+func convergenceWaitingTx(ctx context.Context, tx *ent.Tx, t *ent.MonitorTarget, configuration uint64) (bool, error) {
+	logs, e := tx.MonitorSwitchLog.Query().Where(monitorswitchlog.TargetIDEQ(t.ID), monitorswitchlog.TargetRevisionEQ(t.Revision), monitorswitchlog.ConfigurationVersionEQ(configuration), monitorswitchlog.DesiredPausedEQ(t.AvailabilityPaused || t.BandwidthPaused), monitorswitchlog.OutboxIDNotNil()).All(ctx)
+	if e != nil {
+		return false, e
+	}
+	for _, log := range logs {
+		task, e := tx.Outbox.Get(ctx, *log.OutboxID)
+		if e != nil {
+			return false, e
+		}
+		if task.Status == outbox.StatusPENDING || task.Status == outbox.StatusRETRY || task.Status == outbox.StatusRUNNING {
+			return true, nil
+		}
+	}
+	return false, nil
 }

@@ -264,6 +264,10 @@ func (r *NodeESKeyRepo) Credential(ctx context.Context, nodeID uint64) (*agentpb
 	}
 	ctx = appViewer.NewSystemViewerContext(ctx)
 	n, e := r.Store.client.Node.Query().Where(node.IDEQ(nodeID), node.StatusEQ(node.StatusENABLED), node.DeletedAtIsNil()).Only(ctx)
+	if ent.IsNotFound(e) {
+		// Not initialised or disabled: an expected state the Agent retries, not a server fault.
+		return nil, biz.AgentError("ES_KEY_NOT_READY")
+	}
 	if e != nil || n == nil {
 		return nil, fmt.Errorf("ES_NODE_KEY_NODE_INACTIVE")
 	}
