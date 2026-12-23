@@ -85,6 +85,8 @@
   "usage": "使用统计",
   "network": "网络概览",
   "used": "已用 {value}",
+  "trafficExhausted": "流量已用尽",
+  "packRemaining": "流量包剩余 {value}",
   "unlimitedTraffic": "不限流量",
   "usageItem": {
     "domains": "域名数",

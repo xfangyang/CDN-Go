@@ -85,6 +85,8 @@
   "usage": "Usage",
   "network": "Network overview",
   "used": "{value} used",
+  "trafficExhausted": "Traffic used up",
+  "packRemaining": "{value} left in traffic packs",
   "unlimitedTraffic": "Unlimited",
   "usageItem": {
     "domains": "Domains",
