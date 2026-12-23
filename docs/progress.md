@@ -219,3 +219,4 @@
 | 2026-12-23 | M9-06 全流程演练准备 | 安装脚本支持连接现有授权中心且不自动激活；新增主机工具脚本与演练计划 | `go vet -tags integration,s8_testenv ./tools/e2e/`；`TestS8PrepareTestEnvironment` 两种方式 | 明细见 `docs/validation/rehearsal-full.md` |
 | 2026-12-23 | M9-06 演练缺陷 R3 | 激活码分组显示与授权中心接受格式不一致，已修，未部署 | `vitest run --dom apps/license` | 明细见 `docs/validation/rehearsal-full.md` |
 | 2026-12-23 | M7 登录提示、弹层间距、网站列表信息 | 三端登录错误显示具体原因；抽屉弹窗间距与重叠修复；两端网站列表增加证书等信息；未部署 | `go test`、`vitest run apps packages`、三端类型检查与构建、本地页面目检 | 明细见 `docs/validation/M7-login-layout.md` |
+| 2026-12-23 | M9-06 演练：监控切换 | 监控自动切换两轮通过；修复阿里云未变记录被重写并卡住（U-110） | `go test ./pkg/dnsprovider/ ./tools/s8release/`；线上停节点两轮 | 明细见 `docs/validation/rehearsal-full.md` |
