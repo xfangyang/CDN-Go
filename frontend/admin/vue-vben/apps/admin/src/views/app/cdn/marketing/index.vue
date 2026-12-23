@@ -8,7 +8,7 @@ import UsageGrid from './usage-grid.vue';
 </script>
 
 <template>
-  <Page auto-content-height :title="$t('marketing.title')">
+  <Page auto-content-height>
     <a-tabs>
       <a-tab-pane key="rules" :tab="$t('marketing.rules.title')">
         <CatalogGrid kind="rules" />

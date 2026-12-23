@@ -15,6 +15,7 @@ import {
   useCreatePermissionGroup,
   useUpdatePermissionGroup,
 } from '#/api';
+import { loadMenuTitles, withMenuTitles } from '#/utils/menu-title';
 
 const { mutateAsync: createPermissionGroup } = useCreatePermissionGroup();
 const { mutateAsync: updatePermissionGroup } = useUpdatePermissionGroup();
@@ -80,10 +81,11 @@ const [BaseForm, baseFormApi] = useVbenForm({
         filterOption: (input: string, option: any) =>
           option.label.toLowerCase().includes(input.toLowerCase()),
         afterFetch: (data: any) => {
-          return buildPermissionGroupTree(data);
+          return buildPermissionGroupTree(withMenuTitles(data));
         },
         api: async () => {
           const fieldValue = baseFormApi.form.values;
+          await loadMenuTitles();
           const result = await fetchListPermissionGroups(
             new PaginationQuery({
               formValues: {

@@ -7,7 +7,7 @@ import CatalogGrid from './catalog-grid.vue';
 </script>
 
 <template>
-  <Page auto-content-height :title="$t('packages.title')">
+  <Page auto-content-height>
     <a-tabs>
       <a-tab-pane key="plans" :tab="$t('packages.plans')">
         <CatalogGrid kind="plans" />

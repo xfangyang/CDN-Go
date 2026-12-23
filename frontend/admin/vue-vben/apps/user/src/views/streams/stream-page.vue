@@ -17,6 +17,7 @@ import {
   Button,
   Card,
   Checkbox,
+  Empty,
   Form,
   FormItem,
   Input,
@@ -94,6 +95,15 @@ async function load() {
   } finally {
     loading.value = false;
   }
+}
+// 换了搜索条件要回到第一页。 / A new search starts at page one.
+function query() {
+  page.value = 1;
+  return load();
+}
+function reset() {
+  search.value = { port: '', userId: '' };
+  return query();
 }
 async function loadGroups(userId?: string) {
   groups.value = await props.api.listGroups(userId);
@@ -392,7 +402,40 @@ async function saveDefaults() {
 </script>
 
 <template>
-  <Card data-testid="streams">
+  <!-- 管理端与其他列表页一致：上面搜索区，下面带标题的表格卡片。 -->
+  <Card v-if="admin" class="mb-4" data-testid="stream-search">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <Space :size="24" wrap>
+        <Space>
+          <span>{{ $t('stream.userId') }}</span>
+          <Input
+            v-model:value="search.userId"
+            allow-clear
+            style="width: 200px"
+            @press-enter="query()"
+          />
+        </Space>
+        <Space>
+          <span>{{ $t('stream.listen') }}</span>
+          <Input
+            v-model:value="search.port"
+            :placeholder="$t('stream.searchPort')"
+            allow-clear
+            data-testid="stream-search-port"
+            style="width: 200px"
+            @press-enter="query()"
+          />
+        </Space>
+      </Space>
+      <Space>
+        <Button @click="reset()">{{ $t('stream.reset') }}</Button>
+        <Button type="primary" :loading="loading" @click="query()">
+          {{ $t('stream.query') }}
+        </Button>
+      </Space>
+    </div>
+  </Card>
+  <Card :title="admin ? $t('stream.title') : undefined" data-testid="streams">
     <Space class="mb-4" wrap>
       <Button type="primary" data-testid="stream-create" @click="openEdit()">
         {{ $t('stream.create') }}
@@ -413,23 +456,18 @@ async function saveDefaults() {
       <Button data-testid="stream-defaults" @click="openDefaults()">
         {{ $t('stream.defaults') }}
       </Button>
-      <Input
-        v-if="admin"
-        v-model:value="search.userId"
-        :placeholder="$t('stream.userId')"
-        style="width: 120px"
-        @press-enter="load()"
-      />
-      <Input
-        v-model:value="search.port"
-        :placeholder="$t('stream.searchPort')"
-        data-testid="stream-search-port"
-        style="width: 160px"
-        @press-enter="load()"
-      />
-      <Button :loading="loading" @click="load()">
-        {{ $t('stream.search') }}
-      </Button>
+      <template v-if="!admin">
+        <Input
+          v-model:value="search.port"
+          :placeholder="$t('stream.searchPort')"
+          data-testid="stream-search-port"
+          style="width: 160px"
+          @press-enter="query()"
+        />
+        <Button :loading="loading" @click="query()">
+          {{ $t('stream.search') }}
+        </Button>
+      </template>
     </Space>
     <Alert
       v-if="error"
@@ -443,7 +481,6 @@ async function saveDefaults() {
       :columns="columns"
       :data-source="rows"
       :loading="loading"
-      :locale="{ emptyText: $t('stream.empty') }"
       :pagination="{
         current: page,
         pageSize,
@@ -457,8 +494,11 @@ async function saveDefaults() {
         selectedRowKeys: selected,
         onChange: (keys: unknown[]) => (selected = keys as string[]),
       }"
-      :scroll="{ x: 900 }"
+      :scroll="rows.length > 0 ? { x: 900 } : undefined"
     >
+      <template #emptyText>
+        <Empty :description="$t('stream.empty')" />
+      </template>
       <template #bodyCell="{ column, record }">
         <code v-if="column.dataIndex === 'listen'">{{ record.listen }}</code>
         <template v-else-if="column.dataIndex === 'origins'">

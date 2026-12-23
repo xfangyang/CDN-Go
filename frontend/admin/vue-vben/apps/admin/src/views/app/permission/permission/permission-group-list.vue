@@ -19,6 +19,7 @@ import {
 import { type permissionservicev1_PermissionGroup as PermissionGroup } from '#/api';
 import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
+import { loadMenuTitles, menuTitle } from '#/utils/menu-title';
 import { usePermissionViewStore } from '#/views/app/permission/permission/permission-view.state';
 
 import PermissionGroupDrawer from './permission-group-drawer.vue';
@@ -97,6 +98,7 @@ const gridOptions: VxeGridProps<PermissionGroup> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        await loadMenuTitles();
         return await permissionViewStore.fetchGroupList(
           page.currentPage,
           page.pageSize,
@@ -113,6 +115,7 @@ const gridOptions: VxeGridProps<PermissionGroup> = {
       field: 'name',
       align: 'left',
       treeNode: true,
+      formatter: ({ cellValue }) => menuTitle(cellValue),
     },
     {
       title: $t('page.permissionGroup.module'),

@@ -211,3 +211,4 @@
 | 2026-12-23 | M7 修复与新登录页部署 | 主控与授权中心已部署（含验收修复、三端新登录页、下载按钮固定列）；三端登录页线上核对通过，登录后页面未逐项核对 | `vitest run --dom apps packages`；`pnpm run check:type`；`pnpm run lint`；`go test ./app/admin/... ./pkg/...`；`golangci-lint run --new-from-rev=40518ca1` | 明细见 `docs/validation/M7-s8-review.md` |
 | 2026-12-23 | M7 线上核对与三处修复 | 登录后核对通过大部分改动；后台任务排序、消息列表排序、节点列表列宽已修，未部署 | `go test ./app/admin/service/internal/data ./app/admin/service/internal/service ./app/admin/service/internal/server`；`vitest run --dom apps/admin`；`pnpm run check:type` | 明细见 `docs/validation/M7-s8-review.md` |
 | 2026-12-23 | M7 三处修复部署 | 主控已部署；后台任务排序与节点列表列宽线上核对通过，消息排序仅核对到请求参数 | 线上页面核对 | 明细见 `docs/validation/M7-s8-review.md` |
+| 2026-12-23 | M7 剩余小问题 | 网站列表列宽、批量添加按名称选择、权限与参数中文名、标题栏与四层转发样式已改，未部署 | `vitest run --dom apps packages`；`pnpm run check:type`；`pnpm run lint` | 明细见 `docs/validation/M7-s8-review.md` |

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // M6-02 批量添加: one site per line; results are listed per line.
 // Keep this file the same in apps/admin and apps/user.
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import {
   Alert,
@@ -36,6 +36,10 @@ type BatchRequest = {
 const props = defineProps<{
   admin?: boolean;
   groups: Option[];
+  /** 管理端按账号名选归属用户；返回 undefined 时退回手填编号。 */
+  ownerOptions?: (keyword?: string) => Promise<Option[] | undefined>;
+  /** 管理端按套餐名选所属用户的套餐。 */
+  packageOptions?: (userId: string) => Promise<Option[] | undefined>;
   packages?: Option[];
   submit: (request: BatchRequest) => Promise<{ results?: BatchResult[] }>;
 }>();
@@ -49,6 +53,8 @@ const form = ref({
   userId: '',
   userPackageId: undefined as string | undefined,
 });
+const owners = ref<Option[]>();
+const ownerPackages = ref<Option[]>();
 const results = ref<BatchResult[]>([]);
 const error = ref('');
 const loading = ref(false);
@@ -57,6 +63,26 @@ const columns = [
   { dataIndex: 'domains', title: $t('site.domains') },
   { dataIndex: 'result', title: $t('site.batchResult') },
 ];
+
+async function loadOwners(keyword = '') {
+  owners.value = await props.ownerOptions?.(keyword);
+}
+async function chooseOwner(value: unknown) {
+  const userId = String(value ?? '');
+  form.value.userId = userId;
+  // 换了归属用户后，原来选的套餐不再适用。 / Drop the previous owner's package.
+  form.value.userPackageId = undefined;
+  ownerPackages.value = undefined;
+  const options = await props.packageOptions?.(userId);
+  if (form.value.userId === userId) ownerPackages.value = options;
+}
+watch(
+  open,
+  (value) => {
+    if (value && props.admin) void loadOwners();
+  },
+  { immediate: true },
+);
 
 async function runBatch() {
   error.value = '';
@@ -91,13 +117,27 @@ async function runBatch() {
   >
     <Form layout="vertical" data-testid="site-batch">
       <FormItem v-if="admin" :label="$t('site.userId')" required>
-        <Input v-model:value="form.userId" data-testid="site-batch-user" />
+        <Select
+          v-if="owners"
+          :value="form.userId || undefined"
+          :options="owners"
+          :filter-option="false"
+          show-search
+          data-testid="site-batch-user"
+          @search="loadOwners"
+          @update:value="chooseOwner"
+        />
+        <Input
+          v-else
+          v-model:value="form.userId"
+          data-testid="site-batch-user"
+        />
       </FormItem>
       <FormItem :label="$t('site.package')" required>
         <Select
-          v-if="packages"
+          v-if="packages || ownerPackages"
           v-model:value="form.userPackageId"
-          :options="packages"
+          :options="packages ?? ownerPackages"
           data-testid="site-batch-package"
         />
         <Input

@@ -23,6 +23,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
+import { fetchOwnerOptions, fetchPackageOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import SiteBatch from './site-batch.vue';
@@ -71,39 +72,41 @@ const gridOptions: VxeGridProps<CdnSite> = {
   },
   columns: [
     { type: 'checkbox', width: 45 },
-    { field: 'id', title: $t('cdn.id'), width: 80 },
+    // 列宽合计控制在 1440 像素屏幕的表格宽度内。 / Fit a 1440px screen.
+    { field: 'id', title: $t('cdn.id'), width: 60 },
     {
       field: 'domains',
       title: $t('site.domains'),
-      minWidth: 180,
+      minWidth: 150,
       slots: { default: 'domains' },
     },
-    { field: 'cname', title: 'CNAME', minWidth: 180 },
+    { field: 'cname', title: 'CNAME', minWidth: 150 },
     {
       field: 'userId',
       title: $t('site.userId'),
-      minWidth: 130,
+      minWidth: 120,
       formatter: ownerColumn,
     },
-    { field: 'userPackageId', title: $t('site.package'), width: 90 },
+    { field: 'userPackageId', title: $t('site.package'), width: 80 },
     {
       field: 'status',
       title: $t('site.status'),
-      width: 140,
+      minWidth: 90,
       slots: { default: 'status' },
     },
     {
       field: 'updatedAt',
       title: $t('nodes.updated'),
       formatter: 'formatDateTime',
-      width: 170,
+      width: 160,
     },
     {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      // 五个操作一行放得下 / room for all five actions on one row.
-      width: 330,
+      // 五个操作一行放得下（按钮内边距收窄）。 / Five actions on one row.
+      width: 250,
+      className: 'site-actions',
       slots: { default: 'action' },
     },
   ],
@@ -324,6 +327,8 @@ async function applyCertificate(row: CdnSite) {
       v-model:open="batchOpen"
       admin
       :groups="[]"
+      :owner-options="fetchOwnerOptions"
+      :package-options="fetchPackageOptions"
       :submit="batchCreateCdnSites"
       @done="grid.reload()"
     />
@@ -341,3 +346,8 @@ async function applyCertificate(row: CdnSite) {
     />
   </Page>
 </template>
+<style scoped>
+:deep(.site-actions .ant-btn-link) {
+  padding-inline: 4px;
+}
+</style>

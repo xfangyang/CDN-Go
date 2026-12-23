@@ -13,7 +13,11 @@ import { $t } from '#/locales';
 import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
 import { safeCdnRequestError } from '#/utils/request-error';
 
-const props = defineProps<{ action: string; testId: string }>();
+const props = defineProps<{
+  action: string;
+  testId: string;
+  title: string;
+}>();
 const emit = defineEmits<{ select: [item: { id: string; name: string }] }>();
 const error = ref(false);
 const { hasAccessByCodes } = useAccess();
@@ -114,7 +118,7 @@ const [Grid, grid] = useVbenVxeGrid({ formOptions: { schema }, gridOptions });
       <a-button @click="grid.reload()">{{ $t('packageUsage.retry') }}</a-button>
     </template>
   </a-alert>
-  <Grid :data-testid="testId">
+  <Grid :data-testid="testId" :table-title="title">
     <template #action="{ row }">
       <a-button
         :data-testid="`${testId}-open-${row.id}`"

@@ -19,6 +19,7 @@ import {
   useUpdateRole,
 } from '#/api';
 import { deepClone, filterNumbers } from '#/utils';
+import { loadMenuTitles, withMenuTitles } from '#/utils/menu-title';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import { changedRoleValues, isFixedRole, roleFormValues } from './role-form';
@@ -116,7 +117,8 @@ const [BaseForm, baseFormApi] = useVbenForm({
               formValues: { status: 'ON' },
             }),
           );
-          groups.value = groupData.items ?? [];
+          await loadMenuTitles();
+          groups.value = withMenuTitles(groupData.items ?? []);
 
           return await fetchListPermissions(
             new PaginationQuery({
@@ -125,7 +127,10 @@ const [BaseForm, baseFormApi] = useVbenForm({
           );
         },
         afterFetch: (data: any) => {
-          return buildPermissionTree(groups.value, data.items);
+          return buildPermissionTree(
+            groups.value,
+            withMenuTitles(data.items ?? []),
+          );
         },
       },
     },

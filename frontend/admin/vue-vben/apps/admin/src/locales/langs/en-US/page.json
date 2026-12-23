@@ -279,6 +279,11 @@
     }
   },
   "config": {
+    "builtInName": {
+      "minLen": "Password minimum length",
+      "maxAgeDays": "Password maximum age in days (0 disables expiry)",
+      "historyCount": "Password history retention count (0 disables history check)"
+    },
     "moduleName": "Config",
     "name": "Name",
     "key": "Key",

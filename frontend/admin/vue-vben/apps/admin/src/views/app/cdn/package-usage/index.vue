@@ -13,8 +13,9 @@ function open(item: { id: string; name: string }) {
 </script>
 
 <template>
-  <Page auto-content-height :title="$t('packageUsage.usageTitle')">
+  <Page auto-content-height>
     <PackagePicker
+      :title="$t('packageUsage.usageTitle')"
       :action="$t('packageUsage.usageTitle')"
       test-id="package-usage-grid"
       @select="open"

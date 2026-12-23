@@ -279,6 +279,11 @@
     }
   },
   "config": {
+    "builtInName": {
+      "minLen": "密码最短长度",
+      "maxAgeDays": "密码有效天数（0 为不过期）",
+      "historyCount": "不可重复使用的历史密码个数（0 为不检查）"
+    },
     "moduleName": "参数",
     "name": "参数名称",
     "key": "参数键名",

@@ -13,7 +13,7 @@ const tab = ref('wallets');
 </script>
 
 <template>
-  <Page auto-content-height :title="$t('finance.title')">
+  <Page auto-content-height>
     <a-tabs v-model:active-key="tab" destroy-inactive-tab-pane>
       <a-tab-pane key="wallets" :tab="$t('finance.wallets')">
         <WalletPanel />

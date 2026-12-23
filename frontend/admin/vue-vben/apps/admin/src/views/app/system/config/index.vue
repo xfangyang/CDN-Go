@@ -20,6 +20,7 @@ import { type configservicev1_Config as SysConfig } from '#/api';
 import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
 
+import { builtInConfigName } from './built-in-name';
 import ConfigDrawer from './config-drawer.vue';
 
 const { mutateAsync: deleteConfig } = useDeleteConfig();
@@ -82,7 +83,13 @@ const gridOptions: VxeGridProps<SysConfig> = {
   },
 
   columns: [
-    { title: $t('page.config.name'), field: 'name', minWidth: 160 },
+    {
+      title: $t('page.config.name'),
+      field: 'name',
+      minWidth: 160,
+      // 内置参数的名称是预置的英文；改过名的保持原样。
+      formatter: ({ cellValue, row }) => builtInConfigName(row.key, cellValue),
+    },
     { title: $t('page.config.key'), field: 'key', minWidth: 200 },
     {
       title: $t('page.config.value'),

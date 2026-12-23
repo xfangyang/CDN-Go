@@ -12,7 +12,7 @@ defineProps<{ kind: PackKind }>();
 </script>
 
 <template>
-  <Page auto-content-height :title="$t(`${kind}.title`)">
+  <Page auto-content-height>
     <a-tabs>
       <a-tab-pane key="catalog" :tab="$t(`${kind}.catalog`)">
         <CatalogGrid :kind="kind" />

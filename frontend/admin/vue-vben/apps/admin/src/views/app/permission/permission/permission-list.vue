@@ -20,6 +20,7 @@ import {
 import { type permissionservicev1_Permission as Permission } from '#/api';
 import TableExportButton from '#/components/TableExportButton.vue';
 import { $t } from '#/locales';
+import { loadMenuTitles, menuTitle } from '#/utils/menu-title';
 import { usePermissionViewStore } from '#/views/app/permission/permission/permission-view.state';
 
 import PermissionDrawer from './permission-drawer.vue';
@@ -93,6 +94,7 @@ const gridOptions: VxeGridProps<Permission> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        await loadMenuTitles();
         return await permissionViewStore.fetchPermissionList(
           permissionViewStore.currentGroupId,
           page.currentPage,
@@ -109,6 +111,7 @@ const gridOptions: VxeGridProps<Permission> = {
       field: 'name',
       fixed: 'left',
       align: 'left',
+      formatter: ({ cellValue }) => menuTitle(cellValue),
     },
     {
       title: $t('page.permission.code'),
@@ -116,7 +119,11 @@ const gridOptions: VxeGridProps<Permission> = {
       fixed: 'left',
       align: 'left',
     },
-    { title: $t('page.permission.groupName'), field: 'groupName' },
+    {
+      title: $t('page.permission.groupName'),
+      field: 'groupName',
+      formatter: ({ cellValue }) => menuTitle(cellValue),
+    },
     {
       title: $t('ui.table.status'),
       field: 'status',

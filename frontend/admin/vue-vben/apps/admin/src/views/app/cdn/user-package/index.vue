@@ -145,7 +145,7 @@ function openDeletion(row: Row) {
 </script>
 
 <template>
-  <Page auto-content-height :title="$t('soldPackages.title')">
+  <Page auto-content-height>
     <a-alert
       v-if="queryError"
       class="mb-4"
@@ -157,7 +157,10 @@ function openDeletion(row: Row) {
         <a-button @click="grid.reload()">{{ $t('cdn.retry') }}</a-button>
       </template>
     </a-alert>
-    <Grid data-testid="sold-package-grid">
+    <Grid
+      :table-title="$t('soldPackages.title')"
+      data-testid="sold-package-grid"
+    >
       <template #toolbar-tools>
         <a-button
           v-access:code="['cdn:user-package:manage']"
