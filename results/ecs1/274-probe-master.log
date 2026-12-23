@@ -1,0 +1,8 @@
+3 packets transmitted, 3 received, 0% packet loss, time 2028ms
+rtt min/avg/max/mdev = 0.294/0.340/0.410/0.050 ms
+port 22 open
+port 443 open
+port 18443 open
+port 9200 no answer
+comm https code=000 time=8.002463
+PROBE_DONE
