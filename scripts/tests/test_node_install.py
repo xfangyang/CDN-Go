@@ -334,6 +334,31 @@ class NodeInstallTests(unittest.TestCase):
         self.assertLess(calls.index("exact-registration"),calls.index("HMAC-artifact"))
         self.assertEqual(json.loads(identity.read_text())["installation_id"],original["installation_id"])
 
+    def test_R_NODE_08_rotate_release_key_changes_signatures_only(self):
+        self.private(self.agent/"state/identity.json",json.dumps({"node_id":"7"}).encode())
+        self.private(self.agent/"conf/credential",b"T"*32)
+        cfg={"master_url":"https://test.invalid","ca_file":str(self.agent/"conf/ca.pem"),"ca_sha256":"0"*64}
+        self.private(self.agent/"conf/agent.yaml",json.dumps(cfg).encode())
+        old=[{"component":c,"version":"1.0.0","name":c,"size":1,"sha256":"a"*64,"signature":"OLD"} for c in ("agent","openresty","filebeat")]
+        self.install.write(self.agent/"install/components.json",json.dumps(old).encode(),True)
+        self.install.write(self.agent/"conf/release-public.pem",b"TEST_ONLY_OLD_KEY",True)
+        new_key=self.private(self.root/"new.pem",b"TEST_ONLY_NEW_KEY")
+        new=[dict(row,signature="NEW") for row in old]
+        def signed_by_new(binding,public):
+            if binding["signature"]!="NEW": n.fail("NODE_SIGNATURE_INVALID")
+        def rotate(rows):
+            with patch.object(n,"Channel",return_value=Mock(bindings=lambda:rows)),patch.object(n,"verify_binding",signed_by_new),contextlib.redirect_stdout(io.StringIO()):
+                n.Installation().rotate_release_key(str(new_key))
+        public=self.agent/"conf/release-public.pem"
+        self.failure("NODE_RELEASE_KEY_MISMATCH",rotate,old)
+        self.failure("NODE_ROTATE_BINDING_CONFLICT",rotate,[dict(new[0],version="2.0.0"),*new[1:]])
+        self.assertEqual(public.read_bytes(),b"TEST_ONLY_OLD_KEY")
+        self.assertNotIn("restart",str(self.commands))
+        rotate(new)
+        self.assertEqual(public.read_bytes(),b"TEST_ONLY_NEW_KEY")
+        self.assertEqual({row["signature"] for row in json.loads((self.agent/"install/components.json").read_text())},{"NEW"})
+        self.assertIn(["systemctl","restart","cdn-agent.service"],self.commands)
+
     def test_M310_actual_master_detection_refuses_binary_and_loaded_unit(self):
         program=self.private(self.base/"bin/cdn-master")
         self.failure("NODE_MASTER_INSTALLED",REAL_MASTER_GUARD)

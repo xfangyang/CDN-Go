@@ -89,6 +89,10 @@ HINTS = (
     ("NODE_DOWNLOAD_TLS_OR_NETWORK_FAILED", "连不上主控，请检查网络和主控通信端口。"),
     ("NODE_DOWNLOAD", "下载的文件不完整或不一致，请重新执行命令。"),
     ("NODE_SIGNATURE_INVALID", "安装包签名校验失败，请确认发布公钥是否正确。"),
+    ("NODE_RELEASE_KEY_MISMATCH", "主控给出的组件签名与这把公钥对不上。请确认公钥是新的那把，并已用新私钥在主控重新发布节点组件。"),
+    ("NODE_ROTATE_BINDING_CONFLICT", "主控上的组件版本与节点现有的不一致，请先完成升级再换公钥。"),
+    ("NODE_ROTATE_PARAMETERS_INVALID", "换公钥只需要 --rotate-release-key 和 --release-public-key 两个参数。"),
+    ("NODE_ROTATE_IDENTITY_REQUIRED", "这台机器还没有装好节点，不需要换公钥，直接安装即可。"),
     ("NODE_REPAIR_UPGRADE_PENDING", "还有没完成的升级，请等它结束后再试。"),
     ("NODE_UPGRADE_RECOVERY_REQUIRED", "还有没完成的升级，请先让节点完成恢复。"),
     ("NODE_UNCONFIRMED_USAGE", "还有没上报给主控的用量数据，请等节点上报完再清除。"),
@@ -681,6 +685,43 @@ class Installation:
         say("安装完成。请到主控“节点管理”里对这台节点点“初始化”。")
         print("NODE_INSTALLATION_READY; registration confirmed; initialization required")
 
+    def rotate_release_key(self, key_path):
+        """Trust a new release public key on an installed node. Only signatures may
+        change: the master must sign exactly the components already installed. The
+        operator brings the key file, exactly as for a first installation. / R-NODE-08"""
+        identity_path, components = AGENT / "state/identity.json", AGENT / "install/components.json"
+        if not identity_path.exists() or not components.exists() or not int(read_json(identity_path)["node_id"]):
+            fail("NODE_ROTATE_IDENTITY_REQUIRED")
+        active = AGENT / "upgrades/active.json"
+        if active.exists() and read_json(active).get("phase") != "DONE":
+            fail("NODE_REPAIR_UPGRADE_PENDING")
+        say("[1/3] 读取新公钥和现有组件记录")
+        public = safe_path(key_path)
+        content = public.read_bytes()
+        if not 0 < len(content) <= 16384:
+            fail("NODE_RELEASE_KEY_MISMATCH")
+        cfg = read_json(AGENT / "conf/agent.yaml")
+        channel = Channel(cfg["master_url"], cfg["ca_file"], cfg["ca_sha256"],
+                          identity=read_json(identity_path), credential=private_read(AGENT / "conf/credential", 32))
+        say("[2/3] 从主控取组件签名，用新公钥核对")
+        fresh, current = normalized(channel.bindings()), normalized(read_json(components))
+        for binding in fresh:
+            try:
+                verify_binding(binding, public)
+            except (Failure, OSError, ValueError, KeyError):
+                fail("NODE_RELEASE_KEY_MISMATCH")
+        signed = lambda rows: [(r["component"], r["version"], r["sha256"], r["size"]) for r in rows]
+        if signed(fresh) != signed(current):
+            fail("NODE_ROTATE_BINDING_CONFLICT")
+        say("[3/3] 写入新公钥并重启节点服务")
+        self.write(AGENT / "conf/release-public.pem", content, True)
+        self.write(components, json.dumps(fresh).encode(), True)
+        self.journal["bindings"] = fresh
+        self.save()
+        run(["systemctl", "restart", "cdn-agent.service"])
+        say("发布公钥已更换。")
+        print("NODE_RELEASE_KEY_ROTATED")
+
     def cached(self, binding):
         path = AGENT / "install/artifacts" / binding["sha256"]
         return path.exists() and safe_path(path).is_file() and path.stat().st_size == int(binding["size"]) and checksum(path) == binding["sha256"]
@@ -1112,6 +1153,7 @@ def main():
     parser.add_argument("--release-public-key")
     parser.add_argument("--main-ip")
     parser.add_argument("--repair", action="store_true")
+    parser.add_argument("--rotate-release-key", action="store_true")
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--purge-data", action="store_true")
     args = parser.parse_args()
@@ -1138,6 +1180,23 @@ def main():
         return
     if args.purge_data:
         fail("NODE_PURGE_REQUIRES_UNINSTALL")
+    if args.rotate_release_key:
+        if os.geteuid() != 0:
+            fail("NODE_ROOT_REQUIRED")
+        if not args.release_public_key or any((args.repair, args.master, args.ca_file, args.ca_sha256, args.main_ip, args._token)):
+            fail("NODE_ROTATE_PARAMETERS_INVALID")
+        lock = safe_path(MANIFEST.parent / "installer.lock")
+        if not MANIFEST.exists():
+            fail("NODE_ROTATE_IDENTITY_REQUIRED")
+        with lock.open("a+b") as file:
+            os.fchmod(file.fileno(), 0o600)
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            installation = Installation()
+            previous = installation.journal["files"].get(str(lock))
+            if previous and not same_resource(lock, previous):
+                fail("NODE_INSTALL_LOCK_CHANGED")
+            installation.rotate_release_key(args.release_public_key)
+        return
     say("[1/6] 检查系统环境（系统版本、内存、端口、依赖命令）")
     admission = preflight(args.repair)
     missing = []

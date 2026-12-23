@@ -62,6 +62,16 @@ unset CDN_AGENT_INSTALL_TOKEN
 sh /root/cdn-bootstrap/install.sh --repair
 ```
 
+## 更换发布公钥（R-NODE-08）
+
+项目所有者 2026-12-24 要求补齐。发布私钥丢失或泄露时，先用新私钥在主控重新发布节点组件（版本和内容不变，只换签名），把新公钥按首次安装同样的可信方式放到节点上，然后执行：
+
+```sh
+sh /root/cdn-bootstrap/install.sh --rotate-release-key --release-public-key /root/cdn-bootstrap/release-public.pem
+```
+
+安装器用节点现有身份向主控取组件签名，逐项用新公钥验签，并要求组件名、版本、摘要、大小与节点现有记录完全一致；任何一项不符都不改动任何文件。通过后写入新公钥和组件记录并重启 Agent。有未完成升级时拒绝。
+
 ## 归属、普通卸载与彻底清理
 
 `agent/install/ownership.json` 保存安装 owner、文件/目录的设备号与 inode、部署/保留分类、提取摘要和网络资源记录。Python 与 Agent 使用相同 sidecar flock，原子写状态的调用方记录自己产生的资源，不扫描父目录后批量认领。配置版本链接只记录链接自身，不递归删除其目标。
