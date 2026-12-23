@@ -1,0 +1,16 @@
+== os
+Ubuntu 24.04.5 LTS x86_64
+2
+               total        used        free      shared  buff/cache   available
+Mem:           3.5Gi       600Mi       2.0Gi       2.0Mi       1.2Gi       3.0Gi
+/dev/vda3        40G  8.7G   29G  24% /
+== services
+cdn-agent.service active running
+cdn-edge.service active running
+cdn-filebeat.service active running
+cdn-relay.service active running
+== listeners
+0.0.0.0:22 0.0.0.0:443 0.0.0.0:80 127.0.0.1:40243 127.0.0.53%lo:53 127.0.0.54:53 [::]:22 
+/opt/cdn-go
+/opt/cdn-go-src
+INVENTORY_END
