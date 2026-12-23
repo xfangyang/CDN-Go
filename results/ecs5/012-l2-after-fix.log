@@ -1,0 +1,7 @@
+0.8.2
+cdn-agent=active cdn-edge=active cdn-filebeat=active 
+lrwxrwxrwx 1 root root 36 Dec 23 21:49 /opt/cdn-go/edge/current -> /opt/cdn-go/agent/bundles/20/runtime
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/opt/cdn-go/agent/bundles/20/config.json'
+DONE
