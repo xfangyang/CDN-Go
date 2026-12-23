@@ -1,0 +1,23 @@
+167:2026/12/23 21:53:05 [error] 43018#43018: *7857 failed to run balancer_by_lua*: /opt/cdn-go/agent/bundles/17/runtime/lua/cdn/proxy.lua:100: module 'ngx.balancer' not found:
+2026/12/23 21:53:05 [error] 43018#43018: *7857 failed to run balancer_by_lua*: /opt/cdn-go/agent/bundles/17/runtime/lua/cdn/proxy.lua:100: module 'ngx.balancer' not found:
+	no field package.preload['ngx.balancer']
+	no file '/opt/cdn-go/agent/bundles/17/runtime/lua/ngx/balancer.lua'
+	no file '/opt/cdn-go/edge/runtime/lualib/ngx/balancer.lua'
+	no file '/opt/cdn-go/edge/runtime/lualib/ngx/balancer/init.lua'
+	no file '/opt/cdn-openresty/site/lualib/ngx/balancer.ljbc'
+	no file '/opt/cdn-openresty/site/lualib/ngx/balancer/init.ljbc'
+	no file '/opt/cdn-openresty/lualib/ngx/balancer.ljbc'
+	no file '/opt/cdn-openresty/lualib/ngx/balancer/init.ljbc'
+f: /opt/cdn-go/edge/runtime/lualib/ngx/balancer.lua
+drwxr-xr-x root root /
+drwxr-xr-x root root opt
+drwx------ root root cdn-go
+drwx------ root root edge
+drwx------ root root runtime
+drwx------ root root lualib
+drwx------ root root ngx
+-rw------- root root balancer.lua
+root     nginx: master process /opt/cdn-go/edge/runtime/nginx/sbin/nginx -p /opt/cdn-go/edge/ -c conf/nginx.conf
+nobody   nginx: worker process
+nobody   nginx: worker process
+DONE
