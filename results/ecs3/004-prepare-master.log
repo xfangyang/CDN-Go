@@ -1,3 +1,85 @@
 115c5bf4 M9-06: 主机工具脚本等待系统自动更新释放安装锁
 private=172.31.192.5 public=8.219.112.231
 license center healthz: 200
+== Filebeat 9.5.4
+== PostgreSQL and Redis (Docker, loopback only)
+Unable to find image 'postgres:17.11-alpine@sha256:<masked>' locally
+docker.io/library/postgres@sha256:<masked>: Pulling from library/postgres
+a8a481ae6efc: Pulling fs layer
+4ece9a32c307: Pulling fs layer
+7ccdb0dcae74: Pulling fs layer
+43f9814c9a3b: Pulling fs layer
+3333950675b2: Pulling fs layer
+e2de96513ba9: Pulling fs layer
+eb805f20f060: Pulling fs layer
+93a3470d5852: Pulling fs layer
+b0a0d9d2abf2: Pulling fs layer
+f3b07e8a357c: Pulling fs layer
+a8a481ae6efc: Download complete
+eb805f20f060: Download complete
+4ece9a32c307: Download complete
+7ccdb0dcae74: Download complete
+43f9814c9a3b: Download complete
+93a3470d5852: Download complete
+3333950675b2: Download complete
+b0a0d9d2abf2: Download complete
+e2de96513ba9: Download complete
+4ece9a32c307: Pull complete
+43f9814c9a3b: Pull complete
+3333950675b2: Pull complete
+e2de96513ba9: Pull complete
+656469e78267: Download complete
+fa8e66b88311: Download complete
+f3b07e8a357c: Download complete
+eb805f20f060: Pull complete
+7ccdb0dcae74: Pull complete
+93a3470d5852: Pull complete
+b0a0d9d2abf2: Pull complete
+f3b07e8a357c: Pull complete
+a8a481ae6efc: Pull complete
+Digest: sha256:<masked>
+Status: Downloaded newer image for postgres@sha256:<masked>
+Unable to find image 'redis:7.2.16-alpine@sha256:<masked>' locally
+docker.io/library/redis@sha256:<masked>: Pulling from library/redis
+b7877cde9ef6: Pulling fs layer
+0e1a0b4d70e0: Pulling fs layer
+16333ee0c00f: Pulling fs layer
+a40256a91cac: Pulling fs layer
+658f748571dc: Pulling fs layer
+031d4599fc8d: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+658f748571dc: Download complete
+0e1a0b4d70e0: Download complete
+a40256a91cac: Download complete
+4f4fb700ef54: Download complete
+16333ee0c00f: Download complete
+b7877cde9ef6: Download complete
+a40256a91cac: Pull complete
+16333ee0c00f: Pull complete
+0e1a0b4d70e0: Pull complete
+7cf717c8c00e: Download complete
+173a62bf6cf7: Download complete
+031d4599fc8d: Download complete
+658f748571dc: Pull complete
+4f4fb700ef54: Pull complete
+b7877cde9ef6: Pull complete
+031d4599fc8d: Pull complete
+Digest: sha256:<masked>
+Status: Downloaded newer image for redis@sha256:<masked>
+== Frontend dependencies
+== Frontend portals (slow on small hosts; later steps reuse the turbo cache)
+== Build, sign node release, migrate, activate (takes several minutes)
+== systemd services
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-master-api.service → /etc/systemd/system/cdn-s8-master-api.service.
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-master-task.service → /etc/systemd/system/cdn-s8-master-task.service.
+curl: (7) Failed to connect to admin.8-219-112-231.sslip.io port 443 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to admin.8-219-112-231.sslip.io port 443 after 0 ms: Couldn't connect to server
+
+S8 master is running (TEST ONLY).
+Admin portal:  https://admin.8-219-112-231.sslip.io/admin/
+User portal:   https://user.8-219-112-231.sslip.io/
+Login details: cat /opt/cdn-go-s8/admin-login.txt   (root only; do not paste the password anywhere)
+Not activated: sign in, change the initial password, then enter an activation code from https://license.47-236-66-47.sslip.io
+Node communication URL: https://172.31.192.5:18443
+Communication CA SHA-256: <masked>
+Node bootstrap files: /opt/cdn-go-s8/node-bootstrap/ (communication-ca.pem, release-public.pem; both public)
