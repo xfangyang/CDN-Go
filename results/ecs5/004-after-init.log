@@ -1,0 +1,9 @@
+active active inactive 
+0.0.0.0:443 0.0.0.0:22 0.0.0.0:80 [::]:22 
+http local: 404
+cdn-agent error lines: 2
+cdn-edge error lines: 0
+cdn-filebeat error lines: 0
+2026/12/23 15:54:50 Agent operation failed: AGENT_HTTP_500_REJECTED
+2026/12/23 15:55:50 Agent operation failed: AGENT_HTTP_500_REJECTED
+NODE_DONE
