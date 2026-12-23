@@ -1,0 +1,13 @@
+/opt/cdn-go-s8/node-artifacts:
+0.8.0
+catalog.json
+release-public.pem
+
+/opt/cdn-go-s8/node-artifacts/0.8.0/:
+cdn-agent-linux-amd64
+cdn-openresty-1.31.1.1-cdn.1-linux-amd64.tar.gz
+filebeat-9.5.4-linux-x86_64.tar.gz
+manifest.json
+release private key files: 0
+monitor catalog setting: 0
+KEY_CHECK_DONE
