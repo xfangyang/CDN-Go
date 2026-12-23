@@ -1,0 +1,7 @@
+71d83a9e M1-05: 申请激活码用自己的提示语和标题（R-LIC-11）
+active
+/healthz 200
+/ 200
+/seller/login 200
+<title>CDN-Go 授权中心</title>
+DEPLOYLIC_DONE
