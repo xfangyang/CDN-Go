@@ -224,3 +224,4 @@
 | 2026-12-23 | M4-06 演练：二级回源 | 原先未接通，修复后线上通过；概览重复计数待修（R14） | `go test -tags integration ./app/admin/service/internal/data/`、`go test ./app/admin/... ./pkg/...`、节点 busted 453/453 | 明细见 `docs/validation/rehearsal-full.md` |
 | 2026-12-23 | M3-10 演练：节点卸载与重装 | 修复彻底清理（U-111）后实机卸载、重装、替换通过 | `sh scripts/check-node-install.sh --fixtures`、`go test ./app/admin/service/internal/server/` | 明细见 `docs/validation/rehearsal-full.md` |
 | 2026-12-23 | M5 演练：续费、套餐变更、升级包、流量包、优惠券 | 线上购买与超限停服/恢复通过；发现首页额度显示缺陷 R17 | 测试站实测与 `git diff --check` | 明细见 `docs/validation/rehearsal-full.md` |
+| 2026-12-24 | M7 演练：URL 鉴权与验证页 | URL 鉴权 A/B 与拉黑解封、9 种验证页真人通过；演练清单全部验完 | 测试站实测脚本、访问日志与 `git diff --check` | 明细见 `docs/validation/rehearsal-full.md` |
