@@ -1,0 +1,8 @@
+/opt/cdn-go/edge/runtime/lualib/ngx/balancer.lua
+/opt/cdn-openresty absent
+40:    lua_package_path '/opt/cdn-go/agent/bundles/17/runtime/lua/?.lua;/opt/cdn-go/edge/runtime/lualib/?.lua;/opt/cdn-go/edge/runtime/lualib/?/init.lua;;';
+41:    lua_package_cpath '/opt/cdn-go/edge/runtime/lualib/?.so;;';
+77:    lua_package_path '/opt/cdn-go/agent/bundles/17/runtime/lua/?.lua;/opt/cdn-go/edge/runtime/lualib/?.lua;/opt/cdn-go/edge/runtime/lualib/?/init.lua;;';
+78:    lua_package_cpath '/opt/cdn-go/edge/runtime/lualib/?.so;;';
+cdn/proxy.lua 
+DONE
