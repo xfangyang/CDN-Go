@@ -1,1 +1,8 @@
 93044d1a M9-06: 阿里云改线路记录时读取权重，内容未变不再重写
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=6
+active active 
+admin api code=200
+REBUILD_DONE
