@@ -1,0 +1,28 @@
+== os
+Ubuntu 24.04.5 LTS x86_64
+8
+               total        used        free      shared  buff/cache   available
+Mem:            14Gi       2.3Gi       6.4Gi       136Mi       6.7Gi        12Gi
+/dev/vda3       100G   51G   45G  54% /
+== services
+cdn-relay.service active running
+cdn-s8-front.service active running
+cdn-s8-license-api.service active running
+cdn-s8-master-api.service active running
+cdn-s8-master-task.service active running
+cdn-s9-origin-b.service active running
+cdn-s9-origin.service active running
+== containers
+cdn-s8-es Up 37 hours
+cdn-s8-redis Up 37 hours
+cdn-s8-postgres Up 37 hours
+== listeners
+0.0.0.0:22 0.0.0.0:8081 0.0.0.0:8082 127.0.0.1:40813 127.0.0.1:443 127.0.0.1:5432 127.0.0.1:6379 127.0.0.1:7855 127.0.0.1:9200 127.0.0.2:443 127.0.0.53%lo:53 127.0.0.54:53 172.31.192.1:443 172.31.192.1:9200 *:18443 [::]:22 *:80 
+== sizes
+2.3G	/opt/cdn-go-s8
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          4         3         6.555GB   4.487GB (68%)
+Containers      3         3         1.454MB   0B (0%)
+Local Volumes   8         3         710.5MB   269.3MB (37%)
+Build Cache     20        0         2.207GB   139.6MB
+INVENTORY_END
