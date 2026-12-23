@@ -225,3 +225,10 @@
 | 2026-12-23 | M3-10 演练：节点卸载与重装 | 修复彻底清理（U-111）后实机卸载、重装、替换通过 | `sh scripts/check-node-install.sh --fixtures`、`go test ./app/admin/service/internal/server/` | 明细见 `docs/validation/rehearsal-full.md` |
 | 2026-12-23 | M5 演练：续费、套餐变更、升级包、流量包、优惠券 | 线上购买与超限停服/恢复通过；发现首页额度显示缺陷 R17 | 测试站实测与 `git diff --check` | 明细见 `docs/validation/rehearsal-full.md` |
 | 2026-12-24 | M7 演练：URL 鉴权与验证页 | URL 鉴权 A/B 与拉黑解封、9 种验证页真人通过；演练清单全部验完 | 测试站实测脚本、访问日志与 `git diff --check` | 明细见 `docs/validation/rehearsal-full.md` |
+| 2026-12-24 | M1-05 授权中心平台申请激活码（R-LIC-11） | 销售方与商店可直接申请；线上在测试授权上申请成功并记入变更日志 | `go test ./app/license/...`、`go test -tags integration ./app/license/service/internal/data/`、`pnpm vitest run --dom apps/license` | 所生成的码未用于实际激活；商店侧按钮未线上点验 |
+| 2026-12-24 | M1-04 授权中心登录自动续期（R-LIC-12） | 使用中续期：闲置 24 小时或最长 7 天后退出 | 同上 | 部署前签发的会话仍按旧的 1 小时失效，需重新登录一次 |
+| 2026-12-24 | 演练缺陷修复 R4、R5、R6、R7、R9、R10、R14、R15、R17 | 已修并部署；线上点验区域名称、套餐流量卡片 | `go test ./app/admin/... ./pkg/...`、`go test -tags integration ./app/admin/service/internal/data/ ./app/admin/service/internal/server/`、`sh scripts/check-node-install.sh --fixtures` | 明细见 `docs/validation/rehearsal-full.md` |
+| 2026-12-24 | M6-05 缓存规则强制缓存、忽略 Vary（R8） | 线上两节点强制缓存超过源站 60 秒仍命中；节点需 Agent 0.8.4 起 | `cd agent && go test ./...`、`busted test/unit`（edge/） | 分片回源未实现：节点运行包未编入分片模块；忽略 Vary 只有单元测试 |
+| 2026-12-24 | M3-10 更换发布公钥（R12，R-NODE-08） | 安装器支持 `--rotate-release-key` | `sh scripts/check-node-install.sh --fixtures` | 未在实机执行换钥 |
+| 2026-12-24 | M6-06 DNS 验证查域名修复与自动解析（R-CERT-03、R-SITE-13） | 修复解析商账号做证书验证必然失败；用户端可用 DNS API 添加解析 | `go test -tags integration ./app/admin/service/internal/data/` | 演示账号无 DNS API，真实解析商写入与泛域名签发未线上验证；U-112 待确认 |
+| 2026-12-24 | M7-07 解封任务修复（R-CC-02） | 未启用内核拉黑的节点上解封任务不再反复失败；发布 Agent 0.8.5 | `cd agent && go test ./internal/ipsetban/ ./internal/unblock/` | 线上验收时发现 |
