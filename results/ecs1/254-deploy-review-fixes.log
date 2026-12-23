@@ -1,0 +1,11 @@
+master rc=0 admin=200 user=200
+MASTER_DONE
+license healthz=200 root=200 seller=200
+DEPLOY_DONE
+DEPLOY_END
+master rebuilt and restarted (TEST ONLY)
+master rc=0 admin=200 user=200
+MASTER_DONE
+license healthz=200 root=200 seller=200
+DEPLOY_DONE
+DEPLOY_END
