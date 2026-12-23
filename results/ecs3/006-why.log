@@ -1,0 +1,28 @@
+  -e, --env string     runtime environment, eg: -env dev (default "dev")
+configuration file "fixture.yaml.bak-testca" has an unsupported format; move it out of the configuration directory
+cdn-s8-master-api.service: Main process exited, code=exited, status=1/FAILURE
+cdn-s8-master-api.service: Failed with result 'exit-code'.
+cdn-s8-master-api.service: Scheduled restart job, restart counter is at 22.
+Started cdn-s8-master-api.service - CDN-Go S8 TEST ONLY master api.
+Error: configuration file "fixture.yaml.bak-testca" has an unsupported format; move it out of the configuration directory
+Usage:
+  cdn-master api [flags]
+Flags:
+  -h, --help   help for api
+Global Flags:
+  -s, --chost string   config server host, eg: -chost 127.0.0.1:8500 (default "127.0.0.1:8500")
+  -c, --conf string    config path, eg: -conf ../../configs (default "../../configs")
+  -t, --ctype string   config server type, eg: -ctype consul (default "consul")
+  -d, --daemon         run app as a daemon with -d or --daemon
+  -e, --env string     runtime environment, eg: -env dev (default "dev")
+configuration file "fixture.yaml.bak-testca" has an unsupported format; move it out of the configuration directory
+cdn-s8-master-api.service: Main process exited, code=exited, status=1/FAILURE
+cdn-s8-master-api.service: Failed with result 'exit-code'.
+total 12
+-rw------- 1 root root 4918 Dec 23 14:09 fullchain.pem
+-rw------- 1 root root  306 Dec 23 14:09 privkey.pem
+64:  tls_cert_file: "/opt/cdn-go-s8/portal-tls/fullchain.pem"
+65:  tls_key_file: "/opt/cdn-go-s8/portal-tls/privkey.pem"
+active
+activating
+WHY_DONE
