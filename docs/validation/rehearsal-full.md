@@ -7,3 +7,6 @@
 - `go test -tags integration,s8_testenv -run '^TestS8PrepareTestEnvironment$' ./tools/e2e/`：自带授权中心方式通过；指向已有授权中心方式通过。
 - 后者装出的主控实际启动：api、task 存活，验证码接口 200，授权未激活。
 - 未运行：`setup-host.sh`（需全新 x86_64 主机，将在 ecs3 首次执行）；界面激活（在演练第 2 步验证）。
+
+## 第 2 步：安装新主控（ecs3）
+- 缺陷 R1（脚本）：`setup-host.sh` 在刚开机的主机上因系统自动更新占用 apt 锁失败，改为等待锁。

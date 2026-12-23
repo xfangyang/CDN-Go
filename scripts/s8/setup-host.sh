@@ -16,8 +16,9 @@ if [ "$(awk '/^MemTotal/ {print $2}' /proc/meminfo)" -lt 12000000 ] && [ -z "$(s
 fi
 
 echo "== system packages"
+# A fresh host runs unattended upgrades right after boot: wait for the package lock.
 apt-get update -qq
-apt-get install -y -qq docker.io docker-buildx git python3 build-essential certbot curl xz-utils openssl >/dev/null
+apt-get -o DPkg::Lock::Timeout=1200 install -y -qq docker.io docker-buildx git python3 build-essential certbot curl xz-utils openssl >/dev/null
 systemctl enable --now docker >/dev/null 2>&1
 
 version() {
