@@ -612,3 +612,47 @@ func TestS8AliyunLinesRequestDetailAttributes(t *testing.T) {
 		t.Fatal("Lines must request NeedDetailAttributes=true")
 	}
 }
+
+// M4-01 / R-DNS-05 / U-110: Aliyun returns a record's weight only in the list, so
+// an unchanged weighted record must not be written again, and a weight-only
+// change must not resend the identical record, even while the switch reads off.
+func TestM401AliyunUnchangedWeightedRecordIsNotRewritten(t *testing.T) {
+	weighted := func(t *testing.T, switchOff bool) (Provider, *replay, Zone) {
+		p, router, z := newReplay(t, "aliyun")
+		router.override = func(_ request, phase string, raw json.RawMessage) (int, []byte) {
+			switch {
+			case phase == "page":
+				doc := jsonObject(t, raw)
+				doc["DomainRecords"].(map[string]any)["Record"].([]any)[0].(map[string]any)["Weight"] = 1
+				return 200, encodeObject(t, doc)
+			case phase == "weight_on" && switchOff:
+				doc := jsonObject(t, raw)
+				doc["SlbSubDomains"].(map[string]any)["SlbSubDomain"].([]any)[0].(map[string]any)["Open"] = false
+				return 200, encodeObject(t, doc)
+			}
+			return 200, raw
+		}
+		return p, router, z
+	}
+	same := func(weight int64) Record {
+		return Record{ID: testRecordID, Name: "m401." + testDomain, Type: "A", Values: []string{"192.0.2.10"}, TTL: 600, Line: "DEFAULT", Weight: &weight}
+	}
+	phases := func(router *replay) string {
+		out := []string{}
+		for _, q := range router.mutations() {
+			out = append(out, router.phase(q))
+		}
+		return strings.Join(out, ",")
+	}
+
+	p, router, z := weighted(t, true)
+	got, err := p.UpsertRecord(context.Background(), z, same(1))
+	if err != nil || got.ID != testRecordID || phases(router) != "" {
+		t.Fatalf("unchanged record was written: %v %q %v", got, phases(router), err)
+	}
+
+	p, router, z = weighted(t, false)
+	if _, err = p.UpsertRecord(context.Background(), z, same(3)); err != nil || phases(router) != "weight" {
+		t.Fatalf("weight-only change: %q %v", phases(router), err)
+	}
+}

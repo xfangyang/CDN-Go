@@ -192,9 +192,50 @@ func (d *aliyun) list(ctx context.Context, z Zone) ([]Record, error) {
 	return nil, failure("aliyun", "ListRecords", Protocol, "PAGINATION_LIMIT")
 }
 func (d *aliyun) get(ctx context.Context, z Zone, id string) (Record, error) {
+	row, err := d.recordInfo(ctx, id)
+	if err != nil {
+		return row.record(z), err
+	}
+	// DescribeDomainRecordInfo has no Weight field; only the record list does.
+	// Without it every weighted record looks changed and is written again.
+	if row.Type == "A" || row.Type == "AAAA" {
+		row.Weight, err = d.recordWeight(ctx, z, row)
+	}
+	return row.record(z), err
+}
+func (d *aliyun) recordInfo(ctx context.Context, id string) (aliRecord, error) {
 	var row aliRecord
 	err := d.call(ctx, "DescribeDomainRecordInfo", url.Values{"RecordId": {id}}, &row, false)
-	return row.record(z), err
+	return row, err
+}
+
+// recordWeight reads one record's weight from the list filtered by its host
+// record and type. A record the list does not show yet keeps a nil weight.
+func (d *aliyun) recordWeight(ctx context.Context, z Zone, want aliRecord) (*int64, error) {
+	for page := 1; page <= maxPages; page++ {
+		var response struct {
+			Total   *int `json:"TotalCount"`
+			Records struct {
+				Items []aliRecord `json:"Record"`
+			} `json:"DomainRecords"`
+		}
+		err := d.call(ctx, "DescribeDomainRecords", url.Values{"DomainName": {z.Name}, "RRKeyWord": {want.RR}, "TypeKeyWord": {want.Type}, "PageNumber": {strconv.Itoa(page)}, "PageSize": {"100"}}, &response, false)
+		if err != nil {
+			return nil, err
+		}
+		if response.Total == nil {
+			return nil, failure("aliyun", "GetRecord", Protocol, "PAGINATION")
+		}
+		for _, row := range response.Records.Items {
+			if row.ID == want.ID {
+				return row.Weight, nil
+			}
+		}
+		if page*100 >= *response.Total || len(response.Records.Items) == 0 {
+			return nil, nil
+		}
+	}
+	return nil, failure("aliyun", "GetRecord", Protocol, "PAGINATION_LIMIT")
 }
 func (d *aliyun) weightReady(ctx context.Context, z Zone, r Record) error {
 	if r.Weight == nil {
@@ -305,15 +346,28 @@ func (d *aliyun) write(ctx context.Context, z Zone, r Record, create bool) (Reco
 	var result struct {
 		ID string `json:"RecordId"`
 	}
-	if err := d.call(ctx, action, v, &result, true); err != nil {
-		return Record{}, err
+	// Aliyun rejects an update that changes nothing, so a weight-only change
+	// goes straight to the weight call.
+	weightOnly := false
+	if !create && r.Weight != nil {
+		current, err := d.recordInfo(ctx, r.ID)
+		if err != nil {
+			return Record{}, err
+		}
+		now := normalizeRecord(current.record(z))
+		weightOnly = current.RR == relative(r.Name, z) && now.Type == r.Type && now.TTL == r.TTL && now.NativeLineID == r.NativeLineID && len(now.Values) == 1 && now.Values[0] == r.Values[0]
 	}
-	if !opaqueID(result.ID) || (!create && result.ID != r.ID) {
-		e := failure("aliyun", action, Protocol, "RECORD_ID")
-		e.Uncertain = true
-		return Record{}, e
+	if !weightOnly {
+		if err := d.call(ctx, action, v, &result, true); err != nil {
+			return Record{}, err
+		}
+		if !opaqueID(result.ID) || (!create && result.ID != r.ID) {
+			e := failure("aliyun", action, Protocol, "RECORD_ID")
+			e.Uncertain = true
+			return Record{}, e
+		}
+		r.ID = result.ID
 	}
-	r.ID = result.ID
 	if r.Weight != nil {
 		partial := func(err error) (Record, error) {
 			var e *Error
