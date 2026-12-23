@@ -1,3 +1,9 @@
 ownership components.json recorded inode matches
 ownership cdn-agent recorded inode matches
 moved aside: nginx and cdn-agent
+repair started 21:15:20 ended 21:16:26 rc=0
+NODE_INSTALLATION_READY; registration confirmed; initialization required
+cdn-agent=active cdn-edge=active cdn-filebeat=active 
+0.8.1
+local https code=200
+REPAIR_DONE
