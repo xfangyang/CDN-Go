@@ -1,0 +1,7 @@
+verified [('agent', '0.8.0'), ('filebeat', '0.8.0'), ('openresty', '0.8.0')]
+same files (inodes unchanged)
+600 /opt/cdn-go/agent/conf/release-public.pem
+600 /opt/cdn-go/agent/install/components.json
+cdn-agent=active cdn-edge=active cdn-filebeat=active 
+0.8.0
+TRUST_DONE
