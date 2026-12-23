@@ -1,0 +1,38 @@
+now 16:39:25
+listening 0.0.0.0:20001
+== /var/log/cdn-go/error.log
+2026/12/23 16:21:51 [warn] 15675#15675: *5282 a client request body is buffered to a temporary file /var/cache/cdn-go/client_body_temp/0000000001, client: 47.112.117.182, server: demo.pulsescdn.com, request: "POST / HTTP/1.1", host: "demo.pulsescdn.com"
+== /var/log/cdn-go/stream.json
+== /opt/cdn-go/agent/bundles/9/runtime/logs/error.log
+== /opt/cdn-go/agent/bundles/9/runtime/conf/stream-logging.conf
+map $connection $cdn_config_version { default ""; }
+map $connection $cdn_country { default ""; }
+map $connection $cdn_province { default ""; }
+map $connection $cdn_city { default ""; }
+map $connection $cdn_isp { default ""; }
+map $connection $cdn_layer { default ""; }
+log_format cdn_stream escape=json '{"@timestamp":"$time_iso8601","node_id":"$cdn_node_id","stream_id":"$cdn_stream_id","user_id":"$cdn_user_id","user_package_id":"$cdn_user_package_id","config_version":"$cdn_config_version","worker_pid":"$pid","protocol":"$protocol","server_port":$server_port,"clien
+access_log '/var/log/cdn-go/stream.json' cdn_stream;
+== /opt/cdn-go/agent/bundles/7/runtime/logs/error.log
+== /opt/cdn-go/agent/bundles/7/runtime/conf/stream-logging.conf
+map $connection $cdn_config_version { default ""; }
+map $connection $cdn_country { default ""; }
+map $connection $cdn_province { default ""; }
+map $connection $cdn_city { default ""; }
+map $connection $cdn_isp { default ""; }
+map $connection $cdn_layer { default ""; }
+log_format cdn_stream escape=json '{"@timestamp":"$time_iso8601","node_id":"$cdn_node_id","stream_id":"$cdn_stream_id","user_id":"$cdn_user_id","user_package_id":"$cdn_user_package_id","config_version":"$cdn_config_version","worker_pid":"$pid","protocol":"$protocol","server_port":$server_port,"clien
+access_log '/var/log/cdn-go/stream.json' cdn_stream;
+== /opt/cdn-go/agent/bundles/5/runtime/logs/error.log
+== /opt/cdn-go/agent/bundles/5/runtime/conf/stream-logging.conf
+map $connection $cdn_config_version { default ""; }
+map $connection $cdn_country { default ""; }
+map $connection $cdn_province { default ""; }
+map $connection $cdn_city { default ""; }
+map $connection $cdn_isp { default ""; }
+map $connection $cdn_layer { default ""; }
+log_format cdn_stream escape=json '{"@timestamp":"$time_iso8601","node_id":"$cdn_node_id","stream_id":"$cdn_stream_id","user_id":"$cdn_user_id","user_package_id":"$cdn_user_package_id","config_version":"$cdn_config_version","worker_pid":"$pid","protocol":"$protocol","server_port":$server_port,"clien
+access_log '/var/log/cdn-go/stream.json' cdn_stream;
+== edge journal
+direct origin code=200
+STREAM_LOG_DONE
