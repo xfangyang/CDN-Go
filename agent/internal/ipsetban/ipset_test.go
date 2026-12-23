@@ -136,6 +136,19 @@ func TestRemoveLiftsOneBan(t *testing.T) { // R-CC-02
 	}
 }
 
+// R-CC-02: a node that never switched to kernel bans has no set, and lifting a
+// ban there succeeds; a real failure on an existing set still reports.
+func TestRemoveWithoutKernelSets(t *testing.T) {
+	missing := &fakeRunner{fail: func(string) bool { return true }}
+	if err := (&Manager{Runner: missing}).Remove(context.Background(), "203.0.113.9"); err != nil {
+		t.Fatal(err)
+	}
+	broken := &fakeRunner{fail: func(line string) bool { return strings.HasPrefix(line, "ipset del") }}
+	if err := (&Manager{Runner: broken}).Remove(context.Background(), "203.0.113.9"); err == nil {
+		t.Fatal("failure on an existing set was swallowed")
+	}
+}
+
 func TestReplaceBlacklistSwapsInAFreshSet(t *testing.T) { // R-CC-02
 	runner := &fakeRunner{}
 	m := &Manager{Runner: runner}

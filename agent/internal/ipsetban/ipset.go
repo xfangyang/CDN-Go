@@ -169,7 +169,13 @@ func (m *Manager) Remove(ctx context.Context, network string) error {
 	}
 	suffix, _, _ := family(v6)
 	// `-exist` makes deleting an entry that already timed out succeed.
-	return m.run(ctx, "", "ipset", "del", "-exist", banSet+suffix, prefix.String())
+	err = m.run(ctx, "", "ipset", "del", "-exist", banSet+suffix, prefix.String())
+	// The sets only exist once kernel bans have been switched on; without
+	// them there is nothing to lift.
+	if err != nil && m.run(ctx, "", "ipset", "list", "-n", banSet+suffix) != nil {
+		return nil
+	}
+	return err
 }
 
 // ReplaceBlacklist makes cdn_black hold exactly `entries`, switching in a fresh set at once so
