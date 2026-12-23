@@ -1,0 +1,20 @@
+8
+Mem: total 14 avail 12
+Swap: total 3 avail 3
+disk free 74G
+cdn-s8-master-api.service active running
+cdn-s8-master-task.service active running
+cdn-s8-es Up 31 seconds
+cdn-s8-redis Up 31 seconds
+cdn-s8-postgres Up 31 seconds
+listening 127.0.0.1:5432
+listening 127.0.0.1:6379
+listening 127.0.0.1:9200
+listening 172.31.192.5:9200
+listening *:18443
+listening *:443
+admin api code=200
+93044d1a M9-06: 阿里云改线路记录时读取权重，内容未变不再重写
+cdn-license
+cdn-master
+STATE_DONE
