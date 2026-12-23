@@ -3,3 +3,6 @@ DEBUG msg=config loaded: fixture.yaml format: yaml
 INFO msg=watcher's ctx cancel : context canceled
 master rebuilt and restarted (TEST ONLY)
 build rc=0 minutes=0
+active active 
+admin api code=200
+REBUILD_DONE
