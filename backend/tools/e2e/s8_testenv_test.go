@@ -325,6 +325,8 @@ func s8NodeRelease(t *testing.T, ctx context.Context, s s8Settings, binDir strin
 	require.NoError(t, err)
 	publicFile = filepath.Join(root, "release-public.pem")
 	require.NoError(t, os.WriteFile(publicFile, pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der}), 0600))
+	// Kept on this host (root only): later releases, including the monitor, are signed with it.
+	s8WriteKey(t, filepath.Join(s.State, "release-signing.pem"), private)
 	agent := filepath.Join(release, "cdn-agent-linux-amd64")
 	command := exec.CommandContext(ctx, "go", "build", "-tags=production", "-trimpath", "-ldflags=-s -w -X main.version="+s.Version, "-o", agent, "./cmd/cdn-agent")
 	command.Dir, command.Env = filepath.Join(s.Source, "agent"), append(cleanEnvironment(), "CGO_ENABLED=0", "GOOS=linux", "GOARCH=amd64")
