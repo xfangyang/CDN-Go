@@ -1,0 +1,9 @@
+2
+purge rc=0
+CACHE_CONTENTS /var/cache/cdn-go
+CACHE_CONTENTS /var/cache/cdn-go-data
+NODE_PURGED
+left: opt=0 cache=0 log=0 units=0
+80/443 free
+relay: active
+PURGE_DONE
