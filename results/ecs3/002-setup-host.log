@@ -1,0 +1,5 @@
+42377e04 M9-06: 演练安装脚本支持连接现有授权中心并保持未激活
+== 4 GB swap
+== system packages
+E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 15434 (unattended-upgr)
+E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), is another process using it?
