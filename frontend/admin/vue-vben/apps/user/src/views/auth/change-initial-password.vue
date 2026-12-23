@@ -8,6 +8,7 @@ import { useVbenForm } from '#/adapter/form';
 import { useInitialPassword } from '#/api';
 import { $t } from '#/locales';
 import { useUserAuth } from '#/stores/auth';
+import { authErrorMessage } from '#/utils/auth-error';
 import { encryptPassword } from '#/utils/crypto';
 
 const auth = useUserAuth();
@@ -61,8 +62,7 @@ async function submit() {
     auth.clear();
     await router.replace('/auth/login');
   } catch (error_) {
-    error.value =
-      error_ instanceof Error ? error_.message : $t('account.failed');
+    error.value = authErrorMessage(error_);
   }
 }
 </script>

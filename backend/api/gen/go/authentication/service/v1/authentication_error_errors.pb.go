@@ -81,6 +81,62 @@ func ErrorInvalidPassword(format string, args ...interface{}) *errors.Error {
 	return errors.New(400, AuthenticationErrorReason_INVALID_PASSWORD.String(), fmt.Sprintf(format, args...))
 }
 
+// 验证码错误或已过期
+func IsInvalidCaptcha(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AuthenticationErrorReason_INVALID_CAPTCHA.String() && e.Code == 400
+}
+
+// 验证码错误或已过期
+func ErrorInvalidCaptcha(format string, args ...interface{}) *errors.Error {
+	return errors.New(400, AuthenticationErrorReason_INVALID_CAPTCHA.String(), fmt.Sprintf(format, args...))
+}
+
+// 登录中间步骤已过期
+func IsLoginStepExpired(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AuthenticationErrorReason_LOGIN_STEP_EXPIRED.String() && e.Code == 400
+}
+
+// 登录中间步骤已过期
+func ErrorLoginStepExpired(format string, args ...interface{}) *errors.Error {
+	return errors.New(400, AuthenticationErrorReason_LOGIN_STEP_EXPIRED.String(), fmt.Sprintf(format, args...))
+}
+
+// 密码强度不够
+func IsWeakPassword(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AuthenticationErrorReason_WEAK_PASSWORD.String() && e.Code == 400
+}
+
+// 密码强度不够
+func ErrorWeakPassword(format string, args ...interface{}) *errors.Error {
+	return errors.New(400, AuthenticationErrorReason_WEAK_PASSWORD.String(), fmt.Sprintf(format, args...))
+}
+
+// 新密码与旧密码相同
+func IsPasswordReused(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AuthenticationErrorReason_PASSWORD_REUSED.String() && e.Code == 400
+}
+
+// 新密码与旧密码相同
+func ErrorPasswordReused(format string, args ...interface{}) *errors.Error {
+	return errors.New(400, AuthenticationErrorReason_PASSWORD_REUSED.String(), fmt.Sprintf(format, args...))
+}
+
 // 401
 func IsUnauthorized(err error) bool {
 	if err == nil {
@@ -205,6 +261,48 @@ func IsForbidden(err error) bool {
 // 403
 func ErrorForbidden(format string, args ...interface{}) *errors.Error {
 	return errors.New(403, AuthenticationErrorReason_FORBIDDEN.String(), fmt.Sprintf(format, args...))
+}
+
+// 登录被安全策略限制
+func IsLoginBlocked(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AuthenticationErrorReason_LOGIN_BLOCKED.String() && e.Code == 403
+}
+
+// 登录被安全策略限制
+func ErrorLoginBlocked(format string, args ...interface{}) *errors.Error {
+	return errors.New(403, AuthenticationErrorReason_LOGIN_BLOCKED.String(), fmt.Sprintf(format, args...))
+}
+
+// 两步验证动态码错误
+func IsMfaCodeInvalid(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AuthenticationErrorReason_MFA_CODE_INVALID.String() && e.Code == 403
+}
+
+// 两步验证动态码错误
+func ErrorMfaCodeInvalid(format string, args ...interface{}) *errors.Error {
+	return errors.New(403, AuthenticationErrorReason_MFA_CODE_INVALID.String(), fmt.Sprintf(format, args...))
+}
+
+// 动态码错误次数超限
+func IsMfaAttemptsExceeded(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AuthenticationErrorReason_MFA_ATTEMPTS_EXCEEDED.String() && e.Code == 403
+}
+
+// 动态码错误次数超限
+func ErrorMfaAttemptsExceeded(format string, args ...interface{}) *errors.Error {
+	return errors.New(403, AuthenticationErrorReason_MFA_ATTEMPTS_EXCEEDED.String(), fmt.Sprintf(format, args...))
 }
 
 // 404
@@ -569,6 +667,20 @@ func IsTooManyRequests(err error) bool {
 // 429
 func ErrorTooManyRequests(format string, args ...interface{}) *errors.Error {
 	return errors.New(429, AuthenticationErrorReason_TOO_MANY_REQUESTS.String(), fmt.Sprintf(format, args...))
+}
+
+// 登录失败次数过多
+func IsLoginRateLimited(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AuthenticationErrorReason_LOGIN_RATE_LIMITED.String() && e.Code == 429
+}
+
+// 登录失败次数过多
+func ErrorLoginRateLimited(format string, args ...interface{}) *errors.Error {
+	return errors.New(429, AuthenticationErrorReason_LOGIN_RATE_LIMITED.String(), fmt.Sprintf(format, args...))
 }
 
 // 431

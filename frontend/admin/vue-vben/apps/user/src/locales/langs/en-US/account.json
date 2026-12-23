@@ -31,5 +31,23 @@
   "invalidCode": "Invalid authenticator code",
   "cancel": "Cancel",
   "disableMfa": "Disable authenticator",
-  "enableMfa": "Enable authenticator"
+  "enableMfa": "Enable authenticator",
+  "authError": {
+    "INVALID_PASSWORD": "Incorrect username or password",
+    "INVALID_CAPTCHA": "The captcha is wrong or has expired, please try again",
+    "LOGIN_RATE_LIMITED": "Too many failed sign-ins, please try again later",
+    "LOGIN_BLOCKED": "Sign-in from this network or device is blocked by security policy",
+    "MFA_CODE_INVALID": "Wrong verification code, please try again",
+    "MFA_ATTEMPTS_EXCEEDED": "Too many wrong codes, please sign in again",
+    "LOGIN_STEP_EXPIRED": "Verification expired, please sign in again",
+    "PASSWORD_REUSED": "The new password must differ from the initial and recent passwords",
+    "INVALID_EMAIL_CODE": "The email code is wrong or has expired",
+    "INVALID_EMAIL": "The email address is not valid",
+    "EMAIL_COOLDOWN": "Please wait before requesting another code",
+    "REGISTRATION_DISABLED": "Registration is currently closed",
+    "MAIL_UNAVAILABLE": "Email is unavailable, please contact the administrator",
+    "CONFLICT": "The username or email is already in use",
+    "INVALID_USERNAME": "The username format is not valid",
+    "INVALID_REQUEST": "Please check what you entered"
+  }
 }

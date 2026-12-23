@@ -241,7 +241,7 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 	// Peek 不消耗：允许失败重试（上限见 RecordLoginFailure），通过或超限才 Consume
 	challengeCtx, err := s.mfaChallengeCache.PeekLoginChallenge(ctx, req.GetOperationId())
 	if err != nil {
-		return nil, authenticationV1.ErrorBadRequest("invalid or expired mfa operation")
+		return nil, authenticationV1.ErrorLoginStepExpired("验证已过期，请重新登录")
 	}
 
 	payload := challengeCtx.Payload
@@ -318,15 +318,15 @@ func (s *MfaService) VerifyMFAChallenge(ctx context.Context, req *authentication
 			}
 		}
 		if exceeded {
-			return nil, authenticationV1.ErrorForbidden("too many invalid mfa attempts, please login again")
+			return nil, authenticationV1.ErrorMfaAttemptsExceeded("动态码错误次数过多，请重新登录")
 		}
-		return nil, authenticationV1.ErrorForbidden("invalid mfa code")
+		return nil, authenticationV1.ErrorMfaCodeInvalid("动态码错误，请重新输入")
 	}
 
 	// 通过：原子消耗挑战做最终裁决（并发同 opId 仅先抢到者发 token，防双花），
 	// 更新 last_used_at（best-effort）、清零限流，签发真 token
 	if !s.mfaChallengeCache.TakeLoginChallengeAtomic(ctx, req.GetOperationId()) {
-		return nil, authenticationV1.ErrorForbidden("mfa challenge already consumed")
+		return nil, authenticationV1.ErrorLoginStepExpired("验证已过期，请重新登录")
 	}
 	_ = s.mfaFactorRepo.UpdateLastUsed(ctx, tid, uid, factorId, time.Now())
 

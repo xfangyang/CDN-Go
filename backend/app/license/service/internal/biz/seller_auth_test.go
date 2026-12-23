@@ -198,6 +198,19 @@ func TestM104SellerRejectsInvalidSetup(t *testing.T) {
 	require.Error(t, err)
 }
 
+// R-AUTH-02：验证码错误给出专门原因，仍计入登录失败次数。
+func TestM104SellerWrongCaptcha_R_AUTH_02(t *testing.T) {
+	s, _, _, _ := sellerFixture(t)
+	s.captcha = captchaFake{false}
+	request := &pb.SellerLoginRequest{Username: "test-only", Password: "TestOnly-Original1!", CaptchaId: "test-only", CaptchaValue: "test-only"}
+	for range 5 {
+		_, err := s.Login(t.Context(), request, "192.0.2.1")
+		require.Equal(t, "INVALID_CAPTCHA", reason(err))
+	}
+	_, err := s.Login(t.Context(), request, "192.0.2.1")
+	require.Equal(t, "LOGIN_RATE_LIMITED", reason(err))
+}
+
 // M1-04：图形验证码额度耗尽和缓存异常均拒绝，不绕过认证限流。
 func TestM104CaptchaBudget(t *testing.T) {
 	s, _, c, _ := sellerFixture(t)

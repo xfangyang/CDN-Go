@@ -58,8 +58,8 @@ async function handleSubmit(values: Record<string, any>) {
         }
       : undefined,
   );
-  if (!result?.userInfo) {
-    // 验证失败：completeMfaChallenge 内部已通知错误并清理状态，回登录页重新走流程
+  if (!result && !accessStore.mfaOperationId) {
+    // 这一步已经作废（错误已提示）：回登录页重新走流程。动态码输错时留在本页重试。
     await router.push({ name: 'Login' });
   }
 }

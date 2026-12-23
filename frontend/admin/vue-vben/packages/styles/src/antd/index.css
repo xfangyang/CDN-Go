@@ -183,3 +183,49 @@ html:not(.dark) .ant-btn.ant-btn-primary.ant-btn-dangerous {
 html:not(.dark) .ant-switch[aria-checked='false'] .ant-switch-inner > span {
   color: var(--cdngo-solid-ink) !important;
 }
+
+/* ============================================
+ * 上下间距：避免内容块贴在一起或相互重叠
+ * ============================================ */
+
+/* 抽屉、弹窗内容区里相邻的块之间留 12px；元素自己写了上边距时以它为准。 */
+[data-overlay-body] > * + *:not([class*='mt-'], [class*='my-']) {
+  margin-top: 0.75rem;
+}
+
+/* 并排的两个按钮在同一行，不加上边距。 */
+[data-overlay-body] > .ant-btn + .ant-btn:not([class*='mt-']) {
+  margin-top: 0;
+}
+
+/* 独占一行的 a-space 按块级排版，上下间距才能和相邻内容合并。 */
+[data-overlay-body] > .ant-space {
+  display: flex;
+}
+
+/* 页面和卡片里，提示框后面紧跟的内容同样留白。 */
+.ant-alert + *:not([class*='mt-'], [class*='my-']) {
+  margin-top: 0.75rem;
+}
+
+/* `<a-space wrap>` 会写内联的 `margin-bottom: -8px`（给不支持 flex gap 的旧浏览器用），
+   盖掉页面设的间距，下面的内容会压到它身上。内联样式只能用 !important 覆盖。 */
+.ant-space[style*='margin-bottom: -'] {
+  margin-bottom: 0 !important;
+}
+
+.ant-space.mb-1[style*='margin-bottom: -'] {
+  margin-bottom: 0.25rem !important;
+}
+
+.ant-space.mb-2[style*='margin-bottom: -'] {
+  margin-bottom: 0.5rem !important;
+}
+
+.ant-space.mb-3[style*='margin-bottom: -'] {
+  margin-bottom: 0.75rem !important;
+}
+
+.ant-space.mb-4[style*='margin-bottom: -'] {
+  margin-bottom: 1rem !important;
+}

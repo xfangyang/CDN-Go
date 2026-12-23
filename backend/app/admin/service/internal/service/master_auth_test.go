@@ -73,6 +73,13 @@ func TestM201MfaProofRevisionAndCurrentRoles_R_AUTH_01_02(t *testing.T) {
 	request := &authenticationV1.VerifyMFAChallengeRequest{OperationId: op, Response: &authenticationV1.VerifyMFAChallengeRequest_TotpCode{TotpCode: code}}
 	_, err = svc.VerifyMFAChallenge(appjwt.WithAudience(context.Background(), appjwt.AudienceUser), request)
 	require.Error(t, err)
+	// R-AUTH-02: a wrong code names its own reason and keeps the ticket for a retry. / 错码有专门原因且可重试。
+	wrong := "000000"
+	if wrong == code {
+		wrong = "000001"
+	}
+	_, err = svc.VerifyMFAChallenge(context.Background(), &authenticationV1.VerifyMFAChallengeRequest{OperationId: op, Response: &authenticationV1.VerifyMFAChallengeRequest_TotpCode{TotpCode: wrong}})
+	require.True(t, authenticationV1.IsMfaCodeInvalid(err), err)
 	result, err := svc.VerifyMFAChallenge(context.Background(), request)
 	require.NoError(t, err)
 	verified, err := e.svc.authenticator.Authenticate(context.Background(), &authenticationV1.ValidateTokenRequest{Token: result.GetAccessToken(), TokenCategory: authenticationV1.TokenCategory_ACCESS, ClientType: authenticationV1.ClientType_admin})

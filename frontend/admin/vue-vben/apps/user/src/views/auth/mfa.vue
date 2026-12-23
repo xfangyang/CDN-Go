@@ -8,6 +8,7 @@ import { useVbenForm } from '#/adapter/form';
 import { useUserMfa } from '#/api';
 import { $t } from '#/locales';
 import { useUserAuth } from '#/stores/auth';
+import { authErrorMessage } from '#/utils/auth-error';
 
 const auth = useUserAuth();
 const router = useRouter();
@@ -46,8 +47,7 @@ async function submit() {
     await form.resetForm();
     await router.replace(auth.accept(result));
   } catch (error_) {
-    error.value =
-      error_ instanceof Error ? error_.message : $t('account.failed');
+    error.value = authErrorMessage(error_);
   }
 }
 async function cancel() {

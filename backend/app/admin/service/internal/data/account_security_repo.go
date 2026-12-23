@@ -122,7 +122,7 @@ func (r *AccountSecurityRepo) CompleteInitialPassword(ctx context.Context, ticke
 		return authenticationV1.ErrorUnauthorized("password credential unavailable")
 	}
 	if r.credentials.verifyCredential(credential.CredentialType, string(plain), *credential.Credential) {
-		return authenticationV1.ErrorBadRequest("new password must differ from the initial password")
+		return authenticationV1.ErrorPasswordReused("新密码不能与初始密码相同")
 	}
 	if err := r.credentials.checkPasswordHistory(ctx, credential, string(plain)); err != nil {
 		return err

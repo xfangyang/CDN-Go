@@ -763,6 +763,39 @@ func (m *Site) validate(all bool) error {
 
 	}
 
+	if m.Certificate != nil {
+
+		if all {
+			switch v := interface{}(m.GetCertificate()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Certificate",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, SiteValidationError{
+						field:  "Certificate",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetCertificate()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return SiteValidationError{
+					field:  "Certificate",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
 	if len(errors) > 0 {
 		return SiteMultiError(errors)
 	}
@@ -839,6 +872,143 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = SiteValidationError{}
+
+// Validate checks the field values on SiteCertificate with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *SiteCertificate) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on SiteCertificate with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// SiteCertificateMultiError, or nil if none found.
+func (m *SiteCertificate) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *SiteCertificate) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	// no validation rules for Status
+
+	if all {
+		switch v := interface{}(m.GetNotAfter()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, SiteCertificateValidationError{
+					field:  "NotAfter",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, SiteCertificateValidationError{
+					field:  "NotAfter",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetNotAfter()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return SiteCertificateValidationError{
+				field:  "NotAfter",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	// no validation rules for LastError
+
+	// no validation rules for Bound
+
+	if len(errors) > 0 {
+		return SiteCertificateMultiError(errors)
+	}
+
+	return nil
+}
+
+// SiteCertificateMultiError is an error wrapping multiple validation errors
+// returned by SiteCertificate.ValidateAll() if the designated constraints
+// aren't met.
+type SiteCertificateMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m SiteCertificateMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m SiteCertificateMultiError) AllErrors() []error { return m }
+
+// SiteCertificateValidationError is the validation error returned by
+// SiteCertificate.Validate if the designated constraints aren't met.
+type SiteCertificateValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e SiteCertificateValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e SiteCertificateValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e SiteCertificateValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e SiteCertificateValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e SiteCertificateValidationError) ErrorName() string { return "SiteCertificateValidationError" }
+
+// Error satisfies the builtin error interface
+func (e SiteCertificateValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sSiteCertificate.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = SiteCertificateValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = SiteCertificateValidationError{}
 
 // Validate checks the field values on SiteCC with the rules defined in the
 // proto definition for this message. If any rules are violated, the first

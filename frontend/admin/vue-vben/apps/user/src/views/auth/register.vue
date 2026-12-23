@@ -11,6 +11,7 @@ import {
   useRegistrationConfiguration,
 } from '#/api';
 import { $t } from '#/locales';
+import { authErrorMessage } from '#/utils/auth-error';
 
 const router = useRouter();
 const configuration = useRegistrationConfiguration();
@@ -88,8 +89,7 @@ async function sendCode() {
     sent.value = true;
   } catch (error_) {
     console.error(error_);
-    error.value =
-      error_ instanceof Error ? error_.message : $t('account.failed');
+    error.value = authErrorMessage(error_);
   }
 }
 async function submit() {
@@ -102,8 +102,7 @@ async function submit() {
     await router.replace({ path: '/auth/login', query: { registered: '1' } });
   } catch (error_) {
     console.error(error_);
-    error.value =
-      error_ instanceof Error ? error_.message : $t('account.failed');
+    error.value = authErrorMessage(error_);
   }
 }
 </script>

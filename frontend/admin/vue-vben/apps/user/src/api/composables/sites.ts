@@ -75,6 +75,14 @@ export function useMyCertificates(page: Ref<number>, pageSize: number) {
 }
 
 /** Options for the site editor: every own certificate and package. */
+/** 列表里显示套餐名用：套餐编号到名称。 */
+export async function fetchMyPackageNames() {
+  const result = await userApi.myUserPackageService.List(listQuery(1, 100));
+  return new Map(
+    (result.items ?? []).map((item) => [String(item.id), item.name ?? '']),
+  );
+}
+
 export async function fetchMySiteChoices() {
   const [certificates, packages, groups, acls, ccGroups, wafs] =
     await Promise.all([

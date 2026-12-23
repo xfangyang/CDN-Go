@@ -7,4 +7,5 @@ export * as user from './generated/user/cdn/user/service/v1/index';
 export * from './package-change';
 export * from './site-cc';
 export * from './site-form';
+export * from './site-list';
 export * from './site-waf';

@@ -11,6 +11,7 @@ import { userApi, useUserLogin } from '#/api';
 import { $t } from '#/locales';
 import { useUserAuth } from '#/stores/auth';
 import { setCaptchaHeaders } from '#/transport/rest/client';
+import { authErrorMessage } from '#/utils/auth-error';
 import { encryptPassword } from '#/utils/crypto';
 
 const router = useRouter();
@@ -129,9 +130,10 @@ async function submit() {
       target === '/account/security' && safeRedirect ? redirect : target,
     );
   } catch (error_) {
+    // 验证码用一次就作废：换一张图，同时清掉已经填的内容。
+    form.setFieldValue?.('captcha', '');
     await captcha();
-    error.value =
-      error_ instanceof Error ? error_.message : $t('account.failed');
+    error.value = authErrorMessage(error_);
   }
 }
 onMounted(captcha);

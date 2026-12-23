@@ -158,7 +158,7 @@ func normalizeLoginVerifyError(err error) error {
 	case authenticationV1.IsUserNotFound(err),
 		authenticationV1.IsUserFreeze(err),
 		authenticationV1.IsInvalidPassword(err):
-		return authenticationV1.ErrorInvalidPassword("invalid username or password")
+		return authenticationV1.ErrorInvalidPassword("账号或密码错误")
 	default:
 		return err
 	}
@@ -510,13 +510,13 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 			s.log.Errorf(ctx, "login rate limiter pre-check failed: %s", lerr.Error())
 		} else if locked {
 			s.log.Warnf(ctx, "login blocked by rate limiter: ip=%s, username=%s", clientIP, username)
-			return nil, authenticationV1.ErrorBadRequest("too many login failures, please try again later")
+			return nil, authenticationV1.ErrorLoginRateLimited("登录失败次数过多，请稍后再试")
 		}
 	}
 
 	// ===== H5 闸门 2：强制验证码（始终启用；通过 HTTP Header 传递，避免改动 proto/前端生成代码）=====
 	if !s.verifyLoginCaptcha(ctx) {
-		return nil, authenticationV1.ErrorBadRequest("invalid or missing captcha")
+		return nil, authenticationV1.ErrorInvalidCaptcha("验证码错误或已过期，请重新输入")
 	}
 
 	// ===== 租户解析：tenant_code 留空视为平台（tenant 0），非空则按编号定位租户 =====
@@ -543,7 +543,7 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 	if s.loginPolicyRepo != nil {
 		if blocked, reason := s.checkLoginPolicies(ctx, tenantID, 0, clientIP, req.GetDeviceId()); blocked {
 			s.log.Warnf(ctx, "login blocked by policy: ip=%s username=%s reason=%s", clientIP, username, reason)
-			return nil, authenticationV1.ErrorForbidden("login blocked by security policy")
+			return nil, authenticationV1.ErrorLoginBlocked("当前网络或设备被安全策略限制，无法登录")
 		}
 	}
 
@@ -609,7 +609,7 @@ func (s *AuthenticationService) doGrantTypePassword(ctx context.Context, req *au
 	if s.loginPolicyRepo != nil {
 		if blocked, reason := s.checkLoginPolicies(ctx, tenantID, user.GetId(), clientIP, req.GetDeviceId()); blocked {
 			s.log.Warnf(ctx, "login blocked by user-targeted policy: uid=%d ip=%s reason=%s", user.GetId(), clientIP, reason)
-			return nil, authenticationV1.ErrorForbidden("login blocked by security policy")
+			return nil, authenticationV1.ErrorLoginBlocked("当前网络或设备被安全策略限制，无法登录")
 		}
 	}
 

@@ -1,14 +1,24 @@
 <script setup lang="ts">
+import type { SiteCertificateKind } from '@cdn/api';
+
 import type { MySite } from '#/api';
 
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
+import { formatDate } from '@vben/utils';
 
-import { sitesToCsv } from '@cdn/api';
+import {
+  siteCertificateSummary,
+  siteOriginSummary,
+  siteProtections,
+  siteProtocols,
+  sitesToCsv,
+} from '@cdn/api';
 
 import {
   fetchAllMySites,
+  fetchMyPackageNames,
   fetchMySiteChoices,
   myCertificateApi,
   mySiteApi,
@@ -103,11 +113,47 @@ const [Drawer, drawer] = useVbenDrawer({
   },
 });
 const columns = [
-  { dataIndex: 'domains', title: $t('site.domains') },
-  { dataIndex: 'cname', title: 'CNAME' },
-  { dataIndex: 'status', title: $t('site.status') },
-  { dataIndex: 'action', title: $t('site.actions') },
+  { dataIndex: 'domains', title: $t('site.listSite'), width: 230 },
+  { dataIndex: 'status', title: $t('site.status'), width: 90 },
+  { dataIndex: 'access', title: $t('site.listAccess'), width: 190 },
+  { dataIndex: 'origin', title: $t('site.listOrigin'), width: 130 },
+  { dataIndex: 'protection', title: $t('site.listProtection'), width: 90 },
+  { dataIndex: 'package', title: $t('site.package'), width: 110 },
+  {
+    dataIndex: 'action',
+    fixed: 'right' as const,
+    title: $t('site.actions'),
+    width: 190,
+  },
 ];
+// 套餐名读不到时仍显示编号。
+const packageNames = ref(new Map<string, string>());
+async function loadPackageNames() {
+  try {
+    packageNames.value = await fetchMyPackageNames();
+  } catch (error_) {
+    console.error(error_);
+  }
+}
+onMounted(loadPackageNames);
+// 证书状态的标签颜色。
+const certificateColors: Record<SiteCertificateKind, string> = {
+  bound: 'blue',
+  expired: 'red',
+  expiring: 'orange',
+  failed: 'red',
+  issuing: 'blue',
+  none: 'default',
+  renewing: 'blue',
+  unbound: 'orange',
+  valid: 'green',
+};
+const certificateUntil = (row: MySite) => {
+  const { notAfter } = siteCertificateSummary(row);
+  return notAfter
+    ? $t('site.listCertUntil', { date: formatDate(notAfter, 'YYYY-MM-DD') })
+    : '';
+};
 const enabled = (row: MySite) => row.status === 'SITE_STATUS_ENABLED';
 // The administrator lock is not the customer's to lift. / R-SITE-12
 const locked = (row: MySite) =>
@@ -196,20 +242,75 @@ async function run(action: () => Promise<unknown>) {
             onChange: (keys: (number | string)[]) =>
               (selectedKeys = keys.map(String)),
           }"
-          :scroll="{ x: 720 }"
+          :scroll="{ x: 1030 }"
         >
           <template #bodyCell="{ column, record }">
             <template v-if="column.dataIndex === 'domains'">
               <div v-for="domain in record.domains" :key="domain">
                 {{ domain }}
               </div>
+              <code class="text-muted-foreground whitespace-nowrap text-xs">
+                {{ record.cname }}
+              </code>
             </template>
-            <code
-              v-else-if="column.dataIndex === 'cname'"
-              class="whitespace-nowrap"
-            >
-              {{ record.cname }}
-            </code>
+            <template v-else-if="column.dataIndex === 'package'">
+              {{
+                packageNames.get(String(record.userPackageId)) ||
+                `#${record.userPackageId}`
+              }}
+            </template>
+            <template v-else-if="column.dataIndex === 'access'">
+              <div class="flex flex-wrap items-center gap-1">
+                <a-tag v-for="item in siteProtocols(record)" :key="item.label">
+                  {{ item.label }} {{ item.ports }}
+                </a-tag>
+                <a-tag
+                  :color="
+                    certificateColors[siteCertificateSummary(record).kind]
+                  "
+                  :title="siteCertificateSummary(record).error"
+                  :data-testid="`site-certificate-state-${record.id}`"
+                >
+                  {{
+                    $t(`site.listCert.${siteCertificateSummary(record).kind}`)
+                  }}
+                </a-tag>
+              </div>
+              <div
+                v-if="certificateUntil(record)"
+                class="text-muted-foreground text-xs"
+              >
+                {{ certificateUntil(record) }}
+              </div>
+            </template>
+            <template v-else-if="column.dataIndex === 'origin'">
+              <div>{{ siteOriginSummary(record).first }}</div>
+              <div
+                v-if="siteOriginSummary(record).more"
+                class="text-muted-foreground text-xs"
+              >
+                {{
+                  $t('site.listOriginMore', {
+                    n: siteOriginSummary(record).more,
+                  })
+                }}
+              </div>
+            </template>
+            <template v-else-if="column.dataIndex === 'protection'">
+              <a-tag
+                v-for="name in siteProtections(record)"
+                :key="name"
+                color="blue"
+              >
+                {{ name }}
+              </a-tag>
+              <span
+                v-if="siteProtections(record).length === 0"
+                class="text-muted-foreground"
+              >
+                {{ $t('site.listNone') }}
+              </span>
+            </template>
             <template v-else-if="column.dataIndex === 'status'">
               <a-tag :color="enabled(record) ? 'green' : 'default'">
                 {{ $t(`site.enum.${record.status}`) }}
@@ -221,7 +322,12 @@ async function run(action: () => Promise<unknown>) {
                 {{ $t(`site.enum.${reason}`) }}
               </a-tag>
             </template>
-            <a-space v-else-if="column.dataIndex === 'action'">
+            <a-space
+              v-else-if="column.dataIndex === 'action'"
+              class="site-actions"
+              :size="[0, 0]"
+              wrap
+            >
               <a-button
                 type="link"
                 :data-testid="`user-site-edit-${record.id}`"
@@ -299,3 +405,9 @@ async function run(action: () => Promise<unknown>) {
     />
   </Page>
 </template>
+
+<style scoped>
+.site-actions :deep(.ant-btn-link) {
+  padding: 0 6px;
+}
+</style>

@@ -10,6 +10,7 @@ import {
   FormItem,
   Input,
   InputGroup,
+  RadioGroup,
   Select,
   Switch,
   TabPane,
@@ -204,7 +205,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             />
           </InputGroup>
         </FormItem>
-        <FormItem :label="$t('site.keepalive')">
+        <FormItem class="switch-row" :label="$t('site.keepalive')">
           <Switch v-model:checked="model.keepalive" />
         </FormItem>
         <FormItem
@@ -213,7 +214,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
         >
           <Input v-model:value="model.originSslProtocols" />
         </FormItem>
-        <FormItem :label="$t('site.healthEnabled')">
+        <FormItem class="switch-row" :label="$t('site.healthEnabled')">
           <Switch
             v-model:checked="model.healthEnabled"
             data-testid="site-health"
@@ -241,7 +242,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
         </template>
       </TabPane>
       <TabPane key="listen" :tab="$t('site.tabListen')">
-        <FormItem :label="$t('site.httpEnabled')">
+        <FormItem class="switch-row" :label="$t('site.httpEnabled')">
           <Switch v-model:checked="model.httpEnabled" />
         </FormItem>
         <FormItem v-if="model.httpEnabled" :label="$t('site.httpPorts')">
@@ -250,7 +251,11 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             data-testid="site-http-ports"
           />
         </FormItem>
-        <FormItem v-if="!template" :label="$t('site.httpsEnabled')">
+        <FormItem
+          class="switch-row"
+          v-if="!template"
+          :label="$t('site.httpsEnabled')"
+        >
           <Switch
             v-model:checked="model.httpsEnabled"
             data-testid="site-https-enabled"
@@ -271,7 +276,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
               data-testid="site-certificate"
             />
           </FormItem>
-          <FormItem :label="$t('site.forceHttps')">
+          <FormItem class="switch-row" :label="$t('site.forceHttps')">
             <Switch v-model:checked="model.forceHttps" />
           </FormItem>
           <FormItem v-if="model.forceHttps" :label="$t('site.redirectPort')">
@@ -280,13 +285,17 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
               :placeholder="$t('site.redirectPortHelp')"
             />
           </FormItem>
-          <FormItem :label="$t('site.hsts')">
+          <FormItem class="switch-row" :label="$t('site.hsts')">
             <Switch v-model:checked="model.hsts" />
           </FormItem>
-          <FormItem :label="$t('site.http2')">
+          <FormItem class="switch-row" :label="$t('site.http2')">
             <Switch v-model:checked="model.http2" />
           </FormItem>
-          <FormItem :label="$t('site.http3')" :extra="$t('site.http3Help')">
+          <FormItem
+            class="switch-row"
+            :label="$t('site.http3')"
+            :extra="$t('site.http3Help')"
+          >
             <Switch v-model:checked="model.http3" data-testid="site-http3" />
           </FormItem>
           <FormItem :label="$t('site.sslMode')">
@@ -306,15 +315,15 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
               <Input v-model:value="model.sslCiphers" />
             </FormItem>
           </template>
-          <FormItem :label="$t('site.ocspStapling')">
+          <FormItem class="switch-row" :label="$t('site.ocspStapling')">
             <Switch v-model:checked="model.ocspStapling" />
           </FormItem>
         </template>
         <template v-if="template">
-          <FormItem :label="$t('site.hsts')">
+          <FormItem class="switch-row" :label="$t('site.hsts')">
             <Switch v-model:checked="model.hsts" />
           </FormItem>
-          <FormItem :label="$t('site.http2')">
+          <FormItem class="switch-row" :label="$t('site.http2')">
             <Switch v-model:checked="model.http2" />
           </FormItem>
         </template>
@@ -338,7 +347,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
           />
         </FormItem>
         <template v-if="model.ccGroupId">
-          <FormItem :label="$t('site.ccSwitchEnabled')">
+          <FormItem class="switch-row" :label="$t('site.ccSwitchEnabled')">
             <Switch
               v-model:checked="model.ccSwitchEnabled"
               data-testid="site-cc-switch"
@@ -435,6 +444,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
       </TabPane>
       <TabPane v-if="!template" key="waf" :tab="$t('site.tabWaf')">
         <FormItem
+          class="switch-row"
           :label="$t('site.wafEnabled')"
           :extra="$t('site.wafEnabledHelp')"
         >
@@ -444,6 +454,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
           />
         </FormItem>
         <FormItem
+          class="switch-row"
           :label="$t('site.wafAutoBan')"
           :extra="$t('site.wafAutoBanHelp')"
         >
@@ -477,7 +488,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
           :extra="$t('site.wafModulesHelp')"
         >
           <div class="mb-2 flex flex-wrap items-center gap-2">
-            <span>{{ $t('site.wafBatch') }}</span>
+            <span class="text-muted-foreground">{{ $t('site.wafBatch') }}</span>
             <Button
               v-for="mode in wafModuleModes"
               :key="mode"
@@ -488,18 +499,22 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
               {{ $t(`site.wafMode.${mode}`) }}
             </Button>
           </div>
-          <div
-            v-for="id in wafModuleIds"
-            :key="id"
-            class="mb-1 flex items-center gap-2"
-          >
-            <span class="w-64">{{ $t(`site.wafModule.${id}`) }}</span>
-            <Select
-              v-model:value="model.wafModules[id]"
-              :options="wafModes"
-              class="w-32"
-              :data-testid="`site-waf-module-${id}`"
-            />
+          <div class="module-grid">
+            <div
+              v-for="id in wafModuleIds"
+              :key="id"
+              class="border-border flex items-center justify-between gap-2 border-b py-2"
+            >
+              <span>{{ $t(`site.wafModule.${id}`) }}</span>
+              <RadioGroup
+                v-model:value="model.wafModules[id]"
+                :options="wafModes"
+                option-type="button"
+                size="small"
+                class="shrink-0"
+                :data-testid="`site-waf-module-${id}`"
+              />
+            </div>
           </div>
         </FormItem>
         <FormItem
@@ -509,6 +524,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
           <Select
             v-model:value="model.wafLibraryIds"
             :options="wafLibraries ?? []"
+            :placeholder="$t('site.wafLibrariesPlaceholder')"
             mode="multiple"
             data-testid="site-waf-libraries"
           />
@@ -516,6 +532,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
         <FormItem :label="$t('site.wafAllow')" :extra="$t('site.wafAllowHelp')">
           <Textarea
             v-model:value="model.wafAllow"
+            placeholder="ip in_cidr 203.0.113.0/24"
             :auto-size="{ minRows: 3, maxRows: 12 }"
             data-testid="site-waf-allow"
           />
@@ -535,6 +552,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
           />
         </FormItem>
         <FormItem
+          class="switch-row"
           :label="$t('site.websocket')"
           :extra="$t('site.websocketHelp')"
         >
@@ -561,7 +579,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
               data-testid="site-hotlink-domains"
             />
           </FormItem>
-          <FormItem :label="$t('site.hotlinkAllowEmpty')">
+          <FormItem class="switch-row" :label="$t('site.hotlinkAllowEmpty')">
             <Switch v-model:checked="model.hotlinkAllowEmpty" />
           </FormItem>
         </template>
@@ -595,7 +613,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             data-testid="site-response-headers"
           />
         </FormItem>
-        <FormItem :label="$t('site.gzipEnabled')">
+        <FormItem class="switch-row" :label="$t('site.gzipEnabled')">
           <Switch v-model:checked="model.gzipEnabled" data-testid="site-gzip" />
         </FormItem>
         <FormItem
@@ -618,7 +636,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             data-testid="site-upload-limit"
           />
         </FormItem>
-        <FormItem :label="$t('site.corsEnabled')">
+        <FormItem class="switch-row" :label="$t('site.corsEnabled')">
           <Switch v-model:checked="model.corsEnabled" data-testid="site-cors" />
         </FormItem>
         <template v-if="model.corsEnabled">
@@ -639,6 +657,7 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
             <Input v-model:value="model.corsHeaders" />
           </FormItem>
           <FormItem
+            class="switch-row"
             :label="$t('site.corsCredentials')"
             :extra="$t('site.corsCredentialsHelp')"
           >
@@ -692,3 +711,37 @@ const hotlinkModes = ['', 'ALLOW', 'DENY'].map((value) => ({
     </Tabs>
   </Form>
 </template>
+
+<style scoped>
+/* 开关类设置：名称和说明在左，开关在右，一眼能对上。 */
+.switch-row :deep(.ant-form-item-row) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: center;
+}
+
+.switch-row :deep(.ant-form-item-label) {
+  padding: 0;
+}
+
+.switch-row :deep(.ant-form-item-control) {
+  display: contents;
+}
+
+.switch-row :deep(.ant-form-item-control-input) {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.switch-row :deep(.ant-form-item-explain),
+.switch-row :deep(.ant-form-item-extra) {
+  grid-column: 1 / -1;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  column-gap: 24px;
+}
+</style>

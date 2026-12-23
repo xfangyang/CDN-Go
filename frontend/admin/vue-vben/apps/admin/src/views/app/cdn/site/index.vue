@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { SiteCertificateKind } from '@cdn/api';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { CdnSite } from '#/api';
 
@@ -6,8 +8,15 @@ import { h, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { formatDate } from '@vben/utils';
 
-import { sitesToCsv } from '@cdn/api';
+import {
+  siteCertificateSummary,
+  siteOriginSummary,
+  siteProtections,
+  siteProtocols,
+  sitesToCsv,
+} from '@cdn/api';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -22,7 +31,11 @@ import {
   setCdnSiteEnabled,
 } from '#/api';
 import { $t } from '#/locales';
-import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
+import {
+  ownerColumn,
+  withOwnerNames,
+  withPackageNames,
+} from '#/utils/owner-name';
 import { fetchOwnerOptions, fetchPackageOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
@@ -32,6 +45,24 @@ import SiteDefaults from './site-defaults.vue';
 import SiteDns from './site-dns.vue';
 import SiteDrawer from './site-drawer.vue';
 
+// 证书状态的标签颜色。
+const certificateColors: Record<SiteCertificateKind, string> = {
+  bound: 'blue',
+  expired: 'red',
+  expiring: 'orange',
+  failed: 'red',
+  issuing: 'blue',
+  none: 'default',
+  renewing: 'blue',
+  unbound: 'orange',
+  valid: 'green',
+};
+const certificateUntil = (row: CdnSite) => {
+  const { notAfter } = siteCertificateSummary(row);
+  return notAfter
+    ? $t('site.listCertUntil', { date: formatDate(notAfter, 'YYYY-MM-DD') })
+    : '';
+};
 const error = ref('');
 const batchOpen = ref(false);
 const defaultsOpen = ref(false);
@@ -42,6 +73,8 @@ const dnsSiteId = ref('');
 const gridOptions: VxeGridProps<CdnSite> = {
   height: 'auto',
   rowConfig: { keyField: 'id' },
+  // 多列是两行内容，行高随内容走，不裁成一行。 / Rows grow with their content.
+  showOverflow: false,
   pagerConfig: {},
   toolbarConfig: { refresh: true },
   proxyConfig: {
@@ -49,17 +82,19 @@ const gridOptions: VxeGridProps<CdnSite> = {
       query: async ({ page }, values) => {
         error.value = '';
         try {
-          return await withOwnerNames(
-            await fetchCdnSites(
-              new PaginationQuery({
-                paging: { page: page.currentPage, pageSize: page.pageSize },
-                formValues: {
-                  domain: values.domain?.trim(),
-                  userId: values.userId?.trim(),
-                  userPackageId: values.userPackageId?.trim(),
-                },
-                orderBy: ['-id'],
-              }),
+          return await withPackageNames(
+            await withOwnerNames(
+              await fetchCdnSites(
+                new PaginationQuery({
+                  paging: { page: page.currentPage, pageSize: page.pageSize },
+                  formValues: {
+                    domain: values.domain?.trim(),
+                    userId: values.userId?.trim(),
+                    userPackageId: values.userPackageId?.trim(),
+                  },
+                  orderBy: ['-id'],
+                }),
+              ),
             ),
           );
         } catch (error_) {
@@ -76,23 +111,40 @@ const gridOptions: VxeGridProps<CdnSite> = {
     { field: 'id', title: $t('cdn.id'), width: 60 },
     {
       field: 'domains',
-      title: $t('site.domains'),
-      minWidth: 150,
+      title: $t('site.listSite'),
+      align: 'left',
+      minWidth: 230,
       slots: { default: 'domains' },
     },
-    { field: 'cname', title: 'CNAME', minWidth: 150 },
-    {
-      field: 'userId',
-      title: $t('site.userId'),
-      minWidth: 120,
-      formatter: ownerColumn,
-    },
-    { field: 'userPackageId', title: $t('site.package'), width: 80 },
     {
       field: 'status',
       title: $t('site.status'),
       minWidth: 90,
       slots: { default: 'status' },
+    },
+    {
+      field: 'certificate',
+      title: $t('site.listAccess'),
+      minWidth: 190,
+      slots: { default: 'access' },
+    },
+    {
+      field: 'userId',
+      title: $t('site.listOwner'),
+      minWidth: 130,
+      slots: { default: 'owner' },
+    },
+    {
+      field: 'origin',
+      title: $t('site.listOrigin'),
+      minWidth: 120,
+      slots: { default: 'origin' },
+    },
+    {
+      field: 'protection',
+      title: $t('site.listProtection'),
+      width: 90,
+      slots: { default: 'protection' },
     },
     {
       field: 'updatedAt',
@@ -104,8 +156,7 @@ const gridOptions: VxeGridProps<CdnSite> = {
       field: 'action',
       title: $t('cdn.actions'),
       fixed: 'right',
-      // 五个操作一行放得下（按钮内边距收窄）。 / Five actions on one row.
-      width: 250,
+      width: 200,
       className: 'site-actions',
       slots: { default: 'action' },
     },
@@ -258,10 +309,58 @@ async function applyCertificate(row: CdnSite) {
         </a-button>
       </template>
       <template #domains="{ row }">
-        <span>{{ row.domains?.[0] }}</span>
-        <a-tag v-if="(row.domains?.length ?? 0) > 1" class="ml-2">
-          +{{ row.domains.length - 1 }}
+        <div>
+          <span>{{ row.domains?.[0] }}</span>
+          <a-tag v-if="(row.domains?.length ?? 0) > 1" class="ml-2">
+            +{{ row.domains.length - 1 }}
+          </a-tag>
+        </div>
+        <div class="text-muted-foreground font-mono text-xs">
+          {{ row.cname }}
+        </div>
+      </template>
+      <template #owner="{ row }">
+        <div>{{ ownerColumn({ cellValue: row.userId, row }) }}</div>
+        <div class="text-muted-foreground text-xs">
+          {{ row.packageName ?? `#${row.userPackageId}` }}
+        </div>
+      </template>
+      <template #access="{ row }">
+        <div class="flex flex-wrap items-center gap-1">
+          <a-tag v-for="item in siteProtocols(row)" :key="item.label">
+            {{ item.label }} {{ item.ports }}
+          </a-tag>
+          <a-tag
+            :color="certificateColors[siteCertificateSummary(row).kind]"
+            :title="siteCertificateSummary(row).error"
+            :data-testid="`site-certificate-state-${row.id}`"
+          >
+            {{ $t(`site.listCert.${siteCertificateSummary(row).kind}`) }}
+          </a-tag>
+        </div>
+        <div v-if="certificateUntil(row)" class="text-muted-foreground text-xs">
+          {{ certificateUntil(row) }}
+        </div>
+      </template>
+      <template #origin="{ row }">
+        <div>{{ siteOriginSummary(row).first }}</div>
+        <div
+          v-if="siteOriginSummary(row).more"
+          class="text-muted-foreground text-xs"
+        >
+          {{ $t('site.listOriginMore', { n: siteOriginSummary(row).more }) }}
+        </div>
+      </template>
+      <template #protection="{ row }">
+        <a-tag v-for="name in siteProtections(row)" :key="name" color="blue">
+          {{ name }}
         </a-tag>
+        <span
+          v-if="siteProtections(row).length === 0"
+          class="text-muted-foreground"
+        >
+          {{ $t('site.listNone') }}
+        </span>
       </template>
       <template #status="{ row }">
         <a-tag :color="enabled(row) ? 'green' : 'default'">

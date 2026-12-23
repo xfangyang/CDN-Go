@@ -59,7 +59,11 @@ func (s *SellerAuth) Login(ctx context.Context, r *pb.SellerLoginRequest, ip str
 		return nil, err
 	}
 	if !ok {
-		return nil, s.failed(ctx, ip, r.Username)
+		// 仍计入失败次数；验证码在查账号之前校验，单独提示不会泄露账号是否存在。
+		if err := s.countFailure(ctx, ip, r.Username); err != nil {
+			return nil, err
+		}
+		return nil, AdminError("INVALID_CAPTCHA")
 	}
 	account, err := s.repo.AccountByName(ctx, r.Username)
 	if err != nil {
@@ -129,12 +133,18 @@ func (s *SellerAuth) CaptchaBudget(ctx context.Context, ip string) error {
 	return nil
 }
 func (s *SellerAuth) failed(ctx context.Context, ip, name string) error {
+	if err := s.countFailure(ctx, ip, name); err != nil {
+		return err
+	}
+	return AdminError("UNAUTHENTICATED")
+}
+func (s *SellerAuth) countFailure(ctx context.Context, ip, name string) error {
 	for _, v := range []string{"ip:" + ip, "account:" + name} {
 		if _, err := s.cache.Attempt(ctx, auth.Key("login-fail", v), 5, 15*time.Minute); err != nil {
 			return err
 		}
 	}
-	return AdminError("UNAUTHENTICATED")
+	return nil
 }
 
 // R-AUTH-02/05：五分钟、最多五次的受限票据，改密及 TOTP 完成后才签发正式会话。

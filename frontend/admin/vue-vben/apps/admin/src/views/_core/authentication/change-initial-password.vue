@@ -9,6 +9,7 @@ import { cdnApiClient } from '#/api/cdn-client';
 import { $t } from '#/locales';
 import { useAuthStore } from '#/stores';
 import { encryptPassword } from '#/utils';
+import { authErrorMessage } from '#/utils/auth-error';
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -60,10 +61,8 @@ async function submit() {
     auth.initialPasswordTicket = '';
     await router.replace('/auth/login');
   } catch (error_) {
-    error.value =
-      error_ instanceof Error
-        ? error_.message
-        : $t('authentication.loginFailed');
+    console.error('[InitialPassword]', error_);
+    error.value = authErrorMessage(error_, $t('authentication.loginFailed'));
   } finally {
     busy.value = false;
   }

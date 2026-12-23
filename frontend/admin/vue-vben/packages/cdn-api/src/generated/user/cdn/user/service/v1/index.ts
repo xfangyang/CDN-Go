@@ -4726,6 +4726,8 @@ export type cdnservicev1_Site = {
   cacheRules: cdnservicev1_SiteCacheRule[] | undefined;
   // CC 防护 tab; absent or without a group means no CC for the site. / §9.12, M7-05
   cc?: cdnservicev1_SiteCC;
+  // Output only, filled by List. Unset means the site has no certificate and none is on the way. / R-CERT-04
+  certificate?: cdnservicev1_SiteCertificate;
   certificateId?: string;
   // Equals the package CNAME. / R-SITE-04
   cname: string | undefined;
@@ -5057,6 +5059,17 @@ export type cdnservicev1_WafCondition = {
   transform: string[] | undefined;
   // One value, or a list for in and in_cidr; empty for exists and not_exists.
   value: string[] | undefined;
+};
+
+// The certificate a site uses, or its one-click certificate that is not bound yet.
+export type cdnservicev1_SiteCertificate = {
+  // False while a one-click certificate has not been bound to the site.
+  bound: boolean | undefined;
+  id: string | undefined;
+  // Last ACME or binding failure, without remote bodies or secrets.
+  lastError: string | undefined;
+  notAfter: undefined | wellKnownTimestamp;
+  status: cdnservicev1_CertificateStatus | undefined;
 };
 
 export type cdnservicev1_GetSiteRequest = {

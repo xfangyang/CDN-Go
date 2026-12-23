@@ -14,6 +14,10 @@ enum AuthenticationErrorReason {
     INVALID_USERID = 2 [(errors.code) = 400];// 用户ID无效
     INVALID_TOKEN = 3 [(errors.code) = 400];// token无效
     INVALID_PASSWORD = 4 [(errors.code) = 400];// 密码无效
+    INVALID_CAPTCHA = 5 [(errors.code) = 400];// 验证码错误或已过期
+    LOGIN_STEP_EXPIRED = 6 [(errors.code) = 400];// 登录中间步骤已过期
+    WEAK_PASSWORD = 7 [(errors.code) = 400];// 密码强度不够
+    PASSWORD_REUSED = 8 [(errors.code) = 400];// 新密码与旧密码相同
 
     // 401
     UNAUTHORIZED = 100 [(errors.code) = 401]; // 未授权
@@ -29,6 +33,9 @@ enum AuthenticationErrorReason {
 
     // 403
     FORBIDDEN = 300 [(errors.code) = 403]; // 禁止访问
+    LOGIN_BLOCKED = 301 [(errors.code) = 403]; // 登录被安全策略限制
+    MFA_CODE_INVALID = 302 [(errors.code) = 403]; // 两步验证动态码错误
+    MFA_ATTEMPTS_EXCEEDED = 303 [(errors.code) = 403]; // 动态码错误次数超限
 
     // 404
     NOT_FOUND = 400 [(errors.code) = 404]; // 找不到资源
@@ -101,6 +108,7 @@ enum AuthenticationErrorReason {
 
     // 429
     TOO_MANY_REQUESTS = 1160 [(errors.code) = 429];          // 请求过多
+    LOGIN_RATE_LIMITED = 1161 [(errors.code) = 429];         // 登录失败次数过多
 
     // 431
     REQUEST_HEADER_FIELDS_TOO_LARGE = 1170 [(errors.code) = 431]; // 请求头字段过大

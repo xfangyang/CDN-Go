@@ -32,6 +32,10 @@ const (
 	AuthenticationErrorReason_INVALID_USERID     AuthenticationErrorReason = 2 // 用户ID无效
 	AuthenticationErrorReason_INVALID_TOKEN      AuthenticationErrorReason = 3 // token无效
 	AuthenticationErrorReason_INVALID_PASSWORD   AuthenticationErrorReason = 4 // 密码无效
+	AuthenticationErrorReason_INVALID_CAPTCHA    AuthenticationErrorReason = 5 // 验证码错误或已过期
+	AuthenticationErrorReason_LOGIN_STEP_EXPIRED AuthenticationErrorReason = 6 // 登录中间步骤已过期
+	AuthenticationErrorReason_WEAK_PASSWORD      AuthenticationErrorReason = 7 // 密码强度不够
+	AuthenticationErrorReason_PASSWORD_REUSED    AuthenticationErrorReason = 8 // 新密码与旧密码相同
 	// 401
 	AuthenticationErrorReason_UNAUTHORIZED            AuthenticationErrorReason = 100 // 未授权
 	AuthenticationErrorReason_USER_FREEZE             AuthenticationErrorReason = 101 // 用户被冻结
@@ -43,7 +47,10 @@ const (
 	// 402
 	AuthenticationErrorReason_PAYMENT_REQUIRED AuthenticationErrorReason = 200 // 需要支付
 	// 403
-	AuthenticationErrorReason_FORBIDDEN AuthenticationErrorReason = 300 // 禁止访问
+	AuthenticationErrorReason_FORBIDDEN             AuthenticationErrorReason = 300 // 禁止访问
+	AuthenticationErrorReason_LOGIN_BLOCKED         AuthenticationErrorReason = 301 // 登录被安全策略限制
+	AuthenticationErrorReason_MFA_CODE_INVALID      AuthenticationErrorReason = 302 // 两步验证动态码错误
+	AuthenticationErrorReason_MFA_ATTEMPTS_EXCEEDED AuthenticationErrorReason = 303 // 动态码错误次数超限
 	// 404
 	AuthenticationErrorReason_NOT_FOUND               AuthenticationErrorReason = 400 // 找不到资源
 	AuthenticationErrorReason_USER_NOT_FOUND          AuthenticationErrorReason = 401 // 用户不存在
@@ -92,7 +99,8 @@ const (
 	// 428
 	AuthenticationErrorReason_PRECONDITION_REQUIRED AuthenticationErrorReason = 1150 // 需要前置条件
 	// 429
-	AuthenticationErrorReason_TOO_MANY_REQUESTS AuthenticationErrorReason = 1160 // 请求过多
+	AuthenticationErrorReason_TOO_MANY_REQUESTS  AuthenticationErrorReason = 1160 // 请求过多
+	AuthenticationErrorReason_LOGIN_RATE_LIMITED AuthenticationErrorReason = 1161 // 登录失败次数过多
 	// 431
 	AuthenticationErrorReason_REQUEST_HEADER_FIELDS_TOO_LARGE AuthenticationErrorReason = 1170 // 请求头字段过大
 	// 451
@@ -133,6 +141,10 @@ var (
 		2:    "INVALID_USERID",
 		3:    "INVALID_TOKEN",
 		4:    "INVALID_PASSWORD",
+		5:    "INVALID_CAPTCHA",
+		6:    "LOGIN_STEP_EXPIRED",
+		7:    "WEAK_PASSWORD",
+		8:    "PASSWORD_REUSED",
 		100:  "UNAUTHORIZED",
 		101:  "USER_FREEZE",
 		103:  "INCORRECT_APP_SECRET",
@@ -142,6 +154,9 @@ var (
 		107:  "TOKEN_NOT_EXIST",
 		200:  "PAYMENT_REQUIRED",
 		300:  "FORBIDDEN",
+		301:  "LOGIN_BLOCKED",
+		302:  "MFA_CODE_INVALID",
+		303:  "MFA_ATTEMPTS_EXCEEDED",
 		400:  "NOT_FOUND",
 		401:  "USER_NOT_FOUND",
 		402:  "ACCESS_TOKEN_NOT_FOUND",
@@ -168,6 +183,7 @@ var (
 		1140: "UPGRADE_REQUIRED",
 		1150: "PRECONDITION_REQUIRED",
 		1160: "TOO_MANY_REQUESTS",
+		1161: "LOGIN_RATE_LIMITED",
 		1170: "REQUEST_HEADER_FIELDS_TOO_LARGE",
 		1180: "UNAVAILABLE_FOR_LEGAL_REASONS",
 		2000: "INTERNAL_SERVER_ERROR",
@@ -190,6 +206,10 @@ var (
 		"INVALID_USERID":                  2,
 		"INVALID_TOKEN":                   3,
 		"INVALID_PASSWORD":                4,
+		"INVALID_CAPTCHA":                 5,
+		"LOGIN_STEP_EXPIRED":              6,
+		"WEAK_PASSWORD":                   7,
+		"PASSWORD_REUSED":                 8,
 		"UNAUTHORIZED":                    100,
 		"USER_FREEZE":                     101,
 		"INCORRECT_APP_SECRET":            103,
@@ -199,6 +219,9 @@ var (
 		"TOKEN_NOT_EXIST":                 107,
 		"PAYMENT_REQUIRED":                200,
 		"FORBIDDEN":                       300,
+		"LOGIN_BLOCKED":                   301,
+		"MFA_CODE_INVALID":                302,
+		"MFA_ATTEMPTS_EXCEEDED":           303,
 		"NOT_FOUND":                       400,
 		"USER_NOT_FOUND":                  401,
 		"ACCESS_TOKEN_NOT_FOUND":          402,
@@ -225,6 +248,7 @@ var (
 		"UPGRADE_REQUIRED":                1140,
 		"PRECONDITION_REQUIRED":           1150,
 		"TOO_MANY_REQUESTS":               1160,
+		"LOGIN_RATE_LIMITED":              1161,
 		"REQUEST_HEADER_FIELDS_TOO_LARGE": 1170,
 		"UNAVAILABLE_FOR_LEGAL_REASONS":   1180,
 		"INTERNAL_SERVER_ERROR":           2000,
@@ -274,13 +298,17 @@ var File_authentication_service_v1_authentication_error_proto protoreflect.FileD
 
 const file_authentication_service_v1_authentication_error_proto_rawDesc = "" +
 	"\n" +
-	"4authentication/service/v1/authentication_error.proto\x12\x19authentication.service.v1\x1a\x13errors/errors.proto*\x96\r\n" +
+	"4authentication/service/v1/authentication_error.proto\x12\x19authentication.service.v1\x1a\x13errors/errors.proto*\xfb\x0e\n" +
 	"\x19AuthenticationErrorReason\x12\x15\n" +
 	"\vBAD_REQUEST\x10\x00\x1a\x04\xa8E\x90\x03\x12\x1c\n" +
 	"\x12INVALID_GRANT_TYPE\x10\x01\x1a\x04\xa8E\x90\x03\x12\x18\n" +
 	"\x0eINVALID_USERID\x10\x02\x1a\x04\xa8E\x90\x03\x12\x17\n" +
 	"\rINVALID_TOKEN\x10\x03\x1a\x04\xa8E\x90\x03\x12\x1a\n" +
-	"\x10INVALID_PASSWORD\x10\x04\x1a\x04\xa8E\x90\x03\x12\x16\n" +
+	"\x10INVALID_PASSWORD\x10\x04\x1a\x04\xa8E\x90\x03\x12\x19\n" +
+	"\x0fINVALID_CAPTCHA\x10\x05\x1a\x04\xa8E\x90\x03\x12\x1c\n" +
+	"\x12LOGIN_STEP_EXPIRED\x10\x06\x1a\x04\xa8E\x90\x03\x12\x17\n" +
+	"\rWEAK_PASSWORD\x10\a\x1a\x04\xa8E\x90\x03\x12\x19\n" +
+	"\x0fPASSWORD_REUSED\x10\b\x1a\x04\xa8E\x90\x03\x12\x16\n" +
 	"\fUNAUTHORIZED\x10d\x1a\x04\xa8E\x91\x03\x12\x15\n" +
 	"\vUSER_FREEZE\x10e\x1a\x04\xa8E\x91\x03\x12\x1e\n" +
 	"\x14INCORRECT_APP_SECRET\x10g\x1a\x04\xa8E\x91\x03\x12 \n" +
@@ -289,7 +317,10 @@ const file_authentication_service_v1_authentication_error_proto_rawDesc = "" +
 	"\rTOKEN_EXPIRED\x10j\x1a\x04\xa8E\x91\x03\x12\x19\n" +
 	"\x0fTOKEN_NOT_EXIST\x10k\x1a\x04\xa8E\x91\x03\x12\x1b\n" +
 	"\x10PAYMENT_REQUIRED\x10\xc8\x01\x1a\x04\xa8E\x92\x03\x12\x14\n" +
-	"\tFORBIDDEN\x10\xac\x02\x1a\x04\xa8E\x93\x03\x12\x14\n" +
+	"\tFORBIDDEN\x10\xac\x02\x1a\x04\xa8E\x93\x03\x12\x18\n" +
+	"\rLOGIN_BLOCKED\x10\xad\x02\x1a\x04\xa8E\x93\x03\x12\x1b\n" +
+	"\x10MFA_CODE_INVALID\x10\xae\x02\x1a\x04\xa8E\x93\x03\x12 \n" +
+	"\x15MFA_ATTEMPTS_EXCEEDED\x10\xaf\x02\x1a\x04\xa8E\x93\x03\x12\x14\n" +
 	"\tNOT_FOUND\x10\x90\x03\x1a\x04\xa8E\x94\x03\x12\x19\n" +
 	"\x0eUSER_NOT_FOUND\x10\x91\x03\x1a\x04\xa8E\x94\x03\x12!\n" +
 	"\x16ACCESS_TOKEN_NOT_FOUND\x10\x92\x03\x1a\x04\xa8E\x94\x03\x12\"\n" +
@@ -315,7 +346,8 @@ const file_authentication_service_v1_authentication_error_proto_rawDesc = "" +
 	"\tTOO_EARLY\x10\xea\b\x1a\x04\xa8E\xa9\x03\x12\x1b\n" +
 	"\x10UPGRADE_REQUIRED\x10\xf4\b\x1a\x04\xa8E\xaa\x03\x12 \n" +
 	"\x15PRECONDITION_REQUIRED\x10\xfe\b\x1a\x04\xa8E\xac\x03\x12\x1c\n" +
-	"\x11TOO_MANY_REQUESTS\x10\x88\t\x1a\x04\xa8E\xad\x03\x12*\n" +
+	"\x11TOO_MANY_REQUESTS\x10\x88\t\x1a\x04\xa8E\xad\x03\x12\x1d\n" +
+	"\x12LOGIN_RATE_LIMITED\x10\x89\t\x1a\x04\xa8E\xad\x03\x12*\n" +
 	"\x1fREQUEST_HEADER_FIELDS_TOO_LARGE\x10\x92\t\x1a\x04\xa8E\xaf\x03\x12(\n" +
 	"\x1dUNAVAILABLE_FOR_LEGAL_REASONS\x10\x9c\t\x1a\x04\xa8E\xc3\x03\x12 \n" +
 	"\x15INTERNAL_SERVER_ERROR\x10\xd0\x0f\x1a\x04\xa8E\xf4\x03\x12\x1a\n" +

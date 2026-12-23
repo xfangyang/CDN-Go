@@ -26918,6 +26918,10 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/SiteWaf'
                     description: WAF 防护 tab; absent means the WAF is off for the site. / §9.14, M7-10
+                certificate:
+                    allOf:
+                        - $ref: '#/components/schemas/SiteCertificate'
+                    description: Output only, filled by List. Unset means the site has no certificate and none is on the way. / R-CERT-04
                 createdAt:
                     type: string
                     format: date-time
@@ -27089,6 +27093,32 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SiteCacheBypass'
+        SiteCertificate:
+            type: object
+            properties:
+                id:
+                    type: string
+                status:
+                    enum:
+                        - CERTIFICATE_STATUS_UNSPECIFIED
+                        - CERTIFICATE_STATUS_PENDING
+                        - CERTIFICATE_STATUS_ISSUING
+                        - CERTIFICATE_STATUS_VALID
+                        - CERTIFICATE_STATUS_EXPIRING
+                        - CERTIFICATE_STATUS_EXPIRED
+                        - CERTIFICATE_STATUS_FAILED
+                    type: string
+                    format: enum
+                notAfter:
+                    type: string
+                    format: date-time
+                lastError:
+                    type: string
+                    description: Last ACME or binding failure, without remote bodies or secrets.
+                bound:
+                    type: boolean
+                    description: False while a one-click certificate has not been bound to the site.
+            description: The certificate a site uses, or its one-click certificate that is not bound yet.
         SiteCors:
             type: object
             properties:

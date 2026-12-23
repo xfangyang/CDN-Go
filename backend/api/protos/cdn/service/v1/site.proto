@@ -2,6 +2,7 @@ syntax = "proto3";
 package cdn.service.v1;
 
 import "cdn/service/v1/cc.proto";
+import "cdn/service/v1/certificate.proto";
 import "cdn/service/v1/waf.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
@@ -178,8 +179,21 @@ message Site {
   optional SiteCC cc = 21;
   // WAF 防护 tab; absent means the WAF is off for the site. / §9.14, M7-10
   optional SiteWaf waf = 22;
+  // Output only, filled by List. Unset means the site has no certificate and none is on the way. / R-CERT-04
+  optional SiteCertificate certificate = 23;
   google.protobuf.Timestamp created_at = 200 [json_name = "createdAt"];
   google.protobuf.Timestamp updated_at = 201 [json_name = "updatedAt"];
+}
+
+// The certificate a site uses, or its one-click certificate that is not bound yet.
+message SiteCertificate {
+  uint64 id = 1;
+  CertificateStatus status = 2;
+  google.protobuf.Timestamp not_after = 3 [json_name = "notAfter"];
+  // Last ACME or binding failure, without remote bodies or secrets.
+  string last_error = 4 [json_name = "lastError"];
+  // False while a one-click certificate has not been bound to the site.
+  bool bound = 5;
 }
 
 // The website CC tab: default protection, automatic switch, custom exception rules, crawlers,

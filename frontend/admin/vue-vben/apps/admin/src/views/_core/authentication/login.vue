@@ -14,6 +14,7 @@ defineOptions({ name: 'Login' });
 
 const authStore = useAuthStore();
 
+const loginRef = ref<InstanceType<typeof AuthenticationLogin>>();
 // 验证码状态
 const captchaId = ref('');
 const captchaImage = ref('');
@@ -104,8 +105,9 @@ async function handleSubmit(values: Record<string, any>) {
     ...values,
     captchaId: captchaId.value,
   });
-  // 登录失败时刷新验证码
+  // 登录失败时刷新验证码：旧的已经作废，填过的内容一起清掉。
   if (!result?.userInfo) {
+    loginRef.value?.getFormApi().setFieldValue('captchaValue', '');
     refreshCaptcha();
   }
 }
@@ -113,6 +115,7 @@ async function handleSubmit(values: Record<string, any>) {
 
 <template>
   <AuthenticationLogin
+    ref="loginRef"
     :form-schema="formSchema"
     :loading="authStore.loginLoading"
     :show-code-login="false"

@@ -25,6 +25,7 @@ import { adminPermissionHome } from '#/router/permission-home';
 import { setCaptchaHeaders } from '#/transport/rest';
 import { globalSSEClient } from '#/transport/sse';
 import { encryptPassword } from '#/utils';
+import { authErrorMessage, isLoginStepOver } from '#/utils/auth-error';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 type RefreshTokenFunc = () => Promise<string> | string;
@@ -108,16 +109,13 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error) {
       await _doLogout();
 
-      // 处理登录错误
-      // request() 方法可能抛出 Error 实例或纯响应数据对象（含 message 字段）
-      const errorMsg =
-        error instanceof Error
-          ? error.message
-          : (error as any)?.message || $t('authentication.loginFailedDesc');
-
+      // 处理登录错误：按后端给的原因翻译。
       notification.error({
         message: $t('authentication.loginFailed'),
-        description: errorMsg,
+        description: authErrorMessage(
+          error,
+          $t('authentication.loginFailedDesc'),
+        ),
       });
       return null;
     } finally {
@@ -216,14 +214,14 @@ export const useAuthStore = defineStore('auth', () => {
       accessStore.mfaOperationId = null;
       userInfo = await applySuccessfulLogin(resp as any, onSuccess);
     } catch (error) {
-      const errorMsg =
-        error instanceof Error
-          ? error.message
-          : (error as any)?.message || $t('authentication.loginFailedDesc');
-
+      // 动态码输错可以原地重试；这一步作废时清掉状态，路由守卫才放行回登录页。
+      if (isLoginStepOver(error)) accessStore.mfaOperationId = null;
       notification.error({
         message: $t('authentication.loginFailed'),
-        description: errorMsg,
+        description: authErrorMessage(
+          error,
+          $t('authentication.loginFailedDesc'),
+        ),
       });
       return null;
     } finally {

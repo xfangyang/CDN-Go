@@ -16,6 +16,7 @@ import (
 	"cdn-go/pkg/acmeclient"
 
 	"github.com/stretchr/testify/require"
+	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 )
 
 // M6-07 / R-CERT-04: one click checks the CNAME, creates or reuses the site's
@@ -49,6 +50,19 @@ func TestRCERT04PostgresOneClickCertificate(t *testing.T) {
 		}
 		return "", errors.New("TEST_ONLY no such host")
 	}
+	// R-CERT-04: the site list says what each site's certificate is doing. / 列表带证书状态。
+	listed := func() *pb.SiteCertificate {
+		page, err := sites.List(f.ctx, m506Customer, &paging.PagingRequest{})
+		require.NoError(t, err)
+		for _, item := range page.Items {
+			if item.Id == served.Id {
+				return item.Certificate
+			}
+		}
+		t.Fatal("site missing from the list")
+		return nil
+	}
+	require.Nil(t, listed())
 	apply := func(owner uint32) (*pb.Certificate, error) {
 		return certs.ApplySiteCertificate(f.ctx, owner, &pb.ApplySiteCertificateRequest{SiteId: served.Id})
 	}
@@ -72,6 +86,8 @@ func TestRCERT04PostgresOneClickCertificate(t *testing.T) {
 	require.True(t, row.AutoRenew)
 	_, err = apply(m506Customer)
 	require.Equal(t, "CERTIFICATE_ISSUING", s2Reason(t, err), "no second run while issuing")
+	require.Equal(t, pb.CertificateStatus_CERTIFICATE_STATUS_PENDING, listed().GetStatus())
+	require.False(t, listed().GetBound())
 
 	acme := NewCertificateACME(certs, f.dns.repo.System, &m606Queue{c: f.c, present: map[uint64]acmeTokenPayload{}, removed: map[uint64]acmeTokenPayload{}})
 	acme.Obtain = func(_ context.Context, req acmeclient.Request) (acmeclient.Result, error) {
@@ -95,6 +111,10 @@ func TestRCERT04PostgresOneClickCertificate(t *testing.T) {
 	require.False(t, bound.GetHttps().GetHsts())
 	require.Equal(t, certificate.StatusVALID, f.c.Certificate.GetX(f.ctx, created.Id).Status)
 	require.Empty(t, f.c.Certificate.GetX(f.ctx, created.Id).LastError)
+
+	require.Equal(t, pb.CertificateStatus_CERTIFICATE_STATUS_VALID, listed().GetStatus())
+	require.True(t, listed().GetBound())
+	require.NotNil(t, listed().GetNotAfter())
 
 	// A repeat click reuses the same certificate.
 	again, err := apply(m506Customer)

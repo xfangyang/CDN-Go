@@ -216,7 +216,7 @@
       "unknownError": "Request error occurred, please try again later"
     },
     "reason": {
-      "INVALID_PASSWORD": "Invalid password, please re-enter",
+      "INVALID_PASSWORD": "Incorrect username or password",
       "USER_NOT_FOUND": "User not found",
       "USER_DISABLED": "User has been disabled",
       "USER_LOCKED": "User has been locked",
@@ -277,7 +277,15 @@
       "PAGINATION_TOTAL_INVALID": "The list total is invalid or exceeds the safe display range. Narrow your query.",
       "IDEMPOTENCY_CONFLICT": "The idempotency key was already used for another request.",
       "IDEMPOTENCY_IN_PROGRESS": "This request is still processing. Try again later.",
-      "CONFLICT_REVISION": "The data has changed. Refresh and try again."
+      "CONFLICT_REVISION": "The data has changed. Refresh and try again.",
+      "INVALID_CAPTCHA": "The captcha is wrong or has expired, please try again",
+      "LOGIN_RATE_LIMITED": "Too many failed sign-ins, please try again later",
+      "LOGIN_BLOCKED": "Sign-in from this network or device is blocked by security policy",
+      "MFA_CODE_INVALID": "Wrong verification code, please try again",
+      "MFA_ATTEMPTS_EXCEEDED": "Too many wrong codes, please sign in again",
+      "LOGIN_STEP_EXPIRED": "Verification expired, please sign in again",
+      "WEAK_PASSWORD": "The password is too weak",
+      "PASSWORD_REUSED": "The new password must differ from the initial and recent passwords"
     }
   },
   "import": {

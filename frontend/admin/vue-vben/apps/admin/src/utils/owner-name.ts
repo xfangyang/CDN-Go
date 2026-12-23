@@ -1,4 +1,4 @@
-import { fetchCdnCustomers } from '#/api';
+import { fetchCdnCustomers, fetchUserPackages } from '#/api';
 import { PaginationQuery } from '#/transport/rest';
 import { safeCdnRequestError } from '#/utils/request-error';
 
@@ -31,6 +31,44 @@ export async function withOwnerNames<T extends { items?: Owned[] }>(
       items: result.items?.map((item) => ({
         ...item,
         ownerName: names.get(String(item.userId ?? '')),
+      })),
+    };
+  } catch (error) {
+    console.error(safeCdnRequestError(error));
+    return result;
+  }
+}
+
+type Packaged = { packageName?: string; userPackageId?: number | string };
+
+// 同样按当前页补上套餐名。 / Package names are added per page in the same way.
+export async function withPackageNames<T extends { items?: Packaged[] }>(
+  result: T,
+): Promise<T> {
+  const ids = [
+    ...new Set(
+      (result.items ?? []).map((item) => String(item.userPackageId ?? '')),
+    ),
+  ].filter((id) => Number(id) > 0);
+  if (ids.length === 0) return result;
+  try {
+    const packages = await fetchUserPackages(
+      new PaginationQuery({
+        paging: { page: 1, pageSize: ids.length },
+        formValues: { id__in: ids },
+      }),
+    );
+    const names = new Map(
+      (packages.items ?? []).map((item) => [
+        String(item.package?.id),
+        item.package?.name,
+      ]),
+    );
+    return {
+      ...result,
+      items: result.items?.map((item) => ({
+        ...item,
+        packageName: names.get(String(item.userPackageId ?? '')),
       })),
     };
   } catch (error) {

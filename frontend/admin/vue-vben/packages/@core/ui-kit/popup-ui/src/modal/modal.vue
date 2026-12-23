@@ -243,6 +243,7 @@ const getAppendTo = computed(() => {
       </DialogHeader>
       <div
         ref="wrapperRef"
+        data-overlay-body
         :class="
           cn('relative min-h-40 flex-1 overflow-y-auto p-3', contentClass, {
             'pointer-events-none overflow-hidden': showLoading,

@@ -15,6 +15,7 @@ import TotpQr from '#/components/totp-qr.vue';
 import AuthFrame from '#/components/ui/auth-frame.vue';
 import { $t } from '#/locales';
 import { afterLoginPath } from '#/router/navigation';
+import { authErrorMessage } from '#/utils/auth-error';
 
 const router = useRouter();
 const route = useRoute();
@@ -199,9 +200,12 @@ async function submit() {
     }
   } catch (error_) {
     console.error('[SellerAuth]', error_);
-    error.value = $t('seller.authFailed');
+    error.value = authErrorMessage(error_, ticket.value ? 'totp' : 'account');
     notification.error({ message: error.value });
-    if (!ticket.value) await captcha();
+    if (!ticket.value) {
+      loginForm.setFieldValue?.('captchaValue', '');
+      await captcha();
+    }
   } finally {
     busy.value = false;
   }

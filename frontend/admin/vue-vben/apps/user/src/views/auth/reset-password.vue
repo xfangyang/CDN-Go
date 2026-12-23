@@ -7,6 +7,7 @@ import { AuthHeading } from '@vben/common-ui/auth';
 import { useVbenForm } from '#/adapter/form';
 import { useResetPassword } from '#/api';
 import { $t } from '#/locales';
+import { authErrorMessage } from '#/utils/auth-error';
 
 const reset = useResetPassword();
 const router = useRouter();
@@ -64,8 +65,7 @@ async function submit() {
     await router.replace({ path: '/auth/login', query: { reset: '1' } });
   } catch (error_) {
     console.error(error_);
-    error.value =
-      error_ instanceof Error ? error_.message : $t('account.failed');
+    error.value = authErrorMessage(error_);
   }
 }
 </script>

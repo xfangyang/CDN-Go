@@ -12,7 +12,6 @@
   "enroll": "请用认证器扫描二维码，输入动态码完成强制 TOTP 设置。",
   "manualKey": "扫不了码时，在验证器里选“手动输入密钥”，填入：",
   "passwordPolicy": "首次登录必须改密：至少 8 位，包含大小写字母、数字、符号中至少三类。",
-  "authFailed": "身份验证失败，或票据已过期，请检查后重试。",
   "failed": "操作失败，请检查权限、输入和服务状态后重试。",
   "success": "操作成功",
   "refresh": "刷新",
@@ -181,5 +180,17 @@
   "expiryChart": "未来 12 个月到期的授权",
   "expiryPartial": "仅统计最近签发的 1000 个",
   "statusChart": "授权状态",
-  "month": "{month}月"
+  "month": "{month}月",
+  "authError": {
+    "INVALID_CAPTCHA": "验证码错误或已过期，请重新输入",
+    "LOGIN_RATE_LIMITED": "尝试次数过多，请稍后再试",
+    "account": "账号或密码错误",
+    "email": "邮箱或密码错误",
+    "totp": "动态码错误，或本次登录已过期",
+    "emailCode": "邮箱验证码错误或已过期",
+    "RESOURCE_CONFLICT": "该邮箱已被注册",
+    "PASSWORD_POLICY": "密码不符合要求，请按密码规则设置",
+    "PASSWORD_UNCHANGED": "新密码不能与当前密码相同",
+    "UNAVAILABLE": "服务暂时不可用，请稍后再试"
+  }
 }

@@ -518,7 +518,7 @@ func TestUserProfileServiceSqlite_ChangePassword_HistoryReplayRejected(t *testin
 		NewPassword: profileEncCredential(t, "OldPass@1234"),
 	})
 	require.Error(t, err, "改回近期用过的口令应被拒绝")
-	require.Contains(t, err.Error(), "new password must differ from recent passwords")
+	require.True(t, authenticationV1.IsPasswordReused(err))
 
 	// 凭证仍为新城。
 	pc := data.NewPasswordCrypto()

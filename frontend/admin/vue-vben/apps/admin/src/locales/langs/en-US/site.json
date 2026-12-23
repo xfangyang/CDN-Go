@@ -270,7 +270,27 @@
   },
   "wafLibraries": "Rule libraries",
   "wafLibrariesHelp": "Pick any number; they run in the order picked, before the built-in modules.",
+  "wafLibrariesPlaceholder": "Leave empty to use the built-in modules only",
   "wafAllow": "Allow rules",
   "wafAllowHelp": "One per line, at most 100; a matching request is let through without further WAF checks: field operator \"value\", join conditions with && and groups with {'||'}. Write headers, arguments and cookies as header:name, arg:name, cookie:name. Example: ip in_cidr 203.0.113.0/24 or path prefix \"/api/\" && method eq POST.",
-  "systemObject": "System"
+  "systemObject": "System",
+  "listSite": "Domain / CNAME",
+  "listOwner": "Customer / Package",
+  "listAccess": "Protocol & certificate",
+  "listOrigin": "Origin",
+  "listProtection": "Protection",
+  "listNone": "Off",
+  "listOriginMore": "{n} more",
+  "listCertUntil": "Valid until {date}",
+  "listCert": {
+    "none": "No certificate",
+    "bound": "Certificate bound",
+    "issuing": "Issuing certificate",
+    "renewing": "Renewing certificate",
+    "valid": "Certificate valid",
+    "expiring": "Expiring soon",
+    "expired": "Certificate expired",
+    "failed": "Issuance failed",
+    "unbound": "Issued, not enabled"
+  }
 }

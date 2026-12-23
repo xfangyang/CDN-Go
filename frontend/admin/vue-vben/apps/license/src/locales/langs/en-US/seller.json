@@ -12,7 +12,6 @@
   "enroll": "Scan with an authenticator and enter its code to enroll TOTP.",
   "manualKey": "Cannot scan? Add this key manually in your authenticator:",
   "passwordPolicy": "Change the initial password: at least eight characters with three character categories.",
-  "authFailed": "Authentication failed or ticket expired. Please retry.",
   "failed": "Operation failed. Check permissions, input and service status.",
   "success": "Operation succeeded",
   "refresh": "Refresh",
@@ -181,5 +180,17 @@
   "expiryChart": "Expiring in the next 12 months",
   "expiryPartial": "Latest 1000 licences only",
   "statusChart": "Licence status",
-  "month": "{month}"
+  "month": "{month}",
+  "authError": {
+    "INVALID_CAPTCHA": "The captcha is wrong or has expired, please try again",
+    "LOGIN_RATE_LIMITED": "Too many attempts, please try again later",
+    "account": "Incorrect username or password",
+    "email": "Incorrect email or password",
+    "totp": "Wrong code, or this sign-in has expired",
+    "emailCode": "The email code is wrong or has expired",
+    "RESOURCE_CONFLICT": "This email is already registered",
+    "PASSWORD_POLICY": "The password does not meet the rules",
+    "PASSWORD_UNCHANGED": "The new password must differ from the current one",
+    "UNAVAILABLE": "The service is unavailable, please try again later"
+  }
 }

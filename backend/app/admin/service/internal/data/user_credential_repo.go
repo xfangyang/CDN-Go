@@ -515,7 +515,7 @@ func (r *UserCredentialRepo) prepareCredential(ctx context.Context, credentialTy
 		minLen := r.configRepo.GetConfigInt(ctx, passwordPolicy.ConfigKeyMinLen, passwordPolicy.DefaultMinLen)
 		if err := passwordPolicy.ValidateComplexity(plainCredential, minLen); err != nil {
 			// 中文规则说明：传输层会把不含中文的消息替换成笼统的“请求参数无效”。
-			return "", authenticationV1.ErrorBadRequest("%s", passwordPolicy.Rule(minLen))
+			return "", authenticationV1.ErrorWeakPassword("%s", passwordPolicy.Rule(minLen))
 		}
 		var err error
 		// 加密明文密码

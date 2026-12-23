@@ -400,13 +400,13 @@ func TestAuthSvcSqlite_LoginCaptchaGate(t *testing.T) {
 	// 无传输上下文：HeaderFromContext 取不到头 → 闸门拒绝。
 	resp, err := e.svc.Login(base, req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err))
+	require.True(t, authenticationV1.IsInvalidCaptcha(err))
 	require.Nil(t, resp)
 
 	// 有传输上下文但无验证码头。
 	resp, err = e.svc.Login(headerCtx(base, http.Header{}), req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err))
+	require.True(t, authenticationV1.IsInvalidCaptcha(err))
 	require.Nil(t, resp)
 
 	// 有传输上下文、验证码头为空白值。
@@ -415,7 +415,7 @@ func TestAuthSvcSqlite_LoginCaptchaGate(t *testing.T) {
 	blank.Set("X-Captcha-Value", "  ")
 	resp, err = e.svc.Login(headerCtx(base, blank), req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err))
+	require.True(t, authenticationV1.IsInvalidCaptcha(err))
 	require.Nil(t, resp)
 
 	// 错误验证码值：通过闸门头存在性检查后 Verify 比对失败。
@@ -427,7 +427,7 @@ func TestAuthSvcSqlite_LoginCaptchaGate(t *testing.T) {
 	wrong.Set("X-Captcha-Value", "WRONGANSWER")
 	resp, err = e.svc.Login(headerCtx(base, wrong), req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err))
+	require.True(t, authenticationV1.IsInvalidCaptcha(err))
 	require.Nil(t, resp)
 
 	// 正确验证码：闸门放行，流程推进到凭证校验（凭证未播种 → 归一化的 INVALID_PASSWORD）。
@@ -498,7 +498,7 @@ func TestAuthSvcSqlite_LoginPolicyGate(t *testing.T) {
 	req1.DeviceId = trans.Ptr("authsvc-bad-device")
 	resp, err := e.svc.Login(ctx1, req1)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsForbidden(err), "全局 DEVICE 黑名单应 403")
+	require.True(t, authenticationV1.IsLoginBlocked(err), "全局 DEVICE 黑名单应 403")
 	require.Nil(t, resp)
 
 	// 不命中设备号的同一策略：放行到后续凭证校验（未播种凭证 → INVALID_PASSWORD）。
@@ -526,7 +526,7 @@ func TestAuthSvcSqlite_LoginPolicyGate(t *testing.T) {
 	ctx3, req3 := e.loginHappyReq(t, base, authSvcTestUsername, constants.DefaultUserPassword)
 	resp, err = e.svc.Login(ctx3, req3)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsForbidden(err), "用户定向 TIME 黑名单应 403")
+	require.True(t, authenticationV1.IsLoginBlocked(err), "用户定向 TIME 黑名单应 403")
 	require.Nil(t, resp)
 }
 
@@ -670,8 +670,7 @@ func TestAuthSvcSqlite_LoginRateLimiterLockout(t *testing.T) {
 	ctx, req := e.loginHappyReq(t, base, authSvcTestUsername, constants.DefaultUserPassword)
 	resp, err := e.svc.Login(ctx, req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err), "锁定窗口内应 400")
-	require.Contains(t, err.Error(), "too many login failures")
+	require.True(t, authenticationV1.IsLoginRateLimited(err), "锁定窗口内应 429")
 	require.Nil(t, resp)
 }
 

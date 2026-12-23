@@ -13,6 +13,7 @@ import (
 	pb "cdn-go/api/gen/go/cdn/service/v1"
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/certificate"
 	"cdn-go/app/admin/service/internal/data/ent/certificatematerial"
 	"cdn-go/app/admin/service/internal/data/ent/predicate"
 	"cdn-go/app/admin/service/internal/data/ent/site"
@@ -962,7 +963,53 @@ func (r *SiteRepo) List(ctx context.Context, ownerScope uint32, req *paging.Pagi
 		}
 		out.Items = append(out.Items, d)
 	}
+	if err = attachSiteCertificates(ctx, c, out.Items, r.nodes().Now()); err != nil {
+		return nil, err
+	}
 	return out, nil
+}
+
+// attachSiteCertificates tells the list what each site's certificate is doing: the bound one, or
+// the one-click certificate that has not been bound yet. / R-CERT-04
+func attachSiteCertificates(ctx context.Context, c *ent.Client, items []*pb.Site, now time.Time) error {
+	if len(items) == 0 {
+		return nil
+	}
+	siteIDs := make([]uint64, 0, len(items))
+	certIDs := make([]uint64, 0, len(items))
+	for _, item := range items {
+		siteIDs = append(siteIDs, item.Id)
+		if id := item.GetCertificateId(); id != 0 {
+			certIDs = append(certIDs, id)
+		}
+	}
+	rows, err := c.Certificate.Query().
+		Where(certificate.Or(certificate.IDIn(certIDs...), certificate.AutoSiteIDIn(siteIDs...))).All(ctx)
+	if err != nil {
+		return err
+	}
+	byID := make(map[uint64]*ent.Certificate, len(rows))
+	bySite := make(map[uint64]*ent.Certificate, len(rows))
+	for _, row := range rows {
+		byID[row.ID] = row
+		if row.AutoSiteID != 0 {
+			bySite[row.AutoSiteID] = row
+		}
+	}
+	for _, item := range items {
+		row, bound := byID[item.GetCertificateId()], true
+		if row == nil {
+			if row, bound = bySite[item.Id], false; row == nil || row.UserID != item.GetUserId() {
+				continue
+			}
+		}
+		state := &pb.SiteCertificate{Id: row.ID, Status: certificateStatus(row, now), LastError: row.LastError, Bound: bound}
+		if row.NotAfter != nil {
+			state.NotAfter = timestamppb.New(*row.NotAfter)
+		}
+		item.Certificate = state
+	}
+	return nil
 }
 
 // --- Package change / deletion adapters (M5 extension points). / U-037, U-085, R-PKG-13

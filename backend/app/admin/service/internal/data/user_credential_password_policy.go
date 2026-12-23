@@ -43,7 +43,7 @@ func (r *UserCredentialRepo) checkPasswordHistory(ctx context.Context, entity *e
 			continue
 		}
 		if ok, err := r.passwordCrypto.Verify(newPlain, hash); err == nil && ok {
-			return authenticationV1.ErrorBadRequest("new password must differ from recent passwords")
+			return authenticationV1.ErrorPasswordReused("新密码不能与最近使用过的密码相同")
 		}
 	}
 	return nil

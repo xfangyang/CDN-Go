@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { VbenFormSchema } from '#/adapter/form';
+import type { AuthStep } from '#/utils/auth-error';
 
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -14,11 +15,12 @@ import { storeApi, useStoreAuth } from '#/api';
 import AuthFrame from '#/components/ui/auth-frame.vue';
 import { $t } from '#/locales';
 import { afterLoginPath } from '#/router/navigation';
+import { authErrorMessage } from '#/utils/auth-error';
 
 const mode = ref<'login' | 'register' | 'reset'>('login');
 const modes = ['login', 'register', 'reset'] as const;
 const busy = ref(false);
-const error = ref(false);
+const error = ref('');
 const ticket = ref('');
 const router = useRouter();
 const route = useRoute();
@@ -76,7 +78,7 @@ async function change(value: 'login' | 'register' | 'reset') {
 }
 async function code() {
   busy.value = true;
-  error.value = false;
+  error.value = '';
   try {
     const value = await form.getValues();
     await storeApi.storeAuthService.SendCode({
@@ -86,14 +88,14 @@ async function code() {
     notification.success({ message: $t('store.codeSent') });
   } catch (error_) {
     console.error('[StoreEmail]', error_);
-    error.value = true;
+    error.value = authErrorMessage(error_, 'emailCode');
   } finally {
     busy.value = false;
   }
 }
 async function submit() {
   busy.value = true;
-  error.value = false;
+  error.value = '';
   try {
     const validation = await form.validate();
     if (!validation.valid) return;
@@ -134,7 +136,9 @@ async function submit() {
     }
   } catch (error_) {
     console.error('[StoreAuth]', error_);
-    error.value = true;
+    let step: AuthStep = 'emailCode';
+    if (mode.value === 'login') step = ticket.value ? 'totp' : 'email';
+    error.value = authErrorMessage(error_, step);
   } finally {
     busy.value = false;
   }
@@ -163,7 +167,7 @@ async function submit() {
       <a-alert
         v-if="error"
         type="error"
-        :message="$t('seller.authFailed')"
+        :message="error"
         data-testid="store-auth-error"
       />
       <a-alert v-if="ticket" type="info" :message="$t('store.totpTicket')" />

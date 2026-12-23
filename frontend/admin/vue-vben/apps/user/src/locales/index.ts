@@ -3,6 +3,7 @@ import { computed } from 'vue';
 
 import {
   $t,
+  $te,
   setupI18n as coreSetup,
   loadLocaleMessages,
   loadLocalesMapFromDir,
@@ -43,4 +44,4 @@ async function toggleLocale() {
   }
 }
 
-export { $t, antdLocale, setupI18n, toggleLocale };
+export { $t, $te, antdLocale, setupI18n, toggleLocale };

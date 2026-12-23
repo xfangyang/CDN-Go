@@ -219,7 +219,7 @@
       "unknownError": "请求发生错误,请稍后重试"
     },
     "reason": {
-      "INVALID_PASSWORD": "密码错误，请重新输入",
+      "INVALID_PASSWORD": "账号或密码错误，请重新输入",
       "USER_NOT_FOUND": "用户不存在",
       "USER_DISABLED": "用户已被禁用",
       "USER_LOCKED": "用户已被锁定",
@@ -280,7 +280,15 @@
       "PAGINATION_TOTAL_INVALID": "列表总数无效或超出安全显示范围，请缩小查询范围",
       "IDEMPOTENCY_CONFLICT": "幂等键已用于其他请求",
       "IDEMPOTENCY_IN_PROGRESS": "同一请求正在处理中，请稍后重试",
-      "CONFLICT_REVISION": "数据已更新，请刷新后重试"
+      "CONFLICT_REVISION": "数据已更新，请刷新后重试",
+      "INVALID_CAPTCHA": "验证码错误或已过期，请重新输入",
+      "LOGIN_RATE_LIMITED": "登录失败次数过多，请稍后再试",
+      "LOGIN_BLOCKED": "当前网络或设备被安全策略限制，无法登录",
+      "MFA_CODE_INVALID": "动态码错误，请重新输入",
+      "MFA_ATTEMPTS_EXCEEDED": "动态码错误次数过多，请重新登录",
+      "LOGIN_STEP_EXPIRED": "验证已过期，请重新登录",
+      "WEAK_PASSWORD": "密码强度不够，请换一个更复杂的密码",
+      "PASSWORD_REUSED": "新密码不能与初始密码或最近用过的密码相同"
     }
   },
   "import": {

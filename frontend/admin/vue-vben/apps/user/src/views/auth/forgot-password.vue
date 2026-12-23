@@ -6,6 +6,7 @@ import { AuthHeading } from '@vben/common-ui/auth';
 import { useVbenForm } from '#/adapter/form';
 import { useForgotPassword } from '#/api';
 import { $t } from '#/locales';
+import { authErrorMessage } from '#/utils/auth-error';
 
 const send = useForgotPassword();
 const error = ref('');
@@ -39,8 +40,7 @@ async function submit() {
     sent.value = true;
   } catch (error_) {
     console.error(error_);
-    error.value =
-      error_ instanceof Error ? error_.message : $t('account.failed');
+    error.value = authErrorMessage(error_);
   }
 }
 </script>

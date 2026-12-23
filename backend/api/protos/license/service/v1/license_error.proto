@@ -36,4 +36,5 @@ enum AdminErrorReason {
   ADMIN_ERROR_REASON_RESOURCE_CONFLICT = 13 [(errors.code) = 409];
   ADMIN_ERROR_REASON_BINDING_CHANGE_NOOP = 14 [(errors.code) = 409];
   ADMIN_ERROR_REASON_BINDING_CHANGE_LIMIT = 15 [(errors.code) = 429];
+  ADMIN_ERROR_REASON_INVALID_CAPTCHA = 16 [(errors.code) = 401];
 }

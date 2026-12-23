@@ -37,7 +37,7 @@ func AdminError(reason string) error {
 		code = 404
 	case "FORBIDDEN":
 		code = 403
-	case "UNAUTHENTICATED":
+	case "UNAUTHENTICATED", "INVALID_CAPTCHA":
 		code = 401
 	case "LOGIN_RATE_LIMITED", "BINDING_CHANGE_LIMIT":
 		code = 429

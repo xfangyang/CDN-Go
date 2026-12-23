@@ -276,7 +276,27 @@
   },
   "wafLibraries": "规则库",
   "wafLibrariesHelp": "可多选，按选择的先后顺序依次匹配，在内置模块之前执行。",
+  "wafLibrariesPlaceholder": "不选则只用内置模块",
   "wafAllow": "放行规则",
   "wafAllowHelp": "每行一条，命中的请求直接放行、不再做 WAF 检查，最多 100 条：字段 操作符 \"值\"，多个条件用 && 连接，多组之间用 {'||'} 连接。请求头、参数、Cookie 写成 header:名称、arg:名称、cookie:名称。例如 ip in_cidr 203.0.113.0/24 或 path prefix \"/api/\" && method eq POST。",
-  "systemObject": "系统"
+  "systemObject": "系统",
+  "listSite": "域名 / CNAME",
+  "listOwner": "用户 / 套餐",
+  "listAccess": "协议与证书",
+  "listOrigin": "源站",
+  "listProtection": "防护",
+  "listNone": "未开启",
+  "listOriginMore": "另有 {n} 个",
+  "listCertUntil": "有效期至 {date}",
+  "listCert": {
+    "none": "未申请证书",
+    "bound": "已绑定证书",
+    "issuing": "证书申请中",
+    "renewing": "证书续签中",
+    "valid": "证书有效",
+    "expiring": "证书即将到期",
+    "expired": "证书已过期",
+    "failed": "证书申请失败",
+    "unbound": "已签发未启用"
+  }
 }

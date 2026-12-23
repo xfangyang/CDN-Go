@@ -200,6 +200,7 @@ const getAppendTo = computed(() => {
       </template>
       <div
         ref="wrapperRef"
+        data-overlay-body
         :class="
           cn('relative flex-1 overflow-y-auto p-3', contentClass, {
             'overflow-hidden': showLoading,

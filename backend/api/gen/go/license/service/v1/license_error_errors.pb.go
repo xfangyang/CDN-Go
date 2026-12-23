@@ -358,3 +358,15 @@ func IsAdminErrorReasonBindingChangeLimit(err error) bool {
 func ErrorAdminErrorReasonBindingChangeLimit(format string, args ...interface{}) *errors.Error {
 	return errors.New(429, AdminErrorReason_ADMIN_ERROR_REASON_BINDING_CHANGE_LIMIT.String(), fmt.Sprintf(format, args...))
 }
+
+func IsAdminErrorReasonInvalidCaptcha(err error) bool {
+	if err == nil {
+		return false
+	}
+	e := errors.FromError(err)
+	return e.Reason == AdminErrorReason_ADMIN_ERROR_REASON_INVALID_CAPTCHA.String() && e.Code == 401
+}
+
+func ErrorAdminErrorReasonInvalidCaptcha(format string, args ...interface{}) *errors.Error {
+	return errors.New(401, AdminErrorReason_ADMIN_ERROR_REASON_INVALID_CAPTCHA.String(), fmt.Sprintf(format, args...))
+}
