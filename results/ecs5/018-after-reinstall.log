@@ -1,0 +1,11 @@
+0.8.3
+cdn-agent=active/enabled cdn-edge=active/enabled cdn-filebeat=active/enabled 
+[('agent', '0.8.3'), ('filebeat', '0.8.3'), ('openresty', '0.8.3')]
+journal INSTALLED 1465 files
+drwx------ nobody nogroup /var/cache/cdn-go
+drwxr-xr-x root root /var/cache/cdn-go-data
+drwx--x--x root root /var/log/cdn-go
+local https code=200
+agent error lines: 4
+2026/12/23 22:52:59 Agent operation failed: AGENT_HTTP_500_REJECTED
+DONE
