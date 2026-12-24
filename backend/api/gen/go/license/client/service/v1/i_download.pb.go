@@ -13,6 +13,7 @@ import (
 	httpbody "google.golang.org/genproto/googleapis/api/httpbody"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	unsafe "unsafe"
 )
@@ -28,9 +29,10 @@ var File_license_client_service_v1_i_download_proto protoreflect.FileDescriptor
 
 const file_license_client_service_v1_i_download_proto_rawDesc = "" +
 	"\n" +
-	"*license/client/service/v1/i_download.proto\x12\x19license.client.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a license/service/v1/release.proto\x1a\x19google/api/httpbody.proto\x1a$gnostic/openapi/v3/annotations.proto2\xa2\x02\n" +
+	"*license/client/service/v1/i_download.proto\x12\x19license.client.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a license/service/v1/release.proto\x1a\x19google/api/httpbody.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a$gnostic/openapi/v3/annotations.proto2\x94\x03\n" +
 	"\x0fDownloadService\x12\x8a\x01\n" +
-	"\x05Token\x12(.license.service.v1.DownloadTokenRequest\x1a).license.service.v1.DownloadTokenResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/license/client/v1/download-token\x12\x81\x01\n" +
+	"\x05Token\x12(.license.service.v1.DownloadTokenRequest\x1a).license.service.v1.DownloadTokenResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/license/client/v1/download-token\x12p\n" +
+	"\bReleases\x12\x16.google.protobuf.Empty\x1a'.license.service.v1.ListReleaseResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/license/client/v1/releases\x12\x81\x01\n" +
 	"\bManifest\x12%.license.service.v1.GetReleaseRequest\x1a\x1b.license.service.v1.Release\"1\x82\xd3\xe4\x93\x02+\x12)/license/client/v1/releases/{id}/manifest2\xa3\x02\n" +
 	"\x13FileDownloadService\x12\x80\x01\n" +
 	"\x04File\x12).license.service.v1.GetReleaseFileRequest\x1a\x14.google.api.HttpBody\"7\x82\xd3\xe4\x93\x021\x12//license/download/v1/releases/{id}/files/{name}\x12\x88\x01\n" +
@@ -52,23 +54,27 @@ const file_license_client_service_v1_i_download_proto_rawDesc = "" +
 
 var file_license_client_service_v1_i_download_proto_goTypes = []any{
 	(*v1.DownloadTokenRequest)(nil),  // 0: license.service.v1.DownloadTokenRequest
-	(*v1.GetReleaseRequest)(nil),     // 1: license.service.v1.GetReleaseRequest
-	(*v1.GetReleaseFileRequest)(nil), // 2: license.service.v1.GetReleaseFileRequest
-	(*v1.DownloadTokenResponse)(nil), // 3: license.service.v1.DownloadTokenResponse
-	(*v1.Release)(nil),               // 4: license.service.v1.Release
-	(*httpbody.HttpBody)(nil),        // 5: google.api.HttpBody
+	(*emptypb.Empty)(nil),            // 1: google.protobuf.Empty
+	(*v1.GetReleaseRequest)(nil),     // 2: license.service.v1.GetReleaseRequest
+	(*v1.GetReleaseFileRequest)(nil), // 3: license.service.v1.GetReleaseFileRequest
+	(*v1.DownloadTokenResponse)(nil), // 4: license.service.v1.DownloadTokenResponse
+	(*v1.ListReleaseResponse)(nil),   // 5: license.service.v1.ListReleaseResponse
+	(*v1.Release)(nil),               // 6: license.service.v1.Release
+	(*httpbody.HttpBody)(nil),        // 7: google.api.HttpBody
 }
 var file_license_client_service_v1_i_download_proto_depIdxs = []int32{
 	0, // 0: license.client.service.v1.DownloadService.Token:input_type -> license.service.v1.DownloadTokenRequest
-	1, // 1: license.client.service.v1.DownloadService.Manifest:input_type -> license.service.v1.GetReleaseRequest
-	2, // 2: license.client.service.v1.FileDownloadService.File:input_type -> license.service.v1.GetReleaseFileRequest
-	2, // 3: license.client.service.v1.FileDownloadService.Head:input_type -> license.service.v1.GetReleaseFileRequest
-	3, // 4: license.client.service.v1.DownloadService.Token:output_type -> license.service.v1.DownloadTokenResponse
-	4, // 5: license.client.service.v1.DownloadService.Manifest:output_type -> license.service.v1.Release
-	5, // 6: license.client.service.v1.FileDownloadService.File:output_type -> google.api.HttpBody
-	5, // 7: license.client.service.v1.FileDownloadService.Head:output_type -> google.api.HttpBody
-	4, // [4:8] is the sub-list for method output_type
-	0, // [0:4] is the sub-list for method input_type
+	1, // 1: license.client.service.v1.DownloadService.Releases:input_type -> google.protobuf.Empty
+	2, // 2: license.client.service.v1.DownloadService.Manifest:input_type -> license.service.v1.GetReleaseRequest
+	3, // 3: license.client.service.v1.FileDownloadService.File:input_type -> license.service.v1.GetReleaseFileRequest
+	3, // 4: license.client.service.v1.FileDownloadService.Head:input_type -> license.service.v1.GetReleaseFileRequest
+	4, // 5: license.client.service.v1.DownloadService.Token:output_type -> license.service.v1.DownloadTokenResponse
+	5, // 6: license.client.service.v1.DownloadService.Releases:output_type -> license.service.v1.ListReleaseResponse
+	6, // 7: license.client.service.v1.DownloadService.Manifest:output_type -> license.service.v1.Release
+	7, // 8: license.client.service.v1.FileDownloadService.File:output_type -> google.api.HttpBody
+	7, // 9: license.client.service.v1.FileDownloadService.Head:output_type -> google.api.HttpBody
+	5, // [5:10] is the sub-list for method output_type
+	0, // [0:5] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

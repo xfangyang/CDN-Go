@@ -1968,6 +1968,19 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/DownloadTokenResponse'
+    /license/client/v1/releases:
+        get:
+            tags:
+                - DownloadService
+            description: Releases lists what the caller's bound IP may download, newest first (§14.5).
+            operationId: DownloadService_Releases
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListReleaseResponse'
     /license/client/v1/releases/{id}/manifest:
         get:
             tags:

@@ -38,6 +38,7 @@ go -C backend test -race ./pkg/licenseproto
 | `POST /license/admin/v1/releases/upload` | 卖方 upload 权限，multipart 专用处理器 |
 | `GET /license/store/v1/releases` | 已认证商店客户及 store access 权限；展示共同版本目录，不代表已获下载资格 |
 | `POST /license/client/v1/download-token` | HTTPS、有效未消费激活码；正文 `releaseId`、`activationCode` |
+| `GET /license/client/v1/releases` | 仅有效来源 IP（下载令牌只限单个发行，不能列出）；按发布时间倒序返回最多 50 个已复核签名的发行，供主控升级发现版本（M9-02） |
 | `GET /license/client/v1/releases/{id}/manifest` | 有效来源 IP 或该发行的下载令牌 |
 | `GET/HEAD /license/download/v1/releases/{id}/files/{name}` | `install-master.sh` 公开；其他文件按 IP 或下载令牌准入；支持 Range、ETag、HEAD |
 

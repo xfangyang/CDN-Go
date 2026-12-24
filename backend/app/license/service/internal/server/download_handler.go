@@ -138,7 +138,7 @@ type downloadSourceKey struct{}
 // TLS and URL/header boundary checks cover both generated and raw file handlers.
 func downloadFilter(next http.Handler, source SourceIPPolicy) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/license/client/v1/download-token" && !strings.HasPrefix(r.URL.Path, "/license/client/v1/releases/") && !strings.HasPrefix(r.URL.Path, "/license/download/") {
+		if r.URL.Path != "/license/client/v1/download-token" && r.URL.Path != "/license/client/v1/releases" && !strings.HasPrefix(r.URL.Path, "/license/client/v1/releases/") && !strings.HasPrefix(r.URL.Path, "/license/download/") {
 			next.ServeHTTP(w, r)
 			return
 		}

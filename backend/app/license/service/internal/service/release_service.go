@@ -8,6 +8,7 @@ import (
 	"cdn-go/app/license/service/internal/auth"
 	"cdn-go/app/license/service/internal/biz"
 	paging "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 type ReleaseServices struct {
@@ -80,6 +81,17 @@ func (s *DownloadService) Token(ctx context.Context, r *pb.DownloadTokenRequest)
 		return nil, biz.AdminError("FORBIDDEN")
 	}
 	result, err := s.S.Downloads.Token(ctx, r)
+	return result, s.S.Error(err)
+}
+func (s *DownloadService) Releases(ctx context.Context, _ *emptypb.Empty) (*pb.ListReleaseResponse, error) {
+	if s.S == nil {
+		return nil, biz.AdminError("UNAVAILABLE")
+	}
+	who, ok := ctx.Value(downloadContextKey{}).(DownloadContext)
+	if !ok {
+		return nil, biz.AdminError("FORBIDDEN")
+	}
+	result, err := s.S.Downloads.Recent(ctx, who.IP)
 	return result, s.S.Error(err)
 }
 func (s *DownloadService) Manifest(ctx context.Context, r *pb.GetReleaseRequest) (*pb.Release, error) {

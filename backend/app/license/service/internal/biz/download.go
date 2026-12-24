@@ -98,6 +98,30 @@ func (d *Downloads) Authorize(ctx context.Context, ip, authorization string, id 
 	}
 	return d.Repo.AuthorizeIP(ctx, ip, d.Now().UTC())
 }
+// recentReleases bounds what one check returns; a master only needs newer versions.
+const recentReleases = 50
+
+// Recent lists verified releases, newest first, for a bound source IP only: a
+// download token names one release and grants no listing. / §14.5、M9-02
+func (d *Downloads) Recent(ctx context.Context, ip string) (*pb.ListReleaseResponse, error) {
+	if err := d.Repo.AuthorizeIP(ctx, ip, d.Now().UTC()); err != nil {
+		return nil, err
+	}
+	ids, err := d.Releases.Repo.Recent(ctx, recentReleases)
+	if err != nil {
+		return nil, err
+	}
+	result := &pb.ListReleaseResponse{Items: []*pb.Release{}}
+	for _, id := range ids {
+		r, _, err := d.Releases.Verified(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		result.Items = append(result.Items, r.Metadata)
+	}
+	result.Total = uint64(len(result.Items))
+	return result, nil
+}
 func (d *Downloads) Manifest(ctx context.Context, ip, token string, id uint64) (*pb.Release, error) {
 	if err := d.Authorize(ctx, ip, token, id); err != nil {
 		return nil, err

@@ -20,6 +20,7 @@ type ReleaseRecord struct {
 type ReleaseRepository interface {
 	List(context.Context, *paging.PagingRequest) (*pb.ListReleaseResponse, error)
 	Get(context.Context, uint64) (*ReleaseRecord, error)
+	Recent(context.Context, int) ([]uint64, error)
 	Create(context.Context, uint64, licenseproto.SignedRelease, licenseproto.ReleaseManifest, string, map[string]string) (*ReleaseRecord, error)
 }
 type ReleaseUpload interface {

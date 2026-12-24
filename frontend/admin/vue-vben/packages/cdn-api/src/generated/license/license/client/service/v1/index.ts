@@ -101,6 +101,10 @@ export interface DownloadService {
   Token(
     request: licenseservicev1_DownloadTokenRequest,
   ): Promise<licenseservicev1_DownloadTokenResponse>;
+  // Releases lists what the caller's bound IP may download, newest first (§14.5).
+  Releases(
+    request: wellKnownEmpty,
+  ): Promise<licenseservicev1_ListReleaseResponse>;
   Manifest(
     request: licenseservicev1_GetReleaseRequest,
   ): Promise<licenseservicev1_Release>;
@@ -117,6 +121,14 @@ export function createDownloadServiceClient(
         service: 'DownloadService',
         method: 'Token',
       }) as Promise<licenseservicev1_DownloadTokenResponse>;
+    },
+    Releases(_request) {
+      const path = `/license/client/v1/releases`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'DownloadService',
+        method: 'Releases',
+      }) as Promise<licenseservicev1_ListReleaseResponse>;
     },
     Manifest(request) {
       if (request.id === undefined || request.id === null) {
@@ -146,8 +158,12 @@ export type licenseservicev1_DownloadTokenResponse = {
 // Offsets other than "Z" are also accepted.
 type wellKnownTimestamp = string;
 
-export type licenseservicev1_GetReleaseRequest = {
-  id: string | undefined;
+// An empty JSON object
+type wellKnownEmpty = Record<never, never>;
+
+export type licenseservicev1_ListReleaseResponse = {
+  items: licenseservicev1_Release[] | undefined;
+  total: string | undefined;
 };
 
 export type licenseservicev1_Release = {
@@ -165,6 +181,10 @@ export type licenseservicev1_ReleaseFile = {
   name: string | undefined;
   sha256: string | undefined;
   size: string | undefined;
+};
+
+export type licenseservicev1_GetReleaseRequest = {
+  id: string | undefined;
 };
 
 export interface FileDownloadService {

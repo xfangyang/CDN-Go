@@ -12,6 +12,7 @@ import (
 	http "github.com/go-kratos/kratos/v2/transport/http"
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
 	httpbody "google.golang.org/genproto/googleapis/api/httpbody"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -22,16 +23,20 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationDownloadServiceManifest = "/license.client.service.v1.DownloadService/Manifest"
+const OperationDownloadServiceReleases = "/license.client.service.v1.DownloadService/Releases"
 const OperationDownloadServiceToken = "/license.client.service.v1.DownloadService/Token"
 
 type DownloadServiceHTTPServer interface {
 	Manifest(context.Context, *v1.GetReleaseRequest) (*v1.Release, error)
+	// Releases Releases lists what the caller's bound IP may download, newest first (§14.5).
+	Releases(context.Context, *emptypb.Empty) (*v1.ListReleaseResponse, error)
 	Token(context.Context, *v1.DownloadTokenRequest) (*v1.DownloadTokenResponse, error)
 }
 
 func RegisterDownloadServiceHTTPServer(s *http.Server, srv DownloadServiceHTTPServer) {
 	r := s.Route("/")
 	r.POST("/license/client/v1/download-token", _DownloadService_Token0_HTTP_Handler(srv))
+	r.GET("/license/client/v1/releases", _DownloadService_Releases0_HTTP_Handler(srv))
 	r.GET("/license/client/v1/releases/{id}/manifest", _DownloadService_Manifest0_HTTP_Handler(srv))
 }
 
@@ -53,6 +58,25 @@ func _DownloadService_Token0_HTTP_Handler(srv DownloadServiceHTTPServer) func(ct
 			return err
 		}
 		reply := out.(*v1.DownloadTokenResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _DownloadService_Releases0_HTTP_Handler(srv DownloadServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in emptypb.Empty
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationDownloadServiceReleases)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.Releases(ctx, req.(*emptypb.Empty))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v1.ListReleaseResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -81,6 +105,8 @@ func _DownloadService_Manifest0_HTTP_Handler(srv DownloadServiceHTTPServer) func
 
 type DownloadServiceHTTPClient interface {
 	Manifest(ctx context.Context, req *v1.GetReleaseRequest, opts ...http.CallOption) (rsp *v1.Release, err error)
+	// Releases Releases lists what the caller's bound IP may download, newest first (§14.5).
+	Releases(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v1.ListReleaseResponse, err error)
 	Token(ctx context.Context, req *v1.DownloadTokenRequest, opts ...http.CallOption) (rsp *v1.DownloadTokenResponse, err error)
 }
 
@@ -97,6 +123,20 @@ func (c *DownloadServiceHTTPClientImpl) Manifest(ctx context.Context, in *v1.Get
 	pattern := "/license/client/v1/releases/{id}/manifest"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationDownloadServiceManifest))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Releases Releases lists what the caller's bound IP may download, newest first (§14.5).
+func (c *DownloadServiceHTTPClientImpl) Releases(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v1.ListReleaseResponse, error) {
+	var out v1.ListReleaseResponse
+	pattern := "/license/client/v1/releases"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationDownloadServiceReleases))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

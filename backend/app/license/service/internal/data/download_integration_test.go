@@ -268,6 +268,9 @@ func TestM107Downloads(t *testing.T) {
 			require.Equal(t, 403, status)
 			status, _, _ = send("GET", manifestPath, token, "", "", nil, nil)
 			require.Equal(t, 403, status)
+			// M9-02: listing needs a bound source IP; no token or session grants it.
+			status, _, _ = send("GET", "/license/client/v1/releases", token, "", "", nil, nil)
+			require.Equal(t, 403, status)
 		}
 		status, _, _ = send("GET", base+"test-only-master.tar.gz?token=test-only", "", "", "", nil, nil)
 		require.Equal(t, 400, status)
@@ -355,6 +358,17 @@ func TestM107Downloads(t *testing.T) {
 		require.Equal(t, 403, status, "consuming activation immediately invalidates token")
 		status, _, _ = send("GET", base+"test-only-master.tar.gz", "", "192.0.2.1", "", nil, nil)
 		require.Equal(t, 200, status)
+		// M9-02 / §14.5: the bound IP, and only it, lists signed releases.
+		status, listing, header := send("GET", "/license/client/v1/releases", "", "192.0.2.1", "", nil, nil)
+		require.Equal(t, 200, status, string(listing))
+		require.Equal(t, "no-store", header.Get("Cache-Control"))
+		var listed pb.ListReleaseResponse
+		require.NoError(t, protojson.Unmarshal(listing, &listed))
+		require.Len(t, listed.Items, 1)
+		require.Equal(t, releaseID, listed.Items[0].Id)
+		require.NotEmpty(t, listed.Items[0].SignedManifest)
+		status, _, _ = send("GET", "/license/client/v1/releases", "", "192.0.2.9", "", nil, nil)
+		require.Equal(t, 403, status)
 		self, err := biz.NewSelfService(storeRepo, now)
 		require.NoError(t, err)
 		who := biz.StoreIdentity{AccountID: person.ID, CustomerID: customer.ID}

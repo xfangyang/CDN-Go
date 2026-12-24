@@ -64,6 +64,10 @@ func (r *ReleaseRepo) List(ctx context.Context, req *paging.PagingRequest) (*pb.
 	}
 	return &pb.ListReleaseResponse{Items: ret.Items, Total: ret.Total}, nil
 }
+// Recent returns the newest release IDs.
+func (r *ReleaseRepo) Recent(ctx context.Context, limit int) ([]uint64, error) {
+	return r.data.Client.Release.Query().Order(ent.Desc(release.FieldPublishedAt), ent.Desc(release.FieldID)).Limit(limit).IDs(ctx)
+}
 func (r *ReleaseRepo) Create(ctx context.Context, actor uint64, s licenseproto.SignedRelease, m licenseproto.ReleaseManifest, key string, paths map[string]string) (result *biz.ReleaseRecord, err error) {
 	err = NewAdminRepo(r.data).transaction(ctx, func(tx *ent.Tx) error {
 		signature, err := base64.RawURLEncoding.Strict().DecodeString(s.Signature)

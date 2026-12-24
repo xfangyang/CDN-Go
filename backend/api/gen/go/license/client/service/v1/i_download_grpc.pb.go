@@ -13,6 +13,7 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -22,6 +23,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	DownloadService_Token_FullMethodName    = "/license.client.service.v1.DownloadService/Token"
+	DownloadService_Releases_FullMethodName = "/license.client.service.v1.DownloadService/Releases"
 	DownloadService_Manifest_FullMethodName = "/license.client.service.v1.DownloadService/Manifest"
 )
 
@@ -30,6 +32,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DownloadServiceClient interface {
 	Token(ctx context.Context, in *v1.DownloadTokenRequest, opts ...grpc.CallOption) (*v1.DownloadTokenResponse, error)
+	// Releases lists what the caller's bound IP may download, newest first (§14.5).
+	Releases(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.ListReleaseResponse, error)
 	Manifest(ctx context.Context, in *v1.GetReleaseRequest, opts ...grpc.CallOption) (*v1.Release, error)
 }
 
@@ -51,6 +55,16 @@ func (c *downloadServiceClient) Token(ctx context.Context, in *v1.DownloadTokenR
 	return out, nil
 }
 
+func (c *downloadServiceClient) Releases(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v1.ListReleaseResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.ListReleaseResponse)
+	err := c.cc.Invoke(ctx, DownloadService_Releases_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *downloadServiceClient) Manifest(ctx context.Context, in *v1.GetReleaseRequest, opts ...grpc.CallOption) (*v1.Release, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(v1.Release)
@@ -66,6 +80,8 @@ func (c *downloadServiceClient) Manifest(ctx context.Context, in *v1.GetReleaseR
 // for forward compatibility.
 type DownloadServiceServer interface {
 	Token(context.Context, *v1.DownloadTokenRequest) (*v1.DownloadTokenResponse, error)
+	// Releases lists what the caller's bound IP may download, newest first (§14.5).
+	Releases(context.Context, *emptypb.Empty) (*v1.ListReleaseResponse, error)
 	Manifest(context.Context, *v1.GetReleaseRequest) (*v1.Release, error)
 	mustEmbedUnimplementedDownloadServiceServer()
 }
@@ -79,6 +95,9 @@ type UnimplementedDownloadServiceServer struct{}
 
 func (UnimplementedDownloadServiceServer) Token(context.Context, *v1.DownloadTokenRequest) (*v1.DownloadTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Token not implemented")
+}
+func (UnimplementedDownloadServiceServer) Releases(context.Context, *emptypb.Empty) (*v1.ListReleaseResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Releases not implemented")
 }
 func (UnimplementedDownloadServiceServer) Manifest(context.Context, *v1.GetReleaseRequest) (*v1.Release, error) {
 	return nil, status.Error(codes.Unimplemented, "method Manifest not implemented")
@@ -122,6 +141,24 @@ func _DownloadService_Token_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DownloadService_Releases_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DownloadServiceServer).Releases(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DownloadService_Releases_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DownloadServiceServer).Releases(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _DownloadService_Manifest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(v1.GetReleaseRequest)
 	if err := dec(in); err != nil {
@@ -150,6 +187,10 @@ var DownloadService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Token",
 			Handler:    _DownloadService_Token_Handler,
+		},
+		{
+			MethodName: "Releases",
+			Handler:    _DownloadService_Releases_Handler,
 		},
 		{
 			MethodName: "Manifest",

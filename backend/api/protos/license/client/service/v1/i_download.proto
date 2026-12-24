@@ -3,6 +3,7 @@ package license.client.service.v1;
 import "google/api/annotations.proto";
 import "license/service/v1/release.proto";
 import "google/api/httpbody.proto";
+import "google/protobuf/empty.proto";
 import "gnostic/openapi/v3/annotations.proto";
 // The pinned OpenAPI generator omits custom HTTP verbs; keep HEAD in the proto source.
 option (gnostic.openapi.v3.document) = {
@@ -17,6 +18,10 @@ option (gnostic.openapi.v3.document) = {
 service DownloadService {
   rpc Token(license.service.v1.DownloadTokenRequest) returns (license.service.v1.DownloadTokenResponse) {
     option (google.api.http) = {post: "/license/client/v1/download-token" body: "*"};
+  }
+  // Releases lists what the caller's bound IP may download, newest first (§14.5).
+  rpc Releases(google.protobuf.Empty) returns (license.service.v1.ListReleaseResponse) {
+    option (google.api.http) = {get: "/license/client/v1/releases"};
   }
   rpc Manifest(license.service.v1.GetReleaseRequest) returns (license.service.v1.Release) {
     option (google.api.http) = {get: "/license/client/v1/releases/{id}/manifest"};
