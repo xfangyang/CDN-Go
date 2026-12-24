@@ -68,7 +68,11 @@ func mountDownloads(server *kratoshttp.Server, s *service.ReleaseServices) {
 			files.names = append(files.names, f.Filename)
 			files.files[f.Filename] = f
 		}
-		result, err := s.Releases.Upload(c, p.ID, raw, files)
+		// The server request timeout also covers reading the body, so a package of real size
+		// arrives with an expired context. / 全局请求超时含接收请求体的时间，保存阶段另行计时。
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(c), releaseStoreTimeout)
+		defer cancel()
+		result, err := s.Releases.Upload(ctx, p.ID, raw, files)
 		if err != nil {
 			return s.Error(err)
 		}
@@ -159,6 +163,9 @@ func downloadFilter(next http.Handler, source SourceIPPolicy) http.Handler {
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
+
+// releaseStoreTimeout bounds verifying and saving an already received release.
+const releaseStoreTimeout = 10 * time.Minute
 
 func releaseUploadLimit(s *service.ReleaseServices) int64 {
 	if s == nil {
