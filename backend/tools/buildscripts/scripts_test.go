@@ -63,6 +63,8 @@ printf 'test-only service binary' > "$output"
 	require.Contains(t, string(calls), "./app/admin/service/cmd/server")
 	require.Contains(t, string(calls), "./app/license/service/cmd/server")
 	require.Contains(t, string(calls), "./cmd/cdn-agent")
+	require.Contains(t, string(calls), "./cmd/cdn-monitor")
+	require.NotContains(t, string(calls), "main.version")
 	require.NotContains(t, string(calls), "cmd/...")
 	require.NotContains(t, string(calls), "migrategen")
 	entries, err := os.ReadDir(filepath.Join(root, "dist"))
@@ -71,7 +73,18 @@ printf 'test-only service binary' > "$output"
 	for _, entry := range entries {
 		names = append(names, entry.Name())
 	}
-	require.Equal(t, []string{"cdn-agent", "cdn-license", "cdn-master"}, names)
+	require.Equal(t, []string{"cdn-agent", "cdn-license", "cdn-master", "cdn-monitor"}, names)
+
+	// M9-05 / §15.7: a release build stamps one version into all four programs.
+	require.NoError(t, os.Remove(logPath))
+	environment := []string{"TEST_BUILD_ROOT=" + root, "TEST_BUILD_CALLS=" + logPath, "PATH=" + mock + ":" + os.Getenv("PATH")}
+	runShell(t, `sh "$TEST_BUILD_ROOT/scripts/build.sh"`, append(environment, "VERSION=1.2.3"))
+	calls, err = os.ReadFile(logPath)
+	require.NoError(t, err)
+	require.Equal(t, 4, strings.Count(string(calls), "-X main.version=1.2.3"), string(calls))
+	for _, invalid := range []string{"-1", "1.2 3", `1;id`} {
+		runShell(t, `! sh "$TEST_BUILD_ROOT/scripts/build.sh"`, append(environment, "VERSION="+invalid))
+	}
 }
 
 // M0-R1：版本、替换和二进制摘要变化都使缓存失效。 / Cache checks detect wrong versions, module replacements and binary changes.

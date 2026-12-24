@@ -68,7 +68,10 @@ func runApp() error {
 	ctx.RegisterCustomConfig("diagnostics", &cdnConf.DiagnosticsConfig{})
 	ctx.RegisterCustomConfig("license", &cdnConf.MasterLicenseConfig{})
 	ctx.RegisterCustomConfig("portal", &cdnConf.MasterPortalConfig{})
-	return bootstrap.RunApp(ctx, appconfig.GuardInitApp(initApp), registerMigrationCommand, registerKeyCommands, func(root *cobra.Command) { appconfig.RegisterRuntimeCommands(root, ctx) })
+	return bootstrap.RunApp(ctx, appconfig.GuardInitApp(initApp), registerMigrationCommand, registerKeyCommands, func(root *cobra.Command) {
+		appconfig.RegisterRuntimeCommands(root, ctx)
+		appconfig.RegisterVersion(root, version)
+	})
 }
 
 func main() {

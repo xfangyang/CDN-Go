@@ -16,6 +16,12 @@ func RuntimeMode(ctx *bootstrap.Context) string {
 	return mode
 }
 
+// RegisterVersion makes --version print only the stamped release version. / §15.7
+func RegisterVersion(root *cobra.Command, version string) {
+	root.Version = version
+	root.SetVersionTemplate("{{.Version}}\n")
+}
+
 // RegisterRuntimeCommands 复用 bootstrap 初始化，同时禁止隐式启动全部服务。 / Reuse bootstrap initialization without implicitly starting all services.
 func RegisterRuntimeCommands(root *cobra.Command, ctx *bootstrap.Context) {
 	run := root.RunE

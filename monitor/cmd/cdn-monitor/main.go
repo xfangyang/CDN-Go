@@ -21,7 +21,7 @@ import (
 var version = "development"
 
 func run(args []string) error {
-	if len(args) == 1 && args[0] == "version" {
+	if len(args) == 1 && (args[0] == "version" || args[0] == "--version") {
 		fmt.Println(version)
 		return nil
 	}

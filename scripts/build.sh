@@ -12,6 +12,15 @@ if [ "$#" -gt 1 ]; then
   exit 2
 fi
 
+# Section 15.7: a release build stamps its version into every program.
+version=${VERSION:-}
+version_flag=
+if [ -n "$version" ]; then
+  case "$version" in [!0-9A-Za-z]*|*[!0-9A-Za-z._+-]*) printf 'Invalid VERSION\n' >&2; exit 2 ;; esac
+  [ "${#version}" -le 128 ] || { printf 'Invalid VERSION\n' >&2; exit 2; }
+  version_flag=" -X main.version=$version"
+fi
+
 # The preparer runs on the build host, even when compiling Linux releases.
 build_host_os=$(go env GOHOSTOS)
 build_host_arch=$(go env GOHOSTARCH)
@@ -51,10 +60,12 @@ trap 'rm -rf "$build_dir"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 # Explicit service entrypoints only: cmd/... would also ship development tools such as migrategen.
-CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -tags="$master_build_tags" -trimpath -ldflags="-s -w -X cdn-go/pkg/licenseclient.VerificationKey=$license_verify_key" -o "$build_dir/cdn-master" ./app/admin/service/cmd/server
-CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -tags=production -trimpath -ldflags='-s -w' -o "$build_dir/cdn-license" ./app/license/service/cmd/server
-CGO_ENABLED=0 GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/agent" build -tags="$master_build_tags" -trimpath -ldflags='-s -w' -o "$build_dir/cdn-agent" ./cmd/cdn-agent
+CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -tags="$master_build_tags" -trimpath -ldflags="-s -w -X cdn-go/pkg/licenseclient.VerificationKey=$license_verify_key$version_flag" -o "$build_dir/cdn-master" ./app/admin/service/cmd/server
+CGO_ENABLED="$build_cgo" GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/backend" build -tags=production -trimpath -ldflags="-s -w$version_flag" -o "$build_dir/cdn-license" ./app/license/service/cmd/server
+CGO_ENABLED=0 GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/agent" build -tags="$master_build_tags" -trimpath -ldflags="-s -w$version_flag" -o "$build_dir/cdn-agent" ./cmd/cdn-agent
+CGO_ENABLED=0 GOOS="$build_target_os" GOARCH="$build_target_arch" go -C "$repo_dir/monitor" build -tags="$master_build_tags" -trimpath -ldflags="-s -w$version_flag" -o "$build_dir/cdn-monitor" ./cmd/cdn-monitor
 mv "$build_dir/cdn-master" "$output_dir/cdn-master"
 mv "$build_dir/cdn-license" "$output_dir/cdn-license"
 mv "$build_dir/cdn-agent" "$output_dir/cdn-agent"
-printf 'Built %s/cdn-master (admin + user), cdn-license and cdn-agent, target=%s/%s, with embedded production portals; Agent CGO_ENABLED=0.\n' "${output_dir#"$repo_dir/"}" "$build_target_os" "$build_target_arch"
+mv "$build_dir/cdn-monitor" "$output_dir/cdn-monitor"
+printf 'Built %s/cdn-master (admin + user), cdn-license, cdn-agent and cdn-monitor, target=%s/%s, with embedded production portals; Agent and monitor CGO_ENABLED=0.\n' "${output_dir#"$repo_dir/"}" "$build_target_os" "$build_target_arch"

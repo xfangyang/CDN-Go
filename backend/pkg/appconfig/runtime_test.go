@@ -1,6 +1,7 @@
 package appconfig
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -62,4 +63,17 @@ func TestM008RuntimeFailure(t *testing.T) {
 	root.SetErr(io.Discard)
 	root.SetArgs([]string{"task"})
 	require.ErrorIs(t, root.Execute(), want)
+}
+
+// M9-05 / §15.7: a release reports exactly its stamped version, without starting anything.
+func TestM905VersionFlag(t *testing.T) {
+	root := &cobra.Command{Use: "cdn-master", RunE: func(*cobra.Command, []string) error {
+		return errors.New("must not start")
+	}}
+	RegisterVersion(root, "1.2.3")
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetArgs([]string{"--version"})
+	require.NoError(t, root.Execute())
+	require.Equal(t, "1.2.3\n", out.String())
 }
