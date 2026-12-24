@@ -1,0 +1,4 @@
+warmup_sent=1 last_status=200 via=L1:5, L2:6
+status: {'200': 1000}
+via: {'L1:5, L2:6': 1000}
+DONE
