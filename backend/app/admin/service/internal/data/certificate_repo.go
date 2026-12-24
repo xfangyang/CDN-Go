@@ -99,7 +99,7 @@ func (r *CertificateRepo) dto(ctx context.Context, c *ent.Client, row *ent.Certi
 
 func certificateName(name string) (string, error) {
 	name = strings.TrimSpace(name)
-	if name == "" || len(name) > 128 {
+	if name == "" || len(name) > biz.CertificateNameLimit {
 		return "", biz.CertificateError("INVALID_NAME")
 	}
 	return name, nil
@@ -248,12 +248,12 @@ func (r *CertificateRepo) Create(ctx context.Context, ownerScope uint32, d *pb.C
 	if d.GetType() != pb.CertificateType_CERTIFICATE_TYPE_UNSPECIFIED && d.GetType() != pb.CertificateType_CERTIFICATE_TYPE_UPLOAD {
 		return nil, biz.CertificateError("UNSUPPORTED_TYPE")
 	}
-	name, err := certificateName(d.GetName())
+	now := r.nodes().Now()
+	up, err := biz.VerifyUploadedCertificate(d.GetCertificatePem(), d.GetPrivateKeyPem(), now, r.Roots)
 	if err != nil {
 		return nil, err
 	}
-	now := r.nodes().Now()
-	up, err := biz.VerifyUploadedCertificate(d.GetCertificatePem(), d.GetPrivateKeyPem(), now, r.Roots)
+	name, err := certificateName(biz.CertificateName(d.GetName(), up.Domains))
 	if err != nil {
 		return nil, err
 	}

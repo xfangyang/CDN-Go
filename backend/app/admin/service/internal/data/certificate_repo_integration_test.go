@@ -78,6 +78,12 @@ func TestS6PostgresCertificateLifecycle(t *testing.T) {
 	require.Equal(t, []string{"www.example.test", "example.test"}, created.Domains)
 	require.Equal(t, pb.CertificateStatus_CERTIFICATE_STATUS_VALID, created.Status)
 	require.Empty(t, created.GetPrivateKeyPem(), "keys are write-only")
+	// R-CERT-02: an empty name falls back to the first domain.
+	otherPEM, otherKey := ca.issue(t, 11, now, 90*24*time.Hour, "blank.example.test")
+	unnamed, err := certs.Create(f.ctx, m506Customer, &pb.Certificate{CertificatePem: &otherPEM, PrivateKeyPem: &otherKey})
+	require.NoError(t, err)
+	require.Equal(t, "blank.example.test", unnamed.GetName())
+	require.NoError(t, certs.Delete(f.ctx, m506Customer, unnamed.GetId(), unnamed.GetRevision()))
 	require.Empty(t, created.GetCertificatePem())
 
 	// Material is sealed, never stored in clear, and opens only with its AAD.

@@ -166,14 +166,14 @@ func (r *CertificateRepo) createACME(ctx context.Context, owner uint64, admin bo
 	if d.GetCertificatePem() != "" || d.GetPrivateKeyPem() != "" {
 		return nil, biz.CertificateError("INVALID_REQUEST")
 	}
-	name, err := certificateName(d.GetName())
-	if err != nil {
-		return nil, err
-	}
 	// DNS-01 proves control in DNS, so it allows wildcards and names that no
 	// site serves yet. / §13, decision 0008
 	viaDNS := d.GetDnsApiRef() != ""
 	domains, err := biz.ParseACMEDomains(d.GetDomains(), viaDNS)
+	if err != nil {
+		return nil, err
+	}
+	name, err := certificateName(biz.CertificateName(d.GetName(), domains))
 	if err != nil {
 		return nil, err
 	}

@@ -243,3 +243,4 @@
 | 2026-12-24 | M7 修复 Logo 保存与菜单样式 | 上传和清除 Logo 现在能保存；主控端服务概览改为一级菜单；Logo 选择改用统一按钮；未部署 | `vitest run --dom apps/admin`、`vue-tsc --noEmit --skipLibCheck`（管理端） | 未在浏览器里核对 |
 | 2026-12-24 | M7 测试主控部署改名、下拉框、中文安装提示、名称与 Logo 配置；Agent 0.8.8 | 部署 9ba5b4cb 前的主分支；实测发现 Logo 保存丢失（879e3af8 修复后能存、能清除）；两节点升级到 0.8.8，卸载脚本已换新 | 页面实测、branding 接口回读、节点上脚本指纹、两节点 HTTPS 访问 | 授权中心未部署改名（此前记的“清除 Logo 后图标要刷新才换回”经线上复验不成立，清除后当场换回） |
 | 2026-12-24 | M7 授权中心部署改名为羽驿 | 重建并重启授权中心（f6e4a2e6，无数据库变更），页面标题与品牌为羽驿，主控重启后校验通过 | 页面实测、`/healthz`、销售后台“最近的主控校验” | 商店标题为后台保存值（现为“CDN”），未改；已绑定的二次验证器仍显示旧名称 |
+| 2026-12-24 | M7 演练补验：解析商与发信（R-CERT-03、R-SITE-13） | 自动解析、DNS 验证泛域名签发、两端邮箱验证码注册、商店下单审核通过；修复证书名称留空误报（R19，待部署） | `go test ./app/admin/service/internal/biz/`、`go test -tags integration -run 'PostgresCertificate\|PostgresACME\|RCERT' ./app/admin/service/internal/data/`、线上实测 | 激活码已领取；测试套餐与钱包已停用；短信未验。见 [演练记录](validation/rehearsal-full.md) |

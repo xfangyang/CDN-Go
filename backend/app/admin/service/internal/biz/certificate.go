@@ -23,9 +23,24 @@ func CertificateError(reason string) error {
 		return kerrors.Conflict("CERTIFICATE_"+reason, "证书已被修改或正在被网站使用")
 	case "LIMIT_EXCEEDED":
 		return kerrors.Forbidden("CERTIFICATE_"+reason, "证书数量已达到套餐上限")
+	case "INVALID_NAME":
+		return kerrors.BadRequest("CERTIFICATE_"+reason, "请填写证书名称，长度不超过 128 字节")
 	default:
 		return kerrors.BadRequest("CERTIFICATE_"+reason, "证书或私钥无效")
 	}
+}
+
+// CertificateNameLimit bounds a certificate name in bytes.
+const CertificateNameLimit = 128
+
+// CertificateName is the stored name of a new certificate: what the user typed,
+// or the first domain when the name is left empty.
+func CertificateName(name string, domains []string) string {
+	if name = strings.TrimSpace(name); name != "" || len(domains) == 0 {
+		return name
+	}
+	// Normalised domains are ASCII, so a byte cut keeps valid text.
+	return truncate(domains[0], CertificateNameLimit)
 }
 
 // CertificateMaterialAAD binds sealed PEM to one certificate, slot and part.
