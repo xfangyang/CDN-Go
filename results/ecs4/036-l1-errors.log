@@ -1,0 +1,5 @@
+error logs: /opt/cdn-go/edge/logs/error.log
+/var/log/cdn-go/error.log
+== /opt/cdn-go/edge/logs/error.log
+== /var/log/cdn-go/error.log
+DONE
