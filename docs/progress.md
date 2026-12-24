@@ -238,3 +238,4 @@
 | 2026-12-24 | M7 节点安装命令提示改中文 | 安装命令里的主 IPv4、安装令牌两句提示改为中文；未部署 | `vitest run node-installation`、管理端类型检查 | 部署管理端前端后新生成的命令生效 |
 | 2026-12-24 | M6-05 分片回源节点重装（R-SITE-06） | `ecs5` 重装为节点 4（运行包 cdn.2）并接管节点 3；线上确认按分片缓存 | 节点上 `nginx -V`、缓存键、两节点 HTTPS 访问、权威解析回读 | `ecs4` 仍是旧运行包，分片规则按整文件回源，需重装 |
 | 2026-12-24 | M7 名称与 Logo 后台可配置 | 主控「系统设置 → 站点」的名称和 Logo 经公开接口提供给主控与用户端；支持上传 PNG/JPEG/WebP（≤140 KB）；邮件和二次验证使用配置的名称；授权中心不变；未部署 | `go -C backend test ./pkg/mailtext/ ./app/admin/service/internal/...`、`vitest run --dom apps/user apps/admin apps/license packages/cdn-api`、三端 `vue-tsc --noEmit --skipLibCheck` | 只用本地模拟接口看过主控登录页；未用真实后端联调，浏览器验收用例未跑 |
+| 2026-12-24 | M6-05 分片回源节点重装（R-SITE-06） | `ecs4` 重装为节点 5 并接管节点 1；两节点运行包都含分片模块 | 节点上 `nginx -V`、两节点 HTTPS 访问、权威解析回读、监控切换日志 | 发现 R18：节点上的卸载程序不随在线升级更新 |
