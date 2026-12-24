@@ -1,0 +1,12 @@
+0.8.7
+cdn-agent=active cdn-edge=active cdn-filebeat=active 
+cdn units: cdn-agent.service cdn-edge.service cdn-filebeat.service cdn-relay.service 
+/opt: cdn-go cdn-relay 
+/opt/cdn-go: agent edge filebeat 
+containers: no-docker
+-rw------- communication-ca.pem
+-rw------- release-public.pem
+bootstrap differs or missing: release-public.pem
+bootstrap matches: communication-ca.pem
+relay: active
+DONE
