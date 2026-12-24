@@ -1,0 +1,8 @@
+9ba5b4cb M3-10: 节点卸载程序随 Agent 升级更新（R-NODE-07）
+release 0.8.8 added
+cdn-agent-linux-amd64
+cdn-openresty-1.31.1.1-cdn.2-linux-amd64.tar.gz
+filebeat-9.5.4-linux-x86_64.tar.gz
+manifest.json
+active active 
+RELEASE_DONE
