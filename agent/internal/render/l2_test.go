@@ -196,3 +196,36 @@ func TestCacheRuleForceAndIgnoreVary(t *testing.T) {
 		}
 	}
 }
+
+// R-SITE-06 分片回源：只有开了开关、运行包又带分片模块时才分片；否则整文件回源。
+func TestCacheRuleSlice(t *testing.T) {
+	for _, c := range []struct{ rule, module bool }{{false, true}, {true, false}, {true, true}} {
+		work := t.TempDir()
+		b := m406Bundle(t)
+		site, err := configbundle.ParseV2Site(b.Sites[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		site.Cache.Rules[0].Slice = c.rule
+		raw, err := json.Marshal(site)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.Sites = []json.RawMessage{raw}
+		r := Renderer{EdgeRoot: filepath.Join(work, "edge"), RuntimeHome: filepath.Join(work, "runtime"), Slice: c.module}
+		dir := filepath.Join(work, "generation")
+		if _, err = r.Render(dir, b, configbundle.Metadata{NodeID: 7, Version: 1, Schema: 2, SHA256: strings.Repeat("a", 64)}); err != nil {
+			t.Fatal(err)
+		}
+		conf, err := os.ReadFile(filepath.Join(dir, "conf/sites/5.conf"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sliced := c.rule && c.module
+		for _, line := range []string{"slice 1m;", "proxy_cache_key $cdn_cache_key$slice_range;", "proxy_cache_valid 200 206 42s;", "proxy_set_header Range $slice_range;", `proxy_set_header Accept-Encoding "";`} {
+			if strings.Contains(string(conf), line) != sliced {
+				t.Fatal(c, "slice directive", line, string(conf))
+			}
+		}
+	}
+}

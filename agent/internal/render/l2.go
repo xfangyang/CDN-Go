@@ -47,6 +47,7 @@ type proxyLocation struct {
 	Index             int
 	TTL               uint32
 	Force, IgnoreVary bool
+	Slice             bool
 }
 type httpSiteData struct {
 	Directory, TrustedCA          string
@@ -196,7 +197,7 @@ func (r Renderer) renderL2(dir string, b configbundle.Bundle, data templateData)
 			value.Origins = append(value.Origins, originPool(site.Origin, port))
 		}
 		for i, rule := range site.Cache.Rules {
-			value.Locations = append(value.Locations, proxyLocation{Index: i + 1, TTL: rule.TTLSeconds, Force: rule.Force, IgnoreVary: rule.IgnoreVary})
+			value.Locations = append(value.Locations, proxyLocation{Index: i + 1, TTL: rule.TTLSeconds, Force: rule.Force, IgnoreVary: rule.IgnoreVary, Slice: rule.Slice && r.Slice})
 		}
 		var out bytes.Buffer
 		if e = parsed.Execute(&out, value); e != nil {

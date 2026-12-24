@@ -120,3 +120,16 @@ func TestM608_DecodeRejectsBadPayload(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// R-CACHE-03 / R-SITE-06: a sliced file is stored as one object per piece; purging its URL removes them all.
+func TestM608_R_CACHE_03_PurgeSlices(t *testing.T) {
+	k, ok := parseKey(framed("7", "1", "https", "www.example.com", "443", "/big.bin") + "bytes=1048576-2097151")
+	if !ok || k.Host != "www.example.com" || k.URI != "/big.bin" {
+		t.Fatalf("got %+v %v", k, ok)
+	}
+	// The suffix is only the appended range, never part of the framed address.
+	k, ok = parseKey(framed("7", "1", "https", "www.example.com", "443", "/a?r=bytes=0-1"))
+	if !ok || k.URI != "/a?r=bytes=0-1" {
+		t.Fatalf("got %+v %v", k, ok)
+	}
+}

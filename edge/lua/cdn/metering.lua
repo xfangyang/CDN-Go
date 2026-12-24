@@ -339,7 +339,7 @@ function M.log()
     local body = stream and bytes(var.bytes_sent) or bytes(var.body_bytes_sent)
     local values = { requests = 1, body_bytes_out = ctx.cdn_billable == false and 0 or body,
         bytes_out = bytes(var.bytes_sent), bytes_in = bytes(stream and var.bytes_received or var.request_length),
-        origin_bytes = bytes(var.upstream_bytes_received),
+        origin_bytes = bytes(var.upstream_bytes_received) + bytes(var.cdn_slice_bytes),
         cache_hits = not stream and var.upstream_cache_status == 'HIT' and 1 or 0,
         blocked = ctx.cdn_blocked and 1 or 0 }
     if not stream then

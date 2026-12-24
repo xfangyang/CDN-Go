@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -88,13 +89,21 @@ func RuntimeHome(binary string) (string, error) {
 	return filepath.Dir(filepath.Dir(filepath.Dir(resolved))), nil
 }
 
+// hasSlice reports an OpenResty built with the slice module. / R-SITE-06
+func hasSlice(binary string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	raw, err := exec.CommandContext(ctx, binary, "-V").CombinedOutput()
+	return err == nil && bytes.Contains(raw, []byte("--with-http_slice_module"))
+}
+
 func New(cfg config.Config, store *state.Store, identity *state.Identity, source Source) (*Engine, error) {
 	home, err := RuntimeHome(cfg.OpenRestyBinary)
 	if err != nil {
 		return nil, err
 	}
 	e := &Engine{Store: store, Source: source, NodeID: identity.NodeID, Public: append(ed25519.PublicKey(nil), identity.ConfigSigningPublicKey...), EdgeRoot: cfg.EdgeDirectory(), Probe: probe.Check}
-	e.Renderer = render.Renderer{EdgeRoot: e.EdgeRoot, RuntimeHome: home, GeoRoot: cfg.Root}
+	e.Renderer = render.Renderer{EdgeRoot: e.EdgeRoot, RuntimeHome: home, GeoRoot: cfg.Root, Slice: hasSlice(cfg.OpenRestyBinary)}
 	e.Runtime = OpenResty{Binary: cfg.OpenRestyBinary, EdgeRoot: e.EdgeRoot, Managed: cfg.ManagedServices}
 	return e, nil
 }

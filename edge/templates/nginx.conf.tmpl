@@ -57,7 +57,7 @@ http {
     }
     init_worker_by_lua_block { require('cdn.init').worker() }
     header_filter_by_lua_block { require('cdn.proxy').headers(); require('cdn.logger').headers() }
-    log_by_lua_block { require('cdn.package_limit').leave(); require('cdn.metering').log() }
+    log_by_lua_block { require('cdn.package_limit').leave(); require('cdn.metering').log(); require('cdn.proxy').finish() }
     server {
         listen unix:{{.EdgeRoot}}/run/mh.sock;
         access_log off;

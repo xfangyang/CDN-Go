@@ -5,6 +5,8 @@ local select = require('cdn.l2_select')
 local l2 = require('cdn.l2')
 local rules = require('cdn.site_rules')
 local M = {}
+-- A slice subrequest has its own ngx.ctx: keep what its balancer needs by request id. / R-SITE-06
+local sliced = {}
 
 function M.request()
     local request, node = cache.request(), policy.value.node
@@ -92,10 +94,29 @@ function M.access(site)
     ngx.var.cdn_client_ip = planned and request.ip or ''
     ngx.var.cdn_request_method = planned and request.method or ''
     ngx.var.cdn_hop_cache_bypass = planned and (decision and '0' or '1') or ''
+    if planned and decision and decision.rule.slice then
+        sliced[ngx.var.request_id] = { cdn_l2_config = ngx.ctx.cdn_l2_config,
+            cdn_l2_request = request, cdn_l2_pool = ngx.ctx.cdn_l2_pool }
+    end
+end
+
+function M.finish()
+    if next(sliced) then sliced[ngx.var.request_id or ''] = nil end
+end
+
+-- Origin bytes of the second and later slices; the log phase only sees the first. / R-SITE-06
+function M.slice_bytes()
+    if not ngx.is_subrequest or ngx.arg[1] == '' then return end
+    local status = ngx.var.upstream_cache_status
+    if status ~= 'MISS' and status ~= 'EXPIRED' and status ~= 'BYPASS' then return end
+    ngx.var.cdn_slice_bytes = (tonumber(ngx.var.cdn_slice_bytes) or 0) + #ngx.arg[1]
 end
 
 function M.balance()
     local ctx = ngx.ctx
+    if not ctx.cdn_l2_config then
+        for key, value in pairs(assert(sliced[ngx.var.request_id], 'L2_SLICE_PLAN_MISSING')) do ctx[key] = value end
+    end
     local target = assert(l2.choose(ctx.cdn_l2_config, ctx.cdn_l2_request, ctx.cdn_l2_pool))
     local ok, err = require('ngx.balancer').set_current_peer(target.main_ip, ctx.cdn_l2_request.port)
     assert(ok, err)
@@ -103,6 +124,8 @@ function M.balance()
 end
 
 function M.headers()
+    -- Slice subrequests send no headers, and share the request's variables.
+    if ngx.is_subrequest then return end
     if not policy.value or policy.value.schema_version ~= 2 then return end
     ngx.header['X-CDN-L1'] = nil
     ngx.header['X-CDN-Client-IP'] = nil

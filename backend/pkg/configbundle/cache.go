@@ -20,6 +20,8 @@ type CacheRule struct {
 	// Omitted when off so that rules without them stay readable by older Agents.
 	Force      bool `json:"force,omitempty"`
 	IgnoreVary bool `json:"ignore_vary,omitempty"`
+	// Slice fetches and caches large files 1 MiB at a time. / R-SITE-06
+	Slice bool `json:"slice,omitempty"`
 }
 type CacheBypass struct {
 	Field   string `json:"field"`

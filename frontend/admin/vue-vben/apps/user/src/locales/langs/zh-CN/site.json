@@ -50,7 +50,7 @@
   "http3": "HTTP/3",
   "http3Help": "需要套餐支持 HTTP/3，节点需开放 UDP 端口。",
   "cacheRules": "缓存规则",
-  "cacheHelp": "每行一条，自上而下首条命中生效：范围 [值] 时长 [开关]。范围为 ALL、HOME、DIR、SUFFIX、PATH，时长可写 3600、10m、2h、7d。开关可多选：ignore-query 忽略网址参数；force 强制缓存（不管源站的缓存头）；ignore-vary 忽略 Vary。例如 SUFFIX .jpg 7d ignore-query force。",
+  "cacheHelp": "每行一条，自上而下首条命中生效：范围 [值] 时长 [开关]。范围为 ALL、HOME、DIR、SUFFIX、PATH，时长可写 3600、10m、2h、7d。开关可多选：ignore-query 忽略网址参数；force 强制缓存（不管源站的缓存头）；ignore-vary 忽略 Vary；slice 分片回源（大文件按 1MB 分片向源站取）。例如 SUFFIX .jpg 7d ignore-query force。",
   "tabAdvanced": "高级设置",
   "websocket": "WebSocket",
   "websocketHelp": "需要套餐支持 WebSocket。",

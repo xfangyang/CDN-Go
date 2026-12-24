@@ -36,6 +36,9 @@ type Renderer struct {
 	// GeoRoot is the Agent's directory, which keeps the region database under geo/ (§15); empty
 	// means the edge root.
 	GeoRoot string
+	// Slice says the OpenResty was built with the slice module. Without it sliced
+	// cache rules fetch whole files. / R-SITE-06
+	Slice bool
 	// Listen addresses are an in-process fixture seam; production always uses 80/443.
 	HTTPListen, HTTPSListen string
 }

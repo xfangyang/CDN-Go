@@ -2835,6 +2835,8 @@ func (m *SiteCacheRule) validate(all bool) error {
 
 	// no validation rules for IgnoreVary
 
+	// no validation rules for Slice
+
 	if len(errors) > 0 {
 		return SiteCacheRuleMultiError(errors)
 	}

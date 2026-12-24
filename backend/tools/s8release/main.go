@@ -1,7 +1,7 @@
 // Command s8release maintains the signed releases of the S8/S9 TEST ONLY catalogue.
 //
 // By default it reuses the OpenResty and Filebeat files of an existing release,
-// takes a new Agent binary, signs the three-file manifest with the TEST ONLY
+// (-openresty replaces the runtime package), takes a new Agent binary, signs the three-file manifest with the TEST ONLY
 // release key and appends the entry to catalog.json. With -rekey it creates a
 // new release key and signs the existing manifests again; with -monitor it
 // publishes a monitor point binary. It never prints key material.
@@ -32,6 +32,7 @@ func main() {
 	from := flag.String("from", "", "existing release version whose OpenResty and Filebeat files are reused")
 	version := flag.String("version", "", "new release version")
 	agent := flag.String("agent", "", "path of the new Agent binary")
+	openresty := flag.String("openresty", "", "path of a new OpenResty runtime package; default reuses the one of -from")
 	keyFile := flag.String("key", "", "release signing private key (PKCS#8 PEM)")
 	newKey := flag.Bool("rekey", false, "create -key and sign every release under -root with it")
 	monitor := flag.String("monitor", "", "monitor binary to publish as -version under -monitor-root")
@@ -45,7 +46,7 @@ func main() {
 	case *monitor != "":
 		done, err = "monitor "+*version+" published", publishMonitor(*monitorRoot, *version, *monitor, *keyFile, time.Now())
 	default:
-		err = run(*root, *from, *version, *agent, *keyFile, time.Now())
+		err = run(*root, *from, *version, *agent, *openresty, *keyFile, time.Now())
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "s8release:", err)
@@ -203,7 +204,7 @@ func replaceFile(path string, content []byte) error {
 	return os.Rename(tmp, path)
 }
 
-func run(root, from, version, agent, keyFile string, now time.Time) error {
+func run(root, from, version, agent, openresty, keyFile string, now time.Time) error {
 	if root == "" || from == "" || agent == "" || keyFile == "" || !licenseproto.ValidReleaseName(version) {
 		return errors.New("root, from, version, agent and key are required")
 	}
@@ -240,8 +241,17 @@ func run(root, from, version, agent, keyFile string, now time.Time) error {
 	if err = copyFile(agent, filepath.Join(dir, components.Agent)); err != nil {
 		return err
 	}
-	for _, name := range []string{components.OpenResty, components.Filebeat} {
-		if err = copyFile(filepath.Join(root, from, name), filepath.Join(dir, name)); err != nil {
+	sources := map[string]string{components.Filebeat: filepath.Join(root, from, components.Filebeat)}
+	runtime := filepath.Join(root, from, components.OpenResty)
+	if openresty != "" {
+		runtime, components.OpenResty = openresty, filepath.Base(openresty)
+		if !licenseproto.ValidReleaseName(components.OpenResty) || components.OpenResty == components.Agent || components.OpenResty == components.Filebeat {
+			return errors.New("openresty file name is not usable in a release")
+		}
+	}
+	sources[components.OpenResty] = runtime
+	for name, source := range sources {
+		if err = copyFile(source, filepath.Join(dir, name)); err != nil {
 			return err
 		}
 	}

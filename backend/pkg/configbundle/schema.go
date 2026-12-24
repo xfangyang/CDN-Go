@@ -36,6 +36,10 @@ const (
 // timeouts, keepalive and origin TLS protocols. / M6-03 A3
 const OriginTuningCapability = "origin-tuning-v1"
 
+// SliceCapability marks agents that understand sliced cache rules. A node whose
+// OpenResty lacks the slice module still applies them, fetching whole files. / R-SITE-06
+const SliceCapability = "cache-slice-v1"
+
 // SiteTLSCapability marks agents that render site TLS protocols, ciphers and
 // OCSP stapling. / M6-03 A3
 const SiteTLSCapability = "site-tls-v1"

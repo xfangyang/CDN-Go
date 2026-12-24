@@ -83,6 +83,13 @@ describe('site form (M6-slice S7)', () => {
     ).toMatchObject({ force: true, ignoreQuery: false, ignoreVary: true });
   });
 
+  it('keeps the slice switch through a round trip (R-SITE-06)', () => {
+    const line = 'SUFFIX .mp4 1d force slice';
+    const rule = formToSite(form({ cacheRules: line })).cacheRules?.[0];
+    expect(rule).toMatchObject({ force: true, slice: true });
+    expect(formatCacheRule(rule ?? {})).toBe(line);
+  });
+
   it('parses cache rules and rejects malformed lines (R-SITE-06)', () => {
     const site = formToSite(
       form({ cacheRules: 'suffix .jpg 7d ignore-query\nHOME 60' }),

@@ -3,4 +3,5 @@
 set $cdn_package_connection_key $cdn_package_connection_key;
 set $cdn_metering_resource $cdn_metering_resource;
 set $cdn_metering_reservation $cdn_metering_reservation;
+set $cdn_slice_bytes $cdn_slice_bytes;
 access_by_lua_block { require('cdn.router').access() }

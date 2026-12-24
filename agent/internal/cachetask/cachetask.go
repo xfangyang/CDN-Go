@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -51,6 +52,8 @@ func Decode(raw []byte) (Payload, error) {
 	return p, nil
 }
 
+var sliceSuffix = regexp.MustCompile(`^bytes=[0-9]+-[0-9]+$`)
+
 // cacheKey is the decoded proxy_cache_key written by cdn.cache.key: site id,
 // rule index, scheme, host, port and request URI, each framed as "len:value".
 type cacheKey struct {
@@ -60,6 +63,10 @@ type cacheKey struct {
 func parseKey(s string) (cacheKey, bool) {
 	var values []string
 	for len(s) > 0 {
+		// A sliced object's key ends with its byte range; every slice of a URL goes together.
+		if len(values) == 6 && sliceSuffix.MatchString(s) {
+			break
+		}
 		colon := strings.IndexByte(s, ':')
 		if colon <= 0 {
 			return cacheKey{}, false

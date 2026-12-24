@@ -48,7 +48,7 @@ func TestS8ReleaseToolAddsVerifiableRelease(t *testing.T) {
 	if err = os.WriteFile(newAgent, []byte("new agent"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err = run(root, "0.8.0", "0.8.1", newAgent, keyFile, time.Now()); err != nil {
+	if err = run(root, "0.8.0", "0.8.1", newAgent, "", keyFile, time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	catalog, err := nodeartifacts.Load(filepath.Join(root, "catalog.json"), public)
@@ -59,8 +59,23 @@ func TestS8ReleaseToolAddsVerifiableRelease(t *testing.T) {
 	if err != nil || len(release.Files) != 3 || release.MinimumUpgradeVersion != "0.0.0" {
 		t.Fatalf("release %+v %v", release, err)
 	}
-	if err = run(root, "0.8.0", "0.8.1", newAgent, keyFile, time.Now()); err == nil {
+	if err = run(root, "0.8.0", "0.8.1", newAgent, "", keyFile, time.Now()); err == nil {
 		t.Fatal("duplicate version accepted")
+	}
+	// A new runtime package replaces the reused one.
+	runtime := filepath.Join(t.TempDir(), "openresty-2.tar.gz")
+	if err = os.WriteFile(runtime, []byte("new runtime"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err = run(root, "0.8.1", "0.8.2", newAgent, runtime, keyFile, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if catalog, err = nodeartifacts.Load(filepath.Join(root, "catalog.json"), public); err != nil {
+		t.Fatal(err)
+	}
+	release, err = catalog.Get("0.8.2")
+	if err != nil || release.Files[1].Component != "openresty" || release.Files[1].Name != "openresty-2.tar.gz" || release.Files[1].Size != 11 {
+		t.Fatalf("release %+v %v", release, err)
 	}
 }
 

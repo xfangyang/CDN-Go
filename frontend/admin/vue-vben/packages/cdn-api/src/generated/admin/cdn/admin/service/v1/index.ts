@@ -9537,6 +9537,8 @@ export type cdnservicev1_SiteCacheRule = {
   // Keep one copy per URL whatever Vary the origin sends.
   ignoreVary: boolean | undefined;
   scope: cdnservicev1_SiteCacheScope | undefined;
+  // Fetch and cache large files from the origin 1 MiB at a time.
+  slice: boolean | undefined;
   ttlSeconds: number | undefined;
   // Empty for ALL/HOME; "/dir/" for DIRECTORY; ".jpg" for SUFFIX; "/a/b" for PATH.
   value: string | undefined;

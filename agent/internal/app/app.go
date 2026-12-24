@@ -166,7 +166,7 @@ func siteCapabilities(http3 bool, base ...string) []string {
 		configbundle.OriginPoolCapability, configbundle.SiteHTTPSCapability, configbundle.SiteAdvancedCapability,
 		configbundle.SiteTransferCapability, configbundle.OriginHealthCapability, configbundle.OriginTuningCapability,
 		configbundle.SiteTLSCapability, configbundle.StreamCapability, configbundle.SiteAccessControlCapability, firewallsetting.Capability,
-		configbundle.WAFCapability)
+		configbundle.WAFCapability, configbundle.SliceCapability)
 	if libinjectionReady.Load() {
 		out = append(out, configbundle.WAFLibinjectionCapability)
 	}

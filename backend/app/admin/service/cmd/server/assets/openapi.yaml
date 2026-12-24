@@ -27139,6 +27139,9 @@ components:
                 ignoreVary:
                     type: boolean
                     description: Keep one copy per URL whatever Vary the origin sends.
+                slice:
+                    type: boolean
+                    description: Fetch and cache large files from the origin 1 MiB at a time.
         SiteCertificate:
             type: object
             properties:

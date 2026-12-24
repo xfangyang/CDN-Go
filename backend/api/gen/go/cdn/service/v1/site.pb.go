@@ -2338,7 +2338,9 @@ type SiteCacheRule struct {
 	// Cache for the rule's TTL even when the origin sends Cache-Control or Expires.
 	Force bool `protobuf:"varint,6,opt,name=force,proto3" json:"force,omitempty"`
 	// Keep one copy per URL whatever Vary the origin sends.
-	IgnoreVary    bool `protobuf:"varint,7,opt,name=ignore_vary,json=ignoreVary,proto3" json:"ignore_vary,omitempty"`
+	IgnoreVary bool `protobuf:"varint,7,opt,name=ignore_vary,json=ignoreVary,proto3" json:"ignore_vary,omitempty"`
+	// Fetch and cache large files from the origin 1 MiB at a time.
+	Slice         bool `protobuf:"varint,8,opt,name=slice,proto3" json:"slice,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2418,6 +2420,13 @@ func (x *SiteCacheRule) GetForce() bool {
 func (x *SiteCacheRule) GetIgnoreVary() bool {
 	if x != nil {
 		return x.IgnoreVary
+	}
+	return false
+}
+
+func (x *SiteCacheRule) GetSlice() bool {
+	if x != nil {
+		return x.Slice
 	}
 	return false
 }
@@ -4081,7 +4090,7 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\x0fSiteCacheBypass\x12:\n" +
 	"\x05field\x18\x01 \x01(\x0e2$.cdn.service.v1.SiteCacheBypassFieldR\x05field\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
-	"\apattern\x18\x03 \x01(\tR\apattern\"\x8f\x02\n" +
+	"\apattern\x18\x03 \x01(\tR\apattern\"\xa5\x02\n" +
 	"\rSiteCacheRule\x124\n" +
 	"\x05scope\x18\x01 \x01(\x0e2\x1e.cdn.service.v1.SiteCacheScopeR\x05scope\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x1f\n" +
@@ -4091,7 +4100,8 @@ const file_cdn_service_v1_site_proto_rawDesc = "" +
 	"\x06bypass\x18\x05 \x03(\v2\x1f.cdn.service.v1.SiteCacheBypassR\x06bypass\x12\x14\n" +
 	"\x05force\x18\x06 \x01(\bR\x05force\x12\x1f\n" +
 	"\vignore_vary\x18\a \x01(\bR\n" +
-	"ignoreVary\"U\n" +
+	"ignoreVary\x12\x14\n" +
+	"\x05slice\x18\b \x01(\bR\x05slice\"U\n" +
 	"\x11ListSitesResponse\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.cdn.service.v1.SiteR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\" \n" +

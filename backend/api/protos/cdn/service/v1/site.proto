@@ -391,6 +391,8 @@ message SiteCacheRule {
   bool force = 6 [json_name = "force"];
   // Keep one copy per URL whatever Vary the origin sends.
   bool ignore_vary = 7 [json_name = "ignoreVary"];
+  // Fetch and cache large files from the origin 1 MiB at a time.
+  bool slice = 8 [json_name = "slice"];
 }
 
 message ListSitesResponse {

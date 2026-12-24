@@ -243,13 +243,14 @@ export function formatCacheRule(rule: SiteCacheRule): string {
     rule.ignoreQuery ? 'ignore-query' : undefined,
     rule.force ? 'force' : undefined,
     rule.ignoreVary ? 'ignore-vary' : undefined,
+    rule.slice ? 'slice' : undefined,
   ]
     .filter(Boolean)
     .join(' ');
 }
 
 // 时长后面的开关词，顺序不限。
-const cacheFlags = new Set(['force', 'ignore-query', 'ignore-vary']);
+const cacheFlags = new Set(['force', 'ignore-query', 'ignore-vary', 'slice']);
 
 function parseCacheRules(text: string, previous: SiteCacheRule[]) {
   return lines(text).map((line, index): SiteCacheRule => {
@@ -275,6 +276,7 @@ function parseCacheRules(text: string, previous: SiteCacheRule[]) {
       ignoreQuery: flags.has('ignore-query'),
       ignoreVary: flags.has('ignore-vary') || undefined,
       scope,
+      slice: flags.has('slice') || undefined,
       ttlSeconds: ttl,
       value,
     };

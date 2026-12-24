@@ -71,6 +71,7 @@ function M.prepare(site)
     ngx.ctx.cdn_log_mask = mask
 end
 function M.headers()
+    if ngx.is_subrequest then return end
     local ctx = ngx.ctx
     local resource = ctx.cdn_resource
     identity(resource or {}, resource and 'site' or '')

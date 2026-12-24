@@ -50,7 +50,7 @@
   "http3": "HTTP/3",
   "http3Help": "Requires a package with HTTP/3; nodes must allow the UDP port.",
   "cacheRules": "Cache rules",
-  "cacheHelp": "One rule per line, first match wins: scope [value] duration [switches]. Scopes: ALL, HOME, DIR, SUFFIX, PATH; durations such as 3600, 10m, 2h, 7d. Switches: ignore-query, force (cache whatever the origin cache headers say), ignore-vary. Example: SUFFIX .jpg 7d ignore-query force.",
+  "cacheHelp": "One rule per line, first match wins: scope [value] duration [switches]. Scopes: ALL, HOME, DIR, SUFFIX, PATH; durations such as 3600, 10m, 2h, 7d. Switches: ignore-query, force (cache whatever the origin cache headers say), ignore-vary, slice (fetch large files from the origin in 1 MB pieces). Example: SUFFIX .jpg 7d ignore-query force.",
   "tabAdvanced": "Advanced",
   "websocket": "WebSocket",
   "websocketHelp": "Requires a package with WebSocket.",

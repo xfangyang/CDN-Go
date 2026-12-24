@@ -479,6 +479,7 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	out := []string{L2Capability}
 	limit, pool, https, advanced, transfer, health, http3, tuning, tls := false, false, false, false, false, false, false, false, false
+	slice := false
 	access, waf, detector := false, false, false
 	for _, raw := range b.Sites {
 		var site struct {
@@ -506,6 +507,11 @@ func RequiredCapabilities(b Bundle) []string {
 			ACL *json.RawMessage `json:"acl"`
 			CC  *json.RawMessage `json:"cc"`
 			WAF *WAFPolicy       `json:"waf"`
+			Cache struct {
+				Rules []struct {
+					Slice bool `json:"slice"`
+				} `json:"rules"`
+			} `json:"cache"`
 		}
 		// Encode validates the complete site before publication. Here only the
 		// feature fields are needed for the capability check.
@@ -520,6 +526,9 @@ func RequiredCapabilities(b Bundle) []string {
 			tuning = tuning || o.UsesTuning()
 			tls = tls || (site.HTTPS != nil && (HTTPSOptions{SSLProtocols: site.HTTPS.SSLProtocols,
 				SSLCiphers: site.HTTPS.SSLCiphers, OCSPStapling: site.HTTPS.OCSPStapling}).UsesTLS())
+			for _, rule := range site.Cache.Rules {
+				slice = slice || rule.Slice
+			}
 			advanced = advanced || site.Advanced != nil
 			access = access || site.ACL != nil || site.CC != nil
 			if site.WAF != nil {
@@ -543,6 +552,9 @@ func RequiredCapabilities(b Bundle) []string {
 	}
 	if tuning {
 		out = append(out, OriginTuningCapability)
+	}
+	if slice {
+		out = append(out, SliceCapability)
 	}
 	if tls {
 		out = append(out, SiteTLSCapability)
