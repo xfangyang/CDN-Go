@@ -3,7 +3,7 @@
 // 覆盖内容：
 //  1. 构造器与 Name()；
 //  2. accessTypeFromSQL 表驱动：SQL 首词（去空白、大小写不敏感）映射
-//     访问类型，非 DML 首词与空串归 UNSPECIFIED；
+//     访问类型，非 DML 首词与空串归 OTHER（审计表不接受 UNSPECIFIED）；
 //  3. 直调守卫分支：写入函数为 nil / 无 accumulator / accumulator 为空
 //     时零写入；
 //  4. 直调空 Transport 的落库路径：accumulator 事件逐条转换为记录，
@@ -39,7 +39,7 @@ func TestDataAccessAuditLogMiddlewareNameAndConstructor(t *testing.T) {
 }
 
 // TestAccessTypeFromSQL 表驱动验证 SQL 首词到访问类型的映射：
-// 大小写与首部空白不敏感；非 DML 首词、空串与注释开头归 UNSPECIFIED。
+// 大小写与首部空白不敏感；非 DML 首词、空串与注释开头归 OTHER。
 func TestAccessTypeFromSQL(t *testing.T) {
 	cases := []struct {
 		name string
@@ -51,11 +51,13 @@ func TestAccessTypeFromSQL(t *testing.T) {
 		{"单词SELECT", "SELECT", auditV1.DataAccessAuditLog_SELECT},
 		{"小写insert", "insert into t values (1)", auditV1.DataAccessAuditLog_INSERT},
 		{"UPDATE", "UPDATE t SET x=1", auditV1.DataAccessAuditLog_UPDATE},
+		{"关键字后换行", "SELECT\n\tid FROM t", auditV1.DataAccessAuditLog_SELECT},
+		{"CTE归其他", "WITH c AS (SELECT 1) SELECT * FROM c", auditV1.DataAccessAuditLog_OTHER},
 		{"小写delete", "delete from t where id=1", auditV1.DataAccessAuditLog_DELETE},
-		{"TRUNCATE归未指定", "TRUNCATE TABLE t", auditV1.DataAccessAuditLog_ACCESS_TYPE_UNSPECIFIED},
-		{"空串", "", auditV1.DataAccessAuditLog_ACCESS_TYPE_UNSPECIFIED},
-		{"纯空白", "   ", auditV1.DataAccessAuditLog_ACCESS_TYPE_UNSPECIFIED},
-		{"注释开头", "/*comment*/ select", auditV1.DataAccessAuditLog_ACCESS_TYPE_UNSPECIFIED},
+		{"TRUNCATE归其他", "TRUNCATE TABLE t", auditV1.DataAccessAuditLog_OTHER},
+		{"空串", "", auditV1.DataAccessAuditLog_OTHER},
+		{"纯空白", "   ", auditV1.DataAccessAuditLog_OTHER},
+		{"注释开头", "/*comment*/ select", auditV1.DataAccessAuditLog_OTHER},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

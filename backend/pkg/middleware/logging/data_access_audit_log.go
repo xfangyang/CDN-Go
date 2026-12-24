@@ -24,15 +24,13 @@ func (d *DataAccessAuditLogMiddleware) Name() string {
 	return "DataAccessAuditLogMiddleware"
 }
 
-// accessTypeFromSQL 取 SQL 首词映射 AccessType。
+// accessTypeFromSQL 取 SQL 首词映射 AccessType。其余语句（WITH、SET、TRUNCATE、注释开头等）归
+// OTHER：审计表不接受 UNSPECIFIED，填它会让整条记录丢失。
+// accessTypeFromSQL maps the first word; the table refuses UNSPECIFIED, so anything else is OTHER.
 func accessTypeFromSQL(sqlText string) auditV1.DataAccessAuditLog_AccessType {
-	s := strings.TrimSpace(sqlText)
-	if s == "" {
-		return auditV1.DataAccessAuditLog_ACCESS_TYPE_UNSPECIFIED
-	}
-	head := s
-	if i := strings.IndexByte(s, ' '); i > 0 {
-		head = s[:i]
+	var head string
+	if words := strings.Fields(sqlText); len(words) > 0 {
+		head = words[0]
 	}
 	switch strings.ToUpper(head) {
 	case "SELECT":
@@ -44,7 +42,7 @@ func accessTypeFromSQL(sqlText string) auditV1.DataAccessAuditLog_AccessType {
 	case "DELETE":
 		return auditV1.DataAccessAuditLog_DELETE
 	default:
-		return auditV1.DataAccessAuditLog_ACCESS_TYPE_UNSPECIFIED
+		return auditV1.DataAccessAuditLog_OTHER
 	}
 }
 
