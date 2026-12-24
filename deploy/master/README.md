@@ -14,9 +14,20 @@
 
 支持：Ubuntu 22.04/24.04、Debian 12/13（x86_64，至少 4 GB 内存、50 GB 磁盘）。PostgreSQL 17、Redis 7.2、Elasticsearch 9.5.4 从官方软件源安装，签名密钥指纹写在 `install.py`。Elasticsearch 按 Elastic License 2.0 等许可提供，安装程序不修改、不重新打包。
 
-当前限制：
+## 外部 Elasticsearch（第 15.2 节）
 
-- 不支持外部 Elasticsearch（待确认认证方式，见 `docs/plans/M9.md`）。
+在下载页命令后追加下面的参数，密码按提示输入（也可用环境变量 `CDN_ES_PASSWORD`，不能写在命令行）：
+
+```bash
+--no-es --es-url https://es.example.com:9200 --es-user cdn_master --es-ca /root/es-ca.crt
+```
+
+- 版本 9.x。地址主控和所有节点都要能访问，证书须与地址相符。
+- `--es-ca` 是签发该证书的 CA（PEM，不超过 128 KB），主控会下发给节点；公网证书就给对应的根证书，不要用整个系统证书包。
+- 账号要先在该集群上建好。安装程序只读检查版本和权限，缺权限时打印所需角色（`generate.py` 的 `ES_ROLE`）并停止，此时只下载了程序包，还没有安装任何软件包或写入配置。建议用专用账号，不用 `elastic`。
+- 索引模板按单节点设置（0 副本），多节点集群要注意数据没有副本。
+- 本机不装 Elasticsearch，也不维护 9200 白名单；访问限制在该集群一侧配置。
+- 卸载（含 `--purge-data`）不删除该集群中的数据、账号和节点 API Key。
 
 ## 9200 白名单（第 11.1 节）
 

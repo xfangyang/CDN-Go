@@ -57,7 +57,7 @@ class FakeHost:
 
     def __getattr__(self, name):
         if name in ('repositories', 'packages', 'account', 'postgres', 'redis', 'wait_elasticsearch', 'start',
-                    'healthy', 'remove_units', 'drop_database', 'clear_redis', 'clear_elasticsearch', 'remove_account',
+                    'healthy', 'remove_units', 'check_elasticsearch', 'drop_database', 'clear_redis', 'clear_elasticsearch', 'remove_account',
                     'stop_firewall_requests', 'remove_firewall'):
             return lambda *args: self.do(name)
         raise AttributeError(name)
@@ -255,6 +255,128 @@ class InstallTest(Fixture):
         self.assertEqual(host.environment['CDN_MASTER_DATABASE_DSN'], dsn)
 
 
+class ExternalElasticsearchTest(Fixture):
+    PASSWORD = 'TEST-ONLY-es-password'
+
+    def external(self, *extra, url='https://es.example.invalid:9200'):
+        ca = self.temporary / 'external-ca.pem'
+        if not ca.exists():
+            openssl('req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes',
+                    '-keyout', self.temporary / 'external-ca.key', '-out', ca, '-subj', '/CN=TEST ONLY', '-days', '1')
+        return ['--no-es', '--es-url', url, '--es-user', 'cdn_external', '--es-ca', str(ca), *extra]
+
+    def install_external(self, host, arguments, password=PASSWORD):
+        with mock.patch.dict(os.environ, {'CDN_ES_PASSWORD': password}), \
+                mock.patch.object(install.getpass, 'getpass', side_effect=EOFError):
+            return self.run_install(host, *arguments)
+
+    def test_M901_external_elasticsearch(self):
+        host = FakeHost()
+        result, output = self.install_external(host, self.external())
+        self.assertEqual(result, 0)
+        names = [c[0] for c in host.calls]
+        # The account is checked before anything is installed; nothing local is set up for it.
+        self.assertLess(names.index('check_elasticsearch'), names.index('repositories'))
+        for absent in ('elasticsearch', 'wait_elasticsearch', 'es_request', 'firewall'):
+            self.assertNotIn(absent, names)
+        env = host.environment
+        self.assertEqual((env['CDN_MASTER_ES_URL'], env['CDN_MASTER_ES_USERNAME'], env['CDN_MASTER_ES_PASSWORD']),
+                         ('https://es.example.invalid:9200', 'cdn_external', self.PASSWORD))
+        self.assertNotIn('CDN_MASTER_ES_NODE_URL', env)
+        self.assertFalse([name for name in env if 'ES_FIREWALL' in name])
+        self.assertEqual(Path(env['CDN_MASTER_ES_CA_FILE']).read_bytes(),
+                         (self.temporary / 'external-ca.pem').read_bytes())
+        self.assertFalse((self.root / 'conf/es/es.key').exists())
+        self.assertNotIn(self.PASSWORD, output)
+        self.assertNotIn(self.PASSWORD, (self.root / 'conf/install.json').read_text())
+        self.assertEqual(stat.S_IMODE((self.root / 'conf/es-password').stat().st_mode), 0o600)
+
+    def test_M901_external_check_failure_leaves_nothing(self):
+        host = FakeHost(fail='check_elasticsearch')
+        with self.assertRaisesRegex(ValueError, 'check_elasticsearch'):
+            self.install_external(host, self.external())
+        self.assertFalse(self.root.exists())
+        self.assertEqual(host.calls, [])
+
+    def test_M901_external_resume_reuses_the_saved_password(self):
+        with self.assertRaises(ValueError):
+            self.install_external(FakeHost(fail='start'), self.external())
+        host = FakeHost()
+        arguments = ['--no-es', '--es-url', 'https://es.example.invalid:9200', '--es-user', 'cdn_external']
+        self.assertEqual(self.install_external(host, arguments, password='')[0], 0)
+        self.assertEqual(host.environment['CDN_MASTER_ES_PASSWORD'], self.PASSWORD)
+
+    def test_M901_external_parameters_are_checked(self):
+        cases = [(self.external(url='http://es.example.invalid'), '--es-url'),
+                 (self.external(url='https://user@es.example.invalid'), '--es-url'),
+                 (self.external(url='https://127.0.0.1:9200'), '回环'),
+                 (self.external(url='https://localhost'), '回环'),
+                 (['--es-url', 'https://es.example.invalid'], '--no-es'),
+                 (self.external('--es-dir', '/data/es'), '--es-dir'),
+                 (['--no-es', '--es-url', 'https://es.example.invalid', '--es-user', 'a'], '--es-ca'),
+                 (['--no-es', '--es-url', 'https://es.example.invalid', '--es-user', 'a:b'], '--es-user'),
+                 (self.external('--es-ca', str(self.temporary / 'external-ca.key')), 'PEM')]
+        for arguments, message in cases:
+            host = FakeHost()
+            with self.subTest(message=message, arguments=arguments), self.assertRaisesRegex(ValueError, message):
+                self.install_external(host, arguments)
+            self.assertEqual(host.calls, [])
+        with self.assertRaisesRegex(ValueError, '密码'):
+            self.install_external(FakeHost(), self.external(), password='')
+        self.assertFalse(self.root.exists())
+
+    def test_M901_external_cluster_is_never_cleared(self):
+        self.install_external(FakeHost(), self.external())
+        host, output = FakeHost(), io.StringIO()
+        options = install.parser().parse_args(['--uninstall', '--purge-data', '--yes'])
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(install.uninstall(options, host, self.root), 0)
+        self.assertEqual([c[0] for c in host.calls], ['remove_units', 'stop_firewall_requests', 'drop_database',
+                                                      'clear_redis', 'remove_account'])
+        self.assertIn('不删除', output.getvalue())
+
+
+class ExternalAccountTest(unittest.TestCase):
+    """Host.check_elasticsearch against canned answers; a live cluster is checked separately."""
+
+    def check(self, *answers):
+        replies = list(answers)
+
+        def call(*_args):
+            reply = replies.pop(0)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+        with mock.patch.object(install, 'es_call', side_effect=call):
+            install.Host().check_elasticsearch('https://es.example.invalid', '/TEST-ONLY', 'cdn_external', 'TEST ONLY')
+
+    def test_M901_version_and_privileges(self):
+        version = {'version': {'number': '9.5.4'}}
+        self.check(version, {'has_all_requested': True})
+        denied = install.urllib.error.HTTPError('https://es.example.invalid', 401, '', {}, None)
+        cases = [(({'version': {'number': '8.19.0'}},), '需要 9'), ((version, {'has_all_requested': False}), '权限不足'),
+                 ((denied,), '密码错误'), ((OSError('TEST ONLY unreachable'),), '无法连接'),
+                 ((install.json.JSONDecodeError('TEST ONLY', '<html>', 0),), '无法连接'),
+                 ((install.http.client.BadStatusLine('TEST ONLY'),), '无法连接')]
+        for answers, message in cases:
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message):
+                self.check(*answers)
+
+
+class DownloaderExternalTest(Fixture):
+    def test_M901_external_parameters_before_download(self):
+        fetch = fetch_module()
+        ca = self.temporary / 'external-ca.pem'
+        ca.write_text('TEST ONLY')
+        good = {'master_ip': '192.0.2.10', 'admin_domain': None, 'user_domain': None, 'no_es': True,
+                'es_url': 'https://es.example.invalid:9200', 'es_user': 'cdn_external', 'es_ca': str(ca)}
+        fetch.parameters(types.SimpleNamespace(**good), None)
+        for change in ({'es_url': None}, {'es_url': 'https://<es>'}, {'es_user': None}, {'es_ca': None},
+                       {'es_ca': str(ca) + '.absent'}):
+            with self.subTest(change), self.assertRaises(ValueError):
+                fetch.parameters(types.SimpleNamespace(**{**good, **change}), None)
+
+
 class UninstallTest(Fixture):
     def remove(self, host, *extra, answer='DELETE'):
         options = install.parser().parse_args(['--uninstall', *extra])
@@ -435,7 +557,8 @@ class BootstrapTest(unittest.TestCase):
             self.fetch.main(['install-master.sh', '--ver', VERSION, '--release-id', '7'])
 
     def test_M901_placeholders_are_refused_before_download(self):
-        options = types.SimpleNamespace(master_ip='192.0.2.10', admin_domain='admin.example.invalid', user_domain=None)
+        options = types.SimpleNamespace(master_ip='192.0.2.10', admin_domain='admin.example.invalid', user_domain=None,
+                                        no_es=False)
         self.fetch.parameters(options, None)
         for change in ({'master_ip': 'SERVER_IP'}, {'master_ip': '127.0.0.1'}, {'master_ip': None},
                        {'admin_domain': 'ADMIN_DOMAIN'}):
@@ -447,7 +570,7 @@ class BootstrapTest(unittest.TestCase):
         release.write_text('ID=ubuntu\nVERSION_ID="24.04"\n')
         units = self.temporary / 'units'
         units.mkdir()
-        options = types.SimpleNamespace(comm_port=None, pg_dsn=None)
+        options = types.SimpleNamespace(comm_port=None, pg_dsn=None, no_es=False)
         usage = shutil.disk_usage('/')._replace(total=100 * 1024**3, free=80 * 1024**3)
         fake = [mock.patch.object(self.fetch.platform, 'system', return_value='Linux'),
                 mock.patch.object(self.fetch.platform, 'machine', return_value='x86_64'),
@@ -467,6 +590,16 @@ class BootstrapTest(unittest.TestCase):
         (self.root / 'bin/cdn-master').write_text('')
         with self.assertRaisesRegex(ValueError, '安装记录'):
             check()
+        # With an external cluster this machine does not need port 9200.
+        (self.root / 'bin/cdn-master').unlink()
+        with mock.patch.object(self.fetch.socket, 'socket') as sockets:
+            probe = sockets.return_value.__enter__.return_value
+            check()
+            self.assertIn(mock.call(('0.0.0.0', 9200)), probe.bind.call_args_list)
+            probe.reset_mock()
+            options.no_es = True
+            check()
+            self.assertNotIn(mock.call(('0.0.0.0', 9200)), probe.bind.call_args_list)
         release.write_text('ID=centos\nVERSION_ID="7"\n')
         with self.assertRaisesRegex(ValueError, '不支持'):
             check({'state': 'installing'})

@@ -120,7 +120,7 @@ def preflight(options, record, root=ROOT, units=Path('/etc/systemd/system'), rel
         return
     ports = [80, 443, options.comm_port or (record or {}).get('comm_port') or 18443]
     if record is None:
-        ports += [9200, 6379] + ([] if options.pg_dsn else [5432])
+        ports += [6379] + ([] if options.no_es else [9200]) + ([] if options.pg_dsn else [5432])
     for port in ports:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -188,6 +188,11 @@ def parameters(options, record):
         except ValueError as error:
             raise ValueError('请用 --master-ip 指定主控公网 IPv4 地址') from error
         need(not (address.is_loopback or address.is_unspecified or address.is_multicast), '--master-ip 必须是节点可以访问的地址')
+    if record is None and options.no_es:
+        need(re.fullmatch(r'https://(\[[0-9a-fA-F:.]+\]|[A-Za-z0-9.-]+)(:[0-9]{1,5})?/?', options.es_url or ''),
+             '请用 --es-url 指定外部 Elasticsearch，格式 https://主机[:端口]')
+        need(options.es_user, '请用 --es-user 指定外部 Elasticsearch 账号')
+        need(options.es_ca and Path(options.es_ca).is_file(), '请用 --es-ca 指定签发外部 Elasticsearch 证书的 CA 文件')
     for value in (options.admin_domain, options.user_domain):
         need(value is None or re.fullmatch(r'[A-Za-z0-9.-]{1,253}', value), '请把命令中的域名换成实际域名：' + str(value))
 
@@ -255,6 +260,9 @@ def main(argv):
     parser.add_argument('--pg-dsn', default=os.environ.get('CDN_PG_DSN'))
     parser.add_argument('--comm-port', type=int)
     parser.add_argument('--no-es', action='store_true')
+    parser.add_argument('--es-url')
+    parser.add_argument('--es-user')
+    parser.add_argument('--es-ca')
     parser.add_argument('--master-ip')
     parser.add_argument('--admin-domain')
     parser.add_argument('--user-domain')
@@ -262,7 +270,6 @@ def main(argv):
     need(not RELEASE_KEY.startswith('@'), '这是未经发行打包的模板脚本，请从授权中心下载页获取')
     need(options.ver and NAME.fullmatch(options.ver), '缺少或无效的 --ver')
     need(options.release_id and re.fullmatch(r'[1-9][0-9]{0,18}', options.release_id), '缺少或无效的 --release-id')
-    need(not options.no_es, '本版本暂不支持外部 Elasticsearch')
     record = read_record(ROOT)
     if record and record.get('state') == 'installed':
         print('主控已经安装（版本 ' + record['version'] + '），不做任何改动。')

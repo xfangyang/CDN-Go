@@ -149,10 +149,14 @@ def keys(root, settings):
         server_certificate(store / 'communication.crt', store / 'communication.key',
                            'IP:' + ip + ',IP:127.0.0.1', work,
                            store / 'communication-ca.crt', root / 'conf/communication-ca.key')
-        authority(root / 'conf/es/ca.crt', root / 'conf/es/ca.key', 'cdn-go Elasticsearch CA', work)
-        server_certificate(root / 'conf/es/es.crt', root / 'conf/es/es.key', 'IP:127.0.0.1,IP:' + ip, work,
-                           root / 'conf/es/ca.crt', root / 'conf/es/ca.key')
-        keep(store / 'es-ca.crt', (root / 'conf/es/ca.crt').read_bytes)
+        if settings.get('es_external'):
+            # The operator's authority; master and nodes trust only this file.
+            write(store / 'es-ca.crt', settings['es_ca_pem'], 0o600)
+        else:
+            authority(root / 'conf/es/ca.crt', root / 'conf/es/ca.key', 'cdn-go Elasticsearch CA', work)
+            server_certificate(root / 'conf/es/es.crt', root / 'conf/es/es.key', 'IP:127.0.0.1,IP:' + ip, work,
+                               root / 'conf/es/ca.crt', root / 'conf/es/ca.key')
+            keep(store / 'es-ca.crt', (root / 'conf/es/ca.crt').read_bytes)
         server_certificate(root / 'conf/portal/tls.crt', root / 'conf/portal/tls.key',
                            'DNS:' + settings['admin_domain'] + ',DNS:' + settings['user_domain'], work)
     # The application accepts an existing initial password file (R-AUTH-05).
@@ -233,6 +237,11 @@ def environment(root, release, settings, secret):
         'CDN_MASTER_ES_PASSWORD': secret['es_master'],
         'AUDIT_ARCHIVE_DIR': str(root / 'data/audit-archive'),
     }
+    if settings.get('es_external'):
+        # Nodes reach the external cluster through the same address as the master.
+        del values['CDN_MASTER_ES_NODE_URL']
+        values.update(CDN_MASTER_ES_URL=settings['es_url'], CDN_MASTER_ES_USERNAME=settings['es_user'],
+                      CDN_MASTER_ES_PASSWORD=secret['es_external'])
     if settings.get('es_firewall'):
         values['CDN_MASTER_ES_FIREWALL_MODE'] = 'MANAGED'
         values['CDN_MASTER_ES_FIREWALL_DRIVER'] = str(root / 'firewall/es-firewall')
