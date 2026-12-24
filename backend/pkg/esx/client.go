@@ -19,7 +19,9 @@ import (
 	"time"
 )
 
-type Config struct{ URL, CAFile, Username, Password string }
+// NodeURL is the address handed to nodes; empty means they use URL. It lets the master
+// reach Elasticsearch locally while nodes use the public address. / 节点访问地址。
+type Config struct{ URL, NodeURL, CAFile, Username, Password string }
 type Client struct {
 	HTTP   *http.Client
 	config Config
@@ -28,18 +30,24 @@ type Client struct {
 }
 
 func FromEnvironment() (*Client, error) {
-	c := Config{URL: os.Getenv("CDN_MASTER_ES_URL"), CAFile: os.Getenv("CDN_MASTER_ES_CA_FILE"), Username: os.Getenv("CDN_MASTER_ES_USERNAME"), Password: os.Getenv("CDN_MASTER_ES_PASSWORD")}
+	c := Config{URL: os.Getenv("CDN_MASTER_ES_URL"), CAFile: os.Getenv("CDN_MASTER_ES_CA_FILE"), Username: os.Getenv("CDN_MASTER_ES_USERNAME"), Password: os.Getenv("CDN_MASTER_ES_PASSWORD"), NodeURL: os.Getenv("CDN_MASTER_ES_NODE_URL")}
 	if c.URL == "" {
-		if c.CAFile != "" || c.Username != "" || c.Password != "" {
+		if c.CAFile != "" || c.Username != "" || c.Password != "" || c.NodeURL != "" {
 			return nil, fmt.Errorf("ES_CONFIGURATION_INCOMPLETE")
 		}
 		return nil, nil
 	}
 	return New(c)
 }
+
+// validOrigin accepts an https origin without credentials, path or query.
+func validOrigin(value string) bool {
+	u, e := url.Parse(value)
+	return e == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && (u.Path == "" || u.Path == "/") && u.RawQuery == "" && !u.ForceQuery && u.Fragment == ""
+}
+
 func New(c Config) (*Client, error) {
-	u, e := url.Parse(c.URL)
-	if e != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || c.Username == "" || c.Password == "" || strings.ContainsAny(c.Username, ":\r\n") {
+	if !validOrigin(c.URL) || c.NodeURL != "" && !validOrigin(c.NodeURL) || c.Username == "" || c.Password == "" || strings.ContainsAny(c.Username, ":\r\n") {
 		return nil, fmt.Errorf("ES_CONFIGURATION_INVALID")
 	}
 	raw, e := os.ReadFile(c.CAFile)

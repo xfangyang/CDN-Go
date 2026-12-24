@@ -2,7 +2,11 @@ package esx
 
 import (
 	"encoding/json"
+	"encoding/pem"
 	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -116,4 +120,29 @@ func TestM307LogStreamsRejectUnsafeExistingTemplate(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"index_templates": []any{map[string]any{"name": "cdn-access-m3-v1", "index_template": map[string]any{"index_patterns": []string{"cdn-*"}, "template": map[string]any{"mappings": map[string]any{"dynamic": "strict"}, "settings": map[string]any{"index.lifecycle.name": "TEST_ONLY_DELETE_POLICY"}}}}}})
 	})
 	require.ErrorContains(t, c.EnsureNodeLogStreams(t.Context()), "ES_NODE_LOG_TEMPLATE_INVALID")
+}
+
+// M9-01: the master may reach Elasticsearch on a local address while nodes are given
+// the public one; both are plain https origins.
+func TestM901NodeEndpointAddress(t *testing.T) {
+	ca := filepath.Join(t.TempDir(), "ca.pem")
+	server := httptest.NewTLSServer(http.NotFoundHandler())
+	defer server.Close()
+	require.NoError(t, os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw}), 0o600))
+	config := Config{URL: "https://127.0.0.1:9200", CAFile: ca, Username: "TEST ONLY", Password: "TEST ONLY"}
+	for node, want := range map[string]string{"": "https://127.0.0.1:9200", "https://192.0.2.10:9200/": "https://192.0.2.10:9200"} {
+		config.NodeURL = node
+		client, err := New(config)
+		require.NoError(t, err)
+		address, raw, err := client.NodeEndpoint()
+		require.NoError(t, err)
+		require.Equal(t, want, address)
+		require.NotEmpty(t, raw)
+		client.Close()
+	}
+	for _, bad := range []string{"http://192.0.2.10:9200", "https://user@192.0.2.10:9200", "https://192.0.2.10:9200/path"} {
+		config.NodeURL = bad
+		_, err := New(config)
+		require.Error(t, err, bad)
+	}
 }

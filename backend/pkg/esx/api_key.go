@@ -87,6 +87,9 @@ func (c *Client) NodeEndpoint() (string, []byte, error) {
 	if e != nil || len(raw) > 128<<10 {
 		return "", nil, fmt.Errorf("ES_CA_UNAVAILABLE")
 	}
+	if c.config.NodeURL != "" {
+		return strings.TrimSuffix(c.config.NodeURL, "/"), raw, nil
+	}
 	return c.config.URL, raw, nil
 }
 
