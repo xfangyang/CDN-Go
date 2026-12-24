@@ -1,0 +1,24 @@
+cdn-s8-front.service active running
+cdn-s8-license-api.service active running
+cdn-s8-master-api.service active running
+cdn-s8-master-task.service active running
+unit: /etc/systemd/system/cdn-s8-license-api.service
+[Unit]
+Description=CDN-Go S8 TEST ONLY license api
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/cdn-go-s8/bin
+EnvironmentFile=/opt/cdn-go-s8/cdn-s8-license-api.env
+ExecStart=/opt/cdn-go-s8/bin/cdn-license api --conf /opt/cdn-go-s8/license-configs
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
+admin-login.txt audit backup bin cache cdn-s8-license-api.env cdn-s8-master-api.env cdn-s8-master-task.env downloads es-ca.pem es.env files fixture.yaml.bak-oldip fixture.yaml.bak-testca license-configs license-releases license-test-only-initial.txt license-test-only-keys.json license-test-only-release.pem license-test-only-signing.pem license-tls master-configs master-test-only-config-signing.pem master-test-only-file-url.key master-test-only-keys.json master-tls node-artifacts node-bootstrap pnpm-install.log portal-tls portal-tls.bak-front postgres.env postgres-password prepare-es.log prepare.log systemd test-only-browser-ca.pem test-only-node-artifacts web-build.log 
+fixture.yaml 
+DONE
