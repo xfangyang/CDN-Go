@@ -11,6 +11,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/l2config"
 	"cdn-go/app/admin/service/internal/data/ent/l2member"
+	"cdn-go/app/admin/service/internal/data/ent/linemember"
 	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/pkg/l2policy"
 )
@@ -128,6 +129,19 @@ func checkL2FutureReferences(ctx context.Context, c *ent.Client, driver string) 
 		if count > 0 {
 			return biz.L2Error("REFERENCE_UNAVAILABLE")
 		}
+	}
+	return nil
+}
+
+// R-L2-04: lines publish their members to visitors and an L2 node only answers
+// L1 nodes, so a node that is in a line cannot become L2.
+func requireOutsideLines(ctx context.Context, c *ent.Client, ids ...uint64) error {
+	used, e := c.LineMember.Query().Where(linemember.NodeIDIn(ids...)).Exist(ctx)
+	if e != nil {
+		return e
+	}
+	if used {
+		return biz.NodeError("LINE_MEMBER")
 	}
 	return nil
 }

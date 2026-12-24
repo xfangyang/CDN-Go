@@ -317,6 +317,12 @@ func (r *NodeLifecycleRepo) Start(ctx context.Context, in biz.NodeLifecycleInput
 				}
 			}
 		}
+		// A replacement moves the old node's line memberships onto the new one.
+		if in.Type == "L2" && (in.Action == biz.NodeInitialize || in.Action == biz.NodeReplace) {
+			if e = requireOutsideLines(ctx, tx.Client(), n.ID, in.OldNodeID); e != nil {
+				return e
+			}
+		}
 		removing := in.Action == biz.NodeDisable || in.Action == biz.NodeDelete || in.Action == biz.NodeReplace
 		var lines *LineGroupRepo
 		var previous []packageConnectionLine

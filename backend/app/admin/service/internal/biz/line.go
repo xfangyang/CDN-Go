@@ -26,6 +26,8 @@ func LineError(reason string) error {
 	switch reason {
 	case "MEMBER_FROZEN":
 		return kerrors.Conflict("LINE_"+reason, "节点成员受生命周期保护，请先启用节点再编辑")
+	case "L2_NODE":
+		return kerrors.Conflict("LINE_"+reason, "二级节点只给一级节点回源，不能加入线路")
 	case "NOT_FOUND":
 		return kerrors.NotFound("LINE_"+reason, "线路资源不存在")
 	case "IN_USE", "CONFLICT_REVISION", "MEMBER_CONFLICT", "LABEL_EXISTS", "LIFECYCLE_BUSY":

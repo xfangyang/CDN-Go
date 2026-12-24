@@ -16,6 +16,7 @@ import {
   useUpdateCdnNode,
 } from '#/api';
 import { $t } from '#/locales';
+import { reasonMessage } from '#/utils/reason-message';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 const selected = ref<CdnNode>();
@@ -187,7 +188,10 @@ async function save() {
     drawer.close();
   } catch (error_) {
     console.error(safeCdnRequestError(error_));
-    error.value = error_ instanceof Error ? error_.message : $t('nodes.failed');
+    error.value = reasonMessage(
+      error_,
+      error_ instanceof Error ? error_.message : $t('nodes.failed'),
+    );
   } finally {
     drawer.setState({ loading: false });
   }

@@ -21,6 +21,7 @@ import {
   useSaveLineMembers,
 } from '#/api';
 import { $t } from '#/locales';
+import { reasonMessage } from '#/utils/reason-message';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 const config = ref<CdnLineConfiguration>();
@@ -194,7 +195,7 @@ async function save() {
     drawer.close();
   } catch (error_) {
     console.error(safeCdnRequestError(error_));
-    error.value = $t('lines.failed');
+    error.value = reasonMessage(error_, $t('lines.failed'));
   } finally {
     drawer.setState({ loading: false });
   }

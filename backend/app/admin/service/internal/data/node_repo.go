@@ -319,6 +319,11 @@ func (r *NodeRepo) Update(ctx context.Context, req *pb.UpdateNodeRequest) (resul
 		if e = protectL2NodeType(ctx, tx.Client(), n.ID, strings.TrimPrefix(d.GetType().String(), "NODE_TYPE_")); e != nil {
 			return e
 		}
+		if d.GetType() == pb.NodeType_NODE_TYPE_L2 && (n.Type == nil || *n.Type != node.TypeL2) {
+			if e = requireOutsideLines(ctx, tx.Client(), n.ID); e != nil {
+				return e
+			}
+		}
 		if fields["area_id"] {
 			if e = requireNodeArea(ctx, tx.Client(), d.GetAreaId(), true); e != nil {
 				return e

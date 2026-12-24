@@ -12,6 +12,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/nodeagent"
 	"cdn-go/app/admin/service/internal/data/ent/nodelifecycleoperation"
 	"cdn-go/app/admin/service/internal/data/enttest"
+	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"github.com/stretchr/testify/require"
 )
 
@@ -133,6 +134,11 @@ func runM403Replacement(t *testing.T, c *ent.Client, driver string) {
 	old := c.Node.GetX(ctx, config.id)
 	next := c.Node.GetX(ctx, target)
 	in := biz.NodeLifecycleInput{NodeID: target, Revision: next.Revision, OldNodeID: old.ID, OldRevision: old.Revision, AreaID: next.AreaID, Type: "L1", Action: biz.NodeReplace}
+	asL2 := in
+	asL2.Type = "L2"
+	_, e = life.Start(ctx, asL2)
+	require.Equal(t, "NODE_LINE_MEMBER", kerrors.Reason(e), "R-L2-04: an L2 node cannot take over a line member")
+	require.Zero(t, f.dns.provider.deletes)
 	_, e = life.Start(ctx, in)
 	require.Error(t, e, "referenced additional IP requires explicit mapping before DNS withdrawal")
 	require.Len(t, f.dns.provider.rows, 1, "backup is not published while primary is available")

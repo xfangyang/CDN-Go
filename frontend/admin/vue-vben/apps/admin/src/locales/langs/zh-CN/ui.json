@@ -219,6 +219,9 @@
       "unknownError": "请求发生错误,请稍后重试"
     },
     "reason": {
+      "L2_NODE_IN_USE": "节点还是二级回源的成员，请先从 L2 配置中移出",
+      "LINE_L2_NODE": "二级节点只给一级节点回源，不能加入线路",
+      "NODE_LINE_MEMBER": "节点还在线路里，请先从线路中移出，再改为二级节点",
       "INVALID_PASSWORD": "账号或密码错误，请重新输入",
       "USER_NOT_FOUND": "用户不存在",
       "USER_DISABLED": "用户已被禁用",

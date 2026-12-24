@@ -528,6 +528,13 @@ func (r *LineGroupRepo) SaveMembers(ctx context.Context, req *pb.SaveLineMembers
 					return e
 				}
 			} else {
+				joining, e := nodeRow(ctx, tx.Client(), m.NodeID)
+				if e != nil {
+					return e
+				}
+				if joining.Type != nil && *joining.Type == node.TypeL2 {
+					return biz.LineError("L2_NODE")
+				}
 				ids = append(ids, m.NodeID)
 				if e = tx.LineMember.Create().SetLineGroupID(group.ID).SetNodeID(m.NodeID).SetNodeIPID(m.NodeIPID).SetIPSnapshot(m.IP).SetDNSLine(m.DNSLine).SetRole(linemember.Role(m.Role)).SetBackupDefault(m.BackupDefault).SetWeight(m.Weight).SetEnabled(m.Enabled).Exec(ctx); e != nil {
 					return e

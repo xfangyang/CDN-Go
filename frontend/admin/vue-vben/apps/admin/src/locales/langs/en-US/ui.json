@@ -216,6 +216,9 @@
       "unknownError": "Request error occurred, please try again later"
     },
     "reason": {
+      "L2_NODE_IN_USE": "The node is still a member of an L2 group. Remove it from the group first.",
+      "LINE_L2_NODE": "An L2 node only serves L1 nodes and cannot join a line.",
+      "NODE_LINE_MEMBER": "The node is still in a line. Remove it from the line before making it an L2 node.",
       "INVALID_PASSWORD": "Incorrect username or password",
       "USER_NOT_FOUND": "User not found",
       "USER_DISABLED": "User has been disabled",

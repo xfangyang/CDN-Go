@@ -13,6 +13,8 @@ func NodeError(reason string) error {
 		return kerrors.NotFound("NODE_NOT_FOUND", "资源不存在")
 	case "AREA_IN_USE", "IP_IN_USE", "CONFLICT_REVISION", "RELEASE_CHANGED":
 		return kerrors.Conflict("NODE_"+reason, "资源已变更或仍被引用，请刷新后重试")
+	case "LINE_MEMBER":
+		return kerrors.Conflict("NODE_"+reason, "节点还在线路里，请先从线路中移出，再改为二级节点")
 	case "ARTIFACTS_UNAVAILABLE":
 		return kerrors.ServiceUnavailable("NODE_"+reason, "可信节点制品不可用")
 	default:

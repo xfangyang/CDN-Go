@@ -18,6 +18,7 @@ import {
   useCdnNodeAction,
 } from '#/api';
 import { $t } from '#/locales';
+import { reasonMessage } from '#/utils/reason-message';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import { replacementMappings } from './lifecycle-form';
@@ -220,7 +221,7 @@ async function submit() {
       error_ instanceof Error &&
       error_.message === 'NODE_REPLACEMENT_IP_MAPPING_INVALID'
         ? $t('lifecycle.mappingInvalid')
-        : $t('lifecycle.submitFailed');
+        : reasonMessage(error_, $t('lifecycle.submitFailed'));
   } finally {
     drawer.setState({ loading: false });
   }
