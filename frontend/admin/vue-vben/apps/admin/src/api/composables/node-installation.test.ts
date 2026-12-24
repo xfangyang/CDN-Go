@@ -56,7 +56,7 @@ describe('m3-10 U-038 installation command and secret lifetime', () => {
       command.indexOf('curl --fail'),
     );
     expect(command.indexOf('cdn_script_sha=')).toBeLessThan(
-      command.indexOf('Installation token:'),
+      command.indexOf('请输入安装令牌'),
     );
     expect(command).toContain('read -r -s');
     expect(command).toContain('export CDN_AGENT_INSTALL_TOKEN');
