@@ -9,7 +9,7 @@ vi.mock('#/locales', () => ({
 
 describe('请求失败原因（R-L2-04）', () => {
   it('请求层抛出后端返回体时按 reason 翻译', () => {
-    // RequestClient.request throws response.data itself, not the axios error.
+    // RequestClient.request copies the response body onto the error it throws.
     const thrown = { code: 409, reason: 'NODE_LINE_MEMBER', message: 'x' };
     expect(reasonMessage(thrown, 'fallback')).toBe(
       'translated:ui.request.reason.NODE_LINE_MEMBER',

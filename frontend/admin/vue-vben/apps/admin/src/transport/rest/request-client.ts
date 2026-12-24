@@ -323,14 +323,21 @@ class RequestClient {
         errAny && typeof errAny === 'object' && errAny.response
           ? (errAny.response.data as unknown)
           : error;
+      // 页面用 instanceof Error 取提示文字：接口返回的错误体包成 Error，字段原样保留。
+      const failure = (
+        thrown instanceof Error
+          ? thrown
+          : Object.assign(
+              new Error(msg),
+              typeof thrown === 'object' ? thrown : undefined,
+            )
+      ) as Error;
       try {
-        if (thrown && typeof thrown === 'object') {
-          (thrown as { message?: string }).message = msg;
-        }
+        failure.message = msg;
       } catch {
         // 忽略只读属性等赋值异常
       }
-      throw thrown;
+      throw failure;
     }
   }
 }
