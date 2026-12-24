@@ -1,0 +1,30 @@
+before: cdn-agent=active cdn-edge=active cdn-filebeat=active  agent 0.8.7
+bootstrap updated: release-public.pem
+bootstrap matches: communication-ca.pem
+uninstall rc=1
+      1 
+   6593 DATA
+   1168 DEPLOYMENT
+   1617 DIRECTORY
+      1 NODE_DIRECTORY_RETAINED:/var/cache/cdn-go
+      1 NODE_DIRECTORY_RETAINED:/var/cache/cdn-go-data
+      1 NODE_DIRECTORY_RETAINED:/var/log/cdn-go
+      1 NODE_PATH_UNSAFE:/var/log/cdn-go/error.log
+      1 NODE_PATH_UNSAFE:/var/log/cdn-go/stream.json
+      1 NODE_PATH_UNSAFE:/var/log/cdn-go/waf.json
+      1 NODE_UNINSTALL_PARTIAL;
+      6 RETAINED
+NODE_UNINSTALL_PARTIAL; failures=7
+
+RETAINED /opt/cdn-go/agent/install/installer.lock
+RETAINED /opt/cdn-go/agent/install/ownership.json.lock
+RETAINED /var/log/cdn-go/access.json
+RETAINED /var/log/cdn-go/error.log
+RETAINED /var/log/cdn-go/stream.json
+RETAINED /var/log/cdn-go/waf.json
+left: opt=6 cache=2 log=4 units=0
+80/443 free
+-rw------- communication-ca.pem
+-rw------- release-public.pem
+-rw------- release-public.pem.prev
+relay: active
