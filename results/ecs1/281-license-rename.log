@@ -1,2 +1,8 @@
 f6e4a2e6 M7: 更正部署记录，清除 Logo 后图标可当场换回
 cdn-s8-license-api.service active running
+active
+/healthz 200
+/ 200
+/seller/login 200
+<title>羽驿授权中心</title>
+DEPLOYLIC_DONE
