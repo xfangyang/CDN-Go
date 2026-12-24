@@ -1,1 +1,13 @@
 b99c382c M6-05: 缓存规则支持分片回源（R-SITE-06）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=5
+built 
+release 0.8.6 added
+cdn-agent-linux-amd64
+cdn-openresty-1.31.1.1-cdn.2-linux-amd64.tar.gz
+filebeat-9.5.4-linux-x86_64.tar.gz
+manifest.json
+active active 
+RELEASE_DONE
