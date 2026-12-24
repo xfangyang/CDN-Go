@@ -1,2 +1,7 @@
 b99c382c M6-05: 缓存规则支持分片回源（R-SITE-06）
 /dev/vda3        99G   25G   70G  27% /
+build rc=0 minutes=4
+package cdn-openresty-1.31.1.1-cdn.2-linux-amd64.tar.gz 26030847 bytes
+sha256 f185f80ebed6dc5dc96d77bf1780ce39 2d671309798079c88f0439adfec11a66
+input 35ab7ddcf59edac5f962e9c331bbf078 fa46c51e82b98080b42987f11ce9e01f
+slice module: 1
