@@ -1,0 +1,13 @@
+node key before: f44a1e4f3d3ddeaf
+old key attempt rc=1 files unchanged
+[2/3] 从主控取组件签名，用新公钥核对
+NODE_RELEASE_KEY_MISMATCH
+安装没有完成：主控给出的组件签名与这把公钥对不上。请确认公钥是新的那把，并已用新私钥在主控重新发布节点组件。
+delivered key: d57a1d91efb843ac
+rotate rc=0
+[1/3] 读取新公钥和现有组件记录
+[2/3] 从主控取组件签名，用新公钥核对
+[3/3] 写入新公钥并重启节点服务
+发布公钥已更换。
+NODE_RELEASE_KEY_ROTATED
+node key after: d57a1d91efb843ac
