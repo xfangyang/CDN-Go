@@ -1,1 +1,8 @@
 fcf5a602 M4-06: 节点与线路表单按请求层实际抛出的结构读取失败原因（R-L2-04）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=2
+active active 
+error lines: 0
+DEPLOY_DONE
