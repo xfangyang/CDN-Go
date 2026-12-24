@@ -1682,9 +1682,9 @@ Linux x86_64、glibc、systemd；arm64 列为后续版本。U-053 方案 1 已�
 
 ### 15.2 主控安装
 
-命令示例：`bash install-master.sh --ver <版本> --es-dir /data/es --master-ip <公网IP> --admin-domain <域名> --user-domain <域名>`。
+命令示例：`bash install-master.sh --ver <版本> --license-url <授权中心地址> --release-id <发行 ID> --es-dir /data/es --master-ip <公网IP> --admin-domain <域名> --user-domain <域名>`。
 
-其他参数：`--no-es --es-url --es-api-key`（使用外部 ES）、`--pg-dsn`（使用外部 PostgreSQL）、`--comm-port`（节点通讯端口，默认 18443）、`--activation-code`（可选，安装时直接激活）。
+其他参数：`--no-es --es-url --es-api-key`（使用外部 ES）、`--pg-dsn`（使用外部 PostgreSQL）、`--comm-port`（节点通讯端口，默认 18443）。激活码不作为命令行参数（会留在历史记录和进程列表），由脚本提示输入或读环境变量 `CDN_ACTIVATION_CODE`，用于换下载令牌并在安装后激活；激活失败不回滚安装（项目所有者 2026-12-24 确认）。
 
 安装步骤：
 
@@ -1701,6 +1701,12 @@ Linux x86_64、glibc、systemd；arm64 列为后续版本。U-053 方案 1 已�
 9. 输出登录地址和初始密码文件位置，不在终端打印密码。
 
 目录：`/opt/cdn-go/{bin,conf,data,logs,releases}`。重复执行安装时检测到已安装就直接退出，不覆盖数据。
+
+项目所有者 2026-12-24 确认（执行计划 `docs/plans/M9.md`）：
+
+- M9-01 的依赖从官方软件源安装；第 15.1 节要求的主控签名原生依赖包在 M9-06 交付。
+- 首批支持 Ubuntu 22.04/24.04、Debian 12/13，第 15.1 节其余系统归 M9-06。
+- 普通卸载保留配置和数据；`--purge-data` 删除本安装的数据库、ES 数据和配置；两种都不卸载 PostgreSQL、Redis、Elasticsearch 软件包。
 
 ### 15.3 节点与监控点安装
 
