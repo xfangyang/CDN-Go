@@ -13,6 +13,7 @@ import (
 
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
+	"cdn-go/app/admin/service/internal/data/ent/node"
 	"cdn-go/pkg/usageproto"
 )
 
@@ -90,6 +91,11 @@ func (r *UsageRepo) StoreUsage(ctx context.Context, nodeID uint64, rows []usagep
 		if _, err := r.Agents.active(ctx, client, nodeID, true); err != nil {
 			return err
 		}
+		reporter, err := nodeRow(ctx, client, nodeID)
+		if err != nil {
+			return err
+		}
+		secondLayer := reporter.Type != nil && *reporter.Type == node.TypeL2
 		writes := make([]struct {
 			key   usageMinuteKey
 			owner usageMinuteOwner
@@ -110,7 +116,7 @@ func (r *UsageRepo) StoreUsage(ctx context.Context, nodeID uint64, rows []usagep
 		dirty := make(map[uint64]time.Time)
 		for i, row := range rows {
 			write := &writes[i]
-			owner, err := upsertUsageMinute(ctx, client, write.key, row, write.owner)
+			owner, err := upsertUsageMinute(ctx, client, write.key, row, write.owner, secondLayer && row.ResourceType == "site")
 			if err != nil {
 				return err
 			}
@@ -135,13 +141,13 @@ func (r *UsageRepo) StoreUsage(ctx context.Context, nodeID uint64, rows []usagep
 
 // Preserve the first proven owner under the same row lock that replaces the totals.
 // U-077 / R-USE-01：在覆盖计量数据的同一行锁下保留首次证实的归属。
-func upsertUsageMinute(ctx context.Context, client *ent.Client, key usageMinuteKey, row usageproto.Row, candidate usageMinuteOwner) (owner usageMinuteOwner, err error) {
+func upsertUsageMinute(ctx context.Context, client *ent.Client, key usageMinuteKey, row usageproto.Row, candidate usageMinuteOwner, secondLayer bool) (owner usageMinuteOwner, err error) {
 	rows, err := client.QueryContext(ctx, `
 		INSERT INTO cdn_usage_minute (
 			node_id, resource_type, resource_id, minute, requests, body_bytes_out,
 			bytes_out, bytes_in, origin_bytes, cache_hits, status_2xx, status_3xx,
-			status_4xx, status_5xx, blocked, peak_connections, user_id, user_package_id
-		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+			status_4xx, status_5xx, blocked, peak_connections, user_id, user_package_id, second_layer
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
 		ON CONFLICT (node_id, resource_type, resource_id, minute) DO UPDATE SET
 			requests = EXCLUDED.requests, body_bytes_out = EXCLUDED.body_bytes_out,
 			bytes_out = EXCLUDED.bytes_out, bytes_in = EXCLUDED.bytes_in,
@@ -156,7 +162,7 @@ func upsertUsageMinute(ctx context.Context, client *ent.Client, key usageMinuteK
 		row.BytesOut, row.BytesIn, row.OriginBytes, row.CacheHits, row.Status2xx, row.Status3xx,
 		row.Status4xx, row.Status5xx, row.Blocked, row.PeakConnections,
 		sql.NullInt64{Int64: int64(candidate.userID), Valid: candidate.userID != 0},
-		sql.NullInt64{Int64: int64(candidate.packageID), Valid: candidate.packageID != 0})
+		sql.NullInt64{Int64: int64(candidate.packageID), Valid: candidate.packageID != 0}, secondLayer)
 	if err != nil {
 		return owner, err
 	}

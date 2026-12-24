@@ -39,7 +39,7 @@ FROM (
   FROM cdn_usage_minute u
   WHERE minute >= $1 AND minute < $2 AND ($5::bigint = 0 OR user_id = $5::bigint)
     -- A second layer only answers entry nodes, which already counted the request.
-    AND (resource_type <> 'site' OR NOT EXISTS (SELECT 1 FROM cdn_node n WHERE n.id = u.node_id AND n.type = 'L2'))
+    AND NOT second_layer
   GROUP BY minute
 ) AS minutes
 GROUP BY bucket ORDER BY bucket`
