@@ -1,1 +1,8 @@
 a4c7cddf M6-06: 证书名称留空默认取第一个域名，记录解析与发信补验（R-CERT-02、R-CERT-03）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=3
+active active 
+error lines: 0
+DEPLOY_DONE
