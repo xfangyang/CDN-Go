@@ -1,0 +1,12 @@
+lines with round2: 198
+['@timestamp', 'args', 'asn', 'blocked_by', 'body_bytes_sent', 'bytes_sent', 'cache_status', 'city', 'client_ip', 'config_version', 'country', 'host', 'http_fingerprint', 'http_version', 'isp', 'l2_node_id', 'layer', 'method', 'node_id', 'province', 'referer', 'request_id', 'request_length', 'request_time', 'scheme', 'server_port', 'site_id', 'status', 'tls_cipher', 'tls_fingerprint', 'tls_protocol', 'upstream_addr', 'upstream_bytes_received', 'upstream_response_time', 'upstream_status', 'uri', 'uri_path', 'user_agent', 'user_id', 'user_package_id', 'worker_pid']
+{'200': 512, '400': 32, '404': 26, '501': 6, '206': 1}
+{'@timestamp': '2026-12-24T14:24:06+08:00', 'status': 400, 'uri': '/', 'upstream_status': '', 'upstream_addr': '', 'request_time': 0.0, 'cache_status': ''}
+{'@timestamp': '2026-12-24T14:24:06+08:00', 'status': 404, 'uri': '/console/', 'upstream_status': '404', 'upstream_addr': '47.236.66.47:8081', 'request_time': 0.003, 'cache_status': ''}
+{'@timestamp': '2026-12-24T14:24:07+08:00', 'status': 400, 'uri': '/console/', 'upstream_status': '', 'upstream_addr': '', 'request_time': 0.0, 'cache_status': ''}
+{'@timestamp': '2026-12-24T14:24:07+08:00', 'status': 404, 'uri': '/server', 'upstream_status': '404', 'upstream_addr': '47.236.66.47:8081', 'request_time': 0.004, 'cache_status': ''}
+{'@timestamp': '2026-12-24T14:24:08+08:00', 'status': 400, 'uri': '/server', 'upstream_status': '', 'upstream_addr': '', 'request_time': 0.0, 'cache_status': ''}
+{'@timestamp': '2026-12-24T14:24:08+08:00', 'status': 404, 'uri': '/favicon.ico', 'upstream_status': '404', 'upstream_addr': '47.236.66.47:8081', 'request_time': 0.003, 'cache_status': ''}
+Mem:            3627         648         820           3        2439        2978
+0
+DONE
