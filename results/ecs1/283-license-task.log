@@ -1,0 +1,5 @@
+Description=CDN-Go S8 TEST ONLY license task queue and system jobs
+ExecStart=/opt/cdn-go-s8/bin/cdn-license task --conf /opt/cdn-go-s8/license-configs
+Created symlink /etc/systemd/system/multi-user.target.wants/cdn-s8-license-task.service → /etc/systemd/system/cdn-s8-license-task.service.
+task=active restarts=0
+DONE
