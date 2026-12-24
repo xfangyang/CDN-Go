@@ -20,7 +20,7 @@ import (
 // （±1 窗口、6 位、SHA1）验证通过；错误码必须失败。
 func TestTotpGenerateAndValidate(t *testing.T) {
 	key, err := otpTotp.Generate(otpTotp.GenerateOpts{
-		Issuer:      mfaTotpIssuer,
+		Issuer:      "Yuyi",
 		AccountName: "uid:1",
 	})
 	if err != nil {
@@ -58,7 +58,7 @@ func TestTotpGenerateAndValidate(t *testing.T) {
 // 两个周期前（60s 前）必须被拒绝。
 func TestTotpSkewWindow(t *testing.T) {
 	key, err := otpTotp.Generate(otpTotp.GenerateOpts{
-		Issuer:      mfaTotpIssuer,
+		Issuer:      "Yuyi",
 		AccountName: "uid:1",
 	})
 	if err != nil {
@@ -123,7 +123,7 @@ func TestParseFactorId(t *testing.T) {
 // TestTotpQrDataUri 验证 QR data URI 生成的形状：data:image/png;base64 前缀 + 非空负载。
 func TestTotpQrDataUri(t *testing.T) {
 	key, err := otpTotp.Generate(otpTotp.GenerateOpts{
-		Issuer:      mfaTotpIssuer,
+		Issuer:      "Yuyi",
 		AccountName: "uid:1",
 	})
 	if err != nil {

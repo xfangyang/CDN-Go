@@ -882,6 +882,32 @@ export type cdnservicev1_BanDayCount = {
   date: string | undefined;
 };
 
+export interface BrandingService {
+  GetBranding(
+    request: wellKnownEmpty,
+  ): Promise<cdnservicev1_Branding>;
+}
+
+export function createBrandingServiceClient(
+  transport: ClientTransport,
+): BrandingService {
+  return {
+    GetBranding(_request) {
+      const path = `/api/admin/v1/branding`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'BrandingService',
+        method: 'GetBranding',
+      }) as Promise<cdnservicev1_Branding>;
+    },
+  };
+}
+// Branding is the public product identity shown before sign-in.
+export type cdnservicev1_Branding = {
+  logo: string | undefined;
+  name: string | undefined;
+};
+
 export interface CacheTaskService {
   List(
     request: pagination_PagingRequest,
@@ -11731,6 +11757,7 @@ export class ApiClient {
   private _announcementService?: AnnouncementService;
   private _areaService?: AreaService;
   private _banService?: BanService;
+  private _brandingService?: BrandingService;
   private _cacheTaskService?: CacheTaskService;
   private _ccService?: CcService;
   private _cdnAdminPortalService?: CdnAdminPortalService;
@@ -11801,6 +11828,10 @@ export class ApiClient {
 
   get banService(): BanService {
     return this._banService ??= createBanServiceClient(this._transport);
+  }
+
+  get brandingService(): BrandingService {
+    return this._brandingService ??= createBrandingServiceClient(this._transport);
   }
 
   get cacheTaskService(): CacheTaskService {

@@ -392,6 +392,8 @@ func registerAdminRoutes(srv *http.Server, services RestServices) {
 	cdnAdminV1.RegisterNodeUpgradeServiceHTTPServer(srv, services.accounts.NodeUpgrades)
 	cdnAdminV1.RegisterInstallTokenServiceHTTPServer(srv, services.accounts.InstallTokens)
 	cdnAdminV1.RegisterSettingServiceHTTPServer(srv, services.accounts.Settings)
+	cdnAdminV1.RegisterBrandingServiceHTTPServer(srv, services.accounts.Branding)
+	cdnUserV1.RegisterBrandingServiceHTTPServer(srv, services.accounts.Branding)
 	cdnAdminV1.RegisterAnnouncementServiceHTTPServer(srv, services.accounts.System.Announcements)
 	cdnAdminV1.RegisterCustomerMessageServiceHTTPServer(srv, services.accounts.System.Messages)
 	cdnAdminV1.RegisterNotificationTaskServiceHTTPServer(srv, services.accounts.System.Notifications)
@@ -473,6 +475,7 @@ type AccountServices struct {
 	ConfigPublication  *service.ConfigPublishService
 	NodeUpgrades       *service.NodeUpgradeService
 	InstallTokens      *service.InstallTokenService
+	Branding           *service.BrandingService
 	Settings           *service.CDNSettingService
 }
 type SystemServices struct {

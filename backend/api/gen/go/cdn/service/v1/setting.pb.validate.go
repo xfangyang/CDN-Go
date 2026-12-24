@@ -35,6 +35,109 @@ var (
 	_ = sort.Sort
 )
 
+// Validate checks the field values on Branding with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *Branding) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on Branding with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in BrandingMultiError, or nil
+// if none found.
+func (m *Branding) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *Branding) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Name
+
+	// no validation rules for Logo
+
+	if len(errors) > 0 {
+		return BrandingMultiError(errors)
+	}
+
+	return nil
+}
+
+// BrandingMultiError is an error wrapping multiple validation errors returned
+// by Branding.ValidateAll() if the designated constraints aren't met.
+type BrandingMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m BrandingMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m BrandingMultiError) AllErrors() []error { return m }
+
+// BrandingValidationError is the validation error returned by
+// Branding.Validate if the designated constraints aren't met.
+type BrandingValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e BrandingValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e BrandingValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e BrandingValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e BrandingValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e BrandingValidationError) ErrorName() string { return "BrandingValidationError" }
+
+// Error satisfies the builtin error interface
+func (e BrandingValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sBranding.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = BrandingValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = BrandingValidationError{}
+
 // Validate checks the field values on RegistrationSetting with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.

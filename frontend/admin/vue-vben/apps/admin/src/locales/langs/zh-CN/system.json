@@ -1,4 +1,8 @@
 {
+  "logoChoose": "选择 Logo 图片",
+  "logoClear": "恢复默认图标",
+  "logoHint": "PNG、JPEG 或 WebP，不超过 140 KB，建议用正方形图片。保存后生效。",
+  "logoInvalid": "图片格式不支持或超过 140 KB",
   "settings": "系统设置",
   "announcements": "公告",
   "messages": "客户消息",

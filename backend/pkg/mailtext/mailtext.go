@@ -14,6 +14,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync/atomic"
 
 	"cdn-go/pkg/netutil"
 )
@@ -46,25 +47,57 @@ type mailCopy struct {
 	ruleTestBody       string
 }
 
+// DefaultBrand is the built-in product name; English texts spell it defaultBrandEnglish.
+const (
+	DefaultBrand        = "羽驿"
+	defaultBrandEnglish = "Yuyi"
+)
+
+// BrandFor turns the configured name into the one to print in the given language.
+func BrandFor(configured string, locale Locale) string {
+	name := strings.TrimSpace(configured)
+	if name != "" && name != DefaultBrand {
+		return name
+	}
+	if locale == LocaleEnUS {
+		return defaultBrandEnglish
+	}
+	return DefaultBrand
+}
+
+var brandResolver atomic.Pointer[func(context.Context) string]
+
+// SetBrandResolver supplies the configured product name; without it the default is used.
+func SetBrandResolver(resolve func(context.Context) string) { brandResolver.Store(&resolve) }
+
+// Brand returns the product name to print in the given language.
+func Brand(ctx context.Context, locale Locale) string {
+	configured := ""
+	if resolve := brandResolver.Load(); resolve != nil {
+		configured = (*resolve)(ctx)
+	}
+	return BrandFor(configured, locale)
+}
+
 var tables = map[Locale]mailCopy{
 	LocaleZhCN: {
-		passwordResetTitle: "羽驿密码重置验证码",
+		passwordResetTitle: "{brand}密码重置验证码",
 		passwordResetBody:  "您的密码重置验证码是：%s\n\n10 分钟内有效。若非本人操作请忽略本邮件。\n",
-		contactBindTitle:   "羽驿邮箱绑定验证码",
+		contactBindTitle:   "{brand}邮箱绑定验证码",
 		contactBindBody:    "您的邮箱绑定验证码是：%s\n\n10 分钟内有效。若非本人操作请忽略本邮件。\n",
-		channelTestTitle:   "羽驿通知渠道测试邮件",
-		channelTestBody:    "这是一封来自羽驿的测试邮件。\n如果您收到了它，说明渠道 [%d] 配置可用。\n操作人用户 ID: %d\n",
-		ruleTestTitle:      "羽驿通知路由测试投递",
+		channelTestTitle:   "{brand}通知渠道测试邮件",
+		channelTestBody:    "这是一封来自{brand}的测试邮件。\n如果您收到了它，说明渠道 [%d] 配置可用。\n操作人用户 ID: %d\n",
+		ruleTestTitle:      "{brand}通知路由测试投递",
 		ruleTestBody:       "这是规则 [%d] 的一次测试投递，不含任何需要您处理的内容。\n被测事件: %s\n如果您收到了它，说明该事件到渠道的整条投递链是通的。\n",
 	},
 	LocaleEnUS: {
-		passwordResetTitle: "Yuyi password reset code",
+		passwordResetTitle: "{brand} password reset code",
 		passwordResetBody:  "Your password reset code is %s.\n\nIt expires in 10 minutes. Ignore this email if you did not request it.\n",
-		contactBindTitle:   "Yuyi email binding code",
+		contactBindTitle:   "{brand} email binding code",
 		contactBindBody:    "Your email binding code is %s.\n\nIt expires in 10 minutes. Ignore this email if you did not request it.\n",
-		channelTestTitle:   "Yuyi notification channel test email",
-		channelTestBody:    "This is a test email from Yuyi.\nReceiving it means channel [%d] is configured correctly.\nOperator user ID: %d\n",
-		ruleTestTitle:      "Yuyi notification routing test delivery",
+		channelTestTitle:   "{brand} notification channel test email",
+		channelTestBody:    "This is a test email from {brand}.\nReceiving it means channel [%d] is configured correctly.\nOperator user ID: %d\n",
+		ruleTestTitle:      "{brand} notification routing test delivery",
 		ruleTestBody:       "This is a test delivery for routing rule [%d]; nothing here needs your action.\nEvent under test: %s\nReceiving it means the whole delivery chain for that event reaches this channel.\n",
 	},
 }
@@ -95,7 +128,18 @@ func localeOf(acceptLanguage string) Locale {
 }
 
 func tableOf(ctx context.Context) mailCopy {
-	return tables[Resolve(ctx)]
+	locale := Resolve(ctx)
+	t := tables[locale]
+	brand := Brand(ctx, locale)
+	for _, text := range []*string{&t.passwordResetTitle, &t.contactBindTitle, &t.channelTestTitle, &t.channelTestBody, &t.ruleTestTitle} {
+		// The body keeps its format verbs, so a percent sign in the name must not become one.
+		replacement := brand
+		if text == &t.channelTestBody {
+			replacement = strings.ReplaceAll(brand, "%", "%%")
+		}
+		*text = strings.ReplaceAll(*text, "{brand}", replacement)
+	}
+	return t
 }
 
 // PasswordResetCode 找回密码验证码邮件，对应 EventType_PASSWORD_RESET_CODE。

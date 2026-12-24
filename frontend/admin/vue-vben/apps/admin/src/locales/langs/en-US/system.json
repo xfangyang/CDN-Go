@@ -1,4 +1,8 @@
 {
+  "logoChoose": "Choose a logo image",
+  "logoClear": "Use the default icon",
+  "logoHint": "PNG, JPEG or WebP up to 140 KB; a square image works best. Applied after saving.",
+  "logoInvalid": "Unsupported image or larger than 140 KB",
   "settings": "System settings",
   "portalDomainsHint": "Portal domains are managed in local configuration. Prepare a matching certificate, update the configuration, and restart the API service to change them.",
   "announcements": "Announcements",

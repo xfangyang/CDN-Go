@@ -12,6 +12,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/usercredential"
 	appViewer "cdn-go/pkg/entgo/viewer"
 	appjwt "cdn-go/pkg/jwt"
+	"cdn-go/pkg/mailtext"
 	passwordPolicy "cdn-go/pkg/password"
 	"cdn-go/pkg/routepolicy"
 	"context"
@@ -191,7 +192,7 @@ func (r *CustomerRepo) IssueEmail(ctx context.Context, portal, purpose, email st
 		if !deliver {
 			return nil
 		}
-		return r.enqueueMasterMail(ctx, tx, biz.MasterMail{To: address, Subject: "Yuyi email verification", Body: fmt.Sprintf("Your verification code is %s. It expires in 10 minutes.", code), VerificationID: row.ID, VerificationHash: row.CodeHash}, &expires)
+		return r.enqueueMasterMail(ctx, tx, biz.MasterMail{To: address, Subject: brandIn(ctx, tx.Client(), mailtext.LocaleEnUS) + " email verification", Body: fmt.Sprintf("Your verification code is %s. It expires in 10 minutes.", code), VerificationID: row.ID, VerificationHash: row.CodeHash}, &expires)
 	})
 }
 func (r *CustomerRepo) consumeEmail(ctx context.Context, tx *ent.Tx, portal, purpose, email, code string, uid uint32, version uint64) (bool, error) {

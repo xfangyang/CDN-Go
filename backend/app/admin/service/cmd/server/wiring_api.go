@@ -5,6 +5,7 @@ import (
 	"cdn-go/pkg/diagnostics"
 	"cdn-go/pkg/esfirewall"
 	"cdn-go/pkg/esx"
+	"cdn-go/pkg/mailtext"
 	"cdn-go/pkg/routepolicy"
 	"context"
 	"fmt"
@@ -357,6 +358,8 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	nodeUpgradeService := &service.NodeUpgradeService{Repository: nodeUpgrades}
 	nodeUpgradeService.SetLicenseGuard(licenseRepo)
 	settingService := service.NewCDNSettingService(systemRepo)
+	brandingService := service.NewBrandingService(systemRepo)
+	mailtext.SetBrandResolver(systemRepo.BrandName)
 	portalRepo := &data.PortalRepo{System: systemRepo, License: licenseRepo, Version: version}
 	statisticsRepo := &data.StatisticsRepo{}
 	if esClient != nil {
@@ -472,7 +475,7 @@ func initAPIApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		notificationRuleService,
 		accessKeyService,
 		configService,
-		server.AccountServices{AdminPortal: adminOverview, UserPortal: userOverview, License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, DNSAccounts: dnsAccounts, RootDomains: rootDomains, DNSRecords: dnsRecords, DNSReconcile: dnsReconcile, LineGroups: lineGroups, PackageGroups: packageGroups, PackagePlans: packagePlans, PackageCatalog: packageCatalog, UpgradePacks: upgradePacks, TrafficPacks: trafficPacks, MarketingRules: marketingRules, Coupons: coupons, UserPackages: userPackages, MyUserPackages: myUserPackages, Sites: sites, MySites: mySites, Streams: streams, MyStreams: myStreams, Cc: cc, MyCc: myCc, Acl: acls, MyAcl: myAcls, Waf: wafs, MyWaf: myWafs, Certificates: certificates, MyCertificates: myCertificates, MyDNSAPIs: myDNSAPIs, CacheTasks: cacheTasks, MyCacheTasks: myCacheTasks, Bans: bans, MyBans: myBans, PackageUsage: packageUsage, MyPackageUsage: myPackageUsage, PackagePurchases: packagePurchases, MyPackagePurchases: myPackagePurchases, PackageChanges: packageChanges, MyPackageChanges: myPackageChanges, Finance: finance, Receivables: receivables, MyFinance: myFinance, L2Configs: l2Configs, L2Conditions: l2Conditions, MonitorPoint: monitorPoints, MonitorGroup: monitorGroups, MonitorPolicy: monitorPolicies, MonitorTarget: monitorTargets, MonitorSwitchLog: monitorSwitchLogs, MonitorSettings: monitorSettings, MonitorBandwidth: monitorBandwidth, Areas: areaService, Nodes: nodeService, NodeMonitor: nodeMonitorService, ConfigPublication: configPublishService, ScopedSettings: scopedSettingService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Registration: registrationService, System: systemServices},
+		server.AccountServices{AdminPortal: adminOverview, UserPortal: userOverview, License: service.NewMasterLicenseService(licenseUsecase), UserLicense: service.NewUserLicenseModeService(licenseRepo), Initial: initialPasswordService, Authentication: userAuthService, Account: userAccountService, Customers: customerService, Groups: groupService, DNSAccounts: dnsAccounts, RootDomains: rootDomains, DNSRecords: dnsRecords, DNSReconcile: dnsReconcile, LineGroups: lineGroups, PackageGroups: packageGroups, PackagePlans: packagePlans, PackageCatalog: packageCatalog, UpgradePacks: upgradePacks, TrafficPacks: trafficPacks, MarketingRules: marketingRules, Coupons: coupons, UserPackages: userPackages, MyUserPackages: myUserPackages, Sites: sites, MySites: mySites, Streams: streams, MyStreams: myStreams, Cc: cc, MyCc: myCc, Acl: acls, MyAcl: myAcls, Waf: wafs, MyWaf: myWafs, Certificates: certificates, MyCertificates: myCertificates, MyDNSAPIs: myDNSAPIs, CacheTasks: cacheTasks, MyCacheTasks: myCacheTasks, Bans: bans, MyBans: myBans, PackageUsage: packageUsage, MyPackageUsage: myPackageUsage, PackagePurchases: packagePurchases, MyPackagePurchases: myPackagePurchases, PackageChanges: packageChanges, MyPackageChanges: myPackageChanges, Finance: finance, Receivables: receivables, MyFinance: myFinance, L2Configs: l2Configs, L2Conditions: l2Conditions, MonitorPoint: monitorPoints, MonitorGroup: monitorGroups, MonitorPolicy: monitorPolicies, MonitorTarget: monitorTargets, MonitorSwitchLog: monitorSwitchLogs, MonitorSettings: monitorSettings, MonitorBandwidth: monitorBandwidth, Areas: areaService, Nodes: nodeService, NodeMonitor: nodeMonitorService, ConfigPublication: configPublishService, ScopedSettings: scopedSettingService, NodeUpgrades: nodeUpgradeService, InstallTokens: installService, Settings: settingService, Branding: brandingService, Registration: registrationService, System: systemServices},
 	)
 	if err != nil {
 		rollback()

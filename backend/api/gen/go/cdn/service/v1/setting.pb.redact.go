@@ -122,6 +122,20 @@ func (s *redactedSettingServiceServer) TestMail(ctx context.Context, in *EmailTe
 	return res, err
 }
 
+// Ensure Branding implements the Redactor interface at compile time.
+var _ redact.Redactor = (*Branding)(nil)
+
+// Redact method implementation for Branding
+func (x *Branding) Redact() {
+	if x == nil {
+		return
+	}
+
+	// Safe field: Name
+
+	// Safe field: Logo
+}
+
 // Ensure RegistrationSetting implements the Redactor interface at compile time.
 var _ redact.Redactor = (*RegistrationSetting)(nil)
 

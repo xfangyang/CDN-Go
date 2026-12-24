@@ -11,6 +11,7 @@ import { setupI18n } from '#/locales';
 import { userQueryClient } from '#/plugins/vue-query';
 
 import App from './app.vue';
+import { loadBranding, watchBranding } from './branding';
 import { registerGlobComp } from './registerGlobComp';
 import { router } from './router';
 
@@ -28,5 +29,7 @@ export async function bootstrap(namespace: string) {
   };
   app.use(router);
   await router.isReady();
+  watchBranding();
+  void loadBranding();
   app.mount('#app');
 }

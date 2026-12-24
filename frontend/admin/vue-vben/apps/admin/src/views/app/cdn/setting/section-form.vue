@@ -7,9 +7,11 @@ import {
   useSystemSection,
   useUpdateSystemSection,
 } from '#/api';
+import { loadBranding } from '#/branding';
 import { $t } from '#/locales';
 import { safeCdnRequestError } from '#/utils/request-error';
 
+import LogoField from './logo-field.vue';
 import {
   changedSystemValues,
   secretSections,
@@ -40,22 +42,26 @@ const schema: VbenFormSchema[] =
           componentProps: { 'data-testid': `setting-${type}-${field}` },
         })),
       )
-    : (systemSectionKeys[props.section] || []).map((key) => ({
-        fieldName: key,
-        component: fieldComponent(key),
-        label: $t(`system.fields.${key}`),
-        componentProps: {
-          'data-testid': `setting-${key}`,
-          ...(props.section === 'site' &&
-          ['adminDomain', 'userDomain'].includes(key)
-            ? { readonly: true }
+    : (systemSectionKeys[props.section] || [])
+        .filter((key) => key !== 'logo')
+        .map((key) => ({
+          fieldName: key,
+          component: fieldComponent(key),
+          label: $t(`system.fields.${key}`),
+          componentProps: {
+            'data-testid': `setting-${key}`,
+            ...(props.section === 'site' &&
+            ['adminDomain', 'userDomain'].includes(key)
+              ? { readonly: true }
+              : {}),
+            ...(props.section === 'retention' || key === 'attackQpsThreshold'
+              ? { min: 1, max: 2_147_483_647, precision: 0 }
+              : {}),
+          },
+          ...(key === 'name' || key === 'timeZone'
+            ? { rules: 'required' }
             : {}),
-          ...(props.section === 'retention' || key === 'attackQpsThreshold'
-            ? { min: 1, max: 2_147_483_647, precision: 0 }
-            : {}),
-        },
-        ...(key === 'name' || key === 'timeZone' ? { rules: 'required' } : {}),
-      }));
+        }));
 if (withSecret)
   schema.push({
     fieldName: 'secret',
@@ -70,12 +76,14 @@ if (withSecret)
       autocomplete: 'new-password',
     },
   });
+const logo = ref('');
 const [Form, form] = useVbenForm({ showDefaultActions: false, schema });
 watch(
   query.data,
   async (data) => {
-    if (data)
-      await form.setValues(systemFormValues(props.section, data.values || {}));
+    if (!data) return;
+    logo.value = String(data.values?.logo || '');
+    await form.setValues(systemFormValues(props.section, data.values || {}));
   },
   { immediate: true },
 );
@@ -86,6 +94,7 @@ async function persist() {
   success.value = '';
   try {
     const values = await form.getValues();
+    if (props.section === 'site') values.logo = logo.value;
     const changed = changedSystemValues(
       props.section,
       values,
@@ -102,6 +111,7 @@ async function persist() {
       });
     if (withSecret) await form.setFieldValue('secret', '');
     await query.refetch();
+    if (props.section === 'site') await loadBranding();
     success.value = $t('system.saved');
   } catch (error_) {
     console.error(safeCdnRequestError(error_));
@@ -195,7 +205,10 @@ async function clearSecret() {
       {{ $t('system.secretSet') }}:
       {{ query.data.value.secretLastFour }}
     </a-typography-text>
-    <div v-show="!!query.data.value && !query.isError.value"><Form /></div>
+    <div v-show="!!query.data.value && !query.isError.value">
+      <Form />
+      <LogoField v-if="section === 'site'" v-model="logo" />
+    </div>
     <a-button
       type="primary"
       :disabled="!query.data.value || query.isError.value"

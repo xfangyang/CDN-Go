@@ -118,6 +118,8 @@ func TestRoutePolicy_R_AUTH_06_PublicRoutesAreExplicit(t *testing.T) {
 		}
 	}
 	require.ElementsMatch(t, []routepolicy.Endpoint{
+		{Method: http.MethodGet, Path: "/api/user/v1/branding"},
+		{Method: http.MethodGet, Path: "/api/admin/v1/branding"},
 		{Method: http.MethodGet, Path: "/api/user/v1/registration"},
 		{Method: http.MethodPost, Path: "/api/user/v1/registration/code"},
 		{Method: http.MethodPost, Path: "/api/user/v1/register"},

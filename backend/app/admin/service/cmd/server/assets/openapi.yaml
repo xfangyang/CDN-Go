@@ -1080,6 +1080,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UnblockTask'
+    /api/admin/v1/branding:
+        get:
+            tags:
+                - BrandingService
+            operationId: BrandingService_GetBranding
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Branding'
     /api/admin/v1/cache-tasks:
         get:
             tags:
@@ -14305,6 +14317,18 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/UnblockTask'
+    /api/user/v1/branding:
+        get:
+            tags:
+                - BrandingService
+            operationId: BrandingService_GetBranding
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Branding'
     /api/user/v1/cache-tasks:
         get:
             tags:
@@ -19026,6 +19050,14 @@ components:
                 code:
                     type: string
                     description: 验证码
+        Branding:
+            type: object
+            properties:
+                name:
+                    type: string
+                logo:
+                    type: string
+            description: Branding is the public product identity shown before sign-in.
         CacheQuota:
             type: object
             properties:
@@ -29883,6 +29915,8 @@ tags:
     - name: AuthenticationService
       description: 用户后台登录认证服务
     - name: BanService
+    - name: BrandingService
+    - name: BrandingService
     - name: CacheTaskService
     - name: CcService
     - name: CdnAdminPortalService

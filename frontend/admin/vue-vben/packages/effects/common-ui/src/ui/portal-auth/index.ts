@@ -3,4 +3,5 @@
 export { default as AuthCaptcha } from './auth-captcha.vue';
 export { default as AuthHeading } from './auth-heading.vue';
 export { default as AuthShell } from './auth-shell.vue';
+export * from './branding';
 export type { AuthPortal } from './types';

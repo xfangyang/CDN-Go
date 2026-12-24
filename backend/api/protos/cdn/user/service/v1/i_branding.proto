@@ -1,0 +1,11 @@
+syntax = "proto3";
+package cdn.user.service.v1;
+
+import "cdn/service/v1/setting.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+service BrandingService {
+  rpc GetBranding(google.protobuf.Empty) returns (cdn.service.v1.Branding) {
+    option (google.api.http) = {get: "/api/user/v1/branding"};
+  }
+}

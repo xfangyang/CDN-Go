@@ -194,6 +194,8 @@ func accountRoutePolicies() []routepolicy.Route {
 		{Method: "GET", Path: "/api/admin/v1/settings/mail", Operation: cdnAdminV1.OperationSettingServiceGetMail, Permission: "cdn:settings:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "PUT", Path: "/api/admin/v1/settings/mail", Operation: cdnAdminV1.OperationSettingServiceUpdateMail, Permission: "cdn:settings:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/api/admin/v1/settings/mail/test", Operation: cdnAdminV1.OperationSettingServiceTestMail, Permission: "cdn:settings:manage", Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseBusiness},
+		{Method: "GET", Path: "/api/user/v1/branding", Operation: cdnUserV1.OperationBrandingServiceGetBranding, Public: true, Portal: routepolicy.PortalUser, License: routepolicy.LicenseRead},
+		{Method: "GET", Path: "/api/admin/v1/branding", Operation: cdnAdminV1.OperationBrandingServiceGetBranding, Public: true, Portal: routepolicy.PortalAdmin, License: routepolicy.LicenseRead},
 		{Method: "GET", Path: "/api/user/v1/registration", Operation: cdnUserV1.OperationRegistrationServiceConfiguration, Public: true, Portal: routepolicy.PortalUser, License: routepolicy.LicenseRead},
 		{Method: "POST", Path: "/api/user/v1/registration/code", Operation: cdnUserV1.OperationRegistrationServiceSendRegistrationCode, Public: true, Portal: routepolicy.PortalUser, License: routepolicy.LicenseBusiness},
 		{Method: "POST", Path: "/api/user/v1/register", Operation: cdnUserV1.OperationRegistrationServiceRegister, Public: true, Portal: routepolicy.PortalUser, License: routepolicy.LicenseBusiness},

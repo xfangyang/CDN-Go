@@ -7,6 +7,7 @@ import (
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
 	"cdn-go/app/admin/service/internal/data/ent/notificationchannel"
 	"cdn-go/pkg/mailer"
+	"cdn-go/pkg/mailtext"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -112,7 +113,7 @@ func (r *CustomerRepo) UpdateMail(ctx context.Context, req *pb.UpdateMailSetting
 			return e
 		}
 		if channelID == 0 {
-			channel, e := tx.NotificationChannel.Create().SetName("Yuyi System SMTP").SetType(notificationchannel.TypeEmail).SetStatus(notificationchannel.StatusOn).Save(ctx)
+			channel, e := tx.NotificationChannel.Create().SetName(brandIn(ctx, tx.Client(), mailtext.LocaleEnUS) + " System SMTP").SetType(notificationchannel.TypeEmail).SetStatus(notificationchannel.StatusOn).Save(ctx)
 			if e != nil {
 				return e
 			}
@@ -203,6 +204,6 @@ func (r *CustomerRepo) TestMail(ctx context.Context, email string) error {
 		return err
 	}
 	return r.transaction(ctx, func(ctx context.Context, tx *ent.Tx) error {
-		return r.enqueueMasterMail(ctx, tx, biz.MasterMail{To: address, Subject: "Yuyi SMTP test", Body: "Yuyi SMTP test message."}, nil)
+		return r.enqueueMasterMail(ctx, tx, biz.MasterMail{To: address, Subject: brandIn(ctx, tx.Client(), mailtext.LocaleEnUS) + " SMTP test", Body: brandIn(ctx, tx.Client(), mailtext.LocaleEnUS) + " SMTP test message."}, nil)
 	})
 }

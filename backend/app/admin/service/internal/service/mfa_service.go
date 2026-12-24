@@ -3,6 +3,7 @@ package service
 import (
 	"bytes"
 	appjwt "cdn-go/pkg/jwt"
+	"cdn-go/pkg/mailtext"
 	"cdn-go/pkg/routepolicy"
 	"context"
 	"encoding/base64"
@@ -36,10 +37,7 @@ import (
 	authenticationV1 "cdn-go/api/gen/go/authentication/service/v1"
 )
 
-const (
-	// mfaTotpIssuer TOTP otpauth URI 中的发行方标识（认证器 App 内展示归属）。
-	mfaTotpIssuer = "Yuyi"
-)
+const ()
 
 // MfaService 实现 adminV1.MfaServiceHTTPServer。
 //
@@ -153,7 +151,7 @@ func (s *MfaService) StartEnrollMethod(ctx context.Context, req *authenticationV
 	// 生成 TOTP key：issuer 标识发行方，account 用 userId 防 App 内同名冲突。
 	key, err := otpTotp.Generate(otpTotp.GenerateOpts{
 		Period: 30, Digits: otp.DigitsSix, Algorithm: otp.AlgorithmSHA1,
-		Issuer:      mfaTotpIssuer,
+		Issuer:      mailtext.Brand(ctx, mailtext.LocaleEnUS),
 		AccountName: fmt.Sprintf("uid:%d", operator.GetUserId()),
 	})
 	if err != nil {

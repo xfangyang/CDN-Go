@@ -2,8 +2,10 @@
 import type { AuthPortal } from './types';
 
 import { $t } from '@vben/locales';
+import { preferences } from '@vben-core/preferences';
 
 import AuthRoute from './auth-route.vue';
+import { branding, brandName } from './branding';
 
 import './auth-shell.css';
 
@@ -57,7 +59,13 @@ defineEmits<{ toggleLocale: []; toggleTheme: [] }>();
       <div class="cdn-auth-card">
         <aside class="cdn-auth-side">
           <div class="cdn-auth-brand">
-            <span class="cdn-auth-mark" aria-hidden="true">
+            <img
+              v-if="branding.logo"
+              class="cdn-auth-logo"
+              :src="branding.logo"
+              alt=""
+            />
+            <span v-else class="cdn-auth-mark" aria-hidden="true">
               <svg viewBox="0 0 32 32">
                 <path d="M9 21l7-11 7 11z" />
                 <circle cx="16" cy="10" r="3" />
@@ -65,7 +73,7 @@ defineEmits<{ toggleLocale: []; toggleTheme: [] }>();
                 <circle cx="23" cy="21" r="3" />
               </svg>
             </span>
-            <strong>{{ $t('cdnAuth.brand') }}</strong>
+            <strong>{{ brandName(preferences.app.locale) }}</strong>
             <span>{{ $t(`cdnAuth.${portal}.portal`) }}</span>
           </div>
           <h2>

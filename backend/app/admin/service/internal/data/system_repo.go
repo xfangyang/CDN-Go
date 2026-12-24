@@ -5,6 +5,7 @@ import (
 	"cdn-go/app/admin/service/internal/biz"
 	"cdn-go/app/admin/service/internal/data/ent"
 	"cdn-go/app/admin/service/internal/data/ent/cdnsetting"
+	"cdn-go/pkg/mailtext"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -28,7 +29,7 @@ func (r *SystemRepo) SetPortalDomains(admin, user string) { r.portalAdmin, r.por
 func NewSystemRepo(customers *CustomerRepo) *SystemRepo { return &SystemRepo{CustomerRepo: customers} }
 func initializeSystemSettings(ctx context.Context, tx *ent.Tx) error {
 	defaults := map[string]map[string]any{
-		"site":      {"name": "羽驿", "timeZone": "Asia/Shanghai", "logo": "", "adminDomain": "", "userDomain": ""},
+		"site":      {"name": mailtext.DefaultBrand, "timeZone": "Asia/Shanghai", "logo": "", "adminDomain": "", "userDomain": ""},
 		"retention": {}, "sms": {"provider": "", "sender": ""}, "notification": {"templates": map[string]any{}}, "misc": {"arrearsStopEnabled": false},
 		"acme": {"email": "", "zerosslEabKid": ""},
 	}
@@ -36,6 +37,16 @@ func initializeSystemSettings(ctx context.Context, tx *ent.Tx) error {
 		if err := tx.CDNSetting.CreateBulk(tx.CDNSetting.Create().SetSection(section).SetKey("default").SetValueJSON(values)).OnConflictColumns(cdnsetting.FieldSection, cdnsetting.FieldKey).DoNothing().Exec(ctx); err != nil {
 			return err
 		}
+	}
+	// The former built-in name was never chosen by an operator; replace it once.
+	row, err := tx.CDNSetting.Query().Where(cdnsetting.SectionEQ("site"), cdnsetting.KeyEQ("default")).Only(ctx)
+	if err != nil {
+		return err
+	}
+	if row.ValueJSON["name"] == "CDN-Go" {
+		values := maps.Clone(row.ValueJSON)
+		values["name"] = mailtext.DefaultBrand
+		return tx.CDNSetting.UpdateOneID(row.ID).SetValueJSON(values).AddRevision(1).Exec(ctx)
 	}
 	return nil
 }

@@ -529,3 +529,9 @@
     padding: 32px 28px 36px;
   }
 }
+
+.cdn-auth .cdn-auth-logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+}

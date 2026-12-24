@@ -17,6 +17,7 @@ import { getLocalizedErrorMsg, RequestClient } from '#/transport/rest';
 
 import { initComponentAdapter } from './adapter/component';
 import App from './app.vue';
+import { loadBranding, watchBranding } from './branding';
 import { registerGlobComp } from './registerGlobComp';
 import { router } from './router';
 import { useAuthStore } from './stores';
@@ -111,6 +112,10 @@ async function bootstrap(namespace: string) {
 
   // 配置路由及路由守卫（首个导航从这里开始，此刻 token 已就绪）
   app.use(router);
+
+  // 名称与 Logo 取自系统设置；不阻塞启动。
+  watchBranding();
+  void loadBranding();
 
   // 动态更新标题
   watchEffect(() => {

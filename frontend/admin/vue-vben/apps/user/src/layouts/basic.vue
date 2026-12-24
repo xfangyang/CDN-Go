@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { AuthShell } from '@vben/common-ui/auth';
+import { AuthShell, branding, brandName } from '@vben/common-ui/auth';
 import { preferences, usePreferences } from '@vben/preferences';
 
 import {
@@ -108,14 +108,21 @@ async function logout() {
       class="!bg-card border-border sticky top-0 z-20 flex !h-14 items-center justify-between gap-3 border-b !px-5 !leading-none"
     >
       <div class="flex items-center gap-2.5">
+        <img
+          v-if="branding.logo"
+          class="size-8 object-contain"
+          :src="branding.logo"
+          alt=""
+        />
         <span
+          v-else
           class="bg-primary flex size-8 items-center justify-center rounded-lg text-sm font-bold text-white"
           aria-hidden="true"
         >
-          C
+          {{ brandName(preferences.app.locale).slice(0, 1) }}
         </span>
         <strong class="text-[15px] tracking-wide">{{
-          $t('portal.brand')
+          $t('portal.brand', { name: brandName(preferences.app.locale) })
         }}</strong>
       </div>
       <div class="flex items-center gap-2">

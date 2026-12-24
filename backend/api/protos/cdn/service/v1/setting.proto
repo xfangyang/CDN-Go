@@ -14,6 +14,11 @@ service SettingService {
   rpc UpdateMail(UpdateMailSettingRequest) returns (MailSetting) {}
   rpc TestMail(EmailTestRequest) returns (google.protobuf.Empty) {}
 }
+// Branding is the public product identity shown before sign-in.
+message Branding {
+  string name = 1;
+  string logo = 2;
+}
 message RegistrationSetting {
   bool enabled = 1;
   uint64 default_user_group_id = 2 [json_name = "defaultUserGroupId"];

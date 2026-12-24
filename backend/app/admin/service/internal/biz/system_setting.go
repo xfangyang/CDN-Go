@@ -1,9 +1,11 @@
 package biz
 
 import (
+	"encoding/base64"
 	"golang.org/x/net/idna"
 	"math"
 	"net"
+	"net/http"
 	"regexp"
 	"slices"
 	"strings"
@@ -56,7 +58,11 @@ func ValidateSystemSetting(section string, values map[string]any) error {
 			continue
 		}
 		text, ok := value.(string)
-		if !ok || len(text) > 2000 || strings.ContainsAny(text, "\r\n") {
+		limit := 2000
+		if key == "logo" && strings.HasPrefix(text, "data:") {
+			limit = maxLogoDataURL
+		}
+		if !ok || len(text) > limit || strings.ContainsAny(text, "\r\n") {
 			return CustomerError("INVALID_SETTING_VALUE")
 		}
 		switch key {
@@ -65,7 +71,7 @@ func ValidateSystemSetting(section string, values map[string]any) error {
 				return CustomerError("INVALID_SETTING_VALUE")
 			}
 		case "logo":
-			if text != "" && !SafeDisplayURL(text) {
+			if text != "" && !validLogo(text) {
 				return CustomerError("INVALID_LINK")
 			}
 		case "adminDomain", "userDomain":
@@ -91,6 +97,25 @@ func ValidateSystemSetting(section string, values map[string]any) error {
 		}
 	}
 	return nil
+}
+
+// maxLogoDataURL bounds an uploaded logo (about 150 KB of image) stored with the setting.
+const maxLogoDataURL = 200_000
+
+// validLogo accepts a safe link or an inline raster image; SVG is refused because it can carry script.
+func validLogo(value string) bool {
+	if !strings.HasPrefix(value, "data:") {
+		return SafeDisplayURL(value)
+	}
+	header, payload, ok := strings.Cut(value, ",")
+	if !ok || !slices.Contains([]string{"data:image/png;base64", "data:image/jpeg;base64", "data:image/webp;base64"}, header) {
+		return false
+	}
+	raw, err := base64.StdEncoding.DecodeString(payload)
+	if err != nil || len(raw) == 0 {
+		return false
+	}
+	return "data:"+http.DetectContentType(raw)+";base64" == header
 }
 func validateNotificationTemplates(value any) error {
 	templates, ok := value.(map[string]any)
