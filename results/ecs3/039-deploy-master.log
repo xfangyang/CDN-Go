@@ -1,1 +1,8 @@
 f1860f89 M6-05: 记录第二台节点重装和卸载程序未随升级更新的问题（R-SITE-06）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=5
+active active 
+error lines: 0
+DEPLOY_DONE
