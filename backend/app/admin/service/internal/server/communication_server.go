@@ -75,6 +75,8 @@ type MasterHTTPServers struct {
 	mu          sync.Mutex
 	listeners   []*masterListener
 	admin, user string
+	// certificate is set only with automatic portal certificates.
+	certificate *portalCertificate
 }
 
 func (s *MasterHTTPServers) PortalDomains() (string, string) { return s.admin, s.user }
@@ -129,7 +131,19 @@ func NewMasterHTTPServers(ctx *bootstrap.Context, portal http.Handler, actual []
 			}
 		}
 	}
-	certificate, leaf, err := loadPrivateTLS(cfg.TlsCertFile, cfg.TlsKeyFile)
+	acme, err := portalACMEFromEnvironment()
+	if err != nil {
+		return nil, err
+	}
+	load := loadPrivateTLS
+	if acme != nil {
+		if err = completeSwap(cfg.TlsCertFile, cfg.TlsKeyFile); err != nil {
+			return nil, err
+		}
+		// An expired certificate must not stop the process that renews it.
+		load = loadRenewableTLS
+	}
+	certificate, leaf, err := load(cfg.TlsCertFile, cfg.TlsKeyFile)
 	if err != nil {
 		return nil, err
 	}
@@ -142,8 +156,16 @@ func NewMasterHTTPServers(ctx *bootstrap.Context, portal http.Handler, actual []
 	// coalescing so browsers open a new TLS connection for the other portal hostname.
 	protocols := new(http.Protocols)
 	protocols.SetHTTP1(true)
+	redirectHandler := origins.guard(nil, true)
+	var managed *portalCertificate
+	if acme != nil {
+		logger := ctx.NewLoggerHelper("server/portal-certificate")
+		managed = newPortalCertificate(*acme, cfg.TlsCertFile, cfg.TlsKeyFile, certificate, []string{admin, user}, func(message string) { logger.Info(ctx.Context(), message) })
+		tlsConfig.Certificates, tlsConfig.GetCertificate = nil, managed.get
+		redirectHandler = managed.handler(origins, redirectHandler)
+	}
 	httpsServer := &http.Server{Handler: origins.guard(portal, false), TLSConfig: tlsConfig, Protocols: protocols, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: time.Minute}
-	redirect := &http.Server{Handler: origins.guard(nil, true), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: time.Minute}
+	redirect := &http.Server{Handler: redirectHandler, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: time.Minute}
 	if len(agents) > 1 {
 		return nil, fmt.Errorf("only one Agent service is allowed")
 	}
@@ -197,10 +219,19 @@ func NewMasterHTTPServers(ctx *bootstrap.Context, portal http.Handler, actual []
 		}
 		communication.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{commCertificate}}
 	}
-	return &MasterHTTPServers{admin: admin, user: user, listeners: []*masterListener{{httpsAddress, httpsServer, true, nil}, {httpAddress, redirect, false, nil}, {commAddress, communication, commTLS, nil}}}, nil
+	return &MasterHTTPServers{admin: admin, user: user, certificate: managed, listeners: []*masterListener{{httpsAddress, httpsServer, true, nil}, {httpAddress, redirect, false, nil}, {commAddress, communication, commTLS, nil}}}, nil
 }
 
 func loadPrivateTLS(certPath, keyPath string) (tls.Certificate, *x509.Certificate, error) {
+	pair, leaf, err := loadRenewableTLS(certPath, keyPath)
+	if err == nil && !time.Now().Before(leaf.NotAfter) {
+		return tls.Certificate{}, nil, fmt.Errorf("TLS server certificate is invalid or expired")
+	}
+	return pair, leaf, err
+}
+
+// loadRenewableTLS also accepts an expired certificate, for a portal that renews it.
+func loadRenewableTLS(certPath, keyPath string) (tls.Certificate, *x509.Certificate, error) {
 	cert, err := crypto.ReadPrivateFile(certPath, 1<<20)
 	if err != nil {
 		return tls.Certificate{}, nil, err
@@ -215,7 +246,7 @@ func loadPrivateTLS(certPath, keyPath string) (tls.Certificate, *x509.Certificat
 		return tls.Certificate{}, nil, fmt.Errorf("TLS certificate and private key are invalid")
 	}
 	leaf, err := x509.ParseCertificate(pair.Certificate[0])
-	if err != nil || leaf.IsCA || time.Now().Before(leaf.NotBefore) || !time.Now().Before(leaf.NotAfter) {
+	if err != nil || leaf.IsCA || time.Now().Before(leaf.NotBefore) {
 		return tls.Certificate{}, nil, fmt.Errorf("TLS server certificate is invalid or expired")
 	}
 	if len(leaf.ExtKeyUsage) > 0 {
@@ -247,6 +278,12 @@ func (s *MasterHTTPServers) Start(ctx context.Context) error {
 		item.listener = listener
 	}
 	s.mu.Unlock()
+	if s.certificate != nil {
+		renewCtx, stopRenewal := context.WithCancel(ctx)
+		defer stopRenewal()
+		// The delay lets the listeners answer before the CA validates.
+		go s.certificate.run(renewCtx, 10*time.Second)
+	}
 	errorsCh := make(chan error, len(s.listeners))
 	for _, item := range s.listeners {
 		go func() {
