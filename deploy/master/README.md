@@ -35,3 +35,13 @@ sh /opt/cdn-go/uninstall-master.sh --purge-data
 ```bash
 sh scripts/check-master-install.sh --fixtures
 ```
+
+## 出发行版本（M9-05）
+
+在发行构建机（x86_64 Linux，有 Docker）的干净检出上执行。授权验签公钥、授权中心地址和发行签名私钥从环境变量读取，见 `scripts/release.sh` 开头：
+
+```bash
+make release VERSION=1.0.0
+```
+
+产物在 `dist/release/<版本>/`（三个文件全部上传授权中心），门禁记录在旁边的 `<版本>-gates.md`。当前只出 `trial`，程序未混淆（M9-04）。

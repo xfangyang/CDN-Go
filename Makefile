@@ -1,4 +1,4 @@
-.PHONY: versions-check check check-full edge-build edge-check waf-eval bench-check es-check build tools migrate-diff migrate-check test-integration
+.PHONY: release versions-check check check-full edge-build edge-check waf-eval bench-check es-check build tools migrate-diff migrate-check test-integration
 
 tools:
 	./scripts/install-golangci-lint.sh
@@ -32,6 +32,11 @@ es-check:
 # Build the three delivery binaries, including the independent Linux Agent.
 build:
 	./scripts/build.sh
+
+# M9-05 / §15.7: check, build, package, sign and scan a trial release.
+# See scripts/release.sh for the environment it needs: make release VERSION=x.y.z
+release:
+	./scripts/release.sh
 
 # Generate a new migration in a disposable development database.
 SERVICE ?= admin
