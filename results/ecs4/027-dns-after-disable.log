@@ -1,0 +1,14 @@
+cdn-agent=active cdn-edge=active cdn-filebeat=active 
+local https code=200
+ns ['vip8.alidns.com', 'vip7.alidns.com']
+vip8.alidns.com [('47.237.130.143', 600)]
+vip8.alidns.com [('47.237.130.143', 600)]
+vip8.alidns.com [('47.237.130.143', 600)]
+vip8.alidns.com [('47.237.130.143', 600)]
+vip8.alidns.com [('47.237.130.143', 600)]
+vip7.alidns.com [('47.237.130.143', 600)]
+vip7.alidns.com [('47.237.130.143', 600)]
+vip7.alidns.com [('47.237.130.143', 600)]
+vip7.alidns.com [('47.237.130.143', 600)]
+vip7.alidns.com [('47.237.130.143', 600)]
+DONE
