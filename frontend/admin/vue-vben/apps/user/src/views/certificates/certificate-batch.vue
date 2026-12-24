@@ -9,7 +9,6 @@ import {
   Checkbox,
   Form,
   FormItem,
-  Input,
   Modal,
   Select,
   Table,
@@ -17,7 +16,9 @@ import {
   Textarea,
 } from 'ant-design-vue';
 
+import EntitySelect from '#/components/entity-select.vue';
 import { $t } from '#/locales';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 
 import {
   certificateBatchMaxLines,
@@ -115,9 +116,11 @@ async function runBatch() {
   >
     <Form layout="vertical" data-testid="certificate-batch">
       <FormItem v-if="admin" :label="$t('site.userId')" required>
-        <Input
-          v-model:value="form.userId"
+        <EntitySelect
+          :load="fetchOwnerOptions"
+          :value="form.userId"
           data-testid="certificate-batch-user"
+          @update:value="form.userId = $event ?? ''"
         />
       </FormItem>
       <FormItem :label="$t('site.certificateType')">

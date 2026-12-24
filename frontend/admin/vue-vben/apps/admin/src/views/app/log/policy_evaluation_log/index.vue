@@ -19,6 +19,7 @@ import {
 import { type permissionservicev1_PolicyEvaluationLog as PolicyEvaluationLog } from '#/api';
 import { $t } from '#/locales';
 import { downloadTableFile } from '#/utils/csv';
+import { fetchSystemUserOptions } from '#/utils/owner-options';
 
 import PolicyEvaluationLogDetailDrawer from './policy-evaluation-log-detail-drawer.vue';
 
@@ -63,13 +64,10 @@ const formOptions: VbenFormProps = {
       },
     },
     {
-      component: 'Input',
+      component: 'CdnEntitySelect',
       fieldName: 'userId',
       label: $t('page.policyEvaluationLog.userId'),
-      componentProps: {
-        placeholder: $t('ui.placeholder.input'),
-        allowClear: true,
-      },
+      componentProps: { load: fetchSystemUserOptions },
     },
     {
       component: 'Input',

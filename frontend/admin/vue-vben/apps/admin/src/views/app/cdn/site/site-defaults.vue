@@ -16,7 +16,6 @@ import {
   Button,
   Form,
   FormItem,
-  Input,
   Modal,
   Popconfirm,
   Select,
@@ -24,7 +23,9 @@ import {
   Tag,
 } from 'ant-design-vue';
 
+import EntitySelect from '#/components/entity-select.vue';
 import { $t } from '#/locales';
+import { fetchAreaOptions, fetchOwnerOptions } from '#/utils/owner-options';
 
 import SiteEditor from './site-editor.vue';
 
@@ -140,7 +141,18 @@ watch(open, (value) => {
           )
         "
       >
-        <Input v-model:value="scopeId" data-testid="site-defaults-scope-id" />
+        <EntitySelect
+          :load="
+            scope === 'SITE_DEFAULT_SCOPE_AREA'
+              ? fetchAreaOptions
+              : fetchOwnerOptions
+          "
+          :scope="scope"
+          :value="scopeId"
+          data-testid="site-defaults-scope-id"
+          style="width: 240px"
+          @update:value="scopeId = $event ?? ''"
+        />
       </FormItem>
       <FormItem>
         <Button :loading="busy" @click="load">

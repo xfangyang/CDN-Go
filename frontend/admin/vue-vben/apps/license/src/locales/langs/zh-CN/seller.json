@@ -200,5 +200,8 @@
     "PASSWORD_POLICY": "密码不符合要求，请按密码规则设置",
     "PASSWORD_UNCHANGED": "新密码不能与当前密码相同",
     "UNAVAILABLE": "服务暂时不可用，请稍后再试"
-  }
+  },
+  "pickCustomer": "客户",
+  "pickTemplate": "授权模板",
+  "pickLicense": "授权"
 }

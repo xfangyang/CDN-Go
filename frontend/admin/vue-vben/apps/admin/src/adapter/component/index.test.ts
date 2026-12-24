@@ -20,6 +20,7 @@ vi.mock('@vben/common-ui', () => {
 vi.mock('@vben/locales', () => ({ $t: (key: string) => key }));
 vi.mock('./ApiTree', () => ({ ApiTree: {} }));
 vi.mock('./CdnCustomerSelect.vue', () => ({ default: {} }));
+vi.mock('#/components/entity-select.vue', () => ({ default: {} }));
 vi.mock('./Editor', () => ({ Editor: {} }));
 
 const component = (name: string) =>

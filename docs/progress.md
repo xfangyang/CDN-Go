@@ -233,3 +233,4 @@
 | 2026-12-24 | M6-06 DNS 验证查域名修复与自动解析（R-CERT-03、R-SITE-13） | 修复解析商账号做证书验证必然失败；用户端可用 DNS API 添加解析 | `go test -tags integration ./app/admin/service/internal/data/` | 演示账号无 DNS API，真实解析商写入与泛域名签发未线上验证；U-112 待确认 |
 | 2026-12-24 | M7-07 解封任务修复（R-CC-02） | 未启用内核拉黑的节点上解封任务不再反复失败；发布 Agent 0.8.5 | `cd agent && go test ./internal/ipsetban/ ./internal/unblock/` | 线上验收时发现；升级节点后积压的解封任务重试成功 |
 | 2026-12-24 | M6-05 缓存规则分片回源（R-SITE-06） | 规则写 `slice` 按 1MB 取源；运行包 1.31.1.1-cdn.2，发布 Agent 0.8.7 | `CDN_SLICE_NGINX=<运行包>/nginx/sbin/nginx go -C agent test -run TestSliceRealOpenResty ./internal/render/`、`go -C agent test ./...`、`sh scripts/check-edge.sh` | 在线升级只换 Agent：现有节点重装后才分片，之前按整文件回源。默认做法：分片 1MB；源站文件更新后需刷新缓存 |
+| 2026-12-24 | M7 手填编号改为可搜索下拉 | 授权中心和管理端引用其他记录的表单与搜索条件改为按名称搜索选择；只改前端，未部署 | `vitest run --dom`、三端类型检查与构建、本地页面目检 | 明细见 `docs/validation/M7-id-pickers.md` |

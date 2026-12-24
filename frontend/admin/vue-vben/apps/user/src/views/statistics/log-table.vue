@@ -23,7 +23,9 @@ import {
   useSiteLogs,
   useStatisticsZone,
 } from '#/api';
+import EntitySelect from '#/components/entity-select.vue';
 import { $t } from '#/locales';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 
 import LogDetail from './log-detail.vue';
 import RangeBar from './range-bar.vue';
@@ -273,13 +275,13 @@ function show(record: any) {
         :options="nodeOptions"
         :placeholder="$t('statistics.log.field.nodeName')"
       />
-      <a-input
+      <EntitySelect
         v-if="logsByUser"
-        v-model:value="form.userId"
-        allow-clear
-        class="!w-32"
+        :load="fetchOwnerOptions"
         :placeholder="$t('statistics.filter.userId')"
-        @press-enter="search"
+        :value="form.userId"
+        class="!w-48"
+        @update:value="form.userId = $event"
       />
       <a-button type="primary" @click="refresh">
         {{ $t('statistics.filter.search') }}

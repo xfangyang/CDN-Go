@@ -14,8 +14,8 @@
   "remaining": "{n} left today.",
   "more": "{n} more",
   "progressText": "{done} succeeded / {failed} failed / {total} total",
-  "userId": "User ID",
-  "userIdRequired": "Enter the user ID",
+  "userId": "User",
+  "userIdRequired": "Select a user",
   "placeholder": {
     "CACHE_TASK_TYPE_PURGE_URL": "https://www.example.com/index.html",
     "CACHE_TASK_TYPE_PURGE_DIR": "https://www.example.com/static/",

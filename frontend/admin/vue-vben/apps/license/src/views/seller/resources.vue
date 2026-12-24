@@ -10,8 +10,11 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  fetchCustomerOptions,
+  fetchLicenseOptions,
   fetchResource,
   fetchSellerOptions,
+  fetchTemplateOptions,
   issueActivationCode,
   licenseAction,
   PaginationQuery,
@@ -283,7 +286,7 @@ async function loadCustomerNames(items: { customerId?: string }[]) {
 }
 function searchLabel(value: string) {
   if (['change-logs', 'check-events', 'licenses'].includes(value)) {
-    return $t('seller.licenseId');
+    return $t('seller.pickLicense');
   }
   return $t(value === 'accounts' ? 'seller.username' : 'seller.name');
 }
@@ -291,15 +294,18 @@ const [Grid, grid] = useVbenVxeGrid({
   formOptions: {
     showCollapseButton: false,
     schema: [
-      {
-        fieldName: ['change-logs', 'check-events', 'licenses'].includes(
-          mode.value,
-        )
-          ? 'licenseId'
-          : 'name',
-        component: 'Input',
-        label: searchLabel(mode.value),
-      },
+      ['change-logs', 'check-events', 'licenses'].includes(mode.value)
+        ? {
+            fieldName: 'licenseId',
+            component: 'EntitySelect',
+            componentProps: { load: fetchLicenseOptions },
+            label: searchLabel(mode.value),
+          }
+        : {
+            fieldName: 'name',
+            component: 'Input',
+            label: searchLabel(mode.value),
+          },
     ],
   },
   gridOptions: {
@@ -344,6 +350,13 @@ const [Grid, grid] = useVbenVxeGrid({
     },
   },
 });
+const references: Record<
+  string,
+  { label: string; load: typeof fetchCustomerOptions } | undefined
+> = {
+  customerId: { label: 'seller.pickCustomer', load: fetchCustomerOptions },
+  templateId: { label: 'seller.pickTemplate', load: fetchTemplateOptions },
+};
 function fieldSchema(field: string): VbenFormSchema {
   let rules: VbenFormSchema['rules'] = 'required';
   if (['email', 'features', 'initialPassword', 'notes'].includes(field))
@@ -369,15 +382,19 @@ function fieldSchema(field: string): VbenFormSchema {
     };
   if (field === 'currency' || field === 'network')
     componentProps = { readonly: true };
-  if (['customerId', 'templateId'].includes(field))
-    componentProps = { inputmode: 'numeric' };
+  // 引用别的记录时按名称搜索着选。 / References are picked by name.
+  const reference = references[field];
+  if (reference) {
+    component = 'EntitySelect';
+    componentProps = { load: reference.load };
+  }
   if (['code', 'username'].includes(field))
     componentProps = { disabled: !!original.value };
   componentProps['data-testid'] = `seller-field-${field}`;
   return {
     fieldName: field,
-    label: $t(`seller.${field}`),
-    rules,
+    label: $t(reference?.label ?? `seller.${field}`),
+    rules: reference ? 'selectRequired' : rules,
     component,
     componentProps,
     dependencies:

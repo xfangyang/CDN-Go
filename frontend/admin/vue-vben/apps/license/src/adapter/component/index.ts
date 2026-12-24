@@ -14,7 +14,10 @@ import {
   Textarea,
 } from 'ant-design-vue';
 
+import EntitySelect from '#/components/entity-select.vue';
+
 export type ComponentType =
+  | 'EntitySelect'
   | 'Input'
   | 'InputNumber'
   | 'InputPassword'
@@ -43,6 +46,7 @@ function fullWidth(component: Component) {
 
 export function initComponentAdapter() {
   globalShareState.setComponents({
+    EntitySelect: fullWidth(EntitySelect),
     Input,
     InputNumber: fullWidth(InputNumber),
     InputPassword,

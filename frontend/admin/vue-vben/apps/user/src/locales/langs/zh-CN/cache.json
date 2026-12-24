@@ -14,8 +14,8 @@
   "remaining": "今日剩余 {n} 次。",
   "more": "等共 {n} 条",
   "progressText": "成功 {done} / 失败 {failed} / 共 {total}",
-  "userId": "用户 ID",
-  "userIdRequired": "请填写用户 ID",
+  "userId": "用户",
+  "userIdRequired": "请选择用户",
   "placeholder": {
     "CACHE_TASK_TYPE_PURGE_URL": "https://www.example.com/index.html",
     "CACHE_TASK_TYPE_PURGE_DIR": "https://www.example.com/static/",

@@ -9,6 +9,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchFinanceLedger } from '#/api/composables/finance';
 import { $t } from '#/locales';
 import { PaginationQuery } from '#/transport/rest';
+import { fetchOrderOptions, fetchOwnerOptions } from '#/utils/owner-options';
 
 import BalanceDrawer from './balance-drawer.vue';
 import {
@@ -99,14 +100,14 @@ const [Grid, grid] = useVbenVxeGrid({
   formOptions: {
     schema: [
       {
-        component: 'Input',
-        componentProps: { inputmode: 'numeric' },
+        component: 'CdnEntitySelect',
+        componentProps: { load: fetchOwnerOptions },
         fieldName: 'userId',
         label: $t('finance.customer'),
       },
       {
-        component: 'Input',
-        componentProps: { inputmode: 'numeric' },
+        component: 'CdnEntitySelect',
+        componentProps: { load: fetchOrderOptions },
         fieldName: 'orderId',
         label: $t('finance.orderId'),
       },

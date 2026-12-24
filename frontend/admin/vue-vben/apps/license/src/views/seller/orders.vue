@@ -9,7 +9,12 @@ import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { PaginationQuery, sellerApi, useSellerAuth } from '#/api';
+import {
+  fetchCustomerOptions,
+  PaginationQuery,
+  sellerApi,
+  useSellerAuth,
+} from '#/api';
 import PageHeader from '#/components/ui/page-header.vue';
 import StatusChip from '#/components/ui/status-chip.vue';
 import { $t } from '#/locales';
@@ -38,8 +43,9 @@ const [Grid, grid] = useVbenVxeGrid({
     schema: [
       {
         fieldName: 'customerId',
-        component: 'Input',
-        label: $t('seller.customerId'),
+        component: 'EntitySelect',
+        componentProps: { load: fetchCustomerOptions },
+        label: $t('seller.pickCustomer'),
       },
       {
         fieldName: 'status',

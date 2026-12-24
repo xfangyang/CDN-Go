@@ -10,6 +10,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchFinanceOrders } from '#/api/composables/finance';
 import { $t } from '#/locales';
 import { PaginationQuery } from '#/transport/rest';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 
 import {
   displayFinanceAmount,
@@ -119,8 +120,8 @@ const [Grid, grid] = useVbenVxeGrid({
         label: $t('finance.orderNo'),
       },
       {
-        component: 'Input',
-        componentProps: { inputmode: 'numeric' },
+        component: 'CdnEntitySelect',
+        componentProps: { load: fetchOwnerOptions },
         fieldName: 'userId',
         label: $t('finance.customer'),
       },

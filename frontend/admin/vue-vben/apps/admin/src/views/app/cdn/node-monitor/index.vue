@@ -12,6 +12,7 @@ import { useIntervalFn } from '@vueuse/core';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchNodeMonitor, monitorValue, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
+import { fetchAreaOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import Detail from './detail.vue';
@@ -142,7 +143,12 @@ const [Grid, grid] = useVbenVxeGrid({
       { fieldName: 'id', component: 'Input', label: $t('cdn.id') },
       { fieldName: 'name', component: 'Input', label: $t('cdn.name') },
       { fieldName: 'ip', component: 'Input', label: $t('nodes.mainIp') },
-      { fieldName: 'area_id', component: 'Input', label: $t('nodes.areaId') },
+      {
+        fieldName: 'area_id',
+        componentProps: { load: fetchAreaOptions },
+        component: 'CdnEntitySelect',
+        label: $t('nodes.areaId'),
+      },
       {
         fieldName: 'rank_by',
         component: 'Select',

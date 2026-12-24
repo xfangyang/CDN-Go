@@ -22,6 +22,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import CertificateBatch from './certificate-batch.vue';
@@ -97,7 +98,12 @@ const [Grid, grid] = useVbenVxeGrid({
   gridOptions,
   formOptions: {
     schema: [
-      { fieldName: 'userId', component: 'Input', label: $t('site.userId') },
+      {
+        fieldName: 'userId',
+        componentProps: { load: fetchOwnerOptions },
+        component: 'CdnEntitySelect',
+        label: $t('site.userId'),
+      },
     ],
   },
 });

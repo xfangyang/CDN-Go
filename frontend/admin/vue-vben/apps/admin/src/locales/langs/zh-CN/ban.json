@@ -15,7 +15,7 @@
   "state": "状态",
   "nodes": "节点数",
   "actions": "操作",
-  "userId": "用户 ID",
+  "userId": "用户",
   "searchIp": "按 IP 查找",
   "search": "查询",
   "refresh": "刷新",
@@ -45,7 +45,7 @@
     "BAN_STATE_EXPIRED": "已到期",
     "BAN_STATE_LIFTED": "已解封"
   },
-  "siteId": "网站 ID",
+  "siteId": "网站",
   "refWafAuto": "WAF 自动拉黑",
   "refWaf": "WAF 规则 {id}",
   "refSite": "网站自定义规则 {n}",

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
@@ -118,4 +118,16 @@ export async function loginSession(page: Page) {
     throw new Error('The isolated administrator session is incomplete');
   }
   return { token: body.access_token, userId: user.id };
+}
+
+// 可搜索下拉（entity-select）：按编号搜索，再点选对应的那一项。
+export async function pickById(select: Locator, id: string) {
+  await select.click();
+  await select.locator('input').fill(id);
+  await select
+    .page()
+    .locator('.ant-select-item-option')
+    .filter({ hasText: `#${id}`, visible: true })
+    .filter({ hasText: new RegExp(`#${id}(?!\\d)`) })
+    .click();
 }

@@ -12,6 +12,7 @@ import { dateUtil } from '@vben/utils';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchRechargeStatistics } from '#/api/composables/finance';
 import { $t } from '#/locales';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 
 import {
   displayFinanceAmount,
@@ -125,9 +126,9 @@ const [Grid] = useVbenVxeGrid({
         rules: 'selectRequired',
       },
       {
-        component: 'Input',
+        component: 'CdnEntitySelect',
         componentProps: {
-          inputmode: 'numeric',
+          load: fetchOwnerOptions,
           'data-testid': 'finance-statistics-user',
         },
         fieldName: 'userId',

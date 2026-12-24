@@ -11,7 +11,7 @@
   "query": "Search",
   "search": "Search",
   "empty": "No forwarding rules yet",
-  "userId": "User ID",
+  "userId": "User",
   "package": "Package",
   "listen": "Listening ports",
   "listenHelp": "For example 88, 88/tcp or 88/udp, separated by spaces. A port without a protocol uses the default protocol. 80 and 443 are blocked by default.",

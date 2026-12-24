@@ -32,7 +32,9 @@ import {
   Textarea,
 } from 'ant-design-vue';
 
+import EntitySelect from '#/components/entity-select.vue';
 import { $t } from '#/locales';
+import { fetchOwnerOptions, fetchPackageOptions } from '#/utils/owner-options';
 
 import {
   formatStreamACL,
@@ -342,6 +344,16 @@ async function runModify() {
   }
 }
 
+// 管理端按所选用户列出套餐；换了用户，原来选的套餐和分组作废。
+const formPackages = (keyword: string) =>
+  fetchPackageOptions(form.value.userId.trim(), keyword);
+const batchPackages = (keyword: string) =>
+  fetchPackageOptions(batch.value.userId.trim(), keyword);
+async function chooseFormOwner() {
+  form.value.userPackageId = undefined;
+  form.value.groupId = undefined;
+  await loadGroups(form.value.userId.trim() || undefined);
+}
 // --- Groups
 const groupsOpen = ref(false);
 const groupForm = ref({ name: '', userId: '' });
@@ -408,11 +420,11 @@ async function saveDefaults() {
       <Space :size="24" wrap>
         <Space>
           <span>{{ $t('stream.userId') }}</span>
-          <Input
-            v-model:value="search.userId"
-            allow-clear
-            style="width: 200px"
-            @press-enter="query()"
+          <EntitySelect
+            :load="fetchOwnerOptions"
+            :value="search.userId"
+            style="width: 220px"
+            @update:value="search.userId = $event ?? ''"
           />
         </Space>
         <Space>
@@ -562,10 +574,12 @@ async function saveDefaults() {
           :label="$t('stream.userId')"
           required
         >
-          <Input
-            v-model:value="form.userId"
+          <EntitySelect
+            :load="fetchOwnerOptions"
+            :value="form.userId"
             data-testid="stream-form-user"
-            @blur="loadGroups(form.userId.trim() || undefined)"
+            @change="chooseFormOwner"
+            @update:value="form.userId = $event ?? ''"
           />
         </FormItem>
         <FormItem v-if="!editing" :label="$t('stream.package')" required>
@@ -575,10 +589,13 @@ async function saveDefaults() {
             :options="packages"
             data-testid="stream-form-package"
           />
-          <Input
+          <EntitySelect
             v-else
-            v-model:value="form.userPackageId"
+            :load="formPackages"
+            :scope="form.userId"
+            :value="form.userPackageId"
             data-testid="stream-form-package"
+            @update:value="form.userPackageId = $event"
           />
         </FormItem>
         <FormItem
@@ -652,7 +669,12 @@ async function saveDefaults() {
     >
       <Form layout="vertical" data-testid="stream-batch-form">
         <FormItem v-if="admin" :label="$t('stream.userId')" required>
-          <Input v-model:value="batch.userId" />
+          <EntitySelect
+            :load="fetchOwnerOptions"
+            :value="batch.userId"
+            @change="batch.userPackageId = undefined"
+            @update:value="batch.userId = $event ?? ''"
+          />
         </FormItem>
         <FormItem :label="$t('stream.package')" required>
           <Select
@@ -660,7 +682,13 @@ async function saveDefaults() {
             v-model:value="batch.userPackageId"
             :options="packages"
           />
-          <Input v-else v-model:value="batch.userPackageId" />
+          <EntitySelect
+            v-else
+            :load="batchPackages"
+            :scope="batch.userId"
+            :value="batch.userPackageId"
+            @update:value="batch.userPackageId = $event"
+          />
         </FormItem>
         <FormItem v-if="groupOptions.length > 0" :label="$t('stream.group')">
           <Select
@@ -796,12 +824,14 @@ async function saveDefaults() {
       width="640px"
     >
       <div class="mb-4 flex gap-2" data-testid="stream-groups-form">
-        <Input
+        <EntitySelect
           v-if="admin"
-          v-model:value="groupForm.userId"
+          :load="fetchOwnerOptions"
           :placeholder="$t('stream.userId')"
-          style="width: 120px"
-          @blur="runGroups()"
+          :value="groupForm.userId"
+          style="width: 200px"
+          @change="runGroups()"
+          @update:value="groupForm.userId = $event ?? ''"
         />
         <Input
           v-model:value="groupForm.name"
@@ -886,7 +916,12 @@ async function saveDefaults() {
     >
       <Form layout="vertical" data-testid="stream-defaults-form">
         <FormItem v-if="admin" :label="$t('stream.userId')" required>
-          <Input v-model:value="defaults.userId" @blur="loadDefaults()" />
+          <EntitySelect
+            :load="fetchOwnerOptions"
+            :value="defaults.userId"
+            @change="loadDefaults()"
+            @update:value="defaults.userId = $event ?? ''"
+          />
         </FormItem>
         <FormItem
           :extra="$t('stream.protocolHelp')"

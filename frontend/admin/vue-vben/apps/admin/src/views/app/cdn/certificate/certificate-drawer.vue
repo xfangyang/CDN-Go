@@ -21,7 +21,9 @@ import {
   PaginationQuery,
   updateCdnCertificate,
 } from '#/api';
+import EntitySelect from '#/components/entity-select.vue';
 import { $t } from '#/locales';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 // M6-slice S7 / R-CERT-02: the key is write-only and never read back.
@@ -170,10 +172,12 @@ async function save() {
     />
     <Form layout="vertical">
       <FormItem :label="$t('site.userId')" required>
-        <Input
-          v-model:value="values.userId"
+        <EntitySelect
           :disabled="!!original"
+          :load="fetchOwnerOptions"
+          :value="values.userId"
           data-testid="certificate-user-id"
+          @update:value="values.userId = $event ?? ''"
         />
       </FormItem>
       <FormItem v-if="!original" :label="$t('site.certificateType')">

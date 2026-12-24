@@ -5,6 +5,7 @@ import { writeFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
+import { pickById } from './helpers';
 import { login } from './m2-helpers';
 
 const admin = '/api/admin/v1';
@@ -190,7 +191,7 @@ async function verifyStatistics(
       await input.press('Enter');
       await expect(input).toHaveValue(value);
     }
-    await grid.getByTestId('finance-statistics-user').fill(userId);
+    await pickById(grid.getByTestId('finance-statistics-user'), userId);
     const pending = page.waitForResponse((response) => {
       const url = new URL(response.url());
       return (
@@ -408,7 +409,10 @@ test('M5-05 wallet, recharge review, and audited balance adjustments', async ({
     const adjustPath = `${balancePath}/adjust`;
     const openAdjust = async () => {
       await operator.getByTestId('finance-adjust-create').click();
-      await dialog(operator).getByTestId('finance-balance-user').fill(userId);
+      await pickById(
+        dialog(operator).getByTestId('finance-balance-user'),
+        userId,
+      );
     };
     const amountInput = dialog(operator).getByTestId('finance-adjust-amount');
     const reasonInput = dialog(operator).getByTestId('finance-adjust-reason');
@@ -565,7 +569,7 @@ test('M5-05 wallet, recharge review, and audited balance adjustments', async ({
     );
     await expect(viewer.getByTestId('finance-adjust-create')).toHaveCount(0);
     await viewer.getByTestId('finance-balance-lookup').click();
-    await dialog(viewer).getByTestId('finance-balance-user').fill(userId);
+    await pickById(dialog(viewer).getByTestId('finance-balance-user'), userId);
     const lookedUp = waitFor(viewer, 'GET', balancePath);
     await dialog(viewer)
       .getByRole('button', { name: /查询余额/ })
@@ -672,7 +676,7 @@ test('M5-08 record and settle an independent receivable', async ({
   const grid = page.getByTestId('finance-receivable-grid');
   await page.getByTestId('finance-receivable-create').click();
   const drawer = dialog(page);
-  await drawer.getByTestId('finance-receivable-user').fill(userId);
+  await pickById(drawer.getByTestId('finance-receivable-user'), userId);
   const deadline = drawer.getByRole('textbox', { name: /到期时间/ });
   await deadline.click();
   await deadline.fill('2025-01-02 12:34:56');
@@ -725,7 +729,7 @@ test('M5-08 record and settle an independent receivable', async ({
   await expect(drawer).toHaveCount(0);
   await expect(grid).toContainText('未结清');
   const filtered = waitFor(page, 'GET', receivables);
-  await grid.getByTestId('finance-receivable-filter-user').fill(userId);
+  await pickById(grid.getByTestId('finance-receivable-filter-user'), userId);
   await grid.getByRole('button', { name: /查\s*询/ }).click();
   const list = await filtered;
   expect(list.status()).toBe(200);

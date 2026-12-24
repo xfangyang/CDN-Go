@@ -13,7 +13,7 @@
   "plansHint": "Leave blank to make this pack available to all plans.",
   "allPlans": "All plans",
   "catalogId": "Catalog item ID",
-  "userId": "User ID",
+  "userId": "User",
   "userPackageId": "Bound package ID",
   "orderId": "Order ID",
   "purchasedName": "Name at purchase",

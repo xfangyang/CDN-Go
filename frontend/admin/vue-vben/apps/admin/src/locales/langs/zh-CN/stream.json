@@ -11,7 +11,7 @@
   "query": "查询",
   "search": "搜索",
   "empty": "还没有四层转发",
-  "userId": "用户 ID",
+  "userId": "用户",
   "package": "套餐",
   "listen": "监听端口",
   "listenHelp": "如 88、88/tcp、88/udp，多个用空格分隔；不写协议时使用默认设置中的协议。80 和 443 默认禁用。",

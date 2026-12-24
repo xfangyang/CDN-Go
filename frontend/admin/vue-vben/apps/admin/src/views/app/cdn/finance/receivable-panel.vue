@@ -8,6 +8,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchReceivables, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 
 import { displayFinanceAmount, reportFinanceError } from './display';
 import ReceivableDrawer from './receivable-drawer.vue';
@@ -78,10 +79,10 @@ const [Grid, grid] = useVbenVxeGrid({
   formOptions: {
     schema: [
       {
-        component: 'Input',
+        component: 'CdnEntitySelect',
         componentProps: {
+          load: fetchOwnerOptions,
           'data-testid': 'finance-receivable-filter-user',
-          inputmode: 'numeric',
         },
         fieldName: 'userId',
         label: $t('finance.customer'),

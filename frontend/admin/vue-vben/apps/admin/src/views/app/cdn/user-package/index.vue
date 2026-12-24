@@ -12,6 +12,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchUserPackages, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
 import { ownerColumn, withOwnerNames } from '#/utils/owner-name';
+import { fetchPlanOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import AssignDrawer from './assign-drawer.vue';
@@ -105,11 +106,11 @@ const [Grid, grid] = useVbenVxeGrid({
         label: $t('packages.customer'),
       },
       {
-        component: 'Input',
+        component: 'CdnEntitySelect',
         fieldName: 'planId',
         label: $t('soldPackages.planId'),
         componentProps: {
-          inputmode: 'numeric',
+          load: fetchPlanOptions,
           'data-testid': 'sold-package-plan-filter',
         },
       },

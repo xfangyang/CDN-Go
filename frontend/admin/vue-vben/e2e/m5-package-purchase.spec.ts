@@ -13,6 +13,7 @@ import {
   readBrowserDependency,
   dnsTest as test,
 } from './browser-dependencies';
+import { pickById } from './helpers';
 
 const execute = promisify(execFile);
 const admin = '/api/admin/v1';
@@ -123,7 +124,7 @@ async function checkSoldGrid(page: Page, planId: string) {
   await page.goto(soldPage);
   const grid = page.getByTestId('sold-package-grid');
   const error = page.getByTestId('sold-package-load-error');
-  await grid.getByTestId('sold-package-plan-filter').fill(planId);
+  await pickById(grid.getByTestId('sold-package-plan-filter'), planId);
   await page.route(match, (route) => route.abort('failed'), { times: 1 });
   await grid.getByRole('button', { name: /查\s*询/ }).click();
   await expect(error).toBeVisible();

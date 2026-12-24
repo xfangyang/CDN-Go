@@ -16,6 +16,7 @@ import {
   useUpdateCdnCustomer,
 } from '#/api';
 import { $t } from '#/locales';
+import { fetchUserGroupOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import CustomerDrawer from './customer-drawer.vue';
@@ -81,7 +82,12 @@ const [Grid, grid] = useVbenVxeGrid({
     schema: [
       { fieldName: 'username', component: 'Input', label: $t('cdn.username') },
       { fieldName: 'email', component: 'Input', label: $t('cdn.email') },
-      { fieldName: 'userGroupId', component: 'Input', label: $t('cdn.group') },
+      {
+        fieldName: 'userGroupId',
+        componentProps: { load: fetchUserGroupOptions },
+        component: 'CdnEntitySelect',
+        label: $t('cdn.group'),
+      },
       {
         fieldName: 'status',
         component: 'Select',

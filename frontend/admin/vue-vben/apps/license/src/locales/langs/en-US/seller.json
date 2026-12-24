@@ -200,5 +200,8 @@
     "PASSWORD_POLICY": "The password does not meet the rules",
     "PASSWORD_UNCHANGED": "The new password must differ from the current one",
     "UNAVAILABLE": "The service is unavailable, please try again later"
-  }
+  },
+  "pickCustomer": "Customer",
+  "pickTemplate": "License template",
+  "pickLicense": "License"
 }

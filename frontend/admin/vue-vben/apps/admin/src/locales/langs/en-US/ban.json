@@ -15,7 +15,7 @@
   "state": "Status",
   "nodes": "Nodes",
   "actions": "Actions",
-  "userId": "User ID",
+  "userId": "User",
   "searchIp": "Find by IP",
   "search": "Search",
   "refresh": "Refresh",
@@ -45,7 +45,7 @@
     "BAN_STATE_EXPIRED": "Expired",
     "BAN_STATE_LIFTED": "Lifted"
   },
-  "siteId": "Site ID",
+  "siteId": "Website",
   "refWafAuto": "WAF automatic block",
   "refWaf": "WAF rule {id}",
   "refSite": "Site custom rule {n}",

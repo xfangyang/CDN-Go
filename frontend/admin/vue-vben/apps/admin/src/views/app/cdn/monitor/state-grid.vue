@@ -22,6 +22,7 @@ import {
   PaginationQuery,
 } from '#/api';
 import { $t } from '#/locales';
+import { fetchNodeOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 const props = defineProps<{ kind: 'switchLogs' | 'targets' }>();
@@ -131,7 +132,8 @@ const [Grid, grid] = useVbenVxeGrid({
       { fieldName: 'id', component: 'Input', label: $t('monitor.fields.id') },
       {
         fieldName: 'node_id',
-        component: 'Input',
+        componentProps: { load: fetchNodeOptions },
+        component: 'CdnEntitySelect',
         label: $t('monitor.fields.nodeId'),
       },
       ...(props.kind === 'targets'

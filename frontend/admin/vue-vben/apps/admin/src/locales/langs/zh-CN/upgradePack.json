@@ -13,7 +13,7 @@
   "plansHint": "留空时适用于全部套餐方案。",
   "allPlans": "全部套餐方案",
   "catalogId": "目录商品编号",
-  "userId": "用户编号",
+  "userId": "用户",
   "userPackageId": "绑定套餐编号",
   "orderId": "订单编号",
   "purchasedName": "购买时名称",

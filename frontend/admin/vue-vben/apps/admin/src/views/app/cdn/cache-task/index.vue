@@ -9,6 +9,7 @@ import { Page, useVbenDrawer } from '@vben/common-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchCdnCacheTasks, PaginationQuery } from '#/api';
 import { $t } from '#/locales';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import CacheTaskDrawer from './cache-task-drawer.vue';
@@ -89,7 +90,12 @@ const [Grid, grid] = useVbenVxeGrid({
   gridOptions,
   formOptions: {
     schema: [
-      { fieldName: 'userId', component: 'Input', label: $t('cache.userId') },
+      {
+        fieldName: 'userId',
+        componentProps: { load: fetchOwnerOptions },
+        component: 'CdnEntitySelect',
+        label: $t('cache.userId'),
+      },
     ],
   },
 });

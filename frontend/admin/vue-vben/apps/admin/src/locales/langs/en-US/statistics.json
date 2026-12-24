@@ -25,7 +25,7 @@
     "port": "Listening port",
     "keyword": "Keyword",
     "ipKeyword": "Full IP or CIDR",
-    "userId": "User ID",
+    "userId": "User",
     "search": "Search"
   },
   "tile": {

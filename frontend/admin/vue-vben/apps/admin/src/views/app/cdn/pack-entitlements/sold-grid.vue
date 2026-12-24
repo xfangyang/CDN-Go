@@ -9,6 +9,10 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchSoldEntitlementPacks } from '#/api/composables/package-entitlements';
 import { $t } from '#/locales';
 import { PaginationQuery } from '#/transport/rest';
+import {
+  fetchOwnerOptions,
+  fetchUserPackageOptions,
+} from '#/utils/owner-options';
 
 import {
   formatUpgradeQuantity,
@@ -113,16 +117,16 @@ const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: [
       {
-        component: 'Input',
+        component: 'CdnEntitySelect',
         fieldName: 'userId',
         label: $t('upgradePack.userId'),
-        componentProps: { inputmode: 'numeric' },
+        componentProps: { load: fetchOwnerOptions },
       },
       {
-        component: 'Input',
+        component: 'CdnEntitySelect',
         fieldName: 'userPackageId',
         label: $t('upgradePack.userPackageId'),
-        componentProps: { inputmode: 'numeric' },
+        componentProps: { load: fetchUserPackageOptions },
       },
     ],
   },

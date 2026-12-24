@@ -37,7 +37,11 @@ import {
   withOwnerNames,
   withPackageNames,
 } from '#/utils/owner-name';
-import { fetchOwnerOptions, fetchPackageOptions } from '#/utils/owner-options';
+import {
+  fetchOwnerOptions,
+  fetchPackageOptions,
+  fetchUserPackageOptions,
+} from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import SiteBatch from './site-batch.vue';
@@ -168,10 +172,16 @@ const [Grid, grid] = useVbenVxeGrid({
   formOptions: {
     schema: [
       { fieldName: 'domain', component: 'Input', label: $t('site.domains') },
-      { fieldName: 'userId', component: 'Input', label: $t('site.userId') },
+      {
+        fieldName: 'userId',
+        componentProps: { load: fetchOwnerOptions },
+        component: 'CdnEntitySelect',
+        label: $t('site.userId'),
+      },
       {
         fieldName: 'userPackageId',
-        component: 'Input',
+        componentProps: { load: fetchUserPackageOptions },
+        component: 'CdnEntitySelect',
         label: $t('site.package'),
       },
     ],

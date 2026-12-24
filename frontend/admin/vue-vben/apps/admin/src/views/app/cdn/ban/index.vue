@@ -16,6 +16,7 @@ import {
   unblockCdnBanSite,
 } from '#/api';
 import { $t } from '#/locales';
+import { fetchOwnerOptions, fetchSiteOptions } from '#/utils/owner-options';
 import { safeCdnRequestError } from '#/utils/request-error';
 
 import { formatRuleRef } from './rule-ref';
@@ -134,8 +135,18 @@ const [Grid, grid] = useVbenVxeGrid({
           ],
         },
       },
-      { fieldName: 'userId', component: 'Input', label: $t('ban.userId') },
-      { fieldName: 'siteId', component: 'Input', label: $t('ban.siteId') },
+      {
+        fieldName: 'userId',
+        componentProps: { load: fetchOwnerOptions },
+        component: 'CdnEntitySelect',
+        label: $t('ban.userId'),
+      },
+      {
+        fieldName: 'siteId',
+        componentProps: { load: fetchSiteOptions },
+        component: 'CdnEntitySelect',
+        label: $t('ban.siteId'),
+      },
       { fieldName: 'ip', component: 'Input', label: $t('ban.ip') },
     ],
   },

@@ -12,6 +12,7 @@ import { notification } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { useWriteReceivable } from '#/api';
 import { $t } from '#/locales';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 
 import {
   displayFinanceAmount,
@@ -40,10 +41,10 @@ let epoch = 0;
 
 const createFields: VbenFormSchema[] = [
   {
-    component: 'Input',
+    component: 'CdnEntitySelect',
     componentProps: {
+      load: fetchOwnerOptions,
       'data-testid': 'finance-receivable-user',
-      inputmode: 'numeric',
     },
     fieldName: 'userId',
     label: $t('finance.customer'),

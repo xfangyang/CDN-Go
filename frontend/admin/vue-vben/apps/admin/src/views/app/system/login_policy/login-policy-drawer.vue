@@ -13,6 +13,7 @@ import {
   useCreateLoginPolicy,
   useUpdateLoginPolicy,
 } from '#/api';
+import { fetchSystemUserOptions } from '#/utils/owner-options';
 
 const { mutateAsync: createLoginPolicy } = useCreateLoginPolicy();
 const { mutateAsync: updateLoginPolicy } = useUpdateLoginPolicy();
@@ -35,13 +36,10 @@ const [BaseForm, baseFormApi] = useVbenForm({
   // 所有表单项共用，可单独在表单内覆盖
   schema: [
     {
-      component: 'Input',
+      component: 'CdnEntitySelect',
       fieldName: 'targetId',
       label: $t('page.loginPolicy.targetId'),
-      componentProps: {
-        placeholder: $t('ui.placeholder.input'),
-        allowClear: true,
-      },
+      componentProps: { load: fetchSystemUserOptions },
     },
     {
       component: 'Select',

@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { readRuntime } from './helpers';
+import { pickById, readRuntime } from './helpers';
 import { freshTestOnlyTOTP, loginSeller, shown } from './license-helpers';
 
 async function loginStore(
@@ -487,7 +487,7 @@ test('M1-05 seller store settings, delivery records and zero-price product rejec
   await page
     .getByTestId('seller-field-name')
     .fill('TEST ONLY rejected zero package');
-  await page.getByTestId('seller-field-templateId').fill('1');
+  await pickById(page.getByTestId('seller-field-templateId'), '1');
   await page.getByTestId('seller-field-price').fill('0');
   const rejected = page.waitForResponse(
     (r) =>

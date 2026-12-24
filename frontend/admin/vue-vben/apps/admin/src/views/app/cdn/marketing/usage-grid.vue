@@ -6,6 +6,11 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchCouponUsages } from '#/api/composables/marketing';
 import { $t } from '#/locales';
 import { PaginationQuery } from '#/transport/rest';
+import {
+  fetchCouponOptions,
+  fetchOrderOptions,
+  fetchOwnerOptions,
+} from '#/utils/owner-options';
 
 import { reportMarketingError } from './marketing-display';
 
@@ -57,11 +62,16 @@ const gridOptions: VxeGridProps<CdnCouponUsage> = {
 const [Grid] = useVbenVxeGrid({
   gridOptions,
   formOptions: {
+    // 优惠码、用户、订单都按名称或单号选。
     schema: idFilters.map((field) => ({
-      component: 'Input',
+      component: 'CdnEntitySelect',
       fieldName: field,
       label: $t(`marketing.${field}`),
-      componentProps: { inputmode: 'numeric' },
+      componentProps: {
+        orderId: { load: fetchOrderOptions },
+        couponId: { load: fetchCouponOptions },
+        userId: { load: fetchOwnerOptions },
+      }[field],
     })),
   },
 });

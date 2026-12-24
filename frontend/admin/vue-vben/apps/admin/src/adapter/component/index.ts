@@ -37,6 +37,8 @@ import {
   Upload,
 } from 'ant-design-vue';
 
+import EntitySelect from '#/components/entity-select.vue';
+
 import { ApiTree } from './ApiTree';
 import CdnCustomerSelect from './CdnCustomerSelect.vue';
 import { Editor } from './Editor';
@@ -68,6 +70,7 @@ export type ComponentType =
   | 'ApiTreeSelect'
   | 'AutoComplete'
   | 'CdnCustomerSelect'
+  | 'CdnEntitySelect'
   | 'Checkbox'
   | 'CheckboxGroup'
   | 'DatePicker'
@@ -168,6 +171,7 @@ async function initComponentAdapter() {
     Upload,
     Editor,
     CdnCustomerSelect: withFullWidth(CdnCustomerSelect),
+    CdnEntitySelect: withFullWidth(EntitySelect),
     ApiTree: withFullWidth(ApiTree),
   };
 

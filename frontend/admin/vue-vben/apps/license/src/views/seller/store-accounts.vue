@@ -7,7 +7,12 @@ import { notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { PaginationQuery, sellerApi, useSellerAuth } from '#/api';
+import {
+  fetchCustomerOptions,
+  PaginationQuery,
+  sellerApi,
+  useSellerAuth,
+} from '#/api';
 import PageHeader from '#/components/ui/page-header.vue';
 import { $t } from '#/locales';
 
@@ -66,10 +71,13 @@ const [Form, form] = useVbenForm({
   schema: [
     {
       fieldName: 'customerId',
-      component: 'Input',
-      label: $t('seller.customerId'),
-      rules: 'required',
-      componentProps: { 'data-testid': 'link-customer-id' },
+      component: 'EntitySelect',
+      label: $t('seller.pickCustomer'),
+      rules: 'selectRequired',
+      componentProps: {
+        load: fetchCustomerOptions,
+        'data-testid': 'link-customer-id',
+      },
     },
   ],
 });

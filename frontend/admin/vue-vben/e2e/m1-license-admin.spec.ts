@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { pickById } from './helpers';
 import { loginSeller, shown } from './license-helpers';
 
 test('M1-04 customer and template CRUD, license U-015 terminal actions and audit', async ({
@@ -46,12 +47,8 @@ test('M1-04 customer and template CRUD, license U-015 terminal actions and audit
   ).toBeVisible();
   await page.goto('/seller/licenses');
   await page.getByTestId('seller-create').click();
-  await page
-    .getByRole('textbox', { exact: true, name: /客户编号$/ })
-    .fill(customer.id);
-  await page
-    .getByRole('textbox', { exact: true, name: /模板编号$/ })
-    .fill(template.id);
+  await pickById(page.getByTestId('seller-field-customerId'), customer.id);
+  await pickById(page.getByTestId('seller-field-templateId'), template.id);
   const licenseCreated = page.waitForResponse(
     (r) =>
       r.request().method() === 'POST' &&

@@ -14,6 +14,7 @@ import {
   useAdjustCustomerBalance,
 } from '#/api/composables/finance';
 import { $t } from '#/locales';
+import { fetchOwnerOptions } from '#/utils/owner-options';
 
 import {
   displayFinanceAmount,
@@ -34,9 +35,9 @@ const mutation = useAdjustCustomerBalance();
 let epoch = 0;
 
 const userField: VbenFormSchema = {
-  component: 'Input',
+  component: 'CdnEntitySelect',
   componentProps: {
-    inputmode: 'numeric',
+    load: fetchOwnerOptions,
     'data-testid': 'finance-balance-user',
   },
   fieldName: 'userId',
