@@ -1,0 +1,6 @@
+big.bin 3670016 c7200ab5be2d81d4
+active
+HTTP/1.1 206 Partial Content
+Content-Range: bytes 1048576-2097151/3670016
+Content-Length: 1048576
+DONE
