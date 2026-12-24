@@ -40,7 +40,7 @@ func (w *wire) request(ctx context.Context, op, method, endpoint, contentType st
 		req.Header.Set("Content-Type", contentType)
 	}
 	if req.Header.Get("User-Agent") == "" {
-		req.Header.Set("User-Agent", "CDN-Go/dnsprovider")
+		req.Header.Set("User-Agent", "Yuyi/dnsprovider")
 	}
 	resp, err := w.client.Do(req)
 	if err != nil {

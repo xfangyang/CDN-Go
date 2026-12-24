@@ -8,7 +8,7 @@ import (
 )
 
 func NewTOTP(account string) (string, string, error) {
-	k, err := totp.Generate(totp.GenerateOpts{Issuer: "CDN-Go License", AccountName: account, Period: 30, Digits: otp.DigitsSix, Algorithm: otp.AlgorithmSHA1})
+	k, err := totp.Generate(totp.GenerateOpts{Issuer: "Yuyi License", AccountName: account, Period: 30, Digits: otp.DigitsSix, Algorithm: otp.AlgorithmSHA1})
 	if err != nil {
 		return "", "", err
 	}

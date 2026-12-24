@@ -1,4 +1,4 @@
-# CDN-Go 后端
+# 羽驿后端
 
 沿用 GoWind 的 Kratos 服务、Ent 仓储和手写构造注入。Go 模块为 `cdn-go`；Vben 工作区包含 admin、user、license 三个应用。本地磁盘承担头像和文件存储，无需 MinIO。脚本系统、自定义定时任务及 GORM 平行实现已裁剪。
 

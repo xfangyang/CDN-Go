@@ -14,7 +14,7 @@ export const overridesPreferences = defineOverridesPreferences({
     defaultAvatar: `${import.meta.env.BASE_URL}default-avatar.png`,
   },
   copyright: {
-    companyName: 'CDN-Go',
+    companyName: '羽驿',
     companySiteLink: '',
   },
   logo: {

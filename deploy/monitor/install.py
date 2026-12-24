@@ -514,7 +514,7 @@ class Installer:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Independent CDN-Go monitor installation; no purge/force option")
+    parser = argparse.ArgumentParser(description="Independent Yuyi monitor installation; no purge/force option")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--master-url")

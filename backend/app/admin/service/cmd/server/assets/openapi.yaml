@@ -3,10 +3,10 @@
 
 openapi: 3.0.3
 info:
-    title: CDN-Go API
-    description: CDN-Go API
+    title: Yuyi CDN API
+    description: Yuyi CDN API
     contact:
-        name: CDN-Go
+        name: Yuyi CDN
     license:
         name: MIT License
         url: https://github.com/tx7do/go-wind-admin/blob/master/LICENSE

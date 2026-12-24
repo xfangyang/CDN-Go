@@ -48,23 +48,23 @@ type mailCopy struct {
 
 var tables = map[Locale]mailCopy{
 	LocaleZhCN: {
-		passwordResetTitle: "CDN-Go 密码重置验证码",
+		passwordResetTitle: "羽驿密码重置验证码",
 		passwordResetBody:  "您的密码重置验证码是：%s\n\n10 分钟内有效。若非本人操作请忽略本邮件。\n",
-		contactBindTitle:   "CDN-Go 邮箱绑定验证码",
+		contactBindTitle:   "羽驿邮箱绑定验证码",
 		contactBindBody:    "您的邮箱绑定验证码是：%s\n\n10 分钟内有效。若非本人操作请忽略本邮件。\n",
-		channelTestTitle:   "CDN-Go 通知渠道测试邮件",
-		channelTestBody:    "这是一封来自 CDN-Go 的测试邮件。\n如果您收到了它，说明渠道 [%d] 配置可用。\n操作人用户 ID: %d\n",
-		ruleTestTitle:      "CDN-Go 通知路由测试投递",
+		channelTestTitle:   "羽驿通知渠道测试邮件",
+		channelTestBody:    "这是一封来自羽驿的测试邮件。\n如果您收到了它，说明渠道 [%d] 配置可用。\n操作人用户 ID: %d\n",
+		ruleTestTitle:      "羽驿通知路由测试投递",
 		ruleTestBody:       "这是规则 [%d] 的一次测试投递，不含任何需要您处理的内容。\n被测事件: %s\n如果您收到了它，说明该事件到渠道的整条投递链是通的。\n",
 	},
 	LocaleEnUS: {
-		passwordResetTitle: "CDN-Go password reset code",
+		passwordResetTitle: "Yuyi password reset code",
 		passwordResetBody:  "Your password reset code is %s.\n\nIt expires in 10 minutes. Ignore this email if you did not request it.\n",
-		contactBindTitle:   "CDN-Go email binding code",
+		contactBindTitle:   "Yuyi email binding code",
 		contactBindBody:    "Your email binding code is %s.\n\nIt expires in 10 minutes. Ignore this email if you did not request it.\n",
-		channelTestTitle:   "CDN-Go notification channel test email",
-		channelTestBody:    "This is a test email from CDN-Go.\nReceiving it means channel [%d] is configured correctly.\nOperator user ID: %d\n",
-		ruleTestTitle:      "CDN-Go notification routing test delivery",
+		channelTestTitle:   "Yuyi notification channel test email",
+		channelTestBody:    "This is a test email from Yuyi.\nReceiving it means channel [%d] is configured correctly.\nOperator user ID: %d\n",
+		ruleTestTitle:      "Yuyi notification routing test delivery",
 		ruleTestBody:       "This is a test delivery for routing rule [%d]; nothing here needs your action.\nEvent under test: %s\nReceiving it means the whole delivery chain for that event reaches this channel.\n",
 	},
 }

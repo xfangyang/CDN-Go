@@ -118,7 +118,7 @@ func New(c Config) (Provider, error) {
 		if err != nil || a.Address != c.ContactEmail || strings.ContainsAny(c.ContactEmail, "\r\n") {
 			return nil, failure(c.Provider, "New", Invalid, "CONTACT_EMAIL")
 		}
-		token.userAgent = "CDN-Go/1.0 (" + a.Address + ")"
+		token.userAgent = "Yuyi/1.0 (" + a.Address + ")"
 	}
 	return &provider{d}, nil
 }

@@ -1,5 +1,5 @@
 [Unit]
-Description=CDN Go node agent
+Description=Yuyi CDN node agent
 After=network-online.target
 Wants=network-online.target
 

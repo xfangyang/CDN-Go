@@ -6,11 +6,11 @@ import "gnostic/openapi/v3/annotations.proto";
 
 option (gnostic.openapi.v3.document) = {
   info: {
-    title: "CDN-Go API";
+    title: "Yuyi CDN API";
     version: "1.0";
-    description: "CDN-Go API";
+    description: "Yuyi CDN API";
     contact: {
-      name: "CDN-Go";
+      name: "Yuyi CDN";
     }
     license: {
       name: "MIT License";

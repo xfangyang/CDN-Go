@@ -1,5 +1,5 @@
 [Unit]
-Description=CDN-Go independent license PostgreSQL
+Description=Yuyi independent license PostgreSQL
 After=network.target
 
 [Service]

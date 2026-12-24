@@ -92,7 +92,7 @@ func (r *StoreRepo) IssueEmailCode(ctx context.Context, email, purpose, hash, co
 		if err != nil {
 			return err
 		}
-		return r.enqueueMail(ctx, tx, email, "CDN-Go email verification", "Your verification code is "+code+". It expires in 10 minutes.", now)
+		return r.enqueueMail(ctx, tx, email, "Yuyi email verification", "Your verification code is "+code+". It expires in 10 minutes.", now)
 	})
 }
 

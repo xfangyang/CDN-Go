@@ -1,4 +1,4 @@
-# Makefile for building the CDN-Go service application
+# Makefile for building the Yuyi service application
 
 MKFILE_PATH := $(abspath $(lastword $(MAKEFILE_LIST)))
 MKFILE_DIR  := $(dir $(MKFILE_PATH))

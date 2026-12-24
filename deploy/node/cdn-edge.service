@@ -1,5 +1,5 @@
 [Unit]
-Description=CDN Go OpenResty
+Description=Yuyi CDN OpenResty
 After=network-online.target
 ConditionPathExists=/opt/cdn-go/edge/current/conf/nginx.conf
 

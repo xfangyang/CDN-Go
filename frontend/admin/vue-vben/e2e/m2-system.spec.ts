@@ -562,7 +562,7 @@ test('M2-04 explicit test mail bypasses business subscriptions and exposes only 
     '/api/admin/v1/notification-tasks',
   );
   await expect(page.getByTestId('notification-grid')).toContainText(
-    'CDN-Go SMTP test',
+    'Yuyi SMTP test',
   );
   await expect
     .poll(

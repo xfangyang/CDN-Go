@@ -1,5 +1,5 @@
 [Unit]
-Description=CDN-Go independent license Redis
+Description=Yuyi independent license Redis
 After=network.target
 
 [Service]

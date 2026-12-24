@@ -1,4 +1,4 @@
-# CDN-Go Agent
+# 羽驿节点 Agent
 
 M3-02 交付 Linux x86_64 Agent 的注册、15 秒心跳、25 秒任务长轮询及受控制品下载公共实现。协议及本地持久化见 [说明](../docs/specs/agent-protocol.md)。安装脚本/systemd 在 M3-10，配置发布/应用在 M3-03/04，实际任务执行器按后续任务交付；当前领取未支持类型会明确回报 `UNSUPPORTED_TASK`。
 

@@ -28,7 +28,7 @@ func (r *SystemRepo) SetPortalDomains(admin, user string) { r.portalAdmin, r.por
 func NewSystemRepo(customers *CustomerRepo) *SystemRepo { return &SystemRepo{CustomerRepo: customers} }
 func initializeSystemSettings(ctx context.Context, tx *ent.Tx) error {
 	defaults := map[string]map[string]any{
-		"site":      {"name": "CDN-Go", "timeZone": "Asia/Shanghai", "logo": "", "adminDomain": "", "userDomain": ""},
+		"site":      {"name": "羽驿", "timeZone": "Asia/Shanghai", "logo": "", "adminDomain": "", "userDomain": ""},
 		"retention": {}, "sms": {"provider": "", "sender": ""}, "notification": {"templates": map[string]any{}}, "misc": {"arrearsStopEnabled": false},
 		"acme": {"email": "", "zerosslEabKid": ""},
 	}

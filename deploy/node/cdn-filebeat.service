@@ -1,5 +1,5 @@
 [Unit]
-Description=CDN Go Filebeat
+Description=Yuyi CDN Filebeat
 After=network-online.target
 ConditionPathExists=/opt/cdn-go/filebeat/conf/filebeat.yml
 

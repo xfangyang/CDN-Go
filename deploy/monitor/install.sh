@@ -35,7 +35,7 @@ import urllib.request
 import uuid
 from contextlib import contextmanager
 
-ASSETS = {'unit': '[Unit]\nDescription=CDN-Go independent monitor point\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=simple\nUser=root\nUMask=0077\nExecStart=/opt/cdn-go/monitor/bin/cdn-monitor run --config /opt/cdn-go/monitor/conf/monitor.yaml\nRestart=on-failure\nRestartSec=10\nNoNewPrivileges=true\nCapabilityBoundingSet=CAP_NET_RAW\nAmbientCapabilities=CAP_NET_RAW\nProtectSystem=strict\nReadWritePaths=/opt/cdn-go/monitor/state\nProtectHome=true\nPrivateTmp=true\nRestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX\n\n[Install]\nWantedBy=multi-user.target\n'}
+ASSETS = {'unit': '[Unit]\nDescription=Yuyi independent monitor point\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=simple\nUser=root\nUMask=0077\nExecStart=/opt/cdn-go/monitor/bin/cdn-monitor run --config /opt/cdn-go/monitor/conf/monitor.yaml\nRestart=on-failure\nRestartSec=10\nNoNewPrivileges=true\nCapabilityBoundingSet=CAP_NET_RAW\nAmbientCapabilities=CAP_NET_RAW\nProtectSystem=strict\nReadWritePaths=/opt/cdn-go/monitor/state\nProtectHome=true\nPrivateTmp=true\nRestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX\n\n[Install]\nWantedBy=multi-user.target\n'}
 BASE = Path("/opt/cdn-go")
 ROOT = BASE / "monitor"
 UNITS = Path("/etc/systemd/system")
@@ -521,7 +521,7 @@ class Installer:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Independent CDN-Go monitor installation; no purge/force option")
+    parser = argparse.ArgumentParser(description="Independent Yuyi monitor installation; no purge/force option")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--master-url")

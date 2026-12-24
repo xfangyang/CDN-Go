@@ -38,7 +38,7 @@ import (
 
 const (
 	// mfaTotpIssuer TOTP otpauth URI 中的发行方标识（认证器 App 内展示归属）。
-	mfaTotpIssuer = "CDN-Go"
+	mfaTotpIssuer = "Yuyi"
 )
 
 // MfaService 实现 adminV1.MfaServiceHTTPServer。

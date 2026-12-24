@@ -1,4 +1,6 @@
-# CDN-Go
+# 羽驿（Yuyi）
+
+仓库与目录名沿用 `CDN-Go`。
 
 对标 CDNFly v6 的 CDN 系统，全部用 Go 实现：
 

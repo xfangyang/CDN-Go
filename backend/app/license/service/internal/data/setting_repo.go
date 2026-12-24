@@ -16,7 +16,7 @@ import (
 const storeSettingsKey = "store-settings-v1"
 
 func settingsDTO(row *ent.Setting) (*pb.StoreSetting, error) {
-	d := &pb.StoreSetting{Title: "CDN-Go", Description: "CDN software licensing"}
+	d := &pb.StoreSetting{Title: "羽驿", Description: "CDN software licensing"}
 	if row == nil {
 		return d, nil
 	}

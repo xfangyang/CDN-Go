@@ -1,5 +1,5 @@
 [Unit]
-Description=CDN-Go license queue consumer and system jobs
+Description=Yuyi license queue consumer and system jobs
 Requires=cdn-license-postgres.service cdn-license-redis.service
 After=network.target cdn-license-postgres.service cdn-license-redis.service
 StartLimitIntervalSec=60

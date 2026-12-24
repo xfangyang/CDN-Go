@@ -191,7 +191,7 @@ func (r *CustomerRepo) IssueEmail(ctx context.Context, portal, purpose, email st
 		if !deliver {
 			return nil
 		}
-		return r.enqueueMasterMail(ctx, tx, biz.MasterMail{To: address, Subject: "CDN-Go email verification", Body: fmt.Sprintf("Your verification code is %s. It expires in 10 minutes.", code), VerificationID: row.ID, VerificationHash: row.CodeHash}, &expires)
+		return r.enqueueMasterMail(ctx, tx, biz.MasterMail{To: address, Subject: "Yuyi email verification", Body: fmt.Sprintf("Your verification code is %s. It expires in 10 minutes.", code), VerificationID: row.ID, VerificationHash: row.CodeHash}, &expires)
 	})
 }
 func (r *CustomerRepo) consumeEmail(ctx context.Context, tx *ent.Tx, portal, purpose, email, code string, uid uint32, version uint64) (bool, error) {

@@ -26,7 +26,7 @@ const spaceTheme = {
     <div class="lc-space lc-public">
       <header class="lc-site-bar">
         <div class="lc-site-row">
-          <Brand name="CDN-Go" to="/" />
+          <Brand name="羽驿" to="/" />
           <nav>
             <RouterLink
               to="/"

@@ -64,7 +64,7 @@ func (r *StoreRepo) TestStoreMail(ctx context.Context, actor uint64, email strin
 		return err
 	}
 	return r.transaction(ctx, func(tx *ent.Tx) error {
-		if err := r.enqueueMail(ctx, tx, to, "CDN-Go SMTP test", "This is a CDN-Go SMTP configuration test.", now); err != nil {
+		if err := r.enqueueMail(ctx, tx, to, "Yuyi SMTP test", "This is a Yuyi SMTP configuration test.", now); err != nil {
 			return err
 		}
 		return audit(ctx, tx, actor, "store:test-mail", "", 0, 0, map[string]string{})

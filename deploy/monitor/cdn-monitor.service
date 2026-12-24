@@ -1,5 +1,5 @@
 [Unit]
-Description=CDN-Go independent monitor point
+Description=Yuyi independent monitor point
 After=network-online.target
 Wants=network-online.target
 

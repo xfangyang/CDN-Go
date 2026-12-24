@@ -65,7 +65,7 @@ defineEmits<{ toggleLocale: []; toggleTheme: [] }>();
                 <circle cx="23" cy="21" r="3" />
               </svg>
             </span>
-            <strong>CDN-Go</strong>
+            <strong>{{ $t('cdnAuth.brand') }}</strong>
             <span>{{ $t(`cdnAuth.${portal}.portal`) }}</span>
           </div>
           <h2>

@@ -25,11 +25,10 @@ var File_admin_service_v1_admin_doc_proto protoreflect.FileDescriptor
 
 const file_admin_service_v1_admin_doc_proto_rawDesc = "" +
 	"\n" +
-	" admin/service/v1/admin_doc.proto\x12\x10admin.service.v1\x1a$gnostic/openapi/v3/annotations.protoB\xe8\x05\xbaG\xb1\x04\x12r\n" +
+	" admin/service/v1/admin_doc.proto\x12\x10admin.service.v1\x1a$gnostic/openapi/v3/annotations.protoB\xee\x05\xbaG\xb7\x04\x12x\n" +
+	"\fYuyi CDN API\x12\fYuyi CDN API\"\n" +
 	"\n" +
-	"CDN-Go API\x12\n" +
-	"CDN-Go API\"\b\n" +
-	"\x06CDN-Go*I\n" +
+	"\bYuyi CDN*I\n" +
 	"\vMIT License\x12:https://github.com/tx7do/go-wind-admin/blob/master/LICENSE2\x031.0*\x9e\x03\n" +
 	"\xd4\x01\n" +
 	"\xd1\x01\n" +

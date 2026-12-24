@@ -1,5 +1,5 @@
 [Unit]
-Description=CDN-Go license API and embedded license portal
+Description=Yuyi license API and embedded license portal
 Requires=cdn-license-postgres.service cdn-license-redis.service
 After=network.target cdn-license-postgres.service cdn-license-redis.service
 StartLimitIntervalSec=60

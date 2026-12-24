@@ -68,36 +68,36 @@ func TestRender(t *testing.T) {
 	zh := requestCtx(http.Header{"Accept-Language": []string{"zh-CN,zh;q=0.9"}})
 
 	title, body := PasswordResetCode(zh, "123456")
-	assert.Equal(t, "CDN-Go 密码重置验证码", title)
+	assert.Equal(t, "羽驿密码重置验证码", title)
 	assert.Contains(t, body, "123456")
 
 	title, body = PasswordResetCode(en, "123456")
-	assert.Equal(t, "CDN-Go password reset code", title)
+	assert.Equal(t, "Yuyi password reset code", title)
 	assert.Equal(t,
 		"Your password reset code is 123456.\n\nIt expires in 10 minutes. Ignore this email if you did not request it.\n",
 		body)
 
 	title, body = ContactBindCode(en, "654321")
-	assert.Equal(t, "CDN-Go email binding code", title)
+	assert.Equal(t, "Yuyi email binding code", title)
 	assert.Contains(t, body, "654321")
 
 	title, body = ChannelTestEmail(zh, 7, 1)
-	assert.Equal(t, "CDN-Go 通知渠道测试邮件", title)
+	assert.Equal(t, "羽驿通知渠道测试邮件", title)
 	assert.Contains(t, body, "渠道 [7]")
 	assert.Contains(t, body, "操作人用户 ID: 1")
 
 	title, body = ChannelTestEmail(en, 7, 1)
-	assert.Equal(t, "CDN-Go notification channel test email", title)
+	assert.Equal(t, "Yuyi notification channel test email", title)
 	assert.Contains(t, body, "channel [7]")
 	assert.Contains(t, body, "Operator user ID: 1")
 
 	title, body = RuleTestNotification(zh, 3, "PASSWORD_RESET_CODE")
-	assert.Equal(t, "CDN-Go 通知路由测试投递", title)
+	assert.Equal(t, "羽驿通知路由测试投递", title)
 	assert.Contains(t, body, "规则 [3]")
 	assert.Contains(t, body, "PASSWORD_RESET_CODE")
 
 	title, body = RuleTestNotification(en, 3, "CONTACT_BIND_CODE")
-	assert.Equal(t, "CDN-Go notification routing test delivery", title)
+	assert.Equal(t, "Yuyi notification routing test delivery", title)
 	assert.Contains(t, body, "rule [3]")
 	assert.Contains(t, body, "CONTACT_BIND_CODE")
 }

@@ -7,7 +7,7 @@ vi.mock('#/locales', () => ({ $t: (key: string) => key }));
 
 // 虚构的测试密钥 / fake test secret.
 const uri =
-  'otpauth://totp/CDN-Go:admin?issuer=CDN-Go&secret=FAKEFAKEFAKEFAKE&digits=6';
+  'otpauth://totp/Yuyi:admin?issuer=Yuyi&secret=FAKEFAKEFAKEFAKE&digits=6';
 
 describe('totp enrollment code', () => {
   it('stays dark on light in any theme and offers the key for manual entry', () => {
