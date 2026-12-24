@@ -206,6 +206,27 @@ func TestM905BuildRefusesUnfitInputs(t *testing.T) {
 	}
 }
 
+// M9-02 / §15.4: the release manifest carries the upgrade floor; components keep theirs.
+func TestM902MinimumUpgradeVersion(t *testing.T) {
+	fakeBuilds(t, nil)
+	o, public := fixture(t)
+	o.MinimumUpgrade = "0.9.1"
+	require.NoError(t, build(o))
+	key, err := nodeartifacts.LoadPublicKey(public)
+	require.NoError(t, err)
+	raw, err := os.ReadFile(filepath.Join(o.Output, manifestName))
+	require.NoError(t, err)
+	manifest, err := readSigned(raw, key, o.Version)
+	require.NoError(t, err)
+	require.Equal(t, "0.9.1", manifest.MinimumUpgradeVersion)
+	for _, bad := range [][2]string{{"1.0.0", "1.0.0"}, {"1.0.0", "2.0.0"}, {"1.0.0", "dev"}, {"2026-01", ""}} {
+		o, _ := fixture(t)
+		o.Version, o.MinimumUpgrade = bad[0], bad[1]
+		require.Error(t, build(o), bad)
+		require.NoDirExists(t, o.Output)
+	}
+}
+
 // The real inspector refuses a file that is not a Go program.
 func TestM905InspectRefusesNonGoFiles(t *testing.T) {
 	file := write(t, filepath.Join(t.TempDir(), "cdn-master"), "#!/bin/sh\n", 0o700)

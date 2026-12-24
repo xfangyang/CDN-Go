@@ -35,7 +35,9 @@ import (
 	"strings"
 	"time"
 
+	"cdn-go/pkg/agentupgrade"
 	"cdn-go/pkg/licenseproto"
+	"cdn-go/pkg/masterupgrade"
 	"cdn-go/pkg/nodeartifacts"
 )
 
@@ -46,12 +48,15 @@ const (
 	keyMarker     = "@CDN_RELEASE_PUBLIC_KEY@"
 	licenseMarker = "@CDN_LICENSE_URL@"
 	manifestName  = "manifest.json"
+	// Node and monitor components keep their own admission rules (U-046).
+	anyVersion = "0.0.0"
 )
 
 var licenseURL = regexp.MustCompile(`^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$`)
 
 type options struct {
 	Version, PublishedAt, LicenseURL            string
+	MinimumUpgrade                              string
 	Master, Agent, Monitor, OpenResty, Filebeat string
 	Installer, Share, Licenses, KeyFile, Output string
 }
@@ -123,9 +128,10 @@ func describe(m member) (licenseproto.ReleaseFile, error) {
 	return licenseproto.ReleaseFile{Name: path.Base(m.name), SHA256: sum, Size: size}, errors.Join(err, r.Close())
 }
 
-// signedManifest signs the description of the given members.
-func signedManifest(o options, key ed25519.PrivateKey, members ...member) ([]byte, error) {
-	manifest := licenseproto.ReleaseManifest{Schema: "v1", Version: o.Version, Channel: channel, PublishedAt: o.PublishedAt, MinimumUpgradeVersion: "0.0.0"}
+// signedManifest signs the description of the given members. minimum is the
+// oldest version that may upgrade to this one.
+func signedManifest(o options, key ed25519.PrivateKey, minimum string, members ...member) ([]byte, error) {
+	manifest := licenseproto.ReleaseManifest{Schema: "v1", Version: o.Version, Channel: channel, PublishedAt: o.PublishedAt, MinimumUpgradeVersion: minimum}
 	for _, m := range members {
 		file, err := describe(m)
 		if err != nil {
@@ -226,6 +232,16 @@ func build(o options) (err error) {
 	if !licenseproto.ValidReleaseName(o.Version) {
 		return errors.New("invalid version")
 	}
+	if o.MinimumUpgrade == "" {
+		o.MinimumUpgrade = anyVersion
+	}
+	// An installed master upgrades only along SemVer (§15.4).
+	if err = masterupgrade.Admit(anyVersion, o.MinimumUpgrade, o.Version); o.MinimumUpgrade != anyVersion && err != nil {
+		return errors.New("minimum-upgrade-version must be a SemVer version below the release version")
+	}
+	if _, err = agentupgrade.Compare(o.Version, anyVersion); err != nil {
+		return errors.New("version must be SemVer 2.0.0 without a leading v")
+	}
 	epoch, err := time.Parse(time.RFC3339, o.PublishedAt)
 	if err != nil || epoch.UTC().Format(time.RFC3339) != o.PublishedAt {
 		return errors.New("published-at must be UTC RFC3339 to the second")
@@ -259,11 +275,11 @@ func build(o options) (err error) {
 	openresty := member{name: path.Join(node, components.OpenResty), source: o.OpenResty, mode: 0o644}
 	filebeat := member{name: path.Join(node, components.Filebeat), source: o.Filebeat, mode: 0o644}
 	monitor := member{name: path.Join("monitor", o.Version, monitorName), source: o.Monitor, mode: 0o755}
-	nodeManifest, err := signedManifest(o, key, agent, openresty, filebeat)
+	nodeManifest, err := signedManifest(o, key, anyVersion, agent, openresty, filebeat)
 	if err != nil {
 		return err
 	}
-	monitorManifest, err := signedManifest(o, key, monitor)
+	monitorManifest, err := signedManifest(o, key, anyVersion, monitor)
 	if err != nil {
 		return err
 	}
@@ -319,7 +335,7 @@ func build(o options) (err error) {
 	if err = os.WriteFile(script, installer, 0o755); err != nil {
 		return err
 	}
-	manifest, err := signedManifest(o, key, member{name: licenseproto.InstallerName, source: script}, member{name: packageName(o.Version), source: archive})
+	manifest, err := signedManifest(o, key, o.MinimumUpgrade, member{name: licenseproto.InstallerName, source: script}, member{name: packageName(o.Version), source: archive})
 	if err != nil {
 		return err
 	}
@@ -479,7 +495,7 @@ func run(args []string) error {
 	case "build":
 		var o options
 		for name, target := range map[string]*string{
-			"version": &o.Version, "published-at": &o.PublishedAt, "license-url": &o.LicenseURL,
+			"version": &o.Version, "minimum-upgrade-version": &o.MinimumUpgrade, "published-at": &o.PublishedAt, "license-url": &o.LicenseURL,
 			"master": &o.Master, "agent": &o.Agent, "monitor": &o.Monitor, "openresty": &o.OpenResty, "filebeat": &o.Filebeat,
 			"installer": &o.Installer, "share": &o.Share, "licenses": &o.Licenses, "key": &o.KeyFile, "output": &o.Output,
 		} {

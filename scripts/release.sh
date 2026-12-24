@@ -9,6 +9,7 @@
 #   CDN_LICENSE_URL         license center address written into install-master.sh
 #   CDN_RELEASE_KEY_FILE    seller release signing key (Ed25519 PKCS#8 PEM, mode 0600)
 #   CDN_FILEBEAT            Filebeat tarball; downloaded from Elastic when unset
+#   CDN_MINIMUM_UPGRADE_VERSION  oldest master that may upgrade online (default 0.0.0)
 #   CDN_RELEASE_SKIP_CHECK  1 skips make check for a rehearsal; the record says so
 set -eu
 umask 022
@@ -83,7 +84,7 @@ python3 "$repo_dir/scripts/release-licenses.py" --web-json "$work/web-licenses.j
 
 step 'package and sign'
 go -C "$repo_dir/backend" run ./tools/release build \
-  -version "$version" -published-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" -license-url "$CDN_LICENSE_URL" \
+  -version "$version" -minimum-upgrade-version "${CDN_MINIMUM_UPGRADE_VERSION:-0.0.0}" -published-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" -license-url "$CDN_LICENSE_URL" \
   -master "$repo_dir/dist/cdn-master" -agent "$repo_dir/dist/cdn-agent" -monitor "$repo_dir/dist/cdn-monitor" \
   -openresty "$runtime" -filebeat "$filebeat" \
   -installer "$repo_dir/deploy/master/install-master.sh" -share "$work/share" -licenses "$work/licenses" \
