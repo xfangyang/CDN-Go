@@ -29,7 +29,20 @@ func TestRL204LineMembersAreNeverL2(t *testing.T) {
 	require.Equal(t, node.TypeL1, *c.Node.GetX(ctx, member).Type)
 	require.NoError(t, update(member, &pb.Node{Name: trans.Ptr("FAKE_M403 renamed")}, "name"))
 
+	// The page only offers nodes that can actually join.
+	offered := func() map[uint64]bool {
+		config, e := f.lines.Configuration(ctx, f.group.Id)
+		require.NoError(t, e)
+		nodes := map[uint64]bool{}
+		for _, candidate := range config.Candidates {
+			nodes[candidate.NodeId] = true
+		}
+		return nodes
+	}
+	require.True(t, offered()[outside])
 	require.NoError(t, update(outside, toL2, "type"))
+	require.False(t, offered()[outside])
+	require.True(t, offered()[member])
 	g, e := f.lines.Get(ctx, f.group.Id)
 	require.NoError(t, e)
 	_, e = f.lines.SaveMembers(ctx, &pb.SaveLineMembersRequest{Id: g.Id, Revision: g.Revision, Members: []*pb.LineMemberInput{

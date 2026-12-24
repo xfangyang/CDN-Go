@@ -606,6 +606,10 @@ func (r *LineGroupRepo) configuration(ctx context.Context, c *ent.Client, id uin
 		return nil, e
 	}
 	for _, n := range nodes {
+		// R-L2-04: a second layer cannot join, so it is not offered.
+		if n.Type != nil && *n.Type == node.TypeL2 {
+			continue
+		}
 		frozen, e := lineNodeFrozen(ctx, c, n)
 		if e != nil {
 			return nil, e
