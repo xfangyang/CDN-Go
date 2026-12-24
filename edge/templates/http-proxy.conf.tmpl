@@ -48,7 +48,7 @@ server {
         {{end}}{{if .Slice}}# Large files are fetched and cached 1 MiB at a time. / R-SITE-06
         slice 1m;
         proxy_set_header Range $slice_range;
-        body_filter_by_lua_block { require('cdn.proxy').slice_bytes() }
+        body_filter_by_lua_block { require('cdn.proxy').slice_body() }
         {{end}}{{if or .IgnoreVary .Slice}}# One copy serves every visitor, so ask the origin for it uncompressed.
         proxy_set_header Accept-Encoding "";
         {{end}}{{else}}proxy_cache off;

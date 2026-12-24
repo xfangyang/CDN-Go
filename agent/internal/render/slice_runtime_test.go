@@ -51,6 +51,19 @@ func TestSliceRealOpenResty(t *testing.T) {
 		ranges = append(ranges, r.Method+" "+r.Header.Get("Range"))
 		mu.Unlock()
 		w.Header().Set("Cache-Control", "max-age=600")
+		switch {
+		case r.URL.Path == "/no-ranges": // an origin that ignores Range
+			w.Header().Set("Content-Length", strconv.Itoa(len(content)))
+			_, _ = w.Write(content)
+			return
+		case r.URL.Path == "/empty" && r.Header.Get("Range") != "": // as Nginx answers for an empty file
+			w.WriteHeader(http.StatusRequestedRangeNotSatisfiable)
+			_, _ = io.WriteString(w, "no such range")
+			return
+		case r.URL.Path == "/empty":
+			w.Header().Set("Content-Length", "0")
+			return
+		}
 		w.Header().Set("ETag", `"TEST-ONLY"`)
 		http.ServeContent(w, r, "large.bin", time.Unix(1700000000, 0), bytes.NewReader(content))
 	})}
@@ -197,6 +210,24 @@ func TestSliceRealOpenResty(t *testing.T) {
 			}
 			if got := seen(); !slices.Equal(got, slicedChunks[2:3]) {
 				t.Fatal("a small range must fetch only its piece", got)
+			}
+
+			// An origin without range support still serves the whole file, from cache the second time.
+			url = "http://127.0.0.1:" + strconv.Itoa(port) + "/no-ranges"
+			for _, want := range []string{"MISS", "HIT"} {
+				res, body = get(http.MethodGet, "")
+				if res.StatusCode != 200 || !bytes.Equal(body, content) || !strings.HasPrefix(res.Header.Get("X-Cache-Status"), want) {
+					t.Fatal("origin without ranges", want, res.Status, len(body), res.Header, node.errors(t))
+				}
+			}
+			// An empty file is a 200, although its first piece cannot be asked for.
+			url = "http://127.0.0.1:" + strconv.Itoa(port) + "/empty"
+			res, body = get(http.MethodGet, "")
+			if res.StatusCode != 200 || len(body) != 0 || res.ContentLength != 0 {
+				t.Fatal("empty file", res.Status, len(body), res.ContentLength, res.Header, node.errors(t))
+			}
+			if res, _ = get(http.MethodGet, "bytes=0-9"); res.StatusCode != 416 {
+				t.Fatal("a visitor's own range of an empty file", res.Status)
 			}
 			if problems := node.errors(t); strings.Contains(problems, "lua") {
 				t.Fatal(problems)

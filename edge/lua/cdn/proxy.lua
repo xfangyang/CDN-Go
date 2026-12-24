@@ -68,6 +68,7 @@ function M.access(site)
         ngx.var.cdn_ws_upgrade, ngx.var.cdn_ws_connection = 'websocket', 'upgrade'
     end
     local decision = M.decision(site, request)
+    ngx.ctx.cdn_sliced = decision and decision.rule.slice or nil
     ngx.var.cdn_cache_bypass = decision and '0' or '1'
     ngx.var.cdn_cache_key = decision and cache.key(site.id, decision, request) or ''
     local hop, planned
@@ -104,9 +105,23 @@ function M.finish()
     if next(sliced) then sliced[ngx.var.request_id or ''] = nil end
 end
 
--- Origin bytes of the second and later slices; the log phase only sees the first. / R-SITE-06
-function M.slice_bytes()
-    if not ngx.is_subrequest or ngx.arg[1] == '' then return end
+-- An empty file has no first slice: the origin answers 416 to it although the visitor
+-- asked for no range. Answer with the empty file instead. / R-SITE-06
+local function empty_file()
+    if not ngx.ctx.cdn_sliced or ngx.var.http_range or not (ngx.var.upstream_status or ''):find('416$') then return end
+    ngx.status, ngx.ctx.cdn_empty = 200, true
+    ngx.header['Content-Range'], ngx.header['Content-Type'] = nil, nil
+    ngx.header['Content-Length'] = 0
+end
+
+-- Body filter of sliced locations: drops the error text of an empty file, and counts the
+-- origin bytes of the second and later slices (the log phase only sees the first).
+function M.slice_body()
+    if not ngx.is_subrequest then
+        if ngx.ctx.cdn_empty then ngx.arg[1] = '' end
+        return
+    end
+    if ngx.arg[1] == '' then return end
     local status = ngx.var.upstream_cache_status
     if status ~= 'MISS' and status ~= 'EXPIRED' and status ~= 'BYPASS' then return end
     ngx.var.cdn_slice_bytes = (tonumber(ngx.var.cdn_slice_bytes) or 0) + #ngx.arg[1]
@@ -134,6 +149,7 @@ function M.headers()
     ngx.header['X-Cache-Status'], ngx.header['Via'] = nil, nil
     ngx.var.cdn_l2_node_id = ''
     if not ngx.ctx.cdn_proxy_allowed then return end
+    empty_file()
     if policy.value.node.type == 'L1' then rules.headers(ngx.ctx.cdn_resource) end
     local selected = ngx.ctx.cdn_l2_selected
     local cache_status, via = select.headers(policy.value.node.type, policy.value.node.id,
