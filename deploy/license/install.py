@@ -476,8 +476,11 @@ def install(options, host=None):
         ssl.create_default_context(cafile=str(ca) if ca else None)
         command(['openssl', 'x509', '-in', cert, '-checkend', '0', '-noout'])
         check = '-checkip' if re.fullmatch(r'[0-9.]+', url.hostname) else '-checkhost'
-        # OpenSSL 3 exits 0 on a mismatch and only reports it on stdout.
-        matched = command(['openssl', 'x509', '-in', cert, check, url.hostname, '-noout'])
+        # OpenSSL reports a mismatch on stdout; some releases also exit non-zero (3.5 does).
+        try:
+            matched = command(['openssl', 'x509', '-in', cert, check, url.hostname, '-noout'])
+        except ValueError as error:
+            matched = getattr(error.__cause__, 'stdout', None) or b''
         need(b' does match certificate' in matched and b'NOT match' not in matched,
              'TLS certificate does not match the license URL host')
         pub = command(['openssl', 'x509', '-in', cert, '-pubkey', '-noout'])

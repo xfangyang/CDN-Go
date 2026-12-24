@@ -76,7 +76,7 @@ describe('site form (M6-slice S7)', () => {
       ignoreQuery: true,
       ignoreVary: true,
     });
-    expect(formatCacheRule(rule ?? {})).toBe(line);
+    expect(rule && formatCacheRule(rule)).toBe(line);
     expect(
       formToSite(form({ cacheRules: 'ALL 1h ignore-vary force' }))
         .cacheRules?.[0],
@@ -87,7 +87,7 @@ describe('site form (M6-slice S7)', () => {
     const line = 'SUFFIX .mp4 1d force slice';
     const rule = formToSite(form({ cacheRules: line })).cacheRules?.[0];
     expect(rule).toMatchObject({ force: true, slice: true });
-    expect(formatCacheRule(rule ?? {})).toBe(line);
+    expect(rule && formatCacheRule(rule)).toBe(line);
   });
 
   it('parses cache rules and rejects malformed lines (R-SITE-06)', () => {
