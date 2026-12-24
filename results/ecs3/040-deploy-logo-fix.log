@@ -1,1 +1,8 @@
 879e3af8 M7: 修复 Logo 上传后未保存，服务概览改为一级菜单
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=2
+active active 
+error lines: 0
+DEPLOY_DONE
