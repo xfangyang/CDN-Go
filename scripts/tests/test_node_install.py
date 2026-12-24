@@ -185,8 +185,17 @@ class NodeInstallTests(unittest.TestCase):
         self.failure("NODE_REPAIR_UPGRADE_PENDING",self.install.install,args)
         self.failure("NODE_UPGRADE_RECOVERY_REQUIRED",n.uninstall)
 
+    def test_M310_U050_repair_of_a_configured_node_does_not_ask_to_initialize_again(self):
+        self.assertIn("initialization required",self.cached_repair(b'{"node_id":"7","installation_id":"TEST_ONLY_SAME"}'))
+        output=self.cached_repair(b'{"node_id":"7","installation_id":"TEST_ONLY_SAME","applied_version":"3"}')
+        self.assertIn("NODE_REPAIR_COMPLETE",output)
+        self.assertNotIn("initialization required",output)
+
     def test_M310_U050_cached_repair_preserves_identity_without_token_or_download(self):
-        identity=self.private(self.agent/"state/identity.json",b'{"node_id":"7","installation_id":"TEST_ONLY_SAME"}')
+        self.cached_repair(b'{"node_id":"7","installation_id":"TEST_ONLY_SAME"}')
+
+    def cached_repair(self,identity_json):
+        identity=self.private(self.agent/"state/identity.json",identity_json)
         credential=self.private(self.agent/"conf/credential",b"TEST_ONLY_CREDENTIAL")
         before=(identity.read_bytes(),credential.read_bytes())
         cfg={"master_url":"https://test.invalid","ca_file":str(self.agent/"conf/ca.pem"),"ca_sha256":"0"*64,"release_public_key_file":str(self.agent/"conf/public.pem")}
@@ -199,13 +208,14 @@ class NodeInstallTests(unittest.TestCase):
         self.private(self.agent/"install/components.json",json.dumps(bindings).encode())
         args=argparse.Namespace(repair=True,token_file=None,master=None,main_ip=None,ca_file=None,ca_sha256=None,release_public_key=None)
         assets={name:"TEST_ONLY_DEPLOYMENT" for name in ("cdn-agent.service","cdn-edge.service","cdn-filebeat.service","uninstall.sh","cdn-go.logrotate")}
-        with patch.object(n,"ASSETS",assets),patch.object(n,"verify_binding") as verify,patch.object(n,"Channel",return_value=Mock(bindings=lambda: bindings,get=Mock(side_effect=AssertionError("cached repair must not download artifacts")))),patch.object(n.Installation,"restore_cached") as restore,contextlib.redirect_stdout(io.StringIO()):
+        with patch.object(n,"ASSETS",assets),patch.object(n,"verify_binding") as verify,patch.object(n,"Channel",return_value=Mock(bindings=lambda: bindings,get=Mock(side_effect=AssertionError("cached repair must not download artifacts")))),patch.object(n.Installation,"restore_cached") as restore,contextlib.redirect_stdout(io.StringIO()) as printed:
             n.Installation().install(args)
             self.assertEqual(verify.call_count,3);restore.assert_called_once()
         self.assertEqual((identity.read_bytes(),credential.read_bytes()),before)
         current=n.normalized(n.read_json(self.manifest)["bindings"])
         self.assertEqual(next(b["version"] for b in current if b["component"]=="agent"),"2.0.0")
         self.assertEqual(next(b["version"] for b in current if b["component"]=="filebeat"),"1.0.0")
+        return printed.getvalue()
 
     def test_M310_U049_bound_filebeat_registry_is_selective(self):
         data=self.beat/"data";self.install.mkdir(data)

@@ -676,8 +676,13 @@ class Installation:
         self.journal = read_json(MANIFEST)
         self.journal["phase"] = "INSTALLED"
         self.save(merge=True)
-        say("安装完成。请到主控“节点管理”里对这台节点点“初始化”。")
-        print("NODE_INSTALLATION_READY; registration confirmed; initialization required")
+        # A repaired node that already applied a configuration was initialized before.
+        if args.repair and int(read_json(identity_path).get("applied_version", 0)):
+            say("修复完成。节点沿用已下发的配置，不需要重新初始化。")
+            print("NODE_REPAIR_COMPLETE; registration confirmed; configuration retained")
+        else:
+            say("安装完成。请到主控“节点管理”里对这台节点点“初始化”。")
+            print("NODE_INSTALLATION_READY; registration confirmed; initialization required")
 
     def rotate_release_key(self, key_path):
         """Trust a new release public key on an installed node. Only signatures may
