@@ -406,6 +406,16 @@ class UninstallTest(Fixture):
                          ['drop_database', 'clear_elasticsearch', 'clear_redis', 'remove_firewall', 'remove_account'])
         self.assertFalse(self.root.exists())
 
+    def test_M901_reinstall_over_kept_data_does_not_claim_a_fresh_start(self):
+        self.run_install(FakeHost())
+        self.remove(FakeHost())
+        host = FakeHost()
+        result, output = self.run_install(host, code='')
+        self.assertEqual(result, 0)
+        self.assertIn('沿用卸载前保留的数据', output)
+        self.assertNotIn('未激活', output)
+        self.assertNotIn('首次登录必须修改', output)
+
     def test_M901_failed_purge_keeps_keys_for_a_retry(self):
         self.run_install(FakeHost())
         host = FakeHost(fail='clear_elasticsearch')

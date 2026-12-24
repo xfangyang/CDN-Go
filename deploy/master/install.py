@@ -529,6 +529,8 @@ def install(options, host=None, root=ROOT):
         return 0
     need(record is None or record.get('version') == options.ver,
          '存在另一个版本未完成或已卸载的安装（' + str((record or {}).get('version')) + '），请用同一版本继续或先彻底清理')
+    # Taken before the record is rewritten: a normal uninstall keeps the database, account and license.
+    kept = (record or {}).get('state') == 'uninstalled'
     settings = settings_of(options, record)
     local_es = not settings['es_external']
     if not local_es:
@@ -586,7 +588,10 @@ def install(options, host=None, root=ROOT):
     host.as_master(root, environment, ['es', 'init'])
 
     step(6, '管理员账号')
-    note('账号 admin，随机初始密码写在 ' + str(root / 'conf/initial-admin.txt') + '，首次登录必须修改。')
+    if kept:
+        note('账号 admin 沿用卸载前保留的数据：改过密码的用原密码，否则初始密码在 ' + str(root / 'conf/initial-admin.txt') + '。')
+    else:
+        note('账号 admin，随机初始密码写在 ' + str(root / 'conf/initial-admin.txt') + '，首次登录必须修改。')
 
     step(7, '门户证书')
     if acme:
@@ -616,7 +621,10 @@ def install(options, host=None, root=ROOT):
     print('管理端：https://' + settings['admin_domain'] + '/admin/')
     print('用户端：https://' + settings['user_domain'] + '/')
     print('初始密码文件（仅 root 可读）：' + str(root / 'conf/initial-admin.txt'))
-    print('授权状态：' + ('已激活' if activated else '未激活，登录后在授权页面填写激活码'))
+    unchanged = kept and not code
+    print('授权状态：' + ('已激活' if activated else
+                       '沿用卸载前保留的数据，请登录管理端在授权页面查看' if unchanged else
+                       '未激活，登录后在授权页面填写激活码'))
     print('节点安装用到的公开文件在 ' + str(root / 'conf/bootstrap') + '，SHA-256：')
     for name, value in fingerprints.items():
         print('  ' + name + '  ' + value)
