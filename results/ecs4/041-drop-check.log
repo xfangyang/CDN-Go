@@ -1,0 +1,10 @@
+log files:
+  /var/log/cdn-go/access.json
+  /var/log/cdn-go/waf.json
+/var/log/cdn-go/access.json drop1_total=1996 dropped_four=0 drop2_total=2000
+TcpExtListenOverflows 0
+TcpExtListenDrops 0
+TcpExtTCPReqQFullDrop 0
+kernel drop warnings: 0
+worker crashes: 0
+DONE
