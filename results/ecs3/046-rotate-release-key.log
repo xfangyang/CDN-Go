@@ -1,0 +1,11 @@
+a4c7cddf M6-06: 证书名称留空默认取第一个域名，记录解析与发信补验（R-CERT-02、R-CERT-03）
+old public key f44a1e4f3d3ddeaf
+master reads: CDN_MASTER_RELEASE_PUBLIC_KEY_FILE=/opt/cdn-go-s8/node-artifacts/release-public.pem
+release key replaced
+monitor 0.8.0 published
+new public key d57a1d91efb843ac
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAFL4hFEwSrzDxdaAjl4e/Nqr7Ek3Y0Y0ewXY7MfeZY48=
+-----END PUBLIC KEY-----
+active active 
+ROTATE_MASTER_DONE
