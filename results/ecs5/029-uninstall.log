@@ -1,0 +1,26 @@
+before: cdn-agent=active cdn-edge=active cdn-filebeat=active  agent 0.8.8
+bootstrap matches: release-public.pem
+bootstrap matches: communication-ca.pem
+uninstaller: d4d93154aa77 empty_directory=1
+uninstall rc=0
+      1 [1/3]
+      1 [2/3]
+      1 [3/3]
+      2 CACHE_CONTENTS
+   2726 DATA
+   1168 DEPLOYMENT
+   1131 DIRECTORY
+      1 NODE_PURGED
+      1 节点已彻底清除。
+[1/3] 停止节点服务
+[2/3] 清理防火墙规则和缓存
+[3/3] 删除全部程序和数据
+节点已彻底清除。
+NODE_PURGED
+left: opt=0 cache=0 log=0 units=0
+80/443 free
+-rw------- communication-ca.pem
+-rw------- release-public.pem
+-rw------- release-public.pem.prev
+relay: active
+UNINSTALL_DONE
