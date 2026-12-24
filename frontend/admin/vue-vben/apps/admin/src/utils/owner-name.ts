@@ -56,6 +56,8 @@ export async function withPackageNames<T extends { items?: Packaged[] }>(
       new PaginationQuery({
         paging: { page: 1, pageSize: ids.length },
         formValues: { id__in: ids },
+        // 默认按 created_at 排序，这个列表接口不接受。 / The default sort is refused here.
+        orderBy: ['-id'],
       }),
     );
     const names = new Map(
