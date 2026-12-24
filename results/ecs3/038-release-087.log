@@ -1,0 +1,8 @@
+4960373d M6-05: 分片回源时空文件返回 200 而不是 416（R-SITE-06）
+release 0.8.7 added
+cdn-agent-linux-amd64
+cdn-openresty-1.31.1.1-cdn.2-linux-amd64.tar.gz
+filebeat-9.5.4-linux-x86_64.tar.gz
+manifest.json
+active active 
+RELEASE_DONE
