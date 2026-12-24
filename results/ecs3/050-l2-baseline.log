@@ -1,0 +1,23 @@
+## members
+1|1|5|DEFAULT|PRIMARY|f|1|t|0
+3|1|6|DEFAULT|PRIMARY|f|1|t|0
+## l2_config
+1|演练二级回源|GLOBAL|ROUND_ROBIN|1
+## l2_member
+## line_group_columns
+id,created_at,updated_at,name,area_id,resolve_label,l2_config_id,sort,remark,revision
+## line_group_l2
+{"id": 1, "name": "新加坡主线路", "sort": 0, "area_id": 1, "revision": 14, "created_at": "2026-12-23T07:36:33.263903+00:00", "updated_at": "2026-12-24T08:07:24.616965+00:00", "l2_config_id": 0, "resolve_label": "yw8wzsjis31o"}
+## nodes
+5|L1|ENABLED
+6|L1|ENABLED
+## usage
+1|f|99|1454|709729
+2|f|46|312|121046
+3|f|30|108|152568
+4|f|42|406|10363499
+5|f|76|5523|14927910
+6|f|12|19|6471
+## today
+6161|25451286
+DONE
