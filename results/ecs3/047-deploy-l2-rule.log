@@ -1,1 +1,8 @@
 279c5cdd M4-06: 线路中的节点不能改为二级节点，二级节点不能加入线路（R-L2-04）
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=5
+active active 
+error lines: 0
+DEPLOY_DONE
