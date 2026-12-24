@@ -1,0 +1,17 @@
+before: cdn-agent=active cdn-edge=active cdn-filebeat=active  agent 0.8.7
+bootstrap matches: release-public.pem
+bootstrap matches: communication-ca.pem
+uninstall rc=0
+      2 CACHE_CONTENTS
+   3222 DATA
+   1168 DEPLOYMENT
+   1054 DIRECTORY
+      1 NODE_PURGED
+NODE_PURGED
+left: opt=0 cache=0 log=0 units=0
+80/443 free
+-rw------- communication-ca.pem
+-rw------- release-public.pem
+-rw------- release-public.pem.prev
+relay: active
+UNINSTALL_DONE
