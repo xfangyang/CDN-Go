@@ -1,0 +1,8 @@
+cdn-agent=active cdn-edge=active cdn-filebeat=active 
+Result=success NRestarts=0 ExecMainStatus=0 ActiveState=active SubState=running ConditionResult=yes 
+Started cdn-filebeat.service - CDN Go Filebeat.
+--- agent
+2026/12/24 10:47:55 Agent operation failed: <masked>
+2026/12/24 10:48:55 Agent operation failed: <masked>
+2026/12/24 10:49:55 Agent operation failed: <masked>
+DONE
