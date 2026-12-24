@@ -18,6 +18,7 @@ import argparse
 import base64
 import getpass
 import hashlib
+import ipaddress
 import json
 import os
 import platform
@@ -179,6 +180,18 @@ def extract(archive, target):
         os.chmod(directory, 0o755)
 
 
+def parameters(options, record):
+    """Catch unreplaced placeholders before anything is downloaded."""
+    if record is None:
+        try:
+            address = ipaddress.IPv4Address(options.master_ip or '')
+        except ValueError as error:
+            raise ValueError('请用 --master-ip 指定主控公网 IPv4 地址') from error
+        need(not (address.is_loopback or address.is_unspecified or address.is_multicast), '--master-ip 必须是节点可以访问的地址')
+    for value in (options.admin_domain, options.user_domain):
+        need(value is None or re.fullmatch(r'[A-Za-z0-9.-]{1,253}', value), '请把命令中的域名换成实际域名：' + str(value))
+
+
 def activation_code(record):
     code = os.environ.get('CDN_ACTIVATION_CODE', '').strip()
     if not code and (record or {}).get('state') != 'installed':
@@ -242,6 +255,9 @@ def main(argv):
     parser.add_argument('--pg-dsn', default=os.environ.get('CDN_PG_DSN'))
     parser.add_argument('--comm-port', type=int)
     parser.add_argument('--no-es', action='store_true')
+    parser.add_argument('--master-ip')
+    parser.add_argument('--admin-domain')
+    parser.add_argument('--user-domain')
     options, _rest = parser.parse_known_args(arguments)
     need(not RELEASE_KEY.startswith('@'), '这是未经发行打包的模板脚本，请从授权中心下载页获取')
     need(options.ver and NAME.fullmatch(options.ver), '缺少或无效的 --ver')
@@ -251,6 +267,7 @@ def main(argv):
     if record and record.get('state') == 'installed':
         print('主控已经安装（版本 ' + record['version'] + '），不做任何改动。')
         return 0
+    parameters(options, record)
     print('[1/9] 检查系统环境', flush=True)
     preflight(options, record)
     code = activation_code(record)

@@ -24,5 +24,5 @@
   "download": "Download file",
   "downloadDenied": "Download failed. Check the source IP, temporary access, file integrity and network connection.",
   "copyCommand": "Copy install command (no activation code or token)",
-  "copied": "Install command copied. Check the version and trial risks before running it."
+  "copied": "Install command copied. Replace SERVER_IP, ADMIN_DOMAIN and USER_DOMAIN with the master public IP and two domains, and check the version and trial risks, before running it."
 }

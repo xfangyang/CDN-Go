@@ -408,6 +408,14 @@ class BootstrapTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '模板'):
             self.fetch.main(['install-master.sh', '--ver', VERSION, '--release-id', '7'])
 
+    def test_M901_placeholders_are_refused_before_download(self):
+        options = types.SimpleNamespace(master_ip='192.0.2.10', admin_domain='admin.example.invalid', user_domain=None)
+        self.fetch.parameters(options, None)
+        for change in ({'master_ip': 'SERVER_IP'}, {'master_ip': '127.0.0.1'}, {'master_ip': None},
+                       {'admin_domain': 'ADMIN_DOMAIN'}):
+            with self.subTest(change), self.assertRaises(ValueError):
+                self.fetch.parameters(types.SimpleNamespace(**{**vars(options), **change}), None)
+
     def test_M901_preflight(self):
         release = self.temporary / 'os-release'
         release.write_text('ID=ubuntu\nVERSION_ID="24.04"\n')

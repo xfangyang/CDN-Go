@@ -110,5 +110,5 @@ export function installCommand(origin: string, release: Release) {
   )
     throw new Error('INVALID_REQUEST');
   const path = releaseFileURL(release.id, 'install-master.sh');
-  return `curl --fail --show-error --proto '=https' --tlsv1.2 '${url.origin}${path}' -o install-master.sh && printf '%s  %s\\n' '${script.sha256}' 'install-master.sh' | sha256sum -c - && bash install-master.sh --ver '${release.version}'`;
+  return `curl --fail --show-error --proto '=https' --tlsv1.2 '${url.origin}${path}' -o install-master.sh && printf '%s  %s\\n' '${script.sha256}' 'install-master.sh' | sha256sum -c - && bash install-master.sh --ver '${release.version}' --license-url '${url.origin}' --release-id '${release.id}' --master-ip SERVER_IP --admin-domain ADMIN_DOMAIN --user-domain USER_DOMAIN`;
 }

@@ -88,6 +88,13 @@ describe('m1-07 release transport and install command', () => {
     const command = installCommand('https://test-only.invalid', release);
     expect(command).toContain('/9007199254740993/files/install-master.sh');
     expect(command).toContain('sha256sum -c -');
+    // M9-01: the installer gets the center and release; the customer fills in the rest.
+    expect(command).toContain(
+      "--license-url 'https://test-only.invalid' --release-id '9007199254740993'",
+    );
+    expect(command).toContain(
+      '--master-ip SERVER_IP --admin-domain ADMIN_DOMAIN --user-domain USER_DOMAIN',
+    );
     expect(command).not.toMatch(/Authorization|activation-code|token/);
     expect(() => installCommand('http://test-only.invalid', release)).toThrow();
     expect(() =>
