@@ -17,6 +17,7 @@ import (
 	"cdn-go/agent/internal/state"
 	"cdn-go/agent/internal/tasks"
 	"cdn-go/agent/internal/unblock"
+	"cdn-go/agent/internal/uninstaller"
 	"cdn-go/agent/internal/upgrade"
 	pb "cdn-go/api/gen/go/cdn/agent/service/v1"
 	"cdn-go/pkg/agentproto"
@@ -330,7 +331,11 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.En
 	}
 	ticker := time.NewTicker(agentproto.HeartbeatInterval)
 	defer ticker.Stop()
+	refreshed := !a.Config.ManagedServices
 	for {
+		if !refreshed {
+			refreshed = a.refreshUninstaller()
+		}
 		sampleCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		metrics, err := sample(sampleCtx, a.Config.Root)
 		if err == nil {
@@ -360,6 +365,23 @@ func (a *App) heartbeats(ctx context.Context, c *client.Client, engine *apply.En
 		case <-ticker.C:
 		}
 	}
+}
+
+// refreshUninstaller brings the local uninstall program to this version once the
+// version is settled; while an upgrade can still roll back it reports false and the
+// next heartbeat asks again. A failure is reported once per process. / R-NODE-07
+func (a *App) refreshUninstaller() bool {
+	active, err := upgrade.Active(a.Config)
+	if err == nil && active {
+		return false
+	}
+	if err == nil {
+		err = uninstaller.Sync(a.Config.Root)
+	}
+	if err != nil {
+		a.report(err)
+	}
+	return true
 }
 
 func (a *App) samplePackageActivity(ctx context.Context, engine *apply.Engine, meter *metering.LocalSource, req *pb.HeartbeatRequest) {

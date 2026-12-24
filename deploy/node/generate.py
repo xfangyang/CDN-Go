@@ -19,7 +19,9 @@ def outputs():
     assets["uninstall.sh"] = uninstall
     install = script(assets)
     return {HERE / "install.sh": install, HERE / "uninstall.sh": uninstall,
-            ROOT / "backend/app/admin/service/internal/server/agentassets/install.sh": install}
+            ROOT / "backend/app/admin/service/internal/server/agentassets/install.sh": install,
+            # Embedded in the Agent, which keeps the installed copy at its own version. / R-NODE-07
+            ROOT / "agent/internal/uninstaller/uninstall.sh": uninstall}
 
 def main():
     parser = argparse.ArgumentParser()

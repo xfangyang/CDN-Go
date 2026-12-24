@@ -2,6 +2,7 @@
 package ownership
 
 import (
+	"bytes"
 	"cdn-go/pkg/crypto"
 	"encoding/json"
 	"errors"
@@ -234,7 +235,15 @@ func WriteDeployment(path string, content []byte) (err error) {
 	} else if !errors.Is(e, os.ErrNotExist) {
 		return e
 	}
-	out, e := os.CreateTemp(parent, ".cdn-logrotate-")
+	if e = replaceFile(path, content, 0600); e != nil {
+		return e
+	}
+	return Record(path, false, false)
+}
+
+func replaceFile(path string, content []byte, mode os.FileMode) (err error) {
+	parent := filepath.Dir(path)
+	out, e := os.CreateTemp(parent, ".cdn-deploy-")
 	if e != nil {
 		return e
 	}
@@ -244,7 +253,7 @@ func WriteDeployment(path string, content []byte) (err error) {
 			err = errors.Join(err, e)
 		}
 	}()
-	if e = out.Chmod(0600); e == nil {
+	if e = out.Chmod(mode); e == nil {
 		_, e = out.Write(content)
 	}
 	if e == nil {
@@ -261,7 +270,61 @@ func WriteDeployment(path string, content []byte) (err error) {
 	if e != nil {
 		return e
 	}
-	if e = errors.Join(dir.Sync(), dir.Close()); e != nil {
+	return errors.Join(dir.Sync(), dir.Close())
+}
+
+// Refresh brings a program this installation already deployed up to the given
+// content. A path absent from the journal is left alone, and so is a file that
+// replaced the recorded one. A file that already holds exactly this content is
+// recorded again: that is a refresh interrupted before the journal write. / R-NODE-07
+func Refresh(path string, content []byte, mode os.FileMode) error {
+	journal := os.Getenv(Environment)
+	if journal == "" {
+		return nil
+	}
+	raw, e := crypto.ReadPrivateFile(journal, 16<<20)
+	if e != nil {
+		return e
+	}
+	var value struct {
+		Files map[string]Entry `json:"files"`
+	}
+	if json.Unmarshal(raw, &value) != nil {
+		return fmt.Errorf("NODE_OWNERSHIP_JOURNAL_INVALID")
+	}
+	entry, recorded := value.Files[path]
+	if !recorded {
+		return nil
+	}
+	parent, e := os.Lstat(filepath.Dir(path))
+	if e != nil || !parent.IsDir() || parent.Mode().Perm()&0022 != 0 {
+		return fmt.Errorf("NODE_DEPLOYMENT_DIRECTORY_UNSAFE")
+	}
+	info, e := os.Lstat(path)
+	switch {
+	case errors.Is(e, os.ErrNotExist):
+	case e != nil:
+		return e
+	case !info.Mode().IsRegular():
+		return fmt.Errorf("NODE_DEPLOYMENT_FILE_UNSAFE")
+	default:
+		current, e := os.ReadFile(path)
+		if e != nil {
+			return e
+		}
+		st, ok := info.Sys().(*syscall.Stat_t)
+		owned := ok && entry.Device == uint64(st.Dev) && entry.Inode == uint64(st.Ino)
+		if bytes.Equal(current, content) && info.Mode().Perm() == mode {
+			if owned {
+				return nil
+			}
+			return Record(path, false, false)
+		}
+		if !owned {
+			return fmt.Errorf("NODE_DEPLOYMENT_NOT_OWNED")
+		}
+	}
+	if e = replaceFile(path, content, mode); e != nil {
 		return e
 	}
 	return Record(path, false, false)

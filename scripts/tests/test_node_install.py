@@ -115,6 +115,16 @@ class NodeInstallTests(unittest.TestCase):
             self.failure("NODE_UNINSTALL_PARTIAL",n.uninstall,True)
         self.assertTrue(foreign.exists());self.assertTrue(self.manifest.exists())
 
+    def test_R_NODE_07_agent_refreshed_uninstaller_is_still_owned(self):
+        program=self.agent/"bin/uninstall.sh";self.install.write(program,b"TEST_ONLY_INSTALLED",mode=0o700)
+        # What the Agent does after an upgrade: a new file, recorded without a digest.
+        replacement=self.private(program.parent/"next",b"TEST_ONLY_UPGRADED");os.replace(replacement,program)
+        info=program.lstat()
+        self.install.journal["files"][str(program)]={"device":info.st_dev,"inode":info.st_ino,"retain":False};self.install.save()
+        n.Installation().write(program,b"TEST_ONLY_REPAIRED",mode=0o700)  # repair may still rewrite it
+        with contextlib.redirect_stdout(io.StringIO()):n.uninstall(True)
+        self.assertFalse(program.exists());self.assertFalse(self.manifest.exists())
+
     # U-111: stock Ubuntu ships /var/log as root:syslog 0775; the Agent already accepts exactly this.
     def test_M310_U111_only_root_owned_system_group_directories_may_be_group_writable(self):
         def info(kind,mode,uid=0,gid=110):

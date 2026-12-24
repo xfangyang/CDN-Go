@@ -4,7 +4,7 @@
 
 ## 入口与信任顺序
 
-- `deploy/node/install.py` 是同源实现，`generate.py` 生成独立 `install.sh`、`uninstall.sh` 及主控内嵌的相同安装脚本；`--check` 检查一致性。
+- `deploy/node/install.py` 是同源实现，`generate.py` 生成独立 `install.sh`、`uninstall.sh`、主控内嵌的相同安装脚本，以及 Agent 内嵌的相同卸载脚本（`agent/internal/uninstaller/uninstall.sh`）；`--check` 检查一致性。
 - `GET /agent/install.sh` 只在节点通讯监听器显式登记，要求 TLS；不是门户静态兜底。引导脚本不携带凭据或发行私钥。
 - 先通过独立可信渠道取得通讯 CA、预期 CA SHA-256 和销售方 Ed25519 公钥，核对 CA 后才下载执行脚本。安装令牌仅从 `CDN_AGENT_INSTALL_TOKEN` 环境变量读取，安装器在运行任何子进程前移除自己的环境副本；不会放入命令行、日志或安装清单。
 - `GET /agent/v1/installation` 与制品接口共用令牌/HMAC 身份边界：有效未消费令牌只能读绑定发行的三组件；注册后必须使用本节点 HMAC。响应包含签名原文、签名、清单摘要和精确文件名/大小/SHA-256。
@@ -75,6 +75,8 @@ sh /root/cdn-bootstrap/install.sh --rotate-release-key --release-public-key /roo
 ## 归属、普通卸载与彻底清理
 
 `agent/install/ownership.json` 保存安装 owner、文件/目录的设备号与 inode、部署/保留分类、提取摘要和网络资源记录。Python 与 Agent 使用相同 sidecar flock，原子写状态的调用方记录自己产生的资源，不扫描父目录后批量认领。配置版本链接只记录链接自身，不递归删除其目标。
+
+节点上的 `agent/bin/uninstall.sh` 随 Agent 版本走（R-NODE-07，在线升级只换 Agent）。卸载脚本编进 Agent 二进制，与它受同一份发行签名保护，不在节点上另行下载。托管安装的 Agent 启动后，在没有未完成升级时（即版本已确认或已回退完毕）用内嵌内容原子替换该文件并更新归属记录；清单里没有该路径、磁盘上的文件不是记录的那一个、是链接，或目录可被他人写入时不改动并记错误日志。替换后、写清单前中断的，下次启动按内容完全一致补记。因此主控的安装脚本比节点 Agent 新时，`--repair` 写入的卸载脚本会被换回该 Agent 版本自带的那份。从更早版本升级的节点，在升到带本功能的 Agent 版本后生效。
 
 OpenResty 的版本校验前缀和实际启动前缀会在执行前创建并登记默认 `logs/error.log` 及五类临时目录；语法检查失败也能保持可清理的归属记录。重试不截断已有日志、不认领既有文件，符号链接或非私有日志直接拒绝，卸载阶段仍不按名称收编未知资源。
 
