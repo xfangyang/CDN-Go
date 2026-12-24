@@ -70,7 +70,8 @@ trap 'rm -rf "$work"' EXIT
 
 step 'installer files and third party licenses'
 mkdir "$work/share" "$work/licenses"
-for file in install.py generate.py cdn-master-api.service cdn-master-task.service; do
+for file in install.py generate.py es_firewall.py cdn-master-api.service cdn-master-task.service \
+  cdn-master-es-firewall.socket cdn-master-es-firewall@.service cdn-master-es-firewall-restore.service; do
   cp "$repo_dir/deploy/master/$file" "$work/share/$file"
 done
 cp -R "$repo_dir/deploy/master/configs" "$work/share/configs"

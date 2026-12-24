@@ -1,0 +1,14 @@
+[Unit]
+Description=Yuyi master 9200 whitelist requests
+
+[Socket]
+ListenStream=/run/cdn-go/es-firewall.sock
+SocketUser=root
+SocketGroup=cdn-master
+SocketMode=0660
+DirectoryMode=0755
+Accept=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

@@ -16,6 +16,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 UNITS = ('cdn-master-api', 'cdn-master-task')
+# §11.1: the 9200 whitelist, unless the operator manages the firewall.
+FIREWALL_UNITS = ('cdn-master-es-firewall.socket', 'cdn-master-es-firewall@.service',
+                  'cdn-master-es-firewall-restore.service')
 ACME_DIRECTORY = 'https://acme-v02.api.letsencrypt.org/directory'
 # Internal certificates have no automatic renewal; the portal one is replaced by ACME.
 CERT_DAYS = '3650'
@@ -57,7 +60,7 @@ def keep(path, make, mode=0o600):
 def directories(root):
     for name, mode in (('', 0o755), ('bin', 0o755), ('releases', 0o755), ('conf', 0o755),
                        ('conf/app', 0o750), ('conf/keys', 0o700), ('conf/portal', 0o700),
-                       ('conf/es', 0o700), ('conf/bootstrap', 0o755), ('data', 0o750), ('data/files', 0o750),
+                       ('conf/es', 0o700), ('conf/bootstrap', 0o755), ('firewall', 0o755), ('data', 0o750), ('data/files', 0o750),
                        ('data/audit-archive', 0o750), ('logs', 0o750)):
         path = root / name
         path.mkdir(mode=mode, exist_ok=True)
@@ -230,6 +233,10 @@ def environment(root, release, settings, secret):
         'CDN_MASTER_ES_PASSWORD': secret['es_master'],
         'AUDIT_ARCHIVE_DIR': str(root / 'data/audit-archive'),
     }
+    if settings.get('es_firewall'):
+        values['CDN_MASTER_ES_FIREWALL_MODE'] = 'MANAGED'
+        values['CDN_MASTER_ES_FIREWALL_DRIVER'] = str(root / 'firewall/es-firewall')
+        values['CDN_MASTER_ES_FIREWALL_MASTER_IPS'] = settings['master_ip']
     if settings.get('acme_directory'):
         values['CDN_MASTER_PORTAL_ACME_DIRECTORY'] = settings['acme_directory']
         if settings.get('acme_email'):
@@ -247,6 +254,10 @@ def environment_file(values):
 
 def units(root):
     return {name: render((HERE / (name + '.service')).read_text(), {'ROOT': str(root)}) for name in UNITS}
+
+
+def firewall_units(root):
+    return {name: render((HERE / name).read_text(), {'ROOT': str(root)}) for name in FIREWALL_UNITS}
 
 
 def heap_gigabytes(memory_bytes):

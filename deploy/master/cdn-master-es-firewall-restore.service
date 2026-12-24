@@ -1,0 +1,18 @@
+# Rules live in the kernel only: apply the last whitelist at boot, before Elasticsearch listens.
+[Unit]
+Description=Yuyi master 9200 whitelist
+DefaultDependencies=no
+After=local-fs.target nftables.service
+Wants=network-pre.target
+Before=network-pre.target elasticsearch.service
+ConditionPathExists=@ROOT@/firewall/desired.json
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=@ROOT@/firewall/es-firewall restore
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

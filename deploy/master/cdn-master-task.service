@@ -1,6 +1,6 @@
 [Unit]
 Description=Yuyi master background tasks
-After=network-online.target postgresql.service redis-server.service elasticsearch.service
+After=network-online.target postgresql.service redis-server.service elasticsearch.service cdn-master-es-firewall.socket
 Wants=network-online.target postgresql.service redis-server.service elasticsearch.service
 
 [Service]

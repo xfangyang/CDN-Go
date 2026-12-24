@@ -1,0 +1,18 @@
+[Unit]
+Description=Yuyi master 9200 whitelist update
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=@ROOT@/firewall/es-firewall serve
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=8
+UMask=0022
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_NET_ADMIN
+ProtectSystem=strict
+ReadWritePaths=@ROOT@/firewall
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_NETLINK

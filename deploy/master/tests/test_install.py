@@ -57,12 +57,16 @@ class FakeHost:
 
     def __getattr__(self, name):
         if name in ('repositories', 'packages', 'account', 'postgres', 'redis', 'wait_elasticsearch', 'start',
-                    'healthy', 'remove_units', 'drop_database', 'clear_redis', 'clear_elasticsearch', 'remove_account'):
+                    'healthy', 'remove_units', 'drop_database', 'clear_redis', 'clear_elasticsearch', 'remove_account',
+                    'stop_firewall_requests', 'remove_firewall'):
             return lambda *args: self.do(name)
         raise AttributeError(name)
 
     def own(self, path, user='cdn-master', group='cdn-master'):
         pass
+
+    def firewall(self, root, release, master_ip):
+        self.do('firewall', master_ip)
 
     def elasticsearch(self, root, es_dir, master_ip, password):
         self.do('elasticsearch', str(es_dir), master_ip)
@@ -94,7 +98,7 @@ class Fixture(unittest.TestCase):
         (self.release / 'bin').mkdir(parents=True)
         (self.release / 'bin/cdn-master').write_text('TEST ONLY')
         (self.release / 'share').mkdir()
-        for name in ('install.py', 'generate.py'):
+        for name in ('install.py', 'generate.py', 'es_firewall.py'):
             shutil.copy(HERE / name, self.release / 'share' / name)
         key = self.temporary / 'seller.pem'
         openssl('genpkey', '-algorithm', 'Ed25519', '-out', key)
@@ -145,6 +149,25 @@ class InstallTest(Fixture):
         self.assertEqual(env['CDN_MASTER_COMMUNICATION_PUBLIC_URL'], 'https://192.0.2.10:18443')
         self.assertNotIn('CDN_MASTER_PORTAL_ACME_DIRECTORY', env)
         self.assertNotIn(CODE, (self.root / 'conf/master.env').read_text())
+
+    def test_M901_whitelist_is_in_place_before_elasticsearch(self):
+        host = FakeHost()
+        _, output = self.run_install(host)
+        names = [c[0] for c in host.calls]
+        self.assertLess(names.index('firewall'), names.index('elasticsearch'))
+        self.assertIn(('firewall', '192.0.2.10'), host.calls)
+        env = host.environment
+        self.assertEqual(env['CDN_MASTER_ES_FIREWALL_MODE'], 'MANAGED')
+        self.assertEqual(env['CDN_MASTER_ES_FIREWALL_DRIVER'], str(self.root / 'firewall/es-firewall'))
+        self.assertEqual(env['CDN_MASTER_ES_FIREWALL_MASTER_IPS'], '192.0.2.10')
+        self.assertIn('维护白名单', output)
+
+    def test_M901_whitelist_can_be_left_to_the_operator(self):
+        host = FakeHost()
+        _, output = self.run_install(host, '--no-es-firewall')
+        self.assertNotIn('firewall', [c[0] for c in host.calls])
+        self.assertFalse([name for name in host.environment if 'ES_FIREWALL' in name])
+        self.assertIn('自行限制 9200', output)
 
     def test_M901_certificates_match_their_use(self):
         self.run_install(FakeHost())
@@ -246,7 +269,8 @@ class UninstallTest(Fixture):
         (self.root / 'data/files/object').write_text('TEST ONLY')
         host = FakeHost()
         result, _ = self.remove(host)
-        self.assertEqual((result, [c[0] for c in host.calls]), (0, ['remove_units']))
+        # The programs go, the whitelist stays while Elasticsearch runs.
+        self.assertEqual((result, [c[0] for c in host.calls]), (0, ['remove_units', 'stop_firewall_requests']))
         self.assertFalse((self.root / 'bin').exists())
         for name in ('conf/keys/master-data.json', 'data/files/object', 'uninstall-master.sh', 'conf/uninstall/install.py'):
             self.assertTrue((self.root / name).exists(), name)
@@ -257,13 +281,15 @@ class UninstallTest(Fixture):
         self.assertEqual(result, 0)
         self.assertIn('永久删除', output)
         self.assertEqual([c[0] for c in host.calls],
-                         ['drop_database', 'clear_elasticsearch', 'clear_redis', 'remove_account'])
+                         ['drop_database', 'clear_elasticsearch', 'clear_redis', 'remove_firewall', 'remove_account'])
         self.assertFalse(self.root.exists())
 
     def test_M901_failed_purge_keeps_keys_for_a_retry(self):
         self.run_install(FakeHost())
-        result, output = self.remove(FakeHost(fail='clear_elasticsearch'), '--purge-data', '--yes')
+        host = FakeHost(fail='clear_elasticsearch')
+        result, output = self.remove(host, '--purge-data', '--yes')
         self.assertEqual(result, 1)
+        self.assertNotIn('remove_firewall', [c[0] for c in host.calls])
         self.assertIn('清理 Elasticsearch', output)
         self.assertTrue((self.root / 'conf/secrets.json').exists())
         self.assertTrue((self.root / 'conf/install.json').exists())

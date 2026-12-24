@@ -7,16 +7,29 @@
 | `install-master.sh` | 环境检查、下载、验签、解包；验签前不解压、不执行包内内容 |
 | `install.py` | 依赖安装、密钥与配置、初始化、启动、激活、卸载 |
 | `generate.py` | 密钥、证书、配置和环境变量 |
+| `es_firewall.py`、`cdn-master-es-firewall*` | 9200 白名单驱动、套接字服务和开机恢复 |
 | `configs/`、`*.service` | 配置模板和两个 systemd 单元 |
 
-包内 `share/` 放本目录除 `install-master.sh`、`tests/` 和本说明外的文件。
+包内 `share/` 的文件清单见 `scripts/release.sh`。
 
 支持：Ubuntu 22.04/24.04、Debian 12/13（x86_64，至少 4 GB 内存、50 GB 磁盘）。PostgreSQL 17、Redis 7.2、Elasticsearch 9.5.4 从官方软件源安装，签名密钥指纹写在 `install.py`。Elasticsearch 按 Elastic License 2.0 等许可提供，安装程序不修改、不重新打包。
 
 当前限制：
 
 - 不支持外部 Elasticsearch（待确认认证方式，见 `docs/plans/M9.md`）。
-- 不自动维护 9200 白名单，须用云安全组或防火墙只对节点 IP 放行。
+
+## 9200 白名单（第 11.1 节）
+
+默认由系统维护：nftables 表 `inet cdn_go_es` 只放行本机回环、主控 IP 和已接入节点的 IP，其余到 9200 的连接丢弃；其他端口和其他表不改。
+
+- `master-task` 没有网络管理权限。它运行 `/opt/cdn-go/firewall/es-firewall`，经套接字交给 root 服务，该服务只能改这张表，只接受单个 IP 地址。
+- 规则在内核里，重启后由 `cdn-master-es-firewall-restore.service` 按上次名单恢复，早于 Elasticsearch 启动。
+- 执行过 `nft flush ruleset` 后要重启该服务：`systemctl restart cdn-master-es-firewall-restore.service`。
+- 本表放行不覆盖其他防火墙的拦截：云安全组和 `ufw` 仍须允许节点访问 9200。
+- 名单按节点的主 IP 和附加 IP 生成；节点经另一个出口地址访问主控时会被拦下，需在节点上把该地址登记为附加 IP。
+- 安装时加 `--no-es-firewall` 表示自行管理，此时系统不改任何防火墙规则。
+
+卸载保留数据时规则保持生效；`--purge-data` 停掉 Elasticsearch 后删除规则。
 
 卸载：
 

@@ -25,6 +25,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import es_firewall
 import generate
 
 ROOT = Path('/opt/cdn-go')
@@ -130,8 +131,11 @@ class Host:
         generate.write(Path('/etc/apt/preferences.d/cdn-go'), PINS, 0o644)
         self.apt('update')
 
-    def packages(self, external_database):
+    def packages(self, external_database, firewall):
         names = ['redis-server=' + REDIS_VERSION, 'redis-tools=' + REDIS_VERSION, 'elasticsearch=' + ES_VERSION]
+        if firewall:
+            # Only the nft command; the distribution's nftables.service stays as it is.
+            names.append('nftables')
         if not external_database:
             names.append('postgresql-17')
         self.apt('install', '--no-install-recommends', *names)
@@ -169,6 +173,37 @@ class Host:
                 stream.write('\n' + include)
         self.command(['systemctl', 'enable', 'redis-server.service'])
         self.command(['systemctl', 'restart', 'redis-server.service'])
+
+    def firewall(self, root, release, master_ip):
+        """Closes 9200 before Elasticsearch first listens; master-task adds the nodes later."""
+        program = root / 'firewall/es-firewall'
+        generate.write(program, (release / 'share/es_firewall.py').read_bytes(), 0o755)
+        state = root / 'firewall/desired.json'
+        if not state.exists():
+            generate.write(state, json.dumps(es_firewall.desired([master_ip])), 0o644)
+        for name, content in generate.firewall_units(root).items():
+            generate.write(Path('/etc/systemd/system') / name, content, 0o644)
+        self.command(['systemctl', 'daemon-reload'])
+        self.command(['systemctl', 'enable', 'cdn-master-es-firewall-restore.service'])
+        self.command(['systemctl', 'restart', 'cdn-master-es-firewall-restore.service'])
+        self.command(['systemctl', 'enable', '--now', 'cdn-master-es-firewall.socket'])
+
+    def stop_firewall_requests(self):
+        """The programs are gone but Elasticsearch still runs: the rules themselves stay."""
+        if (Path('/etc/systemd/system') / 'cdn-master-es-firewall.socket').exists():
+            self.command(['systemctl', 'disable', '--now', 'cdn-master-es-firewall.socket'])
+
+    def remove_firewall(self, root):
+        directory = Path('/etc/systemd/system')
+        restore = 'cdn-master-es-firewall-restore.service'
+        if (directory / restore).exists():
+            self.command(['systemctl', 'disable', '--now', restore])
+        program = root / 'firewall/es-firewall'
+        if program.exists() and Path(es_firewall.NFT).exists():
+            self.command([program, 'remove'])
+        for name in generate.FIREWALL_UNITS:
+            (directory / name).unlink(missing_ok=True)
+        self.command(['systemctl', 'daemon-reload'])
 
     def local_address(self, ip):
         try:
@@ -386,6 +421,7 @@ def settings_of(options, record):
         'es_dir': options.es_dir or previous.get('es_dir') or '/var/lib/elasticsearch',
         'pg_external': bool(options.pg_dsn) or previous.get('pg_external', False),
         'acme_email': options.acme_email or previous.get('acme_email') or '',
+        'es_firewall': not options.no_es_firewall and previous.get('es_firewall', True),
     }
     need(result['admin_domain'] != result['user_domain'], '管理端和用户端域名不能相同')
     need(1 <= result['comm_port'] <= 65535 and result['comm_port'] not in (80, 443, 9200), '节点通讯端口无效')
@@ -396,7 +432,7 @@ def settings_of(options, record):
     result['pg_dsn'] = options.pg_dsn
     need(not result['pg_external'] or options.pg_dsn, '上次安装使用外部 PostgreSQL，请再次提供 --pg-dsn')
     if previous:
-        for name in ('master_ip', 'admin_domain', 'user_domain', 'comm_port', 'es_dir', 'pg_external'):
+        for name in ('master_ip', 'admin_domain', 'user_domain', 'comm_port', 'es_dir', 'pg_external', 'es_firewall'):
             need(previous[name] == result[name],
                  '参数 ' + name + ' 与已有安装记录不一致；如需更换，请先执行 uninstall-master.sh --purge-data')
     return result
@@ -421,7 +457,7 @@ def install(options, host=None, root=ROOT):
 
     step(3, '安装 PostgreSQL、Redis、Elasticsearch（从官方软件源下载，需要几分钟）')
     host.repositories(options.codename or read_system())
-    host.packages(settings['pg_external'])
+    host.packages(settings['pg_external'], settings['es_firewall'])
     host.account()
     note('Elasticsearch 按 Elastic License 2.0 等许可提供，本安装程序不修改、不重新打包。')
 
@@ -443,6 +479,8 @@ def install(options, host=None, root=ROOT):
     if not settings['pg_external']:
         host.postgres(secret['database'])
     host.redis(secret['redis'])
+    if settings['es_firewall']:
+        host.firewall(root, release, settings['master_ip'])
     host.elasticsearch(root, Path(settings['es_dir']), settings['master_ip'], secret['es_admin'])
     host.wait_elasticsearch(root, secret['es_admin'])
     host.es_request(root, secret['es_admin'], 'PUT', '/_security/role/cdn_master', generate.ES_ROLE)
@@ -488,8 +526,12 @@ def install(options, host=None, root=ROOT):
     print('节点安装用到的公开文件在 ' + str(root / 'conf/bootstrap') + '，SHA-256：')
     for name, value in fingerprints.items():
         print('  ' + name + '  ' + value)
-    print('请在云安全组或防火墙放行 80、443、' + str(settings['comm_port']) + '；')
-    print('9200 端口只对节点 IP 放行，本版本不会自动维护 9200 白名单。')
+    print('请在云安全组或防火墙放行 80、443、' + str(settings['comm_port']) + '。')
+    if settings['es_firewall']:
+        print('9200 端口由系统维护白名单：只放行本机和已接入节点的 IP（nftables 表 inet cdn_go_es）。')
+        print('云安全组和本机其他防火墙（如 ufw）仍须允许节点访问 9200。')
+    else:
+        print('已选择不由系统管理防火墙：请自行限制 9200 端口只对节点 IP 开放。')
     return 0
 
 
@@ -497,7 +539,7 @@ def write_uninstaller(root, release):
     """A copy outside the release, so data can still be purged after the programs are gone."""
     target = root / 'conf/uninstall'
     target.mkdir(mode=0o700, exist_ok=True)
-    for name in ('install.py', 'generate.py'):
+    for name in ('install.py', 'generate.py', 'es_firewall.py'):
         generate.write(target / name, (release / 'share' / name).read_bytes(), 0o700)
     generate.write(root / 'uninstall-master.sh',
                    '#!/bin/sh\nPYTHONDONTWRITEBYTECODE=1 exec python3 "' + str(target / 'install.py') + '" --uninstall "$@"\n',
@@ -524,12 +566,14 @@ def uninstall(options, host=None, root=ROOT, confirm=input):
             print('  PostgreSQL 数据库和角色 cdn_master')
         print('  Elasticsearch 中 cdn- 前缀的数据流、索引、模板、策略和 cdn_master 账号')
         print('  Redis 中本系统的队列和缓存')
+        print('  9200 白名单规则')
         print('清理后停止并禁用 PostgreSQL（没有其他数据库时）、Redis、Elasticsearch 服务，软件包保留。')
         print('  目录 ' + str(root) + ' 下的配置、密钥、数据和日志')
         if not options.yes:
             need(confirm('输入 DELETE 确认：') == 'DELETE', '未确认，没有删除任何内容')
     if record.get('state') != 'uninstalled':
         attempt('停止服务', host.remove_units)
+        attempt('停止白名单更新', host.stop_firewall_requests)
     if options.purge_data:
         secret = None
         try:
@@ -541,6 +585,9 @@ def uninstall(options, host=None, root=ROOT, confirm=input):
         if secret:
             attempt('清理 Elasticsearch', lambda: host.clear_elasticsearch(root, secret['es_admin']))
             attempt('清理 Redis', lambda: host.clear_redis(secret['redis']))
+        # Last, and only once Elasticsearch is off: until then the port stays protected.
+        if not failures:
+            attempt('删除 9200 白名单', lambda: host.remove_firewall(root))
     if failures:
         # Keep keys and records so the same command can be run again.
         print('以下项目失败，配置和数据保留，处理后可重新执行：', file=sys.stderr)
@@ -553,10 +600,12 @@ def uninstall(options, host=None, root=ROOT, confirm=input):
         record['state'] = 'uninstalled'
         write_record(root, record)
         print('主控已卸载。配置、密钥和数据保留在 ' + str(root) + '。')
+        if record.get('es_firewall'):
+            print('Elasticsearch 仍在运行，9200 白名单保持生效。')
         print('彻底清理：sh ' + str(root / 'uninstall-master.sh') + ' --purge-data')
         return 0
     attempt('删除账号', host.remove_account)
-    for name in ('conf', 'data', 'logs'):
+    for name in ('conf', 'data', 'logs', 'firewall'):
         shutil.rmtree(root / name, ignore_errors=True)
     (root / 'uninstall-master.sh').unlink(missing_ok=True)
     if root.is_dir() and not any(root.iterdir()):
@@ -579,6 +628,7 @@ def parser():
     result.add_argument('--acme-email', help='证书到期通知邮箱')
     result.add_argument('--no-acme', action='store_true', help='不申请证书，使用自签证书')
     result.add_argument('--no-es', action='store_true', help=argparse.SUPPRESS)
+    result.add_argument('--no-es-firewall', action='store_true', help='不由系统管理 9200 端口的防火墙白名单')
     result.add_argument('--release-dir', help=argparse.SUPPRESS)
     result.add_argument('--codename', help=argparse.SUPPRESS)
     result.add_argument('--uninstall', action='store_true', help='卸载，保留配置和数据')
