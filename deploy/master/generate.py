@@ -16,9 +16,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 UNITS = ('cdn-master-api', 'cdn-master-task')
-# §11.1: the 9200 whitelist, unless the operator manages the firewall.
-FIREWALL_UNITS = ('cdn-master-es-firewall.socket', 'cdn-master-es-firewall@.service',
-                  'cdn-master-es-firewall-restore.service')
+# §11.1: the 9200 whitelist, unless the operator manages the firewall. Installed name to
+# packaged file: the installer refuses '@' in package entry names.
+FIREWALL_UNITS = {'cdn-master-es-firewall.socket': 'cdn-master-es-firewall.socket',
+                  'cdn-master-es-firewall@.service': 'cdn-master-es-firewall-request.service',
+                  'cdn-master-es-firewall-restore.service': 'cdn-master-es-firewall-restore.service'}
 ACME_DIRECTORY = 'https://acme-v02.api.letsencrypt.org/directory'
 # Internal certificates have no automatic renewal; the portal one is replaced by ACME.
 CERT_DAYS = '3650'
@@ -266,7 +268,7 @@ def units(root):
 
 
 def firewall_units(root):
-    return {name: render((HERE / name).read_text(), {'ROOT': str(root)}) for name in FIREWALL_UNITS}
+    return {name: render((HERE / source).read_text(), {'ROOT': str(root)}) for name, source in FIREWALL_UNITS.items()}
 
 
 def heap_gigabytes(memory_bytes):

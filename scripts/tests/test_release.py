@@ -101,6 +101,25 @@ class ScanTest(unittest.TestCase):
                 found = self.scan(self.clean(**files))
                 self.assertTrue(any(expected in item for item in found), found)
 
+    def test_M905_entries_the_installer_refuses(self):
+        for entry in ('share/a@.service', 'share/.hidden', 'a/b/c/d/e/f/g', 'share/sp ace'):
+            with self.subTest(entry):
+                found = self.scan(self.clean(**{entry: b'x'}))
+                self.assertTrue(any(entry in item and '解包' in item for item in found), found)
+
+    def test_M901_shipped_files_can_be_unpacked(self):
+        # The names release.sh copies into share/ must pass the installer's own rule.
+        script = (SCRIPTS / 'release.sh').read_text()
+        listed = script.split('for file in install.py', 1)[1].split('; do', 1)[0].replace('\\\n', ' ').split()
+        deploy = SCRIPTS.parent / 'deploy/master'
+        names = ['install.py', *listed, *('configs/' + p.name for p in (deploy / 'configs').iterdir())]
+        installer = (deploy / 'install-master.sh').read_text()
+        self.assertIn("NAME = re.compile(r'" + scan.ENTRY_PART.pattern + "')", installer)
+        for name in names:
+            with self.subTest(name):
+                self.assertTrue((deploy / name).is_file())
+                self.assertTrue(all(scan.ENTRY_PART.fullmatch(part) for part in name.split('/')))
+
     def test_M905_private_key_inside_a_component_or_the_installer(self):
         key = private_key()
         found = self.scan(self.clean(**{'node/1.0.0/filebeat.tar.gz': tarball({'conf/x': key})}))

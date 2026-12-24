@@ -69,10 +69,23 @@ def check(name, data, third_party):
     return problems
 
 
+# What install-master.sh accepts when it unpacks the program package (deploy/master).
+ENTRY_PART = re.compile(r'[A-Za-z0-9][A-Za-z0-9._+\-]{0,127}\Z')
+
+
+def unpackable(member):
+    parts = member.name.split('/')
+    return member.isfile() and len(parts) <= 6 and all(ENTRY_PART.fullmatch(part) for part in parts)
+
+
 def archive(data, prefix, third_party, found, budget):
     with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as bundle:
-        for member in bundle:
+        for count, member in enumerate(bundle):
             name = prefix + member.name
+            # Only the program package itself is unpacked by the installer.
+            if not third_party and (count >= 4096 or not unpackable(member)):
+                found.append(name + '：安装脚本解包时会拒绝')
+                continue
             if member.isdir() or member.issym() and third_party:
                 continue
             if not member.isfile():
