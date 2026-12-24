@@ -1,0 +1,9 @@
+63a35ff9 M3-10: 已下发过配置的节点修复安装后不再提示初始化
+DEBUG msg=config loaded: fixture.yaml format: yaml
+INFO msg=watcher's ctx cancel : context canceled
+master rebuilt and restarted (TEST ONLY)
+build rc=0 minutes=1
+active active 
+error lines: 0
+minutes|303|second_layer|0|bytes|26280625
+DEPLOY_DONE
