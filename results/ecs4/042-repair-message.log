@@ -1,0 +1,10 @@
+repair rc=0
+[3/6] 下载节点组件
+[4/6] 安装程序文件
+[5/6] 向主控登记节点
+[6/6] 写入系统服务并启动
+修复完成。节点沿用已下发的配置，不需要重新初始化。
+NODE_REPAIR_COMPLETE; registration confirmed; configuration retained
+cdn-agent=active cdn-edge=active cdn-filebeat=active 
+demo.pulsescdn.com 200
+auto-test.pulsescdn.com 200
