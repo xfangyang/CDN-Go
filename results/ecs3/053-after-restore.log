@@ -1,0 +1,23 @@
+## members
+1|5|DEFAULT|PRIMARY|f|1|t
+1|6|DEFAULT|PRIMARY|f|1|t
+## line_l2
+1|0
+## l2_members
+0
+## nodes
+5|L1|ENABLED
+6|L1|ENABLED
+## usage_by_tier
+5|f|6526
+6|f|36
+6|t|1002
+## today_overview
+7181|25780989
+## today_old_rule
+8183
+demo.pulsescdn.com 47.237.130.143 200
+demo.pulsescdn.com 47.237.123.50 200
+auto-test.pulsescdn.com 47.237.130.143 200
+auto-test.pulsescdn.com 47.237.123.50 200
+DONE
