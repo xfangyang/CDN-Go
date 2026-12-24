@@ -1,0 +1,5 @@
+id created_at updated_at target_id node_id node_ip_id ip event pause_reasons desired_paused dns_status error_code line_group_ids dns_task_ids configuration_version target_revision outbox_id 
+132
+131 | 2026-12-24 06:42:18.233473+00 | 2026-12-24 06:42:26.205206+00 | 5 | 5 | 0 | 47.237.130.143 | FAILED | ["AVAILABILITY"] | t | VERIFIED |  | [1] | [18866, 18867] | 4 | 2 | 18865
+132 | 2026-12-24 06:44:49.244752+00 | 2026-12-24 06:45:58.995177+00 | 5 | 5 | 0 | 47.237.130.143 | RECOVERED | [] | f | VERIFIED |  | [1] | [18910, 18911] | 4 | 2 | 18909
+DONE
