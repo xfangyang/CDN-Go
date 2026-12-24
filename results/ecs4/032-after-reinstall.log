@@ -1,0 +1,21 @@
+0.8.7
+cdn-agent=active/enabled cdn-edge=active/enabled cdn-filebeat=active/enabled 
+[('agent', '0.8.7'), ('filebeat', '0.8.7'), ('openresty', '0.8.7')]
+nginx: /opt/cdn-go/edge/runtime/nginx/sbin/nginx
+nginx version: openresty/1.31.1.1
+slice module: 1
+local https code=200
+ns ['vip8.alidns.com', 'vip7.alidns.com']
+vip8.alidns.com [('47.237.130.143', 600)]
+vip8.alidns.com [('47.237.123.50', 600)]
+vip8.alidns.com [('47.237.123.50', 600)]
+vip8.alidns.com [('47.237.123.50', 600)]
+vip8.alidns.com [('47.237.130.143', 600)]
+vip8.alidns.com [('47.237.123.50', 600)]
+vip7.alidns.com [('47.237.123.50', 600)]
+vip7.alidns.com [('47.237.123.50', 600)]
+vip7.alidns.com [('47.237.130.143', 600)]
+vip7.alidns.com [('47.237.130.143', 600)]
+vip7.alidns.com [('47.237.123.50', 600)]
+vip7.alidns.com [('47.237.130.143', 600)]
+DONE
