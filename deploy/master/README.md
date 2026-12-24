@@ -1,0 +1,37 @@
+# 主控安装（M9-01，总体规格第 15.2 节）
+
+客户按授权中心下载页的命令执行 `install-master.sh`。发行工具（`backend/tools/release`）在打包时写入发行公钥和授权中心地址，仓库里的这份是模板，不能直接运行。
+
+| 文件 | 内容 |
+| --- | --- |
+| `install-master.sh` | 环境检查、下载、验签、解包；验签前不解压、不执行包内内容 |
+| `install.py` | 依赖安装、密钥与配置、初始化、启动、激活、卸载 |
+| `generate.py` | 密钥、证书、配置和环境变量 |
+| `configs/`、`*.service` | 配置模板和两个 systemd 单元 |
+
+包内 `share/` 放本目录除 `install-master.sh`、`tests/` 和本说明外的文件。
+
+支持：Ubuntu 22.04/24.04、Debian 12/13（x86_64，至少 4 GB 内存、50 GB 磁盘）。PostgreSQL 17、Redis 7.2、Elasticsearch 9.5.4 从官方软件源安装，签名密钥指纹写在 `install.py`。Elasticsearch 按 Elastic License 2.0 等许可提供，安装程序不修改、不重新打包。
+
+当前限制：
+
+- 不支持外部 Elasticsearch（待确认认证方式，见 `docs/plans/M9.md`）。
+- 不自动维护 9200 白名单，须用云安全组或防火墙只对节点 IP 放行。
+
+卸载：
+
+```bash
+sh /opt/cdn-go/uninstall-master.sh
+```
+
+彻底删除本安装的数据（要求输入 `DELETE` 确认）：
+
+```bash
+sh /opt/cdn-go/uninstall-master.sh --purge-data
+```
+
+本地检查（不装任何软件）：
+
+```bash
+sh scripts/check-master-install.sh --fixtures
+```

@@ -1,0 +1,2 @@
+storage:
+  root_dir: @ROOT@/data/files

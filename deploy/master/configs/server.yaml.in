@@ -1,0 +1,28 @@
+server:
+  rest:
+    addr: @HTTPS_ADDRESS@
+    timeout: 10s
+    middleware:
+      enable_logging: true
+      enable_recovery: true
+      enable_tracing: true
+      enable_validate: true
+      enable_circuit_breaker: true
+      enable_metadata: true
+  asynq:
+    uri: ""
+    codec: "json"
+    concurrency: 10
+    shutdown_timeout: 10s
+    enable_gracefully_shutdown: true
+    enable_strict_priority: true
+    location: "Asia/Shanghai"
+    queues:
+      critical: 10
+      default: 5
+      low: 1
+  sse:
+    codec: "json"
+    path: "/events"
+    auto_stream: true
+    auto_reply: false

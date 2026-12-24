@@ -1,0 +1,11 @@
+authn:
+  type: jwt
+  jwt:
+    method: RS256
+    access_token_expires: 5400s
+    refresh_token_expires: 43200s
+    private_key: |
+@JWT_PRIVATE@    public_key: |
+@JWT_PUBLIC@
+authz:
+  type: casbin

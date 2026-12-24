@@ -1,0 +1,12 @@
+portal:
+  admin_domain: @ADMIN_DOMAIN@
+  user_domain: @USER_DOMAIN@
+  http_address: @HTTP_ADDRESS@
+  tls_cert_file: "@ROOT@/conf/portal/tls.crt"
+  tls_key_file: "@ROOT@/conf/portal/tls.key"
+  communication:
+    address: @COMM_ADDRESS@
+    ca_file: "@ROOT@/conf/keys/communication-ca.crt"
+    cert_file: "@ROOT@/conf/keys/communication.crt"
+    key_file: "@ROOT@/conf/keys/communication.key"
+    insecure_development_http: false

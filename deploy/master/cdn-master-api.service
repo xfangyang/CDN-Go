@@ -1,0 +1,28 @@
+[Unit]
+Description=Yuyi master API and portals
+After=network-online.target postgresql.service redis-server.service elasticsearch.service
+Wants=network-online.target postgresql.service redis-server.service elasticsearch.service
+
+[Service]
+Type=simple
+User=cdn-master
+Group=cdn-master
+WorkingDirectory=@ROOT@
+EnvironmentFile=@ROOT@/conf/master.env
+ExecStart=@ROOT@/bin/cdn-master api --conf @ROOT@/conf/app
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+LimitNOFILE=65536
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=@ROOT@/data @ROOT@/logs @ROOT@/conf/portal
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

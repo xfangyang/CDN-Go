@@ -1,0 +1,27 @@
+[Unit]
+Description=Yuyi master background tasks
+After=network-online.target postgresql.service redis-server.service elasticsearch.service
+Wants=network-online.target postgresql.service redis-server.service elasticsearch.service
+
+[Service]
+Type=simple
+User=cdn-master
+Group=cdn-master
+WorkingDirectory=@ROOT@
+EnvironmentFile=@ROOT@/conf/master.env
+ExecStart=@ROOT@/bin/cdn-master task --conf @ROOT@/conf/app
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+LimitNOFILE=65536
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=@ROOT@/data @ROOT@/logs
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
