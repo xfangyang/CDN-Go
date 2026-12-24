@@ -1,0 +1,7 @@
+config with 'slice 1m': none
+HTTP/2 200  content-length: 34 x-cache-status: MISS from L1:4  bytes=34
+HTTP/2 200  content-length: 34 x-cache-status: HIT from L1:4  bytes=34
+range request code=200 bytes=34
+cache keys for this url:
+KEY: 1:11:15:https18:demo.pulsescdn.com3:44323:/?slicecheck=1798080762bytes=0-1048575
+DONE
