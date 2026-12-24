@@ -54,7 +54,7 @@
   "fields": {
     "id": "ID",
     "name": "Site name",
-    "logo": "Logo URL",
+    "logo": "Logo",
     "adminDomain": "Admin domain",
     "userDomain": "User domain",
     "timeZone": "Time zone",

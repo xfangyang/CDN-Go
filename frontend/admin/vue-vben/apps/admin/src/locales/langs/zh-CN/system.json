@@ -54,7 +54,7 @@
   "fields": {
     "id": "ID",
     "name": "站点名称",
-    "logo": "Logo 地址",
+    "logo": "Logo",
     "adminDomain": "管理端域名",
     "userDomain": "用户端域名",
     "timeZone": "时区",

@@ -8,7 +8,10 @@ const routes: RouteRecordRaw[] = [
     name: 'Dashboard',
     path: '/dashboard',
     component: BasicLayout,
+    redirect: '/analytics',
     meta: {
+      // 只有一个页面，菜单上直接显示为一级项。
+      hideChildrenInMenu: true,
       icon: 'lucide:layout-dashboard',
       order: -1,
       title: $t('overview.title'),
@@ -22,6 +25,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('#/views/dashboard/cdn/index.vue'),
         meta: {
           affixTab: true,
+          hideInBreadcrumb: true,
           icon: 'lucide:area-chart',
           title: $t('overview.title'),
           authority: ['cdn:overview:view'],

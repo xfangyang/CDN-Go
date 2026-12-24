@@ -7,6 +7,7 @@ import { readLogo } from './logo-file';
 
 const logo = defineModel<string>({ required: true });
 const error = ref('');
+const fileInput = ref<HTMLInputElement>();
 
 async function choose(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -34,13 +35,18 @@ async function choose(event: Event) {
         :alt="$t('system.fields.logo')"
         data-testid="setting-logo-preview"
       />
+      <!-- 浏览器自带的选择框样式改不了，藏起来由按钮代为点击 -->
       <input
+        ref="fileInput"
         type="file"
+        class="hidden"
         accept="image/png,image/jpeg,image/webp"
-        :aria-label="$t('system.logoChoose')"
         data-testid="setting-logo-file"
         @change="choose"
       />
+      <a-button data-testid="setting-logo-choose" @click="fileInput?.click()">
+        {{ $t('system.logoChoose') }}
+      </a-button>
       <a-button v-if="logo" data-testid="setting-logo-clear" @click="logo = ''">
         {{ $t('system.logoClear') }}
       </a-button>

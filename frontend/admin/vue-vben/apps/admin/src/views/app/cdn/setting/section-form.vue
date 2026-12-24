@@ -93,7 +93,8 @@ async function persist() {
   error.value = '';
   success.value = '';
   try {
-    const values = await form.getValues();
+    // getValues 返回只读对象，要拷一份才能写入 logo。
+    const values: Record<string, unknown> = { ...(await form.getValues()) };
     if (props.section === 'site') values.logo = logo.value;
     const changed = changedSystemValues(
       props.section,
