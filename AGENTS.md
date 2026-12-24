@@ -1,6 +1,6 @@
 # AGENTS.md — 羽驿（Yuyi）实现规则
 
-系统名为羽驿（Yuyi），仓库与目录名沿用 `CDN-Go`。本仓库是一套对标 CDNFly v6 的 CDN 系统，全部用 Go 重新实现，包含授权中心与商店、主控（管理端、用户端、开放 API）、节点（OpenResty 加 Lua，Go Agent）和监控点。底座是 GoWind Admin。
+系统名为羽驿（Yuyi），仓库与目录名沿用 `CDN-Go`。本仓库是一套对标 CDNFly v6 的 CDN 系统，全部用 Go 重新实现，包含授权中心与商店、主控（管理端、用户端）、节点（OpenResty 加 Lua，Go Agent）和监控点。底座是 GoWind Admin。
 
 ## 必读顺序
 

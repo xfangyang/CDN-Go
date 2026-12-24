@@ -248,3 +248,4 @@
 | 2026-12-24 | M4-06 二级节点与线路互斥（R20，R-L2-04） | 线路中的节点不能改为二级、二级节点不能加入线路，页面显示原因 | `go -C backend test ./app/admin/service/internal/...`，`pnpm --dir frontend/admin/vue-vben run check:type` 与 `test` | `fcf5a602` 部署测试主控实测通过；加入线路一侧仅自动化测试 |
 | 2026-12-24 | M8-06 节点换层级不改变历史访客流量（R21，R-STAT-09） | 用量记录记下层级（迁移 0051），已部署测试主控；线上切换层级未复验 | `go test -tags=integration ./app/admin/service/internal/data/`（本机 PostgreSQL）、`migrategen -check`、`golangci-lint run --build-tags=integration` | 同时修复上一提交弄坏的套餐监控集成测试 |
 | 2026-12-24 | M3-10 修复安装后的提示（R22） | 已配置节点显示“修复完成”；节点 5 实测通过 | `sh ./scripts/check-node-install.sh --fixtures` | |
+| 2026-12-24 | M8-08 开放 API 与文档页 | 取消：项目所有者决定不做；规格第 7.5、9.20 节及相关条目已改，R-API-01 取消 | `git diff --check` | 仓库中没有对应实现，只改文档 |

@@ -39,7 +39,7 @@
 | 销售方 | 我们自己。运营授权中心和商店，向运营方出售软件授权。 |
 | 运营方 | 购买授权、在自己服务器上部署主控和节点的客户，也就是 CDN 服务商。 |
 | 终端用户 | 运营方的客户。在用户端购买套餐、添加网站。 |
-| 主控 | 运营方部署的管理系统，含管理端、用户端、开放 API 和后台任务。 |
+| 主控 | 运营方部署的管理系统，含管理端、用户端和后台任务。 |
 | 节点 | 运行 OpenResty 和 Agent 的边缘服务器。一台服务器只对应一个节点。 |
 | 附加 IP | 节点名下的额外公网 IP，与节点共用进程、缓存和流量统计。 |
 | Agent | 节点上的 Go 程序，负责与主控通信、渲染配置、上报数据。 |
@@ -59,12 +59,12 @@
 ### 1.1 三套系统
 
 1. **授权中心与商店**（销售方部署一套）：销售方管理员管理授权；运营方在商店注册、付款、领取激活码、下载安装包。
-2. **主控**（每个运营方部署一套）：管理端给运营方员工用，用户端给终端用户用，另有开放 API。
+2. **主控**（每个运营方部署一套）：管理端给运营方员工用，用户端给终端用户用。
 3. **节点**（每个运营方部署多台）：OpenResty 加 Lua 承载加速、CC 防护和 WAF；Agent 负责与主控通信。另有可选的**监控点**程序。
 
 ### 1.2 本期范围
 
-对标 CDNFly v6 的管理员与用户功能，全部模块见第 9 节：服务概览、节点、线路、L2、DNS、监控、套餐、财务、网站、证书、刷新预热、CC、ACL、WAF、四层转发、全局配置、统计与日志、系统管理、用户账户中心、开放 API、授权中心与商店、安装升级运维。
+对标 CDNFly v6 的管理员与用户功能，全部模块见第 9 节：服务概览、节点、线路、L2、DNS、监控、套餐、财务、网站、证书、刷新预热、CC、ACL、WAF、四层转发、全局配置、统计与日志、系统管理、用户账户中心、授权中心与商店、安装升级运维。
 
 ### 1.3 本期不做
 
@@ -152,7 +152,7 @@
                    │ HTTPS：激活、每 5 分钟校验、下载发行包
    ┌───────────────┴──────────────── 运营方 ─────────────────────┐
    │ 主控 cdn-master（同一个二进制，两个 systemd 服务）               │
-   │   master-api：门户端口 443（管理端 /admin、用户端 /、开放 API）  │
+   │   master-api：门户端口 443（管理端 /admin、用户端 /）            │
    │               节点通讯端口 18443（Agent、监控点）              │
    │   master-task：配置构建发布、DNS、证书、计费、授权校验、清理     │
    │   PostgreSQL 17   Redis   Elasticsearch 9                    │
@@ -209,7 +209,6 @@ CDN-Go/
       admin/ identity/ ...       GoWind 原有服务定义
       cdn/admin/service/v1/      主控管理端接口
       cdn/user/service/v1/       主控用户端接口
-      cdn/open/service/v1/       开放 API
       cdn/agent/service/v1/      节点协议
       cdn/monitor/service/v1/    监控点协议
       license/admin|store|client/service/v1/  授权中心
@@ -259,15 +258,15 @@ GoWind 的 `vue-element` 和 `react` 两套前端、AI 模块在 M0 删除。多
 
 ### 6.2 接口约定
 
-1. 路径前缀：管理端 `/api/admin/v1`，用户端 `/api/user/v1`，开放 API `/api/open/v1`，节点 `/agent/v1`（只在节点通讯端口），监控点 `/monitor/v1`（只在节点通讯端口），授权中心另见第 14 节。
+1. 路径前缀：管理端 `/api/admin/v1`，用户端 `/api/user/v1`，节点 `/agent/v1`（只在节点通讯端口），监控点 `/monitor/v1`（只在节点通讯端口），授权中心另见第 14 节。
 2. 风格：沿用 GoWind 和 Kratos 的写法。接口在 proto 中定义并用 `google.api.http` 标注路径，由 Buf 生成 Go 代码、TypeScript 客户端和 OpenAPI 文档。
    - 资源的增删改查按 GoWind 的 CRUD 模式实现（见 `docs/gowind/crud_module_guide/`）：新增和修改的请求体包一层 `{ "data": {...} }`。
    - 业务动作（启用、停用、批量操作、审核等）定义为单独的 RPC，`body: "*"`，请求体不包 `data`，路径形如 `POST /api/admin/v1/sites/{id}/disable`、`POST /api/admin/v1/sites/batch-disable`。
 3. JSON 字段名使用 protojson 默认的驼峰写法（例如 `pageSize`、`userPackageId`）；数据库列名用 snake_case。
 4. 列表：使用 GoWind 的通用列表查询（见 `docs/gowind/list_query_rule.md`），请求参数为 `page`、`pageSize`、`query`（或 `filter`、`filterExpr`）、`orderBy`、`noPaging`、`fieldMask`，响应为 `{"items":[...],"total":123}`。本项目另加三条约束：
    - 每个列表接口在服务端声明允许筛选和排序的字段白名单，超出白名单的字段返回参数错误。
-   - `pageSize` 最大 100；用户端和开放 API 禁止 `noPaging`。
-   - 用户端和开放 API 的列表一律由服务端追加 `user_id = 当前用户` 条件，并且不允许客户端在 `query` 中出现 `userId`（第 6.4 节）。
+   - `pageSize` 最大 100；用户端禁止 `noPaging`。
+   - 用户端的列表一律由服务端追加 `user_id = 当前用户` 条件，并且不允许客户端在 `query` 中出现 `userId`（第 6.4 节）。
 5. 失败：使用 Kratos 错误格式，HTTP 状态码加响应体 `{"code":409,"reason":"SITE_DOMAIN_DUPLICATE","message":"域名已被其他网站使用","metadata":{...}}`。
    - `reason` 是稳定的英文大写业务错误码，前端据此显示文案；`message` 是默认中文提示。
    - 错误码按服务定义在 proto 枚举中（例如 `cdn_admin_error.proto`），写法与 GoWind 的 `admin_error.proto` 相同。
@@ -303,7 +302,7 @@ GoWind 的 `vue-element` 和 `react` 两套前端、AI 模块在 M0 删除。多
 ### 6.4 归属隔离
 
 - 终端用户的资源（网站、转发、证书、用户 DNS API、规则、缓存任务、订单、日志查询、下载任务、消息、API Key）都有 `user_id`。
-- 用户端和开放 API 的所有查询和修改都从已验证身份取得 `user_id`，忽略请求里的 `user_id`、`owner_id` 之类字段。
+- 用户端的所有查询和修改都从已验证身份取得 `user_id`，忽略请求里的 `user_id`、`owner_id` 之类字段。
 - 访问别人的资源一律返回 404（不暴露资源是否存在）。
 - 导出、下载、异步任务的结果文件也要校验归属。
 - 管理端可以查看全部用户；管理端的“归属用户”筛选用可搜索下拉框（按 ID、账号、昵称、邮箱、手机搜索）。
@@ -394,7 +393,6 @@ GoWind 上游的开发指南保存在 `docs/gowind/UPSTREAM_AGENTS.md`，后端�
 | --- | --- | --- |
 | 平台管理员 | 主控管理端 | 账号密码，可选 TOTP；JWT，受众 `cdn-admin` |
 | 终端用户 | 主控用户端 | 邮箱或账号密码，可选 TOTP；JWT，受众 `cdn-user` |
-| 开放 API 调用者 | `/api/open/v1` | API Key 加请求签名（第 7.5 节） |
 | 节点 Agent | `/agent/v1` | 节点凭据加请求签名（第 10.4 节） |
 | 监控点 | `/monitor/v1` | 监控点凭据加请求签名，与节点同一方案 |
 | 运营方主控 | 授权中心客户端接口 | 实例凭据加请求签名（第 14.3 节） |
@@ -423,13 +421,13 @@ M2 计划 Q2（U-020，2026-10-18 项目所有者确认）：首次安装注册�
 
 - Casbin 默认拒绝。每个接口在 proto 注解或路由表里声明权限点；没有声明、也没有标记为公开的路由，在 `make check` 的路由权限测试中直接失败（R-AUTH-06）。
 - 非业务入口（U-005，项目所有者 2026-10-03 确认）：
-  - Swagger UI 和 OpenAPI 文档不通过 HTTP 提供，删除 Swagger UI 注册和 `enable_swagger` 配置。内嵌的 `openapi.yaml` 只用于接口同步。开放 API 的对外文档另行发布。
+  - Swagger UI 和 OpenAPI 文档不通过 HTTP 提供，删除 Swagger UI 注册和 `enable_swagger` 配置。内嵌的 `openapi.yaml` 只用于接口同步。
   - pprof 默认关闭，不注册在门户和节点通讯端口上。开启时单独监听 `127.0.0.1` 的独立端口（配置项，默认 `127.0.0.1:6060`），只能通过本机或 SSH 隧道访问，不进入门户路由登记表。启动时如果配置成非回环地址，直接报错退出。
   - SSE（`/events`）登记为 `admin` 门户，要求 `sys:access_backend` 权限，令牌只从 `Authorization` 头读取（不接受网址参数），并且只能订阅自己的消息流。
   - 路由完整性测试必须覆盖所有真实注册的 HTTP 处理器（包括不带方法声明的前缀路由），不能只依赖框架的路由遍历。
 - 权限点命名：`cdn:{模块}:{动作}`，例如 `cdn:site:create`、`cdn:finance:approve`。
 - 预置管理员角色：`super_admin`（全部）、`cdn_operator`（除财务审核和系统设置外的全部）、`cdn_finance`（财务与订单）、`cdn_viewer`（只读）。
-- 终端用户只有一个角色 `cdn_customer`，只能访问 `/api/user/v1`，另有开放 API 的权限范围。
+- 终端用户只有一个角色 `cdn_customer`，只能访问 `/api/user/v1`。
 
 M2 计划 Q1（U-019，2026-10-18 项目所有者确认）：既有 GoWind 账号初始化为 ADMIN；首次种子 admin 关联 super_admin，保留原权限 ID，不新建第二个管理员、不重置密码。platform:admin 仅作受保护内部兼容角色，不供普通新增或赋给客户。RBAC、系统权限、管理员账号、机器访问密钥等归入系统设置，仅 super_admin 管理；operator 管理客户/业务但不能提升自己或他人的管理员权限，finance 仅财务/订单加本人必要安全能力，viewer 仅查询加本人必要安全能力。客户只能有 cdn_customer；通用用户更新不得改变账号类型或挂入管理员角色。
 
@@ -454,19 +452,15 @@ U-027（2026-10-18 项目所有者确认，方案 1）：五个预置角色的�
 3. 节点 IP 访问主控门户返回 404；主控 IP 直接访问只开放节点通讯端口（R-SEC-01）。
 4. 上传的证书和私钥只加密保存；接口不返回私钥和证书正文，只返回元数据。
 5. 操作日志记录谁、何时、对什么资源做了什么，不记录敏感字段值。
-6. 登录、注册、验证码、开放 API 都有速率限制。
+6. 登录、注册、验证码都有速率限制。
 
 M2 计划 Q7（U-025，2026-10-18 项目所有者确认）：生产门户只接受配置的域名；尚无公网 DNS 时使用显式配置的本地域名/hosts 或 SSH 隧道访问自签 HTTPS，不提供公网 IP 免校验的首次引导窗口。测试使用 .test 域名和临时 CA，不依赖真实域名。
 
 U-029（2026-10-20 项目所有者确认，方案 1）：本地门户配置是实际准入域名的唯一来源，与 TLS 文件及监听地址一起由运维管理，并在 API 启动时严格校验。系统设置页只读展示实际生效的管理端/用户端域名，普通设置 API 拒绝修改这两个字段；站点名称、Logo、时区继续使用现有设置流程。保留数据库中的历史域名值，不删除或覆盖，不将其用于实际入口。修改域名须先准备覆盖新域名的证书、更新本地配置并重启 API；不自动申请证书、修改 DNS 或开放 IP 回退。
 
-### 7.5 开放 API
+### 7.5 开放 API（不做）
 
-- 终端用户在“API 密钥”页创建 Key 和 Secret。Secret 只在创建和轮换时显示一次，之后只显示末 4 位；可以启用、停用、轮换（R-API-01）。
-- 请求头：`X-Api-Key`、`X-Timestamp`（Unix 秒）、`X-Nonce`（16 到 64 位随机字符）、`X-Signature`。
-- 签名：`hex(HMAC-SHA256(secret, METHOD + "\n" + PATH + "\n" + 排序后的QUERY + "\n" + TIMESTAMP + "\n" + NONCE + "\n" + hex(SHA256(BODY))))`。
-- 时间差超过 300 秒拒绝；同一 Key 的 nonce 在 10 分钟内重复拒绝；每个 Key 默认每分钟 600 次。
-- 开放 API 的能力与用户端相同：网站、证书、刷新预热、CC 与 ACL、转发、用量统计、套餐与订单查询。实现上复用同一套 biz。
+项目所有者 2026-12-24 决定不做开放 API、API 密钥页和 API 文档页，R-API-01 随之取消；终端用户只通过用户端使用系统。
 
 ---
 
@@ -478,7 +472,6 @@ U-029（2026-10-20 项目所有者确认，方案 1）：本地门户配置是�
 
 - `cdn_customer_profile`：`user_id`（GoWind 用户，一对一）、`user_group_id`、`status`（`ACTIVE`、`DISABLED`）、`remark`。余额不存字段，由流水合计得出。
 - `cdn_user_group`：`name`、`is_default`、`remark`。用于营销规则定向和筛选。
-- `cdn_api_key`：`user_id`、`key`（唯一）、`secret_ciphertext`、`enabled`、`last_used_at`。每个用户最多 1 个。
 - `cdn_setting`：`section`、`key`、`value_json`。分区：`site`（站点名称、Logo、门户域名）、`retention`（数据保留天数）、`user`（注册开关、默认用户组）、`mail`（SMTP）、`sms`、`notification`、`misc`。
 - `cdn_announcement`：`title`、`content`、`link`、`popup`、`style`、`visible`、`sort`。
 - `cdn_message`：`user_id`、`type`、`title`、`content`、`user_package_id`、`site_id`、`read_at`。
@@ -1242,7 +1235,6 @@ M3-04 仅显式设置此表及最低默认拒绝所需指令；没有网站、�
 - 登录安全：修改密码、绑定或解绑 TOTP。
 - 消息：列表、详情、标记已读、全部已读。
 - 消息订阅：6 种消息类型乘以邮件、短信两个渠道的勾选框，勾选即保存（R-MSG-01）。
-- API 密钥：第 7.5 节。
 - 日志查询：自己的登录日志和操作日志。
 
 U-028（2026-10-18 项目所有者确认，完整方案 1）：
@@ -1252,9 +1244,9 @@ U-028（2026-10-18 项目所有者确认，完整方案 1）：
 - 每次投递（包括重试）前复核订阅仍开启、当前已验证联系人与快照一致。退订、联系人被替换或失去验证状态时，将原任务转 CANCELLED 并记录稳定原因，不删除、不自动改投、不因重新订阅恢复旧任务；已完成的外部发送不宣称撤回。SMTP 临时故障继续既定重试。
 - 注册/找回/绑定验证码及管理员显式测试邮件不受六类业务订阅开关控制。验证码沿用 U-026；测试邮件按管理员指定目标发送，不据此建立客户已验证联系方式。
 
-### 9.20 开放 API
+### 9.20 开放 API（不做）
 
-见第 7.5 节。接口清单由 `cdn/open/service/v1` 的 proto 定义，并生成 OpenAPI 文档，在用户端“API 文档”页展示。
+见第 7.5 节。
 
 ---
 
@@ -1984,7 +1976,7 @@ M0-11 分两步：M0-11A 只写脚本和准备文档；M0-11B 在项目所有者
 - [ ] M8-05 WAF 日志概览与明细（R-WAF-05）。
 - [ ] M8-06 服务概览（R-OV-01 到 R-OV-03）。
 - [ ] M8-07 6 类用户通知的触发与发送。
-- [ ] M8-08 开放 API 全部接口与文档页（第 7.5 节，R-API-01）。
+- M8-08 已取消：开放 API 与文档页不做（项目所有者 2026-12-24 决定，见第 7.5 节）。
 - [ ] M8-09 第三批 DNS 服务商。
 
 验收：用真实流量产生数据后，各页面数字与原始日志手工核对一致；用户 A 看不到用户 B 的任何数据（R-ES-01）。
