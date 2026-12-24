@@ -46,10 +46,12 @@ func TestM509PostgresPackageMonitorAppliedVisitorEntries(t *testing.T) {
 		require.NoError(t, err)
 		return target
 	}
-	l2 := createNode("TEST_ONLY_M509_L2", "192.0.2.41", node.TypeL2)
+	l2 := createNode("TEST_ONLY_M509_L2", "192.0.2.41", node.TypeL1)
 	wrongOwner := createNode("TEST_ONLY_M509_WRONG_OWNER", "192.0.2.42", node.TypeL1)
 	f.save(t, m403Input(primary, "DEFAULT", false), m403Input(replacement, "DEFAULT", false),
 		m403Input(l2, "DEFAULT", false), m403Input(wrongOwner, "DEFAULT", false))
+	// R-L2-04 stops a second layer joining a line now; data saved before the rule can still hold one.
+	require.NoError(t, f.c.Node.UpdateOneID(l2.ID).SetType(node.TypeL2).Exec(ctx))
 	require.NoError(t, f.c.PackagePlan.UpdateOneID(f.plan.Id).SetConnectionLimit(12).SetBandwidthLimitBps(8000).Exec(ctx))
 	const customer, other = uint32(2101), uint32(2102)
 	pkg, otherPkg := f.open(t, customer, time.Hour), f.open(t, other, time.Hour)
