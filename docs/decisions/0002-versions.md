@@ -160,7 +160,7 @@ npm 包许可标识来自固定包 package.json，对应实际包中的 LICENSE/
 
 ## 6. OpenResty 原生栈、测试工具和补丁
 
-运行包版本 `1.31.1.1-cdn.1`，目标固定 `linux/amd64`、通用 x86-64 ISA，构建宿主最低 glibc 2.28 容器。源码 URL、源码 SHA-256、签名、公钥指纹见 `edge/deps.lock.json`；编译开关见 `edge/build/build.sh`，构建镜像与六系统镜像见 `edge/images.lock.json`。M0-09 两次独立干净构建得到同一包 SHA-256 `a4c40e75169223a74dc3a2b6e372e4aca2bff48ac28d5f6c0f8996283d0b0889`；后续只有输入散列和产物 SHA 均匹配才复用。
+运行包版本 `1.31.1.1-cdn.1`（2026-12-24 起为 `-cdn.2`，增加 `--with-http_slice_module`），目标固定 `linux/amd64`、通用 x86-64 ISA，构建宿主最低 glibc 2.28 容器。源码 URL、源码 SHA-256、签名、公钥指纹见 `edge/deps.lock.json`；编译开关见 `edge/build/build.sh`，构建镜像与六系统镜像见 `edge/images.lock.json`。M0-09 两次独立干净构建得到同一包 SHA-256 `a4c40e75169223a74dc3a2b6e372e4aca2bff48ac28d5f6c0f8996283d0b0889`；后续只有输入散列和产物 SHA 均匹配才复用。
 
 | 组件 | 精确版本/提交 | 用途/许可/官方来源 |
 | --- | --- | --- |
